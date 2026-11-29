@@ -30,6 +30,11 @@ public class EngineControllerBlockEntity extends BlockEntity implements Multiblo
     public static final String MSG_UNLOADED = MSG + "unloaded";
     public static final String MSG_IN_USE = MSG + "in_use";
     public static final String MSG_BROKEN = MSG + "broken";
+    public static final String MSG_WRONG_ORIENTATION = MSG + "wrong_orientation";
+    /** Prefix for "north", "east", ... */
+    public static final String MSG_DIRECTION = MSG + "direction.";
+    /** Prefix for MultiblockMember.RelativeFacing names in lower case ("front", "back", "left", "right"). */
+    public static final String MSG_RELATIVE = MSG + "relative.";
 
     /** Periodic integrity re-check while formed: a backstop for any change that bypassed {@code onRemove}. */
     private static final int CHECK_INTERVAL_TICKS = 20;
@@ -125,6 +130,10 @@ public class EngineControllerBlockEntity extends BlockEntity implements Multiblo
             case MultiblockFormation.FormResult.Mismatch m -> Component.translatable(MSG_MISMATCH,
                     m.expected().block().get().getName(), m.pos().getX(), m.pos().getY(), m.pos().getZ(),
                     m.found().getBlock().getName());
+            case MultiblockFormation.FormResult.WrongOrientation w -> Component.translatable(MSG_WRONG_ORIENTATION,
+                    w.member().block().get().getName(), w.pos().getX(), w.pos().getY(), w.pos().getZ(),
+                    directionName(w.actual()), directionName(w.required()),
+                    Component.translatable(MSG_RELATIVE + w.member().requiredFacing().name().toLowerCase(java.util.Locale.ROOT)));
             case MultiblockFormation.FormResult.Unloaded u -> Component.translatable(MSG_UNLOADED,
                     u.pos().getX(), u.pos().getY(), u.pos().getZ());
             case MultiblockFormation.FormResult.MemberInUse u -> Component.translatable(MSG_IN_USE,
@@ -132,5 +141,9 @@ public class EngineControllerBlockEntity extends BlockEntity implements Multiblo
                     u.otherController().getX(), u.otherController().getY(), u.otherController().getZ());
         };
         player.displayClientMessage(message, false);
+    }
+
+    private static Component directionName(Direction direction) {
+        return Component.translatable(MSG_DIRECTION + direction.getSerializedName());
     }
 }

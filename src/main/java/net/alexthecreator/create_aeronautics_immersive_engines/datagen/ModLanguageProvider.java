@@ -44,5 +44,15 @@ public class ModLanguageProvider extends LanguageProvider {
         add(EngineControllerBlockEntity.MSG_UNLOADED, "Cannot form the engine: position %1$s, %2$s, %3$s is in an unloaded area.");
         add(EngineControllerBlockEntity.MSG_IN_USE, "Cannot form the engine: the block at %1$s, %2$s, %3$s already belongs to the engine at %4$s, %5$s, %6$s.");
         add(EngineControllerBlockEntity.MSG_BROKEN, "Engine structure broken!");
+        add(EngineControllerBlockEntity.MSG_WRONG_ORIENTATION,
+                "%1$s at %2$s, %3$s, %4$s is the right part but faces the wrong way: it faces %5$s, it must face %6$s (%7$s).");
+        add(EngineControllerBlockEntity.MSG_DIRECTION + "north", "north");
+        add(EngineControllerBlockEntity.MSG_DIRECTION + "south", "south");
+        add(EngineControllerBlockEntity.MSG_DIRECTION + "east", "east");
+        add(EngineControllerBlockEntity.MSG_DIRECTION + "west", "west");
+        add(EngineControllerBlockEntity.MSG_RELATIVE + "front", "towards the front of the engine, like the controller");
+        add(EngineControllerBlockEntity.MSG_RELATIVE + "back", "away from the engine, towards its rear");
+        add(EngineControllerBlockEntity.MSG_RELATIVE + "left", "towards the engine's left side");
+        add(EngineControllerBlockEntity.MSG_RELATIVE + "right", "towards the engine's right side");
     }
 }

@@ -39,6 +39,10 @@ public final class MultiblockFormation {
         record Mismatch(MultiblockMember expected, BlockPos pos, BlockState found) implements FormResult {
         }
 
+        /** The right block is at {@code pos}, but it faces {@code actual} instead of {@code required}. */
+        record WrongOrientation(MultiblockMember member, BlockPos pos, Direction required, Direction actual) implements FormResult {
+        }
+
         record Unloaded(BlockPos pos) implements FormResult {
         }
 
@@ -72,7 +76,15 @@ public final class MultiblockFormation {
         StructureValidator.Result result = validate(level, origin, facing, def);
         switch (result.outcome()) {
             case INVALID -> {
-                return new FormResult.Mismatch(def.members().get(result.memberIndex()), result.pos(), level.getBlockState(result.pos()));
+                MultiblockMember member = def.members().get(result.memberIndex());
+                BlockState found = level.getBlockState(result.pos());
+                // Right part, wrong way round: say so explicitly instead of a generic mismatch.
+                if (member.matchesBlock(found) && member.requiredFacing() != null
+                        && found.hasProperty(BlockStateProperties.HORIZONTAL_FACING)) {
+                    return new FormResult.WrongOrientation(member, result.pos(),
+                            member.requiredFacing().resolve(facing), found.getValue(BlockStateProperties.HORIZONTAL_FACING));
+                }
+                return new FormResult.Mismatch(member, result.pos(), found);
             }
             case UNKNOWN -> {
                 return new FormResult.Unloaded(result.pos());

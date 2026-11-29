@@ -1,0 +1,42 @@
+{
+  "parent": "minecraft:block/block",
+  "elements": [
+    {
+      "faces": {
+        "down": {
+          "texture": "#casing"
+        },
+        "east": {
+          "texture": "#casing"
+        },
+        "north": {
+          "texture": "#casing"
+        },
+        "south": {
+          "texture": "#hatch"
+        },
+        "up": {
+          "texture": "#casing"
+        },
+        "west": {
+          "texture": "#casing"
+        }
+      },
+      "from": [
+        0,
+        0,
+        0
+      ],
+      "to": [
+        16,
+        15,
+        6
+      ]
+    }
+  ],
+  "textures": {
+    "casing": "create_aeronautics_immersive_engines:block/engine_crankcase",
+    "hatch": "create_aeronautics_immersive_engines:block/engine_maintenance_hatch_front",
+    "particle": "create_aeronautics_immersive_engines:block/engine_crankcase"
+  }
+}

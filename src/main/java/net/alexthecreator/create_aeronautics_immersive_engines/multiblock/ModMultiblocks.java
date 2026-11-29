@@ -4,7 +4,6 @@ import net.alexthecreator.create_aeronautics_immersive_engines.CreateAeronautics
 import net.alexthecreator.create_aeronautics_immersive_engines.block.ModBlocks;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.HorizontalDirectionalBlock;
 
 import java.util.List;
 import java.util.Optional;
@@ -50,8 +49,7 @@ public final class ModMultiblocks {
                     new MultiblockMember(0, 2, 2, ModBlocks.ENGINE_CYLINDER_HEAD),
                     new MultiblockMember(0, 2, 3, ModBlocks.ENGINE_CYLINDER_HEAD),
                     new MultiblockMember(0, 2, 4, ModBlocks.ENGINE_CYLINDER_HEAD),
-                    new MultiblockMember(0, 0, 5, ModBlocks.ENGINE_MAINTENANCE_HATCH,
-                            (state, facing) -> state.getValue(HorizontalDirectionalBlock.FACING) == facing.getOpposite())
+                    new MultiblockMember(0, 0, 5, ModBlocks.ENGINE_MAINTENANCE_HATCH, MultiblockMember.RelativeFacing.BACK)
             ));
 
     private static final List<MultiblockDefinition> ALL = List.of(SIMPLE_4_STROKE_I4_GASOLINE_ENGINE);

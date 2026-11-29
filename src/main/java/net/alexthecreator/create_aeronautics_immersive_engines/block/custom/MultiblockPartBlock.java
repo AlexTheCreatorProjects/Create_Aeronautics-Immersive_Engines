@@ -8,7 +8,10 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.BlockGetter;
+import net.minecraft.world.level.block.RenderShape;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.shapes.VoxelShape;
 import net.minecraft.world.level.block.state.StateDefinition;
 
 /** A plain (non-oriented) multiblock member block with a FORMED state. */
@@ -44,5 +47,28 @@ public class MultiblockPartBlock extends Block {
     @Override
     protected void randomTick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
         MultiblockParts.randomTick(state, level, pos);
+    }
+
+    // Formed appearance: invisible block, drawn by the controller renderer (see MultiblockParts).
+    @Override
+    protected RenderShape getRenderShape(BlockState state) {
+        return MultiblockParts.renderShape(state);
+    }
+
+    @Override
+    protected VoxelShape getOcclusionShape(BlockState state, BlockGetter level, BlockPos pos) {
+        VoxelShape shape = MultiblockParts.occlusionShapeOrNull(state);
+        return shape != null ? shape : super.getOcclusionShape(state, level, pos);
+    }
+
+    @Override
+    protected int getLightBlock(BlockState state, BlockGetter level, BlockPos pos) {
+        int value = MultiblockParts.lightBlockOrDefault(state);
+        return value >= 0 ? value : super.getLightBlock(state, level, pos);
+    }
+
+    @Override
+    protected boolean propagatesSkylightDown(BlockState state, BlockGetter level, BlockPos pos) {
+        return MultiblockParts.isFormed(state) || super.propagatesSkylightDown(state, level, pos);
     }
 }

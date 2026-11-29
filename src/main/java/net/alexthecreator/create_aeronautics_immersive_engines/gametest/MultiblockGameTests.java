@@ -14,6 +14,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.RenderShape;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.neoforged.neoforge.gametest.GameTestHolder;
@@ -119,8 +120,30 @@ public class MultiblockGameTests {
         buildI4(helper);
         BlockPos hatch = memberPos(ModBlocks.ENGINE_MAINTENANCE_HATCH.get(), 0);
         helper.setBlock(hatch, helper.getBlockState(hatch).setValue(BlockStateProperties.HORIZONTAL_FACING, FACING));
-        helper.assertTrue(form(helper) instanceof MultiblockFormation.FormResult.Mismatch, "expected Mismatch");
+        MultiblockFormation.FormResult result = form(helper);
+        if (!(result instanceof MultiblockFormation.FormResult.WrongOrientation wrong)) {
+            throw new net.minecraft.gametest.framework.GameTestAssertException("expected WrongOrientation, got " + result);
+        }
+        helper.assertTrue(wrong.required() == FACING.getOpposite() && wrong.actual() == FACING,
+                "wrong directions reported: required " + wrong.required() + ", actual " + wrong.actual());
         assertNothingFormed(helper);
+        helper.succeed();
+    }
+
+    @GameTest(template = TEMPLATE)
+    public static void formedBlocksAreInvisibleAndDoNotBlockLight(GameTestHelper helper) {
+        buildI4(helper);
+        BlockPos part = memberPos(ModBlocks.ENGINE_CRANKCASE.get(), 1);
+        helper.assertTrue(helper.getBlockState(part).getRenderShape() == RenderShape.MODEL, "unformed part should render");
+        form(helper);
+        for (BlockPos pos : new BlockPos[]{CONTROLLER, part}) {
+            BlockState state = helper.getBlockState(pos);
+            helper.assertTrue(state.getRenderShape() == RenderShape.INVISIBLE, "formed block should be invisible at " + pos);
+            helper.assertTrue(state.getLightBlock(helper.getLevel(), helper.absolutePos(pos)) == 0, "formed block should not block light at " + pos);
+            helper.assertTrue(!state.isSolidRender(helper.getLevel(), helper.absolutePos(pos)), "formed block should not occlude at " + pos);
+        }
+        helper.destroyBlock(memberPos(ModBlocks.ENGINE_CYLINDER.get(), 0));
+        helper.assertTrue(helper.getBlockState(part).getRenderShape() == RenderShape.MODEL, "released part should render again");
         helper.succeed();
     }
 

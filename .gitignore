@@ -38,3 +38,29 @@ run/
 **/src/generated/**/.cache/
 repo/
 !**/src/**/repo/
+
+### Logs, crash reports and heap dumps ###
+*.log
+logs/
+crash-reports/
+*.hprof
+
+### Alternate run/game directories ###
+run-*/
+runs/
+
+### Local tool/agent config (machine-specific) ###
+.claude/settings.local.json
+.mcp.json
+
+### Secrets and credentials ###
+.env
+.env.*
+*.keystore
+*.jks
+secrets.properties
+gradle-local.properties
+
+### Windows ###
+Thumbs.db
+desktop.ini

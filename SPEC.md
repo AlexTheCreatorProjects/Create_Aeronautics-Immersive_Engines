@@ -1,0 +1,231 @@
+# SPEC.md — Create Aeronautics: Immersive Engines
+
+## 1. Vision
+
+Create **Create Aeronautics: Immersive Engines**, a Minecraft 1.21.1 NeoForge addon focused on immersive, mechanically plausible engines and a dedicated high-speed drivetrain for Create Aeronautics airships and sublevels.
+
+The intent is not to make another simple engine block that outputs ordinary Create rotation. Engines should have meaningful starting procedures, fuel and power delivery, RPM, torque, temperature, cooling, maintenance, sound, wear, failure states, and physical consequences. The high-speed drivetrain should be its own coherent network, with carefully defined conversion points into Create.
+
+This is a staged project. Build a sound foundation first, then implement and verify one subsystem at a time.
+
+## 2. Target environment and dependencies
+
+- Minecraft 1.21.1
+- NeoForge 21.1.x, pinned to the exact compatible version chosen by the starting template and dependency matrix
+- Java 21
+- Create Aeronautics and its matching Sable dependency/API, using exact compatible versions verified during implementation
+- Create, at a version compatible with the selected Aeronautics/NeoForge combination
+- Optional Create: Powergrid compatibility for electric starting, only if it can be integrated safely without making Powergrid a required dependency
+
+Do not update Minecraft, NeoForge, Java, Create, Aeronautics, or Sable independently without checking compatibility and obtaining user approval where the change affects the agreed target.
+
+## 3. Global design principles
+
+1. **Immersion over convenience:** engines have operating states and meaningful mechanical behavior, not just a configurable RPM output.
+2. **Separate simulation from presentation:** server-authoritative engine/network logic; client-side models, screens, sounds, and effects.
+3. **Separate networks:** IE-RPM is an addon-owned high-speed network, independent of Create rotation. The converter is the explicit bridge.
+4. **Real compatibility:** use actual target-version APIs. No guessed method names or fake Sable integration.
+5. **Multiblock visibility:** formed engines should retain visible constituent blocks and individual block identity where feasible, rather than hiding everything behind a single replacement block.
+6. **Incremental implementation:** compile and test after each subsystem; keep `PROGRESS.md` honest.
+7. **Server safety:** no client-only classes on dedicated-server code paths; synchronize only the state needed by clients.
+
+## 4. Engine architecture
+
+### 4.1 Shared engine controller
+
+Create a shared Java `EngineController` base abstraction/class for common engine behavior. Specific engine controllers should extend or compose this shared logic rather than duplicating it.
+
+Every engine type has its own Engine Controller block and GUI. The controller is the interaction/configuration point for that engine and exposes relevant operating information such as state, RPM, load/output, fuel, temperature, and faults, as appropriate to that engine.
+
+The implementation should keep clear boundaries between:
+- engine definition/configuration (type-specific limits and behavior);
+- runtime state (current RPM, temperature, fuel, starter state, faults, etc.);
+- multiblock validation/structure state;
+- power/fuel/energy input and output;
+- GUI and client presentation.
+
+The exact class and block-entity arrangement should follow NeoForge 1.21.1 patterns and the actual project architecture. The named `EngineController` is a design requirement, not permission to invent unsupported framework APIs.
+
+### 4.2 Engine operating model
+
+The long-term engine simulation should support, where relevant to the engine type:
+- RPM and torque;
+- mechanical power output;
+- load and available power;
+- fuel consumption and delivery;
+- starting and stopping sequences;
+- electric starter energy consumption (FE);
+- temperature and cooling;
+- stall conditions;
+- maintenance and wear;
+- failures and damage;
+- engine-specific audio and state feedback.
+
+Use consistent units and document conversion formulas. Do not claim physically exact simulation unless the model supports that claim. Keep calculations server-authoritative and avoid ticking expensive logic unnecessarily.
+
+### 4.3 Starters
+
+An engine may be started by:
+- an electric starter consuming FE; or
+- mechanical input from another running engine, where supported by the drivetrain design.
+
+Powergrid compatibility is optional. The engine must still function with ordinary NeoForge energy capabilities or the project's chosen baseline energy integration if Powergrid is absent. Inspect actual APIs before implementation.
+
+## 5. Multiblock engines
+
+Use an Immersive Engineering-like approach where formation primarily changes the multiblock's state/model/behavior while constituent blocks remain present and identifiable. Jade should still be able to identify individual constituent blocks. Do not collapse the whole structure into one invisible entity or erase part identities without a demonstrated technical need.
+
+If a required structural part is broken, invalidate the structure immediately and disassemble/stop the engine safely. Do not leave a ghost formed engine running after a required block is removed.
+
+The first engine is a simple inline-four gasoline engine. The initial structural vocabulary should be limited to the engine controller plus no more than five additional structural component block types unless the user approves expansion:
+
+| Display name | Registry ID | Role (initial intent) |
+|---|---|---|
+| Engine Crankcase | `engine_crankcase` | Main lower structural body |
+| Engine Cylinder | `engine_cylinder` | Cylinder body; multiple positions may be used in the structure |
+| Engine Cylinder Head | `engine_cylinder_head` | Upper cylinder/head component |
+| Engine Maintenance Hatch | `engine_maintenance_hatch` | Maintenance/service access point |
+| Engine Fuel Tank | `engine_fuel_tank` | Fuel storage/supply component |
+
+Do not add one block type per decorative detail. Reuse block states, block-entity data, or model variants where appropriate.
+
+## 6. First engine: I4 gasoline
+
+**Display name:** `Simple 4 Stroke I4 gasoline Engine`
+
+**Registry ID:** `simple_4_stroke_i4_gasoline_engine`
+
+**Controller display name:** `Simple 4 Stroke I4 gasoline Engine Controller`
+
+**Controller registry ID:** `simple_4_stroke_i4_gasoline_engine_controller`
+
+The initial engine should establish the reusable engine architecture. It should eventually have:
+- a validated multiblock layout;
+- a controller and useful GUI;
+- gasoline fuel storage/delivery;
+- electric starter using FE;
+- optional supported mechanical starting from another engine;
+- RPM, torque, load, and power output;
+- operating temperature and cooling behavior;
+- start, running, stopping, stalled, and fault states;
+- appropriate sound/state feedback;
+- safe shutdown when the multiblock becomes invalid.
+
+Values, recipes, balance, and exact structure dimensions may be chosen during implementation, but document them and keep them configurable/data-driven where there is a clear benefit. Do not block the architecture on premature balancing.
+
+## 7. High-speed IE-RPM network
+
+Create an addon-owned high-speed mechanical network using **IE-RPM** as the internal terminology/unit. It is separate from Create's rotational network and may support speeds up to approximately **10,000 IE-RPM**. The exact safe limits are component-specific and should be defined explicitly.
+
+The network needs a graph/connection model that supports propagation of rotational speed and mechanical load/available power in a deterministic, server-authoritative way. Define how shafts, gearboxes, clutches, engines, and consumers connect and how unloaded/overloaded networks behave. Avoid scanning the entire world every tick; use cached graph/topology and invalidate it when relevant blocks change.
+
+### 7.1 High-Speed Shaft
+
+- Display name: `High-Speed Shaft`
+- Registry ID: `high_speed_shaft`
+- Visually a simple straight box/shaft.
+- Does not need a rotation animation.
+- Connects only through opposite faces along its axis.
+
+### 7.2 High-Speed Gearbox
+
+- Display name: `High-Speed Gearbox`
+- Registry ID: `high_speed_gearbox`
+- Routes/takes connections on all six sides.
+- Its ratio and power/load behavior must be explicit and tested.
+
+### 7.3 High-Speed Clutch
+
+- Display name: `High-Speed Clutch`
+- Registry ID: `high_speed_clutch`
+- Manually connects/disconnects its drivetrain path.
+
+### 7.4 High-Speed Automatic Clutch
+
+- Display name: `High-Speed Automatic Clutch`
+- Registry ID: `high_speed_automatic_clutch`
+- Automatically disconnects when its configured RPM threshold is exceeded.
+- Define reconnect behavior/hysteresis to prevent rapid oscillation; expose configuration only if it can be made clear and reliable.
+
+### 7.5 High-Speed Converter
+
+- Display name: `High-Speed Converter`
+- Registry ID: `high_speed_converter`
+- Explicitly converts between IE-RPM and Create rotational speed.
+- Must obey the target Create API's supported speed/stress/load mechanics and must not change or bypass Create's global speed limit.
+- Define how input RPM, output RPM, torque, and available power map across the conversion boundary. Account for ratios and losses consistently.
+- Verify actual Create API and stress behavior in the targeted version. Do not assume a generic kinetic block API exists.
+
+## 8. Aeronautics propeller integration
+
+### High-Speed Large Propeller
+
+- Display name: `High-Speed Large Propeller`
+- Registry ID: `high_speed_large_propeller`
+- Must produce actual thrust for an Aeronautics airship/sublevel using the correct Sable/Aeronautics physics integration.
+- Thrust should scale sensibly with IE-RPM and available mechanical power, subject to defined limits.
+- Define a maximum safe RPM. Overspeed should accumulate damage; once the damage threshold is reached, the propeller breaks abruptly (no break animation) and is replaced with the mount block.
+- The server must own the break/damage decision to avoid desynchronization or client cheating.
+
+### Large Propeller Mount
+
+- Display name: `Large Propeller Mount`
+- Registry ID: `large_propeller_mount`
+- Replacement block left behind when the propeller breaks.
+
+Do not implement fake thrust by moving a normal entity or adding a client-only visual effect. Inspect the actual Sable/Aeronautics API and reference projects. Confirm that the force is applied to the correct sublevel/ship physics body and that it behaves correctly on a dedicated server and in multiplayer.
+
+## 9. Maintenance, sound, and failure behavior
+
+Long-term features include:
+- engine-specific, state-aware audio (starting, idle, running/load changes, shutdown, stall/fault);
+- temperature buildup and cooling;
+- maintenance hatch/service interactions;
+- wear and maintenance intervals or condition values;
+- stalls and other operating failures;
+- overload/overspeed consequences, including abrupt propeller failure as specified;
+- persistence and synchronization of relevant state.
+
+Avoid a single global sound loop or client-only simulation that disagrees with server state. Audio should reflect server-synchronized engine state and be stopped/updated on unload, shutdown, and invalidation.
+
+## 10. Content catalogue and exact names
+
+Use these exact initial display names and registry IDs unless the user changes them:
+
+| Display name | Registry ID |
+|---|---|
+| Simple 4 Stroke I4 gasoline Engine | `simple_4_stroke_i4_gasoline_engine` |
+| High-Speed Shaft | `high_speed_shaft` |
+| High-Speed Gearbox | `high_speed_gearbox` |
+| High-Speed Automatic Clutch | `high_speed_automatic_clutch` |
+| High-Speed Clutch | `high_speed_clutch` |
+| High-Speed Converter | `high_speed_converter` |
+| High-Speed Large Propeller | `high_speed_large_propeller` |
+| Large Propeller Mount | `large_propeller_mount` |
+| Simple 4 Stroke I4 gasoline Engine Controller | `simple_4_stroke_i4_gasoline_engine_controller` |
+| Engine Crankcase | `engine_crankcase` |
+| Engine Cylinder | `engine_cylinder` |
+| Engine Cylinder Head | `engine_cylinder_head` |
+| Engine Maintenance Hatch | `engine_maintenance_hatch` |
+| Engine Fuel Tank | `engine_fuel_tank` |
+
+Registry IDs use lowercase snake_case. Keep display names separate from IDs. Add translations through language resources, not hardcoded UI strings.
+
+## 11. Expected development order
+
+The user will provide staged prompts one at a time. The intended order is:
+
+1. Repository cleanup, template audit, version/license setup, baseline build and progress tracking.
+2. Core registrations, assets, recipes/tags/loot tables and datagen foundation.
+3. Reusable multiblock framework and I4 structure validation/formation/disassembly.
+4. Engine controller architecture, GUI foundation, engine simulation interfaces and I4 operating behavior.
+5. Standalone IE-RPM network and high-speed component behavior.
+6. Create converter and Create interoperability.
+7. Sable/Aeronautics propeller thrust and overspeed break behavior.
+8. Maintenance, sound, wear, failure handling, balancing, and broad integration testing.
+
+The stages are a planning sequence, not a promise that each subsystem is trivial. Adjust implementation details only when necessary and record the reason.
+
+## 12. Definition of done
+
+A feature is not done merely because it has a registered block or a compiling placeholder. The relevant stage's acceptance criteria must be met, its behavior must be implemented, appropriate checks must run, and any unverified in-game behavior must be clearly handed to the user for manual testing.

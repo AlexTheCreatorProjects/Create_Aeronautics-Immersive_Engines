@@ -54,16 +54,25 @@ public class EngineControllerBlock extends HorizontalFacingBlock implements Enti
 
     @Override
     public <T extends BlockEntity> @Nullable BlockEntityTicker<T> getTicker(Level level, BlockState state, BlockEntityType<T> type) {
-        if (level.isClientSide || type != ModBlockEntities.ENGINE_CONTROLLER.get()) {
+        if (type != ModBlockEntities.ENGINE_CONTROLLER.get()) {
             return null;
+        }
+        if (level.isClientSide) {
+            // Client: only advances the animation crank angle from synced RPM; no simulation.
+            return (lvl, pos, st, blockEntity) -> ((EngineControllerBlockEntity) blockEntity).clientTick();
         }
         return (lvl, pos, st, blockEntity) -> ((EngineControllerBlockEntity) blockEntity).serverTick();
     }
 
+    /** Unformed: right-click tries to form the structure. Formed: right-click opens the engine GUI. */
     @Override
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hitResult) {
         if (!level.isClientSide && level.getBlockEntity(pos) instanceof EngineControllerBlockEntity controller) {
-            controller.onUse(player);
+            if (controller.isFormed()) {
+                player.openMenu(controller, pos);
+            } else {
+                controller.onUse(player);
+            }
         }
         return InteractionResult.sidedSuccess(level.isClientSide);
     }

@@ -29,8 +29,8 @@ Git: branch `main`, remote `origin` (GitHub; never pushed by Claude). See `git l
 |---|---|---|
 | 0. Repository cleanup and baseline | **Implemented & build-verified** | |
 | 1. Registrations and datagen | **Implemented; user confirmed all content shows in-game** | Placeholder art. |
-| 2. Multiblock framework | **Implemented; user verified in-game. 2.1 (orientation message + transformation) verified by user; 2.2 moves the formed model into chunk rendering** | 2.2 not yet seen in-game. |
-| 3. Engine framework and I4 behavior | Not started | Must stop the engine in `EngineControllerBlockEntity#onUnformed`. |
+| 2. Multiblock framework | **Implemented; user verified in-game, incl. 2.1 transformation and 2.2 chunk-rendered formed model** | |
+| 3. Engine framework and I4 behavior | **Implemented; 29 unit tests + 18 GameTests pass** | GUI, gasoline rendering and the pulley animation not yet seen in-game. |
 | 4. IE-RPM network | Not started | |
 | 5. Create integration | Not started | Also: engine guide via Create **Ponder** (see decisions). |
 | 6. Aeronautics/Sable propeller | Not started | |
@@ -42,6 +42,7 @@ Git: branch `main`, remote `origin` (GitHub; never pushed by Claude). See `git l
 - Create target version **6.0.10**.
 - `simple_4_stroke_i4_gasoline_engine` item = **engine guide implemented with Create's Ponder system** (needs the Create dependency; verify the Ponder API in 6.0.10 when added). Currently a plain item with no behavior.
 - Lang: user is used to hand-written lang files; generated `en_us` via `ModLanguageProvider` is accepted for now.
+- **Animations are authored by the user** (animated textures and moving parts). Claude provides the infrastructure (synced state/RPM, client crank angle, moving-part table + renderer); see Stage 3 summary.
 
 ## Stage 0 summary (repository foundation)
 
@@ -102,6 +103,43 @@ M maintenance hatch — its front must point rearwards (away from the engine)
 - Trade-off: a piece is chosen by block type (+ engine facing), not by slot. Fine for the I4 (all crankcases/cylinders/heads identical). A future engine needing different pieces for the same block type, or reusing these parts in another engine type, needs an extra blockstate property or another mechanism. Moving parts (crankshaft etc.) will need a separate renderer (BER or Flywheel) later.
 - Jade sees the normal blocks (no integration needed; Jade is not installed here, so not verified by Claude).
 
+## Stage 3 summary (engine framework + I4)
+
+### Architecture (separated concerns)
+
+| Area | Classes |
+|---|---|
+| Engine runtime (pure Java, unit-tested) | `engine/EngineController` (abstract shared lifecycle + physics; implements `EngineOutput`, `MechanicalStarterInput`), `SparkIgnitionEngineController` (gasoline ignition rule), `EngineDefinition` (+ `EngineDefinitions.GASOLINE_I4`), `EngineState`, `EngineNotice`, `EngineUnits`, `EngineEnvironment` |
+| MC glue | `engine/ModEngineTypes` (controller block → engine instance) |
+| Structure | unchanged `multiblock/*`; `EngineControllerBlockEntity#onUnformed` → `engine.onStructureLost()` |
+| Storage | `FuelTankBlock` + `FuelTankBlockEntity` (8000 mB `FluidTank`, gasoline tag only, fluid capability, bucket interaction); `EngineEnergyStorage` (20 000 FE, 1000 FE/insert, insert-only) on the controller |
+| Capabilities | `block/entity/ModCapabilities`: `Capabilities.EnergyStorage.BLOCK` on controller, `Capabilities.FluidHandler.BLOCK` on fuel tank |
+| Fuel | `fluid/ModFluidTypes`, `ModFluids` (gasoline source/flowing), `ModBlocks.GASOLINE` (LiquidBlock), `ModItems.GASOLINE_BUCKET`; tag `create_aeronautics_immersive_engines:gasoline` (data-pack extensible) |
+| GUI | `menu/EngineControllerMenu` + `ModMenuTypes` (common; vanilla data slots, 16-bit scaled values; vanilla menu-button clicks, validated server-side); `client/EngineControllerScreen` (client only, placeholder look) |
+| Sync / animation | BE update packet carries only state + RPM (on change: state change or >2 % / >10 RPM, max every 4 ticks); client integrates `getCrankAngle(partialTick)`; `client/EngineMovingParts` table + `client/EngineAnimationRenderer` (BER) draw moving parts; demo: crank pulley (`models/block/formed/i4/moving/crank_pulley.json`) |
+
+### State machine
+
+STOPPED/STALLED/FAULTED —start→ CRANKING —rpm ≥ 600 (after ≥ 10 ticks)→ RUNNING. CRANKING —100 ticks→ STALLED (NO_FUEL / NO_ENERGY / START_FAILED). RUNNING —rpm < 350→ STALLED (OUT_OF_FUEL / STALLED); —T ≥ 120 °C→ FAULTED (restart only below 90 °C). CRANKING/RUNNING —stop→ STOPPING —rpm 0→ STOPPED. Structure lost → STOPPED immediately (rpm 0, output 0). Unloaded member → frozen (no tick, notice). Start refused if no FE (and no mechanical cranking), not formed, or unavailable.
+
+### Units and model (documented in `EngineUnits`, `EngineController`, `EngineDefinition`)
+
+RPM / rad/s, N·m, W (P = τ·ω), kg·m², mB = mL, °C, FE (not converted to J). J·dω/dt = τ_comb + τ_starter + τ_ext − τ_friction − τ_load (Euler, 4 substeps/tick). τ_comb = max(throttle, idle governor) · 140 N·m · parabolic curve (peak 4000 RPM), cut at 6500 RPM. Fuel = BSFC 300 g/kWh × combustion work / 0.74 g/mL. Thermal: C·dT/dt = 0.3·P_comb − 140 W/K·(T − 20 °C), C = 24 000 J/K. Starter: 60 N·m stall torque, 400 RPM no-load, 100 FE/tick. Results: idle ≈ 770 RPM, ≈ 59 kW peak, idle fuel < 0.1 mB/s, full load ≈ 8 mB/s, full load overheats after ≈ 3–4 min. NOT a realistic engine simulation.
+
+### Interfaces for later stages
+
+- `EngineOutput` (`outputRpm`, `availableTorqueNm`, `availablePowerW`, `setLoadTorqueNm`) — for the Stage 4 IE-RPM network. Load is 0 until then (no way to load the engine in Stage 3).
+- `MechanicalStarterInput.applyCrankingTorqueNm` — mechanical start from another engine via the drivetrain (Stage 4); server-only, re-applied each tick.
+
+### Not implemented / limitations (Stage 3)
+
+- No load source yet → overheating and load stalls are only reachable in unit tests; in-game the engine free-revs (≈ 50 °C max).
+- Ambient temperature fixed at 20 °C; no maintenance/wear (Stage 7); no sounds (Stage 7).
+- Fuel in a fuel tank is lost when the tank block is broken. Energy input only on the controller block.
+- GUI is a placeholder (flat panels, text); gasoline uses tinted vanilla water textures.
+- Moving parts drawn by the BER have per-part flat-ish lighting (Flywheel is the planned upgrade once Create is a dependency).
+- Engines formed before Stage 3 load fine (new NBT fields default safely).
+
 ## Verified results (2026-11-29, Stage 2)
 
 | Check | Result |
@@ -115,6 +153,7 @@ M maintenance hatch — its front must point rearwards (away from the engine)
 | User in-game test (Stage 2) | **Passed** — user reported everything works in-game. |
 | **Stage 2.1 (2026-11-29)** | `runData --offline` passed (7 files written: 6 formed pieces + lang); reference check 110 refs / 0 missing; `build --offline` incl. 13 unit tests passed; `runGameTestServer --offline` **12/12 passed** (new: wrong-orientation result, formed blocks invisible/non-occluding/light-transparent, restored on release). Dedicated GameTest server did not load client classes. **Transformed rendering not seen by Claude** — user must verify. |
 | **Stage 2.2 (2026-11-29)** | `formed` boolean → `FormedState` enum; BER/client package removed; `runData --offline` passed (6 blockstates rewritten, stale formed controller model removed); reference check 147 refs / 0 missing; `build --offline` incl. 13 unit tests passed; `runGameTestServer --offline` **12/12 passed**. **Not seen in-game by Claude.** |
+| **Stage 3 (2026-11-29)** | `test --offline`: **29/29 passed** (16 `EngineControllerTest`, 13 multiblock). `runData --offline` passed (lang, fluid tag, gasoline blockstate/model, bucket model, pulley + front cover models). Reference check: 150 OK + 1 checker false positive (bucket `fluid` key). `build --offline` passed. `runGameTestServer --offline`: **18/18 passed** (12 multiblock + 6 engine: start/run/structure-break stop, no-fuel stall, no-energy refusal, non-gasoline rejected, FE not extractable, persistence). Client **not launched** by Claude (cannot close it afterwards). |
 | In-game manual behavior | **Not verified by Claude** — see checklist in the Stage 2 report |
 | Save/reload and chunk-unload behavior | **Not verified** (no automated test possible here); logic is unit-tested at validator level |
 
@@ -130,4 +169,4 @@ M maintenance hatch — its front must point rearwards (away from the engine)
 
 ## Next action
 
-Stage 3: `prompts/03-engine-framework-and-i4.md`. First action: read the prompt and `block/entity/EngineControllerBlockEntity.java` (engine runtime hooks into `onUnformed()` and `isStructureAvailable()`).
+Stage 4: `prompts/04-high-speed-network.md`. First action: read the prompt and `engine/EngineOutput.java` + `MechanicalStarterInput.java` (the network consumes these).

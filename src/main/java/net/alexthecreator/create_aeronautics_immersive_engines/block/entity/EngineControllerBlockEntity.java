@@ -1,27 +1,57 @@
 package net.alexthecreator.create_aeronautics_immersive_engines.block.entity;
 
 import net.alexthecreator.create_aeronautics_immersive_engines.CreateAeronauticsImmersiveEngines;
+import net.alexthecreator.create_aeronautics_immersive_engines.block.custom.FuelTankBlock;
+import net.alexthecreator.create_aeronautics_immersive_engines.engine.EngineController;
+import net.alexthecreator.create_aeronautics_immersive_engines.engine.EngineEnvironment;
+import net.alexthecreator.create_aeronautics_immersive_engines.engine.EngineNotice;
+import net.alexthecreator.create_aeronautics_immersive_engines.engine.EngineState;
+import net.alexthecreator.create_aeronautics_immersive_engines.engine.EngineUnits;
+import net.alexthecreator.create_aeronautics_immersive_engines.engine.ModEngineTypes;
+import net.alexthecreator.create_aeronautics_immersive_engines.menu.EngineControllerMenu;
 import net.alexthecreator.create_aeronautics_immersive_engines.multiblock.ModMultiblocks;
 import net.alexthecreator.create_aeronautics_immersive_engines.multiblock.MultiblockController;
 import net.alexthecreator.create_aeronautics_immersive_engines.multiblock.MultiblockDefinition;
 import net.alexthecreator.create_aeronautics_immersive_engines.multiblock.MultiblockFormation;
+import net.alexthecreator.create_aeronautics_immersive_engines.multiblock.MultiblockMember;
+import net.alexthecreator.create_aeronautics_immersive_engines.multiblock.StructureOrientation;
 import net.alexthecreator.create_aeronautics_immersive_engines.multiblock.StructureValidator;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.protocol.Packet;
+import net.minecraft.network.protocol.game.ClientGamePacketListener;
+import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
+import net.minecraft.world.MenuProvider;
+import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.inventory.AbstractContainerMenu;
+import net.minecraft.world.inventory.ContainerData;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.HorizontalDirectionalBlock;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
+import net.neoforged.neoforge.energy.IEnergyStorage;
+import org.jetbrains.annotations.Nullable;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Locale;
 
 /**
- * Block entity of an engine controller. Stage 2 scope: hosts the multiblock structure lifecycle only.
- * Engine simulation (Stage 3) will live alongside, and must be stopped in {@link #onUnformed()}.
- *
- * <p>Nothing is persisted here: "formed" is the controller's FORMED blockstate (saved with the chunk and synced by
- * vanilla), and structure availability is recomputed after every load.
+ * Block entity of an engine controller. Hosts, as separate concerns:
+ * <ul>
+ *   <li>the multiblock structure lifecycle ({@link MultiblockController});</li>
+ *   <li>the engine runtime ({@link EngineController}, pure simulation) and its {@link EngineEnvironment}
+ *       (fuel from the structure's fuel tanks, FE from this block's energy buffer);</li>
+ *   <li>persistence, client sync for animations, and the GUI menu data.</li>
+ * </ul>
+ * All simulation runs server-side. Clients receive only the state and RPM (for animations); the open GUI receives its
+ * values through menu data slots.
  */
-public class EngineControllerBlockEntity extends BlockEntity implements MultiblockController {
+public class EngineControllerBlockEntity extends BlockEntity implements MultiblockController, MenuProvider {
     private static final String MSG = "message." + CreateAeronauticsImmersiveEngines.MOD_ID + ".multiblock.";
     public static final String MSG_FORMED = MSG + "formed";
     public static final String MSG_ALREADY_FORMED = MSG + "already_formed";
@@ -35,18 +65,48 @@ public class EngineControllerBlockEntity extends BlockEntity implements Multiblo
     public static final String MSG_DIRECTION = MSG + "direction.";
     /** Prefix for MultiblockMember.RelativeFacing names in lower case ("front", "back", "left", "right"). */
     public static final String MSG_RELATIVE = MSG + "relative.";
+    public static final String GUI_TITLE = "container." + CreateAeronauticsImmersiveEngines.MOD_ID + ".engine_controller";
 
     /** Periodic integrity re-check while formed: a backstop for any change that bypassed {@code onRemove}. */
     private static final int CHECK_INTERVAL_TICKS = 20;
     private static final double BROKEN_MESSAGE_RANGE = 16.0;
+
+    /** Starter energy buffer. Values stay below 32767 so they fit the GUI's 16-bit data slots. */
+    public static final int ENERGY_CAPACITY_FE = 20_000;
+    public static final int ENERGY_MAX_INPUT_FE_PER_TICK = 1_000;
+    /** Fixed ambient temperature for now (biome/altitude effects are a later refinement). */
+    private static final double AMBIENT_C = 20.0;
+    private static final double THROTTLE_STEP = 0.1;
+
+    /** Client sync: send when RPM changed by more than this fraction/absolute amount, at most every N ticks. */
+    private static final double SYNC_RPM_FRACTION = 0.02;
+    private static final double SYNC_RPM_ABSOLUTE = 10.0;
+    private static final int SYNC_MIN_INTERVAL_TICKS = 4;
+
+    private final EngineController engine;
+    private final EngineEnergyStorage energy = new EngineEnergyStorage(ENERGY_CAPACITY_FE, ENERGY_MAX_INPUT_FE_PER_TICK, this::setChanged);
+    private final Environment environment = new Environment();
 
     /** 0 = check on the first server tick after load/placement. */
     private int checkCooldown = 0;
     /** True when the structure is formed AND every member chunk is loaded. Not persisted. */
     private boolean structureAvailable = false;
 
+    // Server → client sync bookkeeping
+    private EngineState lastSyncedState = EngineState.STOPPED;
+    private double lastSyncedRpm;
+    private int ticksSinceSync;
+
+    // Client-side animation state (see getCrankAngle)
+    private EngineState clientState = EngineState.STOPPED;
+    private double clientRpm;
+    private double crankAngle;
+    private double previousCrankAngle;
+
     public EngineControllerBlockEntity(BlockPos pos, BlockState state) {
         super(ModBlockEntities.ENGINE_CONTROLLER.get(), pos, state);
+        this.engine = ModEngineTypes.create(state.getBlock())
+                .orElseThrow(() -> new IllegalStateException("No engine type for " + state.getBlock()));
     }
 
     public MultiblockDefinition definition() {
@@ -54,11 +114,19 @@ public class EngineControllerBlockEntity extends BlockEntity implements Multiblo
                 .orElseThrow(() -> new IllegalStateException("No multiblock definition for " + getBlockState().getBlock()));
     }
 
+    public EngineController engine() {
+        return engine;
+    }
+
+    public IEnergyStorage energyStorage() {
+        return energy;
+    }
+
     public boolean isFormed() {
         return MultiblockFormation.isFormed(getBlockState());
     }
 
-    /** Whether the formed structure is currently complete and fully loaded. Stage 3 should only run the engine when true. */
+    /** Whether the formed structure is currently complete and fully loaded. */
     public boolean isStructureAvailable() {
         return structureAvailable;
     }
@@ -67,18 +135,33 @@ public class EngineControllerBlockEntity extends BlockEntity implements Multiblo
         return getBlockState().getValue(HorizontalDirectionalBlock.FACING);
     }
 
-    // ---------------------------------------------------------------- ticking / checks (server only)
+    // ---------------------------------------------------------------- server tick
 
     public void serverTick() {
         if (!isFormed()) {
             structureAvailable = false;
             return;
         }
-        if (checkCooldown-- > 0) {
+        if (checkCooldown-- <= 0) {
+            checkCooldown = CHECK_INTERVAL_TICKS;
+            recheck();
+            if (!isFormed()) {
+                return; // invalidated by the check
+            }
+        }
+        if (!structureAvailable) {
+            // A member chunk is unloaded: freeze the engine (no fuel, no energy, no output) instead of guessing.
+            if (engine.state().isActive()) {
+                engine.markUnavailable();
+            }
             return;
         }
-        checkCooldown = CHECK_INTERVAL_TICKS;
-        recheck();
+        engine.clearNotice(EngineNotice.STRUCTURE_UNAVAILABLE);
+        if (!engine.isAtRest(AMBIENT_C)) {
+            engine.tick(environment);
+            setChanged();
+        }
+        syncToClientsIfNeeded();
     }
 
     @Override
@@ -108,14 +191,109 @@ public class EngineControllerBlockEntity extends BlockEntity implements Multiblo
         }
     }
 
+    /** Structure no longer formed: the engine stops immediately and cannot output power. */
     @Override
     public void onUnformed() {
         structureAvailable = false;
         checkCooldown = 0;
-        // Stage 3: stop the engine and clear its runtime state here.
+        engine.onStructureLost();
+        setChanged();
+        forceSync();
     }
 
-    // ---------------------------------------------------------------- interaction (server only)
+    // ---------------------------------------------------------------- engine environment
+
+    /** Fuel comes from every formed fuel-tank member; starter energy from this block's buffer. */
+    private final class Environment implements EngineEnvironment {
+        @Override
+        public int drainFuel(int amountMb, boolean simulate) {
+            int drained = 0;
+            for (FuelTankBlockEntity tank : fuelTanks()) {
+                drained += tank.drainFuel(amountMb - drained, simulate);
+                if (drained >= amountMb) {
+                    break;
+                }
+            }
+            return drained;
+        }
+
+        @Override
+        public int extractStarterEnergy(int amountFe, boolean simulate) {
+            return energy.consume(amountFe, simulate);
+        }
+
+        @Override
+        public double ambientTemperatureC() {
+            return AMBIENT_C;
+        }
+    }
+
+    /** Fuel tank block entities of this structure (only loaded ones; called while the structure is available). */
+    private List<FuelTankBlockEntity> fuelTanks() {
+        List<FuelTankBlockEntity> tanks = new ArrayList<>(1);
+        if (level == null) {
+            return tanks;
+        }
+        Direction facing = facing();
+        for (MultiblockMember member : definition().members()) {
+            if (member.block().get() instanceof FuelTankBlock) {
+                BlockPos pos = StructureOrientation.toWorld(worldPosition, facing, member.offset());
+                if (level.isLoaded(pos) && level.getBlockEntity(pos) instanceof FuelTankBlockEntity tank) {
+                    tanks.add(tank);
+                }
+            }
+        }
+        return tanks;
+    }
+
+    private int fuelAmountMb() {
+        return fuelTanks().stream().mapToInt(FuelTankBlockEntity::fuelAmountMb).sum();
+    }
+
+    private int fuelCapacityMb() {
+        return fuelTanks().size() * FuelTankBlockEntity.CAPACITY_MB;
+    }
+
+    // ---------------------------------------------------------------- commands (server only, validated)
+
+    public static final int BUTTON_START = 0;
+    public static final int BUTTON_STOP = 1;
+    public static final int BUTTON_THROTTLE_DOWN = 2;
+    public static final int BUTTON_THROTTLE_UP = 3;
+
+    /** Handles a GUI button. Returns false for unknown ids. Always re-validates the structure server-side. */
+    public boolean handleButton(int buttonId) {
+        switch (buttonId) {
+            case BUTTON_START -> start();
+            case BUTTON_STOP -> engine.requestStop();
+            case BUTTON_THROTTLE_DOWN -> engine.setThrottle(Math.round((engine.throttle() - THROTTLE_STEP) * 10) / 10.0);
+            case BUTTON_THROTTLE_UP -> engine.setThrottle(Math.round((engine.throttle() + THROTTLE_STEP) * 10) / 10.0);
+            default -> {
+                return false;
+            }
+        }
+        setChanged();
+        forceSync();
+        return true;
+    }
+
+    /** Server-side start request; only possible on a formed, fully loaded structure. */
+    public EngineNotice start() {
+        if (!isFormed()) {
+            return EngineNotice.NOT_FORMED;
+        }
+        recheck();
+        if (!isFormed()) {
+            return EngineNotice.NOT_FORMED;
+        }
+        if (!structureAvailable) {
+            engine.markUnavailable();
+            return EngineNotice.STRUCTURE_UNAVAILABLE;
+        }
+        return engine.requestStart(environment);
+    }
+
+    // ---------------------------------------------------------------- forming interaction (server only)
 
     public void onUse(Player player) {
         MultiblockFormation.FormResult result = MultiblockFormation.tryForm(level, worldPosition, definition());
@@ -133,7 +311,7 @@ public class EngineControllerBlockEntity extends BlockEntity implements Multiblo
             case MultiblockFormation.FormResult.WrongOrientation w -> Component.translatable(MSG_WRONG_ORIENTATION,
                     w.member().block().get().getName(), w.pos().getX(), w.pos().getY(), w.pos().getZ(),
                     directionName(w.actual()), directionName(w.required()),
-                    Component.translatable(MSG_RELATIVE + w.member().requiredFacing().name().toLowerCase(java.util.Locale.ROOT)));
+                    Component.translatable(MSG_RELATIVE + w.member().requiredFacing().name().toLowerCase(Locale.ROOT)));
             case MultiblockFormation.FormResult.Unloaded u -> Component.translatable(MSG_UNLOADED,
                     u.pos().getX(), u.pos().getY(), u.pos().getZ());
             case MultiblockFormation.FormResult.MemberInUse u -> Component.translatable(MSG_IN_USE,
@@ -145,5 +323,175 @@ public class EngineControllerBlockEntity extends BlockEntity implements Multiblo
 
     private static Component directionName(Direction direction) {
         return Component.translatable(MSG_DIRECTION + direction.getSerializedName());
+    }
+
+    // ---------------------------------------------------------------- GUI
+
+    @Override
+    public Component getDisplayName() {
+        return Component.translatable(GUI_TITLE);
+    }
+
+    @Override
+    public @Nullable AbstractContainerMenu createMenu(int containerId, Inventory playerInventory, Player player) {
+        return new EngineControllerMenu(containerId, playerInventory, this, menuData);
+    }
+
+    /** Values for the GUI; see {@link EngineControllerMenu} for indices and units. Server side only. */
+    private final ContainerData menuData = new ContainerData() {
+        @Override
+        public int get(int index) {
+            return switch (index) {
+                case EngineControllerMenu.DATA_STATE -> engine.state().ordinal();
+                case EngineControllerMenu.DATA_NOTICE -> engine.notice().ordinal();
+                case EngineControllerMenu.DATA_RPM -> toShort(engine.rpm());
+                case EngineControllerMenu.DATA_THROTTLE_PCT -> toShort(engine.throttle() * 100);
+                case EngineControllerMenu.DATA_TEMP_DECI_C -> toShort(engine.temperatureC() * 10);
+                case EngineControllerMenu.DATA_TORQUE_DECI_NM -> toShort(engine.availableTorqueNm() * 10);
+                case EngineControllerMenu.DATA_POWER_DECA_W -> toShort(engine.availablePowerW() / 10);
+                case EngineControllerMenu.DATA_FUEL_MB -> toShort(fuelAmountMb());
+                case EngineControllerMenu.DATA_FUEL_CAPACITY_MB -> toShort(fuelCapacityMb());
+                case EngineControllerMenu.DATA_ENERGY_FE -> toShort(energy.getEnergyStored());
+                case EngineControllerMenu.DATA_ENERGY_CAPACITY_FE -> toShort(energy.getMaxEnergyStored());
+                case EngineControllerMenu.DATA_LOAD_DECI_NM -> toShort(engine.loadTorqueNm() * 10);
+                case EngineControllerMenu.DATA_FUEL_RATE_CENTI_MB_S -> toShort(engine.fuelRateMlPerSec() * 100);
+                case EngineControllerMenu.DATA_FLAGS -> (isFormed() ? 1 : 0) | (structureAvailable ? 2 : 0);
+                default -> 0;
+            };
+        }
+
+        @Override
+        public void set(int index, int value) {
+            // read-only from the server's perspective
+        }
+
+        @Override
+        public int getCount() {
+            return EngineControllerMenu.DATA_COUNT;
+        }
+    };
+
+    private static int toShort(double value) {
+        return (int) Math.max(Short.MIN_VALUE, Math.min(Short.MAX_VALUE, Math.round(value)));
+    }
+
+    // ---------------------------------------------------------------- persistence
+
+    @Override
+    protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
+        super.saveAdditional(tag, registries);
+        tag.put("Energy", energy.serializeNBT(registries));
+        EngineController.Snapshot s = engine.snapshot();
+        CompoundTag e = new CompoundTag();
+        e.putString("State", s.state().name());
+        e.putString("Notice", s.notice().name());
+        e.putDouble("Rpm", s.rpm());
+        e.putDouble("TemperatureC", s.temperatureC());
+        e.putDouble("Throttle", s.throttle());
+        e.putInt("CrankTicks", s.crankTicks());
+        e.putDouble("FuelDebtMl", s.fuelDebtMl());
+        e.putBoolean("FuelStarved", s.fuelStarved());
+        tag.put("Engine", e);
+    }
+
+    @Override
+    protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
+        super.loadAdditional(tag, registries);
+        if (tag.contains("Energy")) {
+            energy.deserializeNBT(registries, tag.get("Energy"));
+        }
+        if (tag.contains("Engine")) {
+            CompoundTag e = tag.getCompound("Engine");
+            engine.restore(new EngineController.Snapshot(
+                    parseEnum(EngineState.class, e.getString("State"), EngineState.STOPPED),
+                    parseEnum(EngineNotice.class, e.getString("Notice"), EngineNotice.NONE),
+                    e.getDouble("Rpm"),
+                    e.contains("TemperatureC") ? e.getDouble("TemperatureC") : Double.NaN,
+                    e.getDouble("Throttle"),
+                    e.getInt("CrankTicks"),
+                    e.getDouble("FuelDebtMl"),
+                    e.getBoolean("FuelStarved")));
+        }
+        readSyncData(tag); // client: animation data from update packets
+    }
+
+    private static <E extends Enum<E>> E parseEnum(Class<E> type, String name, E fallback) {
+        try {
+            return Enum.valueOf(type, name);
+        } catch (IllegalArgumentException e) {
+            return fallback;
+        }
+    }
+
+    // ---------------------------------------------------------------- client sync (state + RPM for animations)
+
+    private void syncToClientsIfNeeded() {
+        ticksSinceSync++;
+        double rpm = engine.rpm();
+        boolean stateChanged = engine.state() != lastSyncedState;
+        double threshold = Math.max(SYNC_RPM_ABSOLUTE, lastSyncedRpm * SYNC_RPM_FRACTION);
+        boolean rpmChanged = Math.abs(rpm - lastSyncedRpm) > threshold || (rpm == 0 && lastSyncedRpm != 0);
+        if (stateChanged || (rpmChanged && ticksSinceSync >= SYNC_MIN_INTERVAL_TICKS)) {
+            forceSync();
+        }
+    }
+
+    private void forceSync() {
+        if (level != null && !level.isClientSide) {
+            lastSyncedState = engine.state();
+            lastSyncedRpm = engine.rpm();
+            ticksSinceSync = 0;
+            level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), Block.UPDATE_CLIENTS);
+        }
+    }
+
+    /** Sent on chunk load and with every block update: only what clients need for animations. */
+    @Override
+    public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
+        CompoundTag tag = new CompoundTag();
+        tag.putInt("SyncState", engine.state().ordinal());
+        tag.putFloat("SyncRpm", (float) engine.rpm());
+        return tag;
+    }
+
+    @Override
+    public @Nullable Packet<ClientGamePacketListener> getUpdatePacket() {
+        return ClientboundBlockEntityDataPacket.create(this);
+    }
+
+    private void readSyncData(CompoundTag tag) {
+        if (tag.contains("SyncState")) {
+            EngineState[] states = EngineState.values();
+            int ordinal = tag.getInt("SyncState");
+            clientState = ordinal >= 0 && ordinal < states.length ? states[ordinal] : EngineState.STOPPED;
+            clientRpm = tag.getFloat("SyncRpm");
+        }
+    }
+
+    // ---------------------------------------------------------------- client animation hooks
+
+    /** Client tick: advances the crank angle from the last synced RPM (no simulation on the client). */
+    public void clientTick() {
+        previousCrankAngle = crankAngle;
+        crankAngle += EngineUnits.rpmToRadPerSec(clientRpm) * EngineUnits.SECONDS_PER_TICK;
+        if (crankAngle > Math.PI * 2_000) { // keep precision; both values shift together so interpolation is intact
+            crankAngle -= Math.PI * 2_000;
+            previousCrankAngle -= Math.PI * 2_000;
+        }
+    }
+
+    /** Client: crankshaft angle in radians, interpolated for smooth rendering. Animations derive from this. */
+    public double getCrankAngle(float partialTick) {
+        return previousCrankAngle + (crankAngle - previousCrankAngle) * partialTick;
+    }
+
+    /** Client: last synced engine state (for state-dependent animations/effects). */
+    public EngineState getClientState() {
+        return clientState;
+    }
+
+    /** Client: last synced crankshaft speed in RPM. */
+    public double getClientRpm() {
+        return clientRpm;
     }
 }

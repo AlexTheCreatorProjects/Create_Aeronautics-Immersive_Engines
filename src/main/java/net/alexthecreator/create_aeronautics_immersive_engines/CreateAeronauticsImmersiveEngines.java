@@ -3,6 +3,9 @@ package net.alexthecreator.create_aeronautics_immersive_engines;
 import com.mojang.logging.LogUtils;
 import net.alexthecreator.create_aeronautics_immersive_engines.block.ModBlocks;
 import net.alexthecreator.create_aeronautics_immersive_engines.block.entity.ModBlockEntities;
+import net.alexthecreator.create_aeronautics_immersive_engines.fluid.ModFluidTypes;
+import net.alexthecreator.create_aeronautics_immersive_engines.fluid.ModFluids;
+import net.alexthecreator.create_aeronautics_immersive_engines.menu.ModMenuTypes;
 import net.alexthecreator.create_aeronautics_immersive_engines.item.ModCreativeModeTabs;
 import net.alexthecreator.create_aeronautics_immersive_engines.item.ModItems;
 import net.neoforged.api.distmarker.Dist;
@@ -28,6 +31,9 @@ public class CreateAeronauticsImmersiveEngines {
         ModItems.register(modEventBus);
         ModBlocks.register(modEventBus);
         ModBlockEntities.register(modEventBus);
+        ModFluidTypes.register(modEventBus);
+        ModFluids.register(modEventBus);
+        ModMenuTypes.register(modEventBus);
     }
 
     private void commonSetup(final FMLCommonSetupEvent event) {

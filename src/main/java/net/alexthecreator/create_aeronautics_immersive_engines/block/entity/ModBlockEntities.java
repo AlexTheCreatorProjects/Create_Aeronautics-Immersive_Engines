@@ -20,6 +20,10 @@ public class ModBlockEntities {
                     ModBlocks.SIMPLE_4_STROKE_I4_GASOLINE_ENGINE_CONTROLLER.get()
             ).build(null));
 
+    public static final Supplier<BlockEntityType<FuelTankBlockEntity>> FUEL_TANK =
+            BLOCK_ENTITY_TYPES.register("fuel_tank", () -> BlockEntityType.Builder.of(
+                    FuelTankBlockEntity::new, ModBlocks.ENGINE_FUEL_TANK.get()).build(null));
+
     public static void register(IEventBus eventBus) {
         BLOCK_ENTITY_TYPES.register(eventBus);
     }

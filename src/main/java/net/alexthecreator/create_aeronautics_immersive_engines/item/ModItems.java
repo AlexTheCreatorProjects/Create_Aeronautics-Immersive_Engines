@@ -1,7 +1,10 @@
 package net.alexthecreator.create_aeronautics_immersive_engines.item;
 
 import net.alexthecreator.create_aeronautics_immersive_engines.CreateAeronauticsImmersiveEngines;
+import net.alexthecreator.create_aeronautics_immersive_engines.fluid.ModFluids;
+import net.minecraft.world.item.BucketItem;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.Items;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.registries.DeferredItem;
 import net.neoforged.neoforge.registries.DeferredRegister;
@@ -12,10 +15,14 @@ public class ModItems {
 
     /**
      * Identity item for the I4 engine as a whole. The engine itself is a multiblock (controller + structural parts),
-     * not a single placeable block. This item has no behavior yet; its final role is decided in Stage 2/3.
+     * not a single placeable block. Planned role (user decision): engine guide using Create's Ponder system, once Create
+     * is a dependency. No behavior yet.
      */
     public static final DeferredItem<Item> SIMPLE_4_STROKE_I4_GASOLINE_ENGINE =
             ITEMS.registerSimpleItem("simple_4_stroke_i4_gasoline_engine", new Item.Properties().stacksTo(1));
+
+    public static final DeferredItem<BucketItem> GASOLINE_BUCKET = ITEMS.register("gasoline_bucket",
+            () -> new BucketItem(ModFluids.GASOLINE.get(), new Item.Properties().craftRemainder(Items.BUCKET).stacksTo(1)));
 
     public static void register(IEventBus eventBus) {
         ITEMS.register(eventBus);

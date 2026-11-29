@@ -1,0 +1,162 @@
+package net.alexthecreator.create_aeronautics_immersive_engines.gametest;
+
+import net.alexthecreator.create_aeronautics_immersive_engines.CreateAeronauticsImmersiveEngines;
+import net.alexthecreator.create_aeronautics_immersive_engines.block.ModBlocks;
+import net.alexthecreator.create_aeronautics_immersive_engines.block.entity.EngineControllerBlockEntity;
+import net.alexthecreator.create_aeronautics_immersive_engines.block.entity.FuelTankBlockEntity;
+import net.alexthecreator.create_aeronautics_immersive_engines.engine.EngineNotice;
+import net.alexthecreator.create_aeronautics_immersive_engines.engine.EngineState;
+import net.alexthecreator.create_aeronautics_immersive_engines.fluid.ModFluids;
+import net.alexthecreator.create_aeronautics_immersive_engines.multiblock.ModMultiblocks;
+import net.alexthecreator.create_aeronautics_immersive_engines.multiblock.MultiblockFormation;
+import net.alexthecreator.create_aeronautics_immersive_engines.multiblock.MultiblockMember;
+import net.alexthecreator.create_aeronautics_immersive_engines.multiblock.StructureOrientation;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.gametest.framework.GameTest;
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.level.material.Fluids;
+import net.neoforged.neoforge.capabilities.Capabilities;
+import net.neoforged.neoforge.energy.IEnergyStorage;
+import net.neoforged.neoforge.fluids.FluidStack;
+import net.neoforged.neoforge.fluids.capability.IFluidHandler;
+import net.neoforged.neoforge.gametest.GameTestHolder;
+import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
+
+/**
+ * In-world engine tests: fuel/energy go in through the real NeoForge capabilities, the engine runs on the server
+ * ticker. Run with ./gradlew runGameTestServer.
+ */
+@GameTestHolder(CreateAeronauticsImmersiveEngines.MOD_ID)
+@PrefixGameTestTemplate(false)
+public class EngineGameTests {
+    private static final String TEMPLATE = "empty_5x5x9";
+    private static final BlockPos CONTROLLER = new BlockPos(2, 1, 1);
+    private static final Direction FACING = Direction.NORTH;
+
+    private static BlockPos fuelTankPos() {
+        for (MultiblockMember member : ModMultiblocks.SIMPLE_4_STROKE_I4_GASOLINE_ENGINE.members()) {
+            if (member.block().get() == ModBlocks.ENGINE_FUEL_TANK.get()) {
+                return StructureOrientation.toWorld(CONTROLLER, FACING, member.offset());
+            }
+        }
+        throw new IllegalStateException("no fuel tank in layout");
+    }
+
+    private static EngineControllerBlockEntity buildAndForm(GameTestHelper helper) {
+        helper.setBlock(CONTROLLER, ModBlocks.SIMPLE_4_STROKE_I4_GASOLINE_ENGINE_CONTROLLER.get().defaultBlockState()
+                .setValue(BlockStateProperties.HORIZONTAL_FACING, FACING));
+        for (MultiblockMember member : ModMultiblocks.SIMPLE_4_STROKE_I4_GASOLINE_ENGINE.members()) {
+            BlockState state = member.block().get().defaultBlockState();
+            if (state.hasProperty(BlockStateProperties.HORIZONTAL_FACING)) {
+                state = state.setValue(BlockStateProperties.HORIZONTAL_FACING, FACING.getOpposite());
+            }
+            helper.setBlock(StructureOrientation.toWorld(CONTROLLER, FACING, member.offset()), state);
+        }
+        MultiblockFormation.tryForm(helper.getLevel(), helper.absolutePos(CONTROLLER), ModMultiblocks.SIMPLE_4_STROKE_I4_GASOLINE_ENGINE);
+        return helper.getBlockEntity(CONTROLLER);
+    }
+
+    private static int fillFuel(GameTestHelper helper, FluidStack stack) {
+        IFluidHandler handler = helper.getLevel().getCapability(Capabilities.FluidHandler.BLOCK, helper.absolutePos(fuelTankPos()), Direction.UP);
+        helper.assertTrue(handler != null, "fuel tank exposes no fluid capability");
+        return handler.fill(stack, IFluidHandler.FluidAction.EXECUTE);
+    }
+
+    private static IEnergyStorage energy(GameTestHelper helper) {
+        IEnergyStorage storage = helper.getLevel().getCapability(Capabilities.EnergyStorage.BLOCK, helper.absolutePos(CONTROLLER), Direction.UP);
+        helper.assertTrue(storage != null, "controller exposes no energy capability");
+        return storage;
+    }
+
+    /** Inserts energy through the capability in steps (the buffer accepts at most 1000 FE per insert, like a per-tick rate). */
+    private static int charge(GameTestHelper helper, int amount) {
+        IEnergyStorage storage = energy(helper);
+        int inserted = 0;
+        for (int i = 0; i < 100 && inserted < amount; i++) {
+            inserted += storage.receiveEnergy(amount - inserted, false);
+        }
+        return inserted;
+    }
+
+    @GameTest(template = TEMPLATE, timeoutTicks = 200)
+    public static void startsRunsAndStopsWhenAPartBreaks(GameTestHelper helper) {
+        EngineControllerBlockEntity controller = buildAndForm(helper);
+        helper.assertTrue(fillFuel(helper, new FluidStack(ModFluids.GASOLINE.get(), 1000)) == 1000, "fuel not accepted");
+        helper.assertTrue(charge(helper, 10_000) == 10_000, "energy not accepted");
+
+        helper.runAfterDelay(2, () -> {
+            helper.assertTrue(controller.start() == EngineNotice.NONE, "start refused: " + controller.engine().notice());
+        });
+        helper.runAfterDelay(80, () -> {
+            helper.assertTrue(controller.engine().state() == EngineState.RUNNING,
+                    "expected RUNNING, got " + controller.engine().state() + " / " + controller.engine().notice());
+            helper.assertTrue(controller.engine().rpm() > 600, "rpm " + controller.engine().rpm());
+            helper.assertTrue(controller.energyStorage().getEnergyStored() < 10_000, "starter used no energy");
+
+            helper.destroyBlock(StructureOrientation.toWorld(CONTROLLER, FACING, ModMultiblocks.SIMPLE_4_STROKE_I4_GASOLINE_ENGINE.members().get(6).offset()));
+            helper.assertTrue(controller.engine().state() == EngineState.STOPPED, "engine kept running after structure broke");
+            helper.assertTrue(controller.engine().outputRpm() == 0 && controller.engine().availablePowerW() == 0, "output not zero");
+            helper.assertTrue(controller.start() == EngineNotice.NOT_FORMED, "unformed engine must not start");
+            helper.succeed();
+        });
+    }
+
+    @GameTest(template = TEMPLATE, timeoutTicks = 200)
+    public static void crankingWithoutFuelStalls(GameTestHelper helper) {
+        EngineControllerBlockEntity controller = buildAndForm(helper);
+        charge(helper, 20_000);
+        helper.runAfterDelay(2, () -> helper.assertTrue(controller.start() == EngineNotice.NONE, "start refused"));
+        helper.runAfterDelay(130, () -> {
+            helper.assertTrue(controller.engine().state() == EngineState.STALLED, "expected STALLED, got " + controller.engine().state());
+            helper.assertTrue(controller.engine().notice() == EngineNotice.NO_FUEL, "notice " + controller.engine().notice());
+            helper.succeed();
+        });
+    }
+
+    @GameTest(template = TEMPLATE)
+    public static void startIsRefusedWithoutEnergy(GameTestHelper helper) {
+        EngineControllerBlockEntity controller = buildAndForm(helper);
+        fillFuel(helper, new FluidStack(ModFluids.GASOLINE.get(), 1000));
+        helper.runAfterDelay(2, () -> {
+            helper.assertTrue(controller.start() == EngineNotice.NO_ENERGY, "expected NO_ENERGY");
+            helper.assertTrue(controller.engine().state() == EngineState.STOPPED, "should still be stopped");
+            helper.succeed();
+        });
+    }
+
+    @GameTest(template = TEMPLATE)
+    public static void fuelTankRejectsNonGasoline(GameTestHelper helper) {
+        buildAndForm(helper);
+        helper.assertTrue(fillFuel(helper, new FluidStack(Fluids.WATER, 1000)) == 0, "water was accepted as fuel");
+        FuelTankBlockEntity tank = helper.getBlockEntity(fuelTankPos());
+        helper.assertTrue(tank.fuelAmountMb() == 0, "tank not empty");
+        helper.succeed();
+    }
+
+    @GameTest(template = TEMPLATE)
+    public static void energyCannotBeExtractedByCables(GameTestHelper helper) {
+        buildAndForm(helper);
+        IEnergyStorage storage = energy(helper);
+        charge(helper, 5_000);
+        helper.assertTrue(storage.extractEnergy(5_000, false) == 0, "energy was extractable");
+        helper.assertTrue(storage.getEnergyStored() == 5_000, "energy changed");
+        helper.succeed();
+    }
+
+    @GameTest(template = TEMPLATE)
+    public static void engineStateSurvivesSaveAndLoad(GameTestHelper helper) {
+        EngineControllerBlockEntity controller = buildAndForm(helper);
+        charge(helper, 7_000);
+        controller.engine().setThrottle(0.4);
+        var registries = helper.getLevel().registryAccess();
+        var saved = controller.saveWithoutMetadata(registries);
+        EngineControllerBlockEntity copy = new EngineControllerBlockEntity(controller.getBlockPos(), controller.getBlockState());
+        copy.loadWithComponents(saved, registries);
+        helper.assertTrue(copy.energyStorage().getEnergyStored() == 7_000, "energy not persisted");
+        helper.assertTrue(Math.abs(copy.engine().throttle() - 0.4) < 1e-9, "throttle not persisted");
+        helper.succeed();
+    }
+}

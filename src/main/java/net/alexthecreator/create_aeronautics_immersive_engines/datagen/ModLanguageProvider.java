@@ -36,6 +36,46 @@ public class ModLanguageProvider extends LanguageProvider {
         add(ModBlocks.HIGH_SPEED_LARGE_PROPELLER.get(), "High-Speed Large Propeller");
         add(ModBlocks.LARGE_PROPELLER_MOUNT.get(), "Large Propeller Mount");
 
+        // Gasoline
+        add("fluid_type." + CreateAeronauticsImmersiveEngines.MOD_ID + ".gasoline", "Gasoline");
+        add(ModBlocks.GASOLINE.get(), "Gasoline");
+        add(ModItems.GASOLINE_BUCKET.get(), "Gasoline Bucket");
+
+        // Engine controller GUI
+        String gui = "gui." + CreateAeronauticsImmersiveEngines.MOD_ID + ".engine.";
+        add(EngineControllerBlockEntity.GUI_TITLE, "Engine Controller");
+        add(gui + "state", "State");
+        add(gui + "state.stopped", "Stopped");
+        add(gui + "state.cranking", "Cranking");
+        add(gui + "state.running", "Running");
+        add(gui + "state.stopping", "Stopping");
+        add(gui + "state.stalled", "Stalled");
+        add(gui + "state.faulted", "Fault: overheated");
+        add(gui + "rpm", "Speed (RPM)");
+        add(gui + "throttle", "Throttle");
+        add(gui + "torque", "Output torque");
+        add(gui + "power", "Output power");
+        add(gui + "load", "Load");
+        add(gui + "temperature", "Temperature");
+        add(gui + "fuel", "Gasoline: %1$s / %2$s mB (%3$s mB/s)");
+        add(gui + "energy", "Starter energy: %1$s / %2$s FE");
+        add(gui + "throttle_label", "Throttle");
+        add(gui + "button.start", "Start");
+        add(gui + "button.stop", "Stop");
+        add(gui + "button.throttle_down", "-");
+        add(gui + "button.throttle_up", "+");
+        add(gui + "notice.none", "");
+        add(gui + "notice.structure_lost", "Structure broken - engine stopped");
+        add(gui + "notice.structure_unavailable", "Part of the engine is in an unloaded area");
+        add(gui + "notice.no_energy", "Not enough starter energy (FE)");
+        add(gui + "notice.no_fuel", "No gasoline - failed to start");
+        add(gui + "notice.start_failed", "Failed to start");
+        add(gui + "notice.stalled", "Stalled (too much load)");
+        add(gui + "notice.out_of_fuel", "Out of gasoline");
+        add(gui + "notice.overheated", "Overheated - let it cool down");
+        add(gui + "notice.too_hot_to_start", "Too hot to restart - let it cool down");
+        add(gui + "notice.not_formed", "Engine structure not formed");
+
         // Multiblock messages
         add(EngineControllerBlockEntity.MSG_FORMED, "Engine structure formed.");
         add(EngineControllerBlockEntity.MSG_ALREADY_FORMED, "Engine structure is formed and complete.");

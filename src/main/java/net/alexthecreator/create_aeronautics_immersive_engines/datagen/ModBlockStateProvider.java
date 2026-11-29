@@ -58,6 +58,9 @@ public class ModBlockStateProvider extends BlockStateProvider {
                 tex("high_speed_large_propeller_side"), tex("high_speed_large_propeller_front"));
         facingWithItem(ModBlocks.LARGE_PROPELLER_MOUNT, tex("large_propeller_mount_side"),
                 tex("large_propeller_mount_side"), tex("large_propeller_mount_front"));
+
+        // Gasoline world block: fluids are rendered by the fluid renderer; the model only provides the particle texture.
+        simpleBlock(ModBlocks.GASOLINE.get(), models().getBuilder("gasoline").texture("particle", mcLoc("block/water_still")));
     }
 
     private record I4Pieces(ModelFile frontCover, ModelFile fuelTank, ModelFile crankcase, ModelFile cylinder,
@@ -76,11 +79,12 @@ public class ModBlockStateProvider extends BlockStateProvider {
         ResourceLocation head = tex("engine_cylinder_head");
         ResourceLocation steel = tex("high_speed_shaft");
 
-        // Controller slot: timing cover with the controller panel on the front.
+        // Controller slot: timing cover with the controller panel on the front (upper part; the crank pulley,
+        // a separate moving part, sits below it).
         BlockModelBuilder front = formedPiece("i4/front_cover", casing)
                 .texture("panel", tex("simple_4_stroke_i4_gasoline_engine_controller_front_formed"));
         box(front, 1, 0, 4, 15, 16, 16, "#casing");
-        box(front, 3, 2, 3, 13, 12, 4, "#casing").face(Direction.NORTH).texture("#panel").end();
+        box(front, 3, 8, 3, 13, 15, 4, "#casing").face(Direction.NORTH).texture("#panel").end();
 
         // Fuel tank slot (on top of the controller).
         BlockModelBuilder tank = formedPiece("i4/fuel_tank", tex("engine_fuel_tank"));
@@ -105,6 +109,11 @@ public class ModBlockStateProvider extends BlockStateProvider {
         BlockModelBuilder rear = formedPiece("i4/rear_cover", casing)
                 .texture("hatch", tex("engine_maintenance_hatch_front"));
         box(rear, 0, 0, 0, 16, 15, 6, "#casing").face(Direction.SOUTH).texture("#hatch").end();
+
+        // Moving parts (drawn and animated by the client EngineAnimationRenderer, not by blockstates).
+        // Crank pulley: disc in front of the cover, centred on (8, 4) — must match its pivot in EngineMovingParts.
+        BlockModelBuilder pulley = formedPiece("i4/moving/crank_pulley", tex("high_speed_clutch_end"));
+        box(pulley, 5, 1, 2, 11, 7, 4, "#casing");
 
         return new I4Pieces(front, tank, crank, cyl, headPiece, rear);
     }

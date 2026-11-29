@@ -6,6 +6,7 @@ import net.minecraft.core.HolderLookup;
 import net.minecraft.data.loot.BlockLootSubProvider;
 import net.minecraft.world.flag.FeatureFlags;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.storage.loot.BuiltInLootTables;
 
 import java.util.Set;
 
@@ -18,7 +19,11 @@ public class ModBlockLootTableProvider extends BlockLootSubProvider {
     protected void generate() {
         // Every block currently drops itself. Blocks that later need special drops (e.g. a broken propeller)
         // should be handled explicitly here before this fallback.
-        getKnownBlocks().forEach(this::dropSelf);
+        for (Block block : getKnownBlocks()) {
+            if (block.getLootTable() != BuiltInLootTables.EMPTY) { // e.g. the gasoline fluid block has no loot table
+                dropSelf(block);
+            }
+        }
     }
 
     @Override

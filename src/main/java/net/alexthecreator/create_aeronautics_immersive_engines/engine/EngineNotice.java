@@ -1,0 +1,21 @@
+package net.alexthecreator.create_aeronautics_immersive_engines.engine;
+
+/** Last reason/notice shown to the player (GUI). Ordinal is synced, so only append new values at the end. */
+public enum EngineNotice {
+    NONE,
+    STRUCTURE_LOST,
+    STRUCTURE_UNAVAILABLE,
+    NO_ENERGY,
+    NO_FUEL,
+    START_FAILED,
+    STALLED,
+    OUT_OF_FUEL,
+    OVERHEATED,
+    TOO_HOT_TO_START,
+    NOT_FORMED;
+
+    public static EngineNotice byOrdinal(int ordinal) {
+        EngineNotice[] values = values();
+        return ordinal >= 0 && ordinal < values.length ? values[ordinal] : NONE;
+    }
+}

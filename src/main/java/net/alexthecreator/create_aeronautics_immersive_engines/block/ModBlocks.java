@@ -2,6 +2,8 @@ package net.alexthecreator.create_aeronautics_immersive_engines.block;
 
 import net.alexthecreator.create_aeronautics_immersive_engines.CreateAeronauticsImmersiveEngines;
 import net.alexthecreator.create_aeronautics_immersive_engines.block.custom.FacingBlock;
+import net.alexthecreator.create_aeronautics_immersive_engines.block.custom.FuelTankBlock;
+import net.alexthecreator.create_aeronautics_immersive_engines.fluid.ModFluids;
 import net.alexthecreator.create_aeronautics_immersive_engines.block.custom.HighSpeedShaftBlock;
 import net.alexthecreator.create_aeronautics_immersive_engines.block.custom.EngineControllerBlock;
 import net.alexthecreator.create_aeronautics_immersive_engines.block.custom.HorizontalMultiblockPartBlock;
@@ -10,6 +12,8 @@ import net.alexthecreator.create_aeronautics_immersive_engines.item.ModItems;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.LiquidBlock;
 import net.minecraft.world.level.block.RotatedPillarBlock;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
@@ -39,8 +43,8 @@ public class ModBlocks {
             registerBlock("engine_cylinder_head", () -> new MultiblockPartBlock(metal()));
     public static final DeferredBlock<HorizontalMultiblockPartBlock> ENGINE_MAINTENANCE_HATCH =
             registerBlock("engine_maintenance_hatch", () -> new HorizontalMultiblockPartBlock(metal()));
-    public static final DeferredBlock<MultiblockPartBlock> ENGINE_FUEL_TANK =
-            registerBlock("engine_fuel_tank", () -> new MultiblockPartBlock(metal()));
+    public static final DeferredBlock<FuelTankBlock> ENGINE_FUEL_TANK =
+            registerBlock("engine_fuel_tank", () -> new FuelTankBlock(metal()));
 
     // --- High-speed (IE-RPM) drivetrain ---
     public static final DeferredBlock<HighSpeedShaftBlock> HIGH_SPEED_SHAFT =
@@ -59,6 +63,10 @@ public class ModBlocks {
             registerBlock("high_speed_large_propeller", () -> new FacingBlock(metal()));
     public static final DeferredBlock<FacingBlock> LARGE_PROPELLER_MOUNT =
             registerBlock("large_propeller_mount", () -> new FacingBlock(metal()));
+
+    // --- Fluids (no block item; the bucket is registered in ModItems) ---
+    public static final DeferredBlock<LiquidBlock> GASOLINE = BLOCKS.register("gasoline",
+            () -> new LiquidBlock(ModFluids.GASOLINE.get(), BlockBehaviour.Properties.ofFullCopy(Blocks.WATER).mapColor(MapColor.COLOR_YELLOW)));
 
     /** Shared base properties for machined-metal parts. Returns a fresh instance per call. */
     private static BlockBehaviour.Properties metal() {

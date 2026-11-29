@@ -3,7 +3,9 @@ package net.alexthecreator.create_aeronautics_immersive_engines.block;
 import net.alexthecreator.create_aeronautics_immersive_engines.CreateAeronauticsImmersiveEngines;
 import net.alexthecreator.create_aeronautics_immersive_engines.block.custom.FacingBlock;
 import net.alexthecreator.create_aeronautics_immersive_engines.block.custom.HighSpeedShaftBlock;
-import net.alexthecreator.create_aeronautics_immersive_engines.block.custom.HorizontalFacingBlock;
+import net.alexthecreator.create_aeronautics_immersive_engines.block.custom.EngineControllerBlock;
+import net.alexthecreator.create_aeronautics_immersive_engines.block.custom.HorizontalMultiblockPartBlock;
+import net.alexthecreator.create_aeronautics_immersive_engines.block.custom.MultiblockPartBlock;
 import net.alexthecreator.create_aeronautics_immersive_engines.item.ModItems;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
@@ -19,26 +21,26 @@ import net.neoforged.neoforge.registries.DeferredRegister;
 import java.util.function.Supplier;
 
 /**
- * Block registrations. Stage 1 scope: registration, orientation and shape only.
- * No multiblock, engine, drivetrain or thrust behavior is implemented yet.
+ * Block registrations. Engine parts carry the multiblock FORMED state (Stage 2).
+ * No engine simulation, drivetrain or thrust behavior is implemented yet.
  */
 public class ModBlocks {
     public static final DeferredRegister.Blocks BLOCKS =
             DeferredRegister.createBlocks(CreateAeronauticsImmersiveEngines.MOD_ID);
 
     // --- Engine controller and multiblock structural parts ---
-    public static final DeferredBlock<HorizontalFacingBlock> SIMPLE_4_STROKE_I4_GASOLINE_ENGINE_CONTROLLER =
-            registerBlock("simple_4_stroke_i4_gasoline_engine_controller", () -> new HorizontalFacingBlock(metal()));
-    public static final DeferredBlock<Block> ENGINE_CRANKCASE =
-            registerBlock("engine_crankcase", () -> new Block(metal()));
-    public static final DeferredBlock<Block> ENGINE_CYLINDER =
-            registerBlock("engine_cylinder", () -> new Block(metal()));
-    public static final DeferredBlock<Block> ENGINE_CYLINDER_HEAD =
-            registerBlock("engine_cylinder_head", () -> new Block(metal()));
-    public static final DeferredBlock<HorizontalFacingBlock> ENGINE_MAINTENANCE_HATCH =
-            registerBlock("engine_maintenance_hatch", () -> new HorizontalFacingBlock(metal()));
-    public static final DeferredBlock<Block> ENGINE_FUEL_TANK =
-            registerBlock("engine_fuel_tank", () -> new Block(metal()));
+    public static final DeferredBlock<EngineControllerBlock> SIMPLE_4_STROKE_I4_GASOLINE_ENGINE_CONTROLLER =
+            registerBlock("simple_4_stroke_i4_gasoline_engine_controller", () -> new EngineControllerBlock(metal()));
+    public static final DeferredBlock<MultiblockPartBlock> ENGINE_CRANKCASE =
+            registerBlock("engine_crankcase", () -> new MultiblockPartBlock(metal()));
+    public static final DeferredBlock<MultiblockPartBlock> ENGINE_CYLINDER =
+            registerBlock("engine_cylinder", () -> new MultiblockPartBlock(metal()));
+    public static final DeferredBlock<MultiblockPartBlock> ENGINE_CYLINDER_HEAD =
+            registerBlock("engine_cylinder_head", () -> new MultiblockPartBlock(metal()));
+    public static final DeferredBlock<HorizontalMultiblockPartBlock> ENGINE_MAINTENANCE_HATCH =
+            registerBlock("engine_maintenance_hatch", () -> new HorizontalMultiblockPartBlock(metal()));
+    public static final DeferredBlock<MultiblockPartBlock> ENGINE_FUEL_TANK =
+            registerBlock("engine_fuel_tank", () -> new MultiblockPartBlock(metal()));
 
     // --- High-speed (IE-RPM) drivetrain ---
     public static final DeferredBlock<HighSpeedShaftBlock> HIGH_SPEED_SHAFT =

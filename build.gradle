@@ -20,6 +20,7 @@ group = mod_group_id
 
 repositories {
     mavenLocal()
+    mavenCentral() // JUnit (test only)
 }
 
 base {
@@ -139,6 +140,18 @@ dependencies {
     // For more info:
     // http://www.gradle.org/docs/current/userguide/artifact_dependencies_tutorial.html
     // http://www.gradle.org/docs/current/userguide/dependency_management.html
+
+    // Plain JUnit 5 tests for pure logic (e.g. multiblock orientation/validation). No game bootstrap.
+    testImplementation platform('org.junit:junit-bom:5.10.2')
+    testImplementation 'org.junit.jupiter:junit-jupiter'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}
+
+// Minecraft/NeoForge classes (BlockPos, Direction, ...) on the unit-test classpath.
+neoForge.addModdingDependenciesTo(sourceSets.test)
+
+tasks.named('test', Test).configure {
+    useJUnitPlatform()
 }
 
 // This block of code expands all declared replace properties in the specified resource targets.

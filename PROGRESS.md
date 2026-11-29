@@ -16,82 +16,111 @@
 | Gradle wrapper | 8.9 (bin), cached locally | `gradle-wrapper.properties` |
 | Parchment | 2024.07.28 for MC 1.21 | `gradle.properties` |
 | JDK | Temurin 21.0.11 | `java -version` |
-| Template | Kaupenjoe NeoForge-Tutorial-1.21.X `11-datagen` (upstream used NeoForge 21.1.42; this project bumped to 21.1.265 before Stage 0) | upstream `gradle.properties` compared |
-| Create | **Target: 6.0.10** (user decision 2026-11-29). Not yet declared as a dependency, not cached. | user |
-| Create Aeronautics / Sable | Not yet chosen or declared. Not in local Gradle cache. | — |
+| Test deps | JUnit 5.10.2 (BOM) via `mavenCentral()`, test scope only; now cached | `build.gradle` |
+| Template | Kaupenjoe NeoForge-Tutorial-1.21.X `11-datagen` (upstream NeoForge 21.1.42; bumped to 21.1.265 before Stage 0) | upstream compared |
+| Create | **Target: 6.0.10** (user decision 2026-11-29). Not yet declared, not cached. | user |
+| Create Aeronautics / Sable | Not yet chosen or declared. Not cached. | — |
 
-Git: branch `main`, remote `origin` (GitHub; never pushed by Claude). Latest commit: see `git log` (Stage 0 commit "Stage 0: clean repository foundation").
+Git: branch `main`, remote `origin` (GitHub; never pushed by Claude). See `git log` for the latest stage commit.
 
 ## Stage status
 
 | Stage | Status | Notes |
 |---|---|---|
-| 0. Repository cleanup and baseline | **Implemented & build-verified** | See below. |
-| 1. Registrations and datagen | **Implemented, build/datagen verified, client loads resources** | See below. Placed-block visuals still need manual check. |
-| 2. Multiblock framework | Not started | |
-| 3. Engine framework and I4 behavior | Not started | |
+| 0. Repository cleanup and baseline | **Implemented & build-verified** | |
+| 1. Registrations and datagen | **Implemented; user confirmed all content shows in-game** | Placeholder art. |
+| 2. Multiblock framework | **Implemented; unit tests + 11 GameTests pass** | Manual in-game check + reload/chunk behavior still for the user. |
+| 3. Engine framework and I4 behavior | Not started | Must stop the engine in `EngineControllerBlockEntity#onUnformed`. |
 | 4. IE-RPM network | Not started | |
-| 5. Create integration | Not started | |
+| 5. Create integration | Not started | Also: engine guide via Create **Ponder** (see decisions). |
 | 6. Aeronautics/Sable propeller | Not started | |
 | 7. Maintenance, sound, failures, testing | Not started | |
 | 8. Integration review and release | Not started | |
 
-## Stage 0 summary
+## User decisions
 
-- Template was already renamed (mod ID, package, metadata) and tutorial blocks/items were already removed before Stage 0.
-- Removed: leftover `assets/tutorialmod/` namespace (lang moved to `assets/create_aeronautics_immersive_engines/lang/en_us.json`, empty texture dirs deleted); empty demo handlers in main class (`onServerStarting`, `addCreative`, `NeoForge.EVENT_BUS.register(this)`).
-- Kept: Gradle wrapper/build/settings, run configs (client, server, gameTestServer, data), all datagen providers (`datagen/*`, empty), `ModBlocks`/`ModItems`/`ModCreativeModeTabs`/`ModTags` registration skeletons, `ClientModEvents` hook.
-- `build.gradle`: excluded `src/generated/resources/.cache/**` from packaged resources (it was ending up in the jar).
-- `gradle.properties`: `minecraft_version_range=[1.21.1]`, `neo_version_range=[21.1.0,21.2)`.
-- `.gitignore`: added logs, crash reports, heap dumps, alternate run dirs, `.claude/settings.local.json`, `.mcp.json`, `.env*`, keystores, Windows clutter.
-- Licensing: `LICENSE.md` (code MIT, assets ARR — owner's choice) unchanged. `TEMPLATE_LICENSE.txt` now holds both the NeoForged MDK MIT notice and the Kaupenjoe MIT notice (Copyright (c) 2024 Kaupenjoe, verified from upstream `LICENSE`). README has attribution + non-endorsement statement.
-- `README.md` is now a project README; the Claude kit README moved to `prompts/README.md`.
-- Note: `@EventBusSubscriber` in FML 4.0.45 auto-routes mod-bus events; `bus = ...` is deprecated — do not add it.
+- Create target version **6.0.10**.
+- `simple_4_stroke_i4_gasoline_engine` item = **engine guide implemented with Create's Ponder system** (needs the Create dependency; verify the Ponder API in 6.0.10 when added). Currently a plain item with no behavior.
+- Lang: user is used to hand-written lang files; generated `en_us` via `ModLanguageProvider` is accepted for now.
 
-## Stage 1 summary
+## Stage 0 summary (repository foundation)
 
-Registered content (all IDs/names per SPEC §10):
+- Removed leftover `tutorialmod` assets and empty demo handlers; kept all template infrastructure (wrapper, runs, datagen).
+- `gradle.properties` ranges pinned; `.cache` excluded from the jar; `.gitignore` extended (logs, local agent config, secrets, OS clutter).
+- Licensing: `LICENSE.md` (code MIT, assets ARR) unchanged; `TEMPLATE_LICENSE.txt` holds NeoForged MDK + Kaupenjoe MIT notices; README attribution + non-endorsement.
+- `@EventBusSubscriber` in FML 4.0.45 auto-routes mod-bus events; `bus = ...` is deprecated — do not add it.
 
-| ID | Kind | Class / state |
-|---|---|---|
-| `simple_4_stroke_i4_gasoline_engine` | **Item** (stack 1), no behavior | Engine identity item — the engine is a multiblock, not a block. Role (blueprint/manual/etc.) to decide in Stage 2/3. **Confirm with user.** |
-| `simple_4_stroke_i4_gasoline_engine_controller` | Block + item | `HorizontalFacingBlock` (`facing`, faces player) |
-| `engine_crankcase`, `engine_cylinder`, `engine_cylinder_head`, `engine_fuel_tank` | Block + item | plain `Block` |
-| `engine_maintenance_hatch` | Block + item | `HorizontalFacingBlock` |
-| `high_speed_shaft` | Block + item | `HighSpeedShaftBlock` (`axis`, 6x6 px box shape, noOcclusion) |
-| `high_speed_gearbox` | Block + item | plain `Block` |
-| `high_speed_clutch`, `high_speed_automatic_clutch` | Block + item | `RotatedPillarBlock` (`axis`). Engaged state deferred to Stage 4. |
-| `high_speed_converter` | Block + item | `FacingBlock` (6-way `facing`; front = IE-RPM side, back = Create side) |
-| `high_speed_large_propeller`, `large_propeller_mount` | Block + item | `FacingBlock` |
+## Stage 1 summary (registrations and datagen)
 
-- All blocks: `MapColor.METAL`, strength 3.5/6, metal sound, require correct tool. Creative tab lists every mod item; icon = controller.
-- **No block entities, menus, sounds or recipes yet** — nothing needs them before Stages 2–4/7. Recipes **intentionally pending** (need design decisions and likely Create ingredients). `ModRecipeProvider` remains empty.
-- Datagen providers: blockstates + block/item models, item models, en_us language (new `ModLanguageProvider`; the hand-written lang file was removed), loot tables (all drop self), block tags (`mineable/pickaxe`, `needs_iron_tool`). Item tags provider still empty (nothing needed).
-- Generated output: 13 blockstates, 29 models (15 block + 14 item), 1 lang, 13 loot tables, 2 tags. Committed under `src/generated/resources`.
-- **All textures are TEMPORARY placeholders** (19 procedurally generated 16x16 PNGs in `src/main/resources/assets/create_aeronautics_immersive_engines/textures/{block,item}`). Every block/item art remains to be done; filenames are stable so art can be swapped in place. The large propeller is currently a plain cube — its real (large, multi-block-sized) model is future work.
+- 13 blocks + block items and 1 item, IDs/names per SPEC §10. Shaft/clutches have `axis`; converter/propeller/mount 6-way `facing`; controller/hatch horizontal `facing`.
+- Datagen: blockstates/models, item models, en_us lang, self-drop loot, `mineable/pickaxe` + `needs_iron_tool`. Output committed in `src/generated/resources`.
+- Recipes **intentionally pending** (need design decisions, likely Create ingredients). No sounds/menus yet.
+- **All textures are TEMPORARY placeholders** (procedurally generated 16x16 PNGs; 20 incl. the Stage 2 formed controller front). Large propeller is a plain cube for now.
 
-## Verified results (2026-11-29, Stage 1)
+## Stage 2 summary (multiblock framework + I4 structure)
+
+### I4 layout (`multiblock/ModMultiblocks.java`)
+
+1 wide x 3 high x 6 deep, 15 blocks. Controller-local coords `(right, up, back)`; `back` = away from the controller's front.
+
+```
+Side view (controller front on the left, facing the player):
+  up=2   .   H   H   H   H   .
+  up=1   F   C   C   C   C   .
+  up=0   K   B   B   B   B   M
+ back=   0   1   2   3   4   5
+K controller · B crankcase x4 · C cylinder x4 · H cylinder head x4 · F fuel tank (on top of K)
+M maintenance hatch — its front must point rearwards (away from the engine)
+```
+
+### Architecture (package `multiblock`)
+
+| Class | Role |
+|---|---|
+| `StructureOrientation` | Pure local↔world math + inverse candidate origins (unit-tested). |
+| `StructureValidator` | Pure bounded validation loop: VALID / INVALID / UNKNOWN (unloaded). A definite mismatch beats unloaded. |
+| `MultiblockMember`, `MultiblockDefinition` | Data-only layout (offset, block supplier, optional state rule). |
+| `ModMultiblocks` | Layout definitions (I4 only). |
+| `MultiblockFormation` | World side: `FORMED` property, `validate`, `tryForm`, `release`, `findOwner`. Never reads/writes unloaded chunks. |
+| `MultiblockParts` | Shared part behavior: `onRemove` → owner lookup → controller recheck; random-tick self-heal of ownerless formed parts. |
+| `MultiblockController` | Interface for controller BEs: `onMemberChanged`, `onUnformed`. |
+| `block/custom/MultiblockPartBlock`, `HorizontalMultiblockPartBlock` | Part blocks: ordinary blocks + `formed` state, **no block entity**. |
+| `block/custom/EngineControllerBlock` | Controller block (`facing`, `formed`), right-click = form/status, release on removal/rotation. |
+| `block/entity/EngineControllerBlockEntity`, `ModBlockEntities` | BE type `engine_controller`; server ticker re-validates every 20 ticks while formed; `isStructureAvailable()`. Persists nothing. |
+| `gametest/MultiblockGameTests` | 11 GameTests (dev-only registration). Template `data/.../structure/empty_5x5x9.nbt` (all air, generated). |
+
+### Behavior
+
+- **Source of truth** = `formed` blockstate on controller and parts (saved with chunk, synced by vanilla; client never decides).
+- **Form**: right-click the controller (empty hand or any item that doesn't act on its own). On failure the chat says which block was expected where and what was found, or that a part belongs to another engine, or that part of it is unloaded.
+- **Invalidate**: any state change of a formed part (break, replace, explosion, piston, `/setblock`) triggers `onRemove` → owner lookup (≤ members-of-that-type × 4 positions) → controller re-validates → if invalid: `onUnformed()` + release all loaded parts in the same tick; players within 16 blocks get "Engine structure broken!". Removing or rotating the controller releases all parts.
+- **Backstop**: formed controllers re-validate every 20 ticks (15 block reads). Unloaded members → structure paused (`isStructureAvailable()=false`), never destroyed.
+- **Duplicates**: formation refuses a part already owned by another live formed controller; ownerless formed parts are claimable and self-heal via random tick.
+- **Visual**: controller front switches to the green "formed" texture; parts look the same (F3 shows `formed: true`). Jade sees the normal blocks (no integration needed; Jade is not installed here, so not verified).
+
+## Verified results (2026-11-29, Stage 2)
 
 | Check | Result |
 |---|---|
-| `./gradlew runData --offline` | **Passed**; 7 providers, 58 files written |
-| Reference check (scratch script over generated + main assets) | 83 mod model/texture references, **0 missing**; all 14 items have item models |
-| `./gradlew build --offline` | **Passed**; jar has 77 asset files, no `.cache` |
-| `./gradlew runClient --offline` | **Client launched**, reached resource load (block atlas built, sound engine started); **no model/texture warnings** for this mod in the log. Closed by Claude; no world was loaded. |
-| In-game behavior (placing blocks, orientations, drops, names) | **Not verified** — user manual test |
-| Unit/game tests | None exist |
-
-Stage 0 results: `clean build --offline` passed; mods.toml ranges confirmed; user confirmed the client starts and lists the mod as 0.0.1.
+| `./gradlew runData --offline` | **Passed**; 60 files in cache (4 written: lang, controller blockstate, formed model, item model) |
+| Reference check (scratch script) | 94 mod model/texture references, **0 missing** |
+| `./gradlew build --offline` (incl. `test`) | **Passed** |
+| `./gradlew test` | **13/13 passed** (`StructureOrientationTest` 6, `StructureValidatorTest` 7). First run downloaded JUnit (user allowed downloads that day). |
+| `./gradlew runGameTestServer --offline` | **All 11 required GameTests passed** (formation, missing/wrong part, wrong hatch facing, break/replace part, remove/rotate controller, re-form after repair, stale part heal/claim, periodic check) |
+| `./gradlew runClient --offline` | Client launched to resource load; **no model/blockstate/texture warnings** for this mod. No world loaded. (Claude could not terminate this client process — auto-mode denied `Stop-Process`; user to close it.) |
+| In-game manual behavior | **Not verified by Claude** — see checklist in the Stage 2 report |
+| Save/reload and chunk-unload behavior | **Not verified** (no automated test possible here); logic is unit-tested at validator level |
 
 ## Known risks / items to verify
 
-- Exact Create, Create Aeronautics and Sable versions/coordinates/repositories — none cached; adding them will require a download (ask the user first).
-- Sable public API for applying thrust to an Aeronautics sublevel.
-- Create kinetic/stress API in the resolved version.
-- `build.gradle` has `idea { downloadSources/downloadJavadoc = true }` — IntelliJ Gradle sync may download source/javadoc jars (mobile-data consideration; left unchanged).
-- Role of the `simple_4_stroke_i4_gasoline_engine` item is a provisional choice (see Stage 1 table).
-- `FacingBlock` placement uses the player's look direction; propeller/mount may later want clicked-face placement.
+- Create / Aeronautics / Sable versions, coordinates, repositories — not cached; adding them requires a download (ask first).
+- **Aeronautics ship assembly** moves blocks (likely via `setBlock`), which will invalidate formed engines. Decide in Stage 6 how engines survive assembly/disassembly onto sublevels.
+- Sable thrust API; Create kinetic/stress API (unverified).
+- GameTests + their template live in the main source set (registered only when GameTests are enabled; the 110-byte template ships in the jar).
+- `StructureValidatorTest` keeps a manual copy of the I4 offsets (ModBlocks cannot load without the game bootstrap).
+- `build.gradle` `idea { downloadSources/downloadJavadoc = true }` may download source jars on IntelliJ sync.
+- `FacingBlock` placement uses look direction; propeller/mount may later want clicked-face placement.
 
 ## Next action
 
-Stage 2: `prompts/02-multiblock-framework.md`. First action: read the prompt, then decide the I4 structure layout using the five structural blocks + controller registered in `block/ModBlocks.java`.
+Stage 3: `prompts/03-engine-framework-and-i4.md`. First action: read the prompt and `block/entity/EngineControllerBlockEntity.java` (engine runtime hooks into `onUnformed()` and `isStructureAvailable()`).

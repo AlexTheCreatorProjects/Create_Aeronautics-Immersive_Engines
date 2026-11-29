@@ -1,0 +1,83 @@
+package net.alexthecreator.create_aeronautics_immersive_engines.block.custom;
+
+import com.mojang.serialization.MapCodec;
+import net.alexthecreator.create_aeronautics_immersive_engines.block.entity.EngineControllerBlockEntity;
+import net.alexthecreator.create_aeronautics_immersive_engines.block.entity.ModBlockEntities;
+import net.alexthecreator.create_aeronautics_immersive_engines.multiblock.ModMultiblocks;
+import net.alexthecreator.create_aeronautics_immersive_engines.multiblock.MultiblockFormation;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.EntityBlock;
+import net.minecraft.world.level.block.HorizontalDirectionalBlock;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.entity.BlockEntityTicker;
+import net.minecraft.world.level.block.entity.BlockEntityType;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.StateDefinition;
+import net.minecraft.world.phys.BlockHitResult;
+import org.jetbrains.annotations.Nullable;
+
+/**
+ * Engine controller: anchor and interaction point of an engine multiblock. Right-click attempts to form the structure
+ * (or reports its status). Removing or rotating a formed controller releases the structure.
+ */
+public class EngineControllerBlock extends HorizontalFacingBlock implements EntityBlock {
+    public static final MapCodec<EngineControllerBlock> CODEC = simpleCodec(EngineControllerBlock::new);
+
+    public EngineControllerBlock(Properties properties) {
+        super(properties);
+        registerDefaultState(defaultBlockState().setValue(MultiblockFormation.FORMED, false));
+    }
+
+    @Override
+    protected MapCodec<? extends HorizontalDirectionalBlock> codec() {
+        return CODEC;
+    }
+
+    @Override
+    protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+        super.createBlockStateDefinition(builder);
+        builder.add(MultiblockFormation.FORMED);
+    }
+
+    @Override
+    public BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
+        return new EngineControllerBlockEntity(pos, state);
+    }
+
+    @Override
+    public <T extends BlockEntity> @Nullable BlockEntityTicker<T> getTicker(Level level, BlockState state, BlockEntityType<T> type) {
+        if (level.isClientSide || type != ModBlockEntities.ENGINE_CONTROLLER.get()) {
+            return null;
+        }
+        return (lvl, pos, st, blockEntity) -> ((EngineControllerBlockEntity) blockEntity).serverTick();
+    }
+
+    @Override
+    protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hitResult) {
+        if (!level.isClientSide && level.getBlockEntity(pos) instanceof EngineControllerBlockEntity controller) {
+            controller.onUse(player);
+        }
+        return InteractionResult.sidedSuccess(level.isClientSide);
+    }
+
+    @Override
+    protected void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean movedByPiston) {
+        if (!level.isClientSide && state.getValue(MultiblockFormation.FORMED)) {
+            boolean removed = !newState.is(this);
+            boolean rotated = !removed && newState.getValue(FACING) != state.getValue(FACING);
+            if (removed || rotated) {
+                if (level.getBlockEntity(pos) instanceof EngineControllerBlockEntity controller) {
+                    controller.onUnformed();
+                }
+                // Use the OLD facing: that is the orientation the structure was formed with.
+                ModMultiblocks.forController(this).ifPresent(def ->
+                        MultiblockFormation.release(level, pos, state.getValue(FACING), def));
+            }
+        }
+        super.onRemove(state, level, pos, newState, movedByPiston);
+    }
+}

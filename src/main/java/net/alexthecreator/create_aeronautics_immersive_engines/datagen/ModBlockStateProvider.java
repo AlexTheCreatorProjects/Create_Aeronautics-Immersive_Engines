@@ -2,6 +2,7 @@ package net.alexthecreator.create_aeronautics_immersive_engines.datagen;
 
 import net.alexthecreator.create_aeronautics_immersive_engines.CreateAeronauticsImmersiveEngines;
 import net.alexthecreator.create_aeronautics_immersive_engines.block.ModBlocks;
+import net.alexthecreator.create_aeronautics_immersive_engines.multiblock.MultiblockFormation;
 import net.minecraft.core.Direction;
 import net.minecraft.data.PackOutput;
 import net.minecraft.resources.ResourceLocation;
@@ -26,8 +27,7 @@ public class ModBlockStateProvider extends BlockStateProvider {
         ResourceLocation crankcase = tex("engine_crankcase");
 
         // Engine controller and structural parts
-        horizontalWithItem(ModBlocks.SIMPLE_4_STROKE_I4_GASOLINE_ENGINE_CONTROLLER,
-                crankcase, tex("simple_4_stroke_i4_gasoline_engine_controller_front"), crankcase);
+        engineController(ModBlocks.SIMPLE_4_STROKE_I4_GASOLINE_ENGINE_CONTROLLER, crankcase);
         blockWithItem(ModBlocks.ENGINE_CRANKCASE);
         blockWithItem(ModBlocks.ENGINE_CYLINDER);
         blockWithItem(ModBlocks.ENGINE_CYLINDER_HEAD);
@@ -67,6 +67,15 @@ public class ModBlockStateProvider extends BlockStateProvider {
         ModelFile model = models().orientable(name(block), side, front, top);
         horizontalBlock(block.get(), model);
         simpleBlockItem(block.get(), model);
+    }
+
+    /** Engine controller: the front texture shows whether the multiblock is formed. Parts look the same either way. */
+    private void engineController(DeferredBlock<? extends Block> block, ResourceLocation casing) {
+        String front = name(block) + "_front";
+        ModelFile unformed = models().orientable(name(block), casing, tex(front), casing);
+        ModelFile formed = models().orientable(name(block) + "_formed", casing, tex(front + "_formed"), casing);
+        horizontalBlock(block.get(), state -> state.getValue(MultiblockFormation.FORMED) ? formed : unformed);
+        simpleBlockItem(block.get(), unformed);
     }
 
     /** Six-way facing block; the model's front is on top (up) and is rotated by FACING. */

@@ -1,0 +1,26 @@
+package net.alexthecreator.create_aeronautics_immersive_engines.block.entity;
+
+import net.alexthecreator.create_aeronautics_immersive_engines.CreateAeronauticsImmersiveEngines;
+import net.alexthecreator.create_aeronautics_immersive_engines.block.ModBlocks;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.world.level.block.entity.BlockEntityType;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.neoforge.registries.DeferredRegister;
+
+import java.util.function.Supplier;
+
+public class ModBlockEntities {
+    public static final DeferredRegister<BlockEntityType<?>> BLOCK_ENTITY_TYPES =
+            DeferredRegister.create(Registries.BLOCK_ENTITY_TYPE, CreateAeronauticsImmersiveEngines.MOD_ID);
+
+    /** Shared by all engine controller blocks; add future controllers to the valid-block list. */
+    public static final Supplier<BlockEntityType<EngineControllerBlockEntity>> ENGINE_CONTROLLER =
+            BLOCK_ENTITY_TYPES.register("engine_controller", () -> BlockEntityType.Builder.of(
+                    EngineControllerBlockEntity::new,
+                    ModBlocks.SIMPLE_4_STROKE_I4_GASOLINE_ENGINE_CONTROLLER.get()
+            ).build(null));
+
+    public static void register(IEventBus eventBus) {
+        BLOCK_ENTITY_TYPES.register(eventBus);
+    }
+}

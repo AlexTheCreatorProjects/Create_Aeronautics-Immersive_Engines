@@ -13,5 +13,12 @@
   "block.create_aeronautics_immersive_engines.large_propeller_mount": "Large Propeller Mount",
   "block.create_aeronautics_immersive_engines.simple_4_stroke_i4_gasoline_engine_controller": "Simple 4 Stroke I4 gasoline Engine Controller",
   "creativetab.create_aeronautics_immersive_engines": "Create Aeronautics: Immersive Engines",
-  "item.create_aeronautics_immersive_engines.simple_4_stroke_i4_gasoline_engine": "Simple 4 Stroke I4 gasoline Engine"
+  "item.create_aeronautics_immersive_engines.simple_4_stroke_i4_gasoline_engine": "Simple 4 Stroke I4 gasoline Engine",
+  "message.create_aeronautics_immersive_engines.multiblock.already_formed": "Engine structure is formed and complete.",
+  "message.create_aeronautics_immersive_engines.multiblock.broken": "Engine structure broken!",
+  "message.create_aeronautics_immersive_engines.multiblock.formed": "Engine structure formed.",
+  "message.create_aeronautics_immersive_engines.multiblock.in_use": "Cannot form the engine: the block at %1$s, %2$s, %3$s already belongs to the engine at %4$s, %5$s, %6$s.",
+  "message.create_aeronautics_immersive_engines.multiblock.mismatch": "Incomplete engine: expected %1$s at %2$s, %3$s, %4$s (found %5$s).",
+  "message.create_aeronautics_immersive_engines.multiblock.status_unavailable": "Engine structure is formed, but part of it is in an unloaded area.",
+  "message.create_aeronautics_immersive_engines.multiblock.unloaded": "Cannot form the engine: position %1$s, %2$s, %3$s is in an unloaded area."
 }

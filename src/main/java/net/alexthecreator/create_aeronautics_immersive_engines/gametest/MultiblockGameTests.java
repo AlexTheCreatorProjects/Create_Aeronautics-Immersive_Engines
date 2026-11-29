@@ -1,0 +1,205 @@
+package net.alexthecreator.create_aeronautics_immersive_engines.gametest;
+
+import net.alexthecreator.create_aeronautics_immersive_engines.CreateAeronauticsImmersiveEngines;
+import net.alexthecreator.create_aeronautics_immersive_engines.block.ModBlocks;
+import net.alexthecreator.create_aeronautics_immersive_engines.block.entity.EngineControllerBlockEntity;
+import net.alexthecreator.create_aeronautics_immersive_engines.multiblock.ModMultiblocks;
+import net.alexthecreator.create_aeronautics_immersive_engines.multiblock.MultiblockDefinition;
+import net.alexthecreator.create_aeronautics_immersive_engines.multiblock.MultiblockFormation;
+import net.alexthecreator.create_aeronautics_immersive_engines.multiblock.MultiblockMember;
+import net.alexthecreator.create_aeronautics_immersive_engines.multiblock.MultiblockParts;
+import net.alexthecreator.create_aeronautics_immersive_engines.multiblock.StructureOrientation;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.gametest.framework.GameTest;
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.neoforged.neoforge.gametest.GameTestHolder;
+import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
+
+/**
+ * In-world tests of I4 formation/invalidation. Registered only when GameTests are enabled (dev runs; see the
+ * gameTestServer run in build.gradle) — never in production. Template: data/.../structure/empty_5x5x9.nbt (all air).
+ * Run with: ./gradlew runGameTestServer
+ */
+@GameTestHolder(CreateAeronauticsImmersiveEngines.MOD_ID)
+@PrefixGameTestTemplate(false)
+public class MultiblockGameTests {
+    private static final String TEMPLATE = "empty_5x5x9";
+    private static final BlockPos CONTROLLER = new BlockPos(2, 1, 1);
+    private static final Direction FACING = Direction.NORTH;
+    private static final MultiblockDefinition I4 = ModMultiblocks.SIMPLE_4_STROKE_I4_GASOLINE_ENGINE;
+
+    // ---------------------------------------------------------------- helpers
+
+    private static BlockPos memberPos(MultiblockMember member) {
+        return StructureOrientation.toWorld(CONTROLLER, FACING, member.offset());
+    }
+
+    private static BlockPos memberPos(net.minecraft.world.level.block.Block block, int occurrence) {
+        int seen = 0;
+        for (MultiblockMember member : I4.members()) {
+            if (member.block().get() == block && seen++ == occurrence) {
+                return memberPos(member);
+            }
+        }
+        throw new IllegalArgumentException("No member " + block + " #" + occurrence);
+    }
+
+    private static void buildI4(GameTestHelper helper) {
+        helper.setBlock(CONTROLLER, ModBlocks.SIMPLE_4_STROKE_I4_GASOLINE_ENGINE_CONTROLLER.get().defaultBlockState()
+                .setValue(BlockStateProperties.HORIZONTAL_FACING, FACING));
+        for (MultiblockMember member : I4.members()) {
+            BlockState state = member.block().get().defaultBlockState();
+            if (state.hasProperty(BlockStateProperties.HORIZONTAL_FACING)) {
+                state = state.setValue(BlockStateProperties.HORIZONTAL_FACING, FACING.getOpposite()); // hatch faces rearwards
+            }
+            helper.setBlock(memberPos(member), state);
+        }
+    }
+
+    private static MultiblockFormation.FormResult form(GameTestHelper helper) {
+        return MultiblockFormation.tryForm(helper.getLevel(), helper.absolutePos(CONTROLLER), I4);
+    }
+
+    private static boolean formed(GameTestHelper helper, BlockPos pos) {
+        BlockState state = helper.getBlockState(pos);
+        return state.hasProperty(MultiblockFormation.FORMED) && state.getValue(MultiblockFormation.FORMED);
+    }
+
+    /** Asserts that no position of the layout (controller included) is FORMED. */
+    private static void assertNothingFormed(GameTestHelper helper) {
+        helper.assertTrue(!formed(helper, CONTROLLER), "controller still formed");
+        for (MultiblockMember member : I4.members()) {
+            helper.assertTrue(!formed(helper, memberPos(member)), "member still formed at " + memberPos(member));
+        }
+    }
+
+    private static void assertAllFormed(GameTestHelper helper) {
+        helper.assertTrue(formed(helper, CONTROLLER), "controller not formed");
+        for (MultiblockMember member : I4.members()) {
+            helper.assertTrue(formed(helper, memberPos(member)), "member not formed at " + memberPos(member));
+        }
+    }
+
+    // ---------------------------------------------------------------- tests
+
+    @GameTest(template = TEMPLATE)
+    public static void formsWhenComplete(GameTestHelper helper) {
+        buildI4(helper);
+        helper.assertTrue(form(helper) instanceof MultiblockFormation.FormResult.Formed, "expected Formed");
+        assertAllFormed(helper);
+        helper.assertTrue(helper.getBlockEntity(CONTROLLER) instanceof EngineControllerBlockEntity, "controller block entity missing");
+        helper.assertTrue(form(helper) instanceof MultiblockFormation.FormResult.AlreadyFormed, "second form must not re-form");
+        helper.succeed();
+    }
+
+    @GameTest(template = TEMPLATE)
+    public static void doesNotFormWhenAPartIsMissing(GameTestHelper helper) {
+        buildI4(helper);
+        helper.setBlock(memberPos(ModBlocks.ENGINE_CYLINDER.get(), 2), Blocks.AIR);
+        helper.assertTrue(form(helper) instanceof MultiblockFormation.FormResult.Mismatch, "expected Mismatch");
+        assertNothingFormed(helper);
+        helper.succeed();
+    }
+
+    @GameTest(template = TEMPLATE)
+    public static void doesNotFormWithAWrongPart(GameTestHelper helper) {
+        buildI4(helper);
+        helper.setBlock(memberPos(ModBlocks.ENGINE_CYLINDER_HEAD.get(), 0), ModBlocks.ENGINE_CYLINDER.get());
+        helper.assertTrue(form(helper) instanceof MultiblockFormation.FormResult.Mismatch, "expected Mismatch");
+        assertNothingFormed(helper);
+        helper.succeed();
+    }
+
+    @GameTest(template = TEMPLATE)
+    public static void doesNotFormWithWrongHatchFacing(GameTestHelper helper) {
+        buildI4(helper);
+        BlockPos hatch = memberPos(ModBlocks.ENGINE_MAINTENANCE_HATCH.get(), 0);
+        helper.setBlock(hatch, helper.getBlockState(hatch).setValue(BlockStateProperties.HORIZONTAL_FACING, FACING));
+        helper.assertTrue(form(helper) instanceof MultiblockFormation.FormResult.Mismatch, "expected Mismatch");
+        assertNothingFormed(helper);
+        helper.succeed();
+    }
+
+    @GameTest(template = TEMPLATE)
+    public static void breakingAPartUnformsImmediately(GameTestHelper helper) {
+        buildI4(helper);
+        form(helper);
+        BlockPos broken = memberPos(ModBlocks.ENGINE_CYLINDER.get(), 1);
+        helper.destroyBlock(broken);
+        assertNothingFormed(helper); // same tick: no ghost structure
+        helper.succeed();
+    }
+
+    @GameTest(template = TEMPLATE)
+    public static void replacingAPartUnformsImmediately(GameTestHelper helper) {
+        buildI4(helper);
+        form(helper);
+        helper.setBlock(memberPos(ModBlocks.ENGINE_CRANKCASE.get(), 3), Blocks.STONE);
+        assertNothingFormed(helper);
+        helper.succeed();
+    }
+
+    @GameTest(template = TEMPLATE)
+    public static void removingTheControllerReleasesAllParts(GameTestHelper helper) {
+        buildI4(helper);
+        form(helper);
+        helper.destroyBlock(CONTROLLER);
+        assertNothingFormed(helper);
+        helper.succeed();
+    }
+
+    @GameTest(template = TEMPLATE)
+    public static void rotatingTheControllerReleasesAllParts(GameTestHelper helper) {
+        buildI4(helper);
+        form(helper);
+        helper.setBlock(CONTROLLER, helper.getBlockState(CONTROLLER).setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.EAST));
+        assertNothingFormed(helper);
+        helper.succeed();
+    }
+
+    @GameTest(template = TEMPLATE)
+    public static void canReformAfterRepair(GameTestHelper helper) {
+        buildI4(helper);
+        form(helper);
+        BlockPos part = memberPos(ModBlocks.ENGINE_FUEL_TANK.get(), 0);
+        helper.destroyBlock(part);
+        helper.setBlock(part, ModBlocks.ENGINE_FUEL_TANK.get());
+        helper.assertTrue(form(helper) instanceof MultiblockFormation.FormResult.Formed, "expected Formed after repair");
+        assertAllFormed(helper);
+        helper.succeed();
+    }
+
+    @GameTest(template = TEMPLATE)
+    public static void staleFormedPartIsClaimableAndHeals(GameTestHelper helper) {
+        // A part left FORMED without an owner (e.g. its controller vanished while the part's chunk was unloaded).
+        buildI4(helper);
+        BlockPos stale = memberPos(ModBlocks.ENGINE_CRANKCASE.get(), 0);
+        helper.setBlock(stale, helper.getBlockState(stale).setValue(MultiblockFormation.FORMED, true));
+
+        // Healing path: a random tick on an ownerless formed part clears FORMED.
+        MultiblockParts.randomTick(helper.getBlockState(stale), helper.getLevel(), helper.absolutePos(stale));
+        helper.assertTrue(!formed(helper, stale), "stale part did not heal");
+
+        // Claim path: formation is not blocked by an ownerless formed part.
+        helper.setBlock(stale, helper.getBlockState(stale).setValue(MultiblockFormation.FORMED, true));
+        helper.assertTrue(form(helper) instanceof MultiblockFormation.FormResult.Formed, "stale part blocked formation");
+        helper.succeed();
+    }
+
+    @GameTest(template = TEMPLATE)
+    public static void periodicCheckKeepsAValidStructureFormed(GameTestHelper helper) {
+        buildI4(helper);
+        form(helper);
+        // Let several integrity checks run (interval 20 ticks); a valid structure must stay formed.
+        helper.runAfterDelay(50, () -> {
+            assertAllFormed(helper);
+            EngineControllerBlockEntity be = helper.getBlockEntity(CONTROLLER);
+            helper.assertTrue(be.isStructureAvailable(), "structure should be available");
+            helper.succeed();
+        });
+    }
+}

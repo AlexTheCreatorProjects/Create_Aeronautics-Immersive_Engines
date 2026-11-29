@@ -1,0 +1,178 @@
+package net.alexthecreator.create_aeronautics_immersive_engines.multiblock;
+
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.HorizontalDirectionalBlock;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.level.block.state.properties.BooleanProperty;
+import org.jetbrains.annotations.Nullable;
+
+import java.util.List;
+
+/**
+ * World-side formation, validation and release of multiblocks. Server-side only.
+ *
+ * <p>Source of truth: the {@link #FORMED} blockstate property on the controller and on each member. Blockstates are
+ * saved with the chunk and synchronized to clients by vanilla, so there is no separate formed flag to go stale and
+ * the client never decides formation.
+ *
+ * <p>Chunk safety: positions in unloaded chunks are never read (that would force-load them) and never written.
+ * An unloaded member makes a check {@code UNKNOWN}, which never unforms a structure.
+ */
+public final class MultiblockFormation {
+    private MultiblockFormation() {
+    }
+
+    public static final BooleanProperty FORMED = BooleanProperty.create("formed");
+
+    public sealed interface FormResult {
+        record Formed() implements FormResult {
+        }
+
+        record AlreadyFormed() implements FormResult {
+        }
+
+        /** {@code found} is the state currently at {@code pos}. */
+        record Mismatch(MultiblockMember expected, BlockPos pos, BlockState found) implements FormResult {
+        }
+
+        record Unloaded(BlockPos pos) implements FormResult {
+        }
+
+        record MemberInUse(BlockPos pos, BlockPos otherController) implements FormResult {
+        }
+    }
+
+    // ---------------------------------------------------------------- validation
+
+    public static StructureValidator.Result validate(Level level, BlockPos origin, Direction facing, MultiblockDefinition def) {
+        List<MultiblockMember> members = def.members();
+        return StructureValidator.validate(def.offsets(), origin, facing, (index, pos) -> {
+            if (!level.isLoaded(pos)) {
+                return StructureValidator.PositionStatus.UNLOADED;
+            }
+            return members.get(index).matches(level.getBlockState(pos), facing)
+                    ? StructureValidator.PositionStatus.MATCH
+                    : StructureValidator.PositionStatus.MISMATCH;
+        });
+    }
+
+    // ---------------------------------------------------------------- forming
+
+    public static FormResult tryForm(Level level, BlockPos origin, MultiblockDefinition def) {
+        BlockState controllerState = level.getBlockState(origin);
+        if (controllerState.getValue(FORMED)) {
+            return new FormResult.AlreadyFormed();
+        }
+        Direction facing = controllerState.getValue(HorizontalDirectionalBlock.FACING);
+
+        StructureValidator.Result result = validate(level, origin, facing, def);
+        switch (result.outcome()) {
+            case INVALID -> {
+                return new FormResult.Mismatch(def.members().get(result.memberIndex()), result.pos(), level.getBlockState(result.pos()));
+            }
+            case UNKNOWN -> {
+                return new FormResult.Unloaded(result.pos());
+            }
+            case VALID -> {
+            }
+        }
+
+        // Prevent two controllers sharing a part. A part that is FORMED but has no live owner is stale and may be claimed.
+        for (MultiblockMember member : def.members()) {
+            BlockPos pos = StructureOrientation.toWorld(origin, facing, member.offset());
+            BlockState state = level.getBlockState(pos);
+            if (state.getValue(FORMED)) {
+                OwnerLookup owner = findOwner(level, pos, state.getBlock(), origin);
+                if (owner instanceof OwnerLookup.Found found) {
+                    return new FormResult.MemberInUse(pos, found.controllerPos());
+                }
+            }
+        }
+
+        for (MultiblockMember member : def.members()) {
+            BlockPos pos = StructureOrientation.toWorld(origin, facing, member.offset());
+            setFormed(level, pos, true);
+        }
+        setFormed(level, origin, true);
+        return new FormResult.Formed();
+    }
+
+    // ---------------------------------------------------------------- releasing
+
+    /**
+     * Clears FORMED on the controller (if still present) and on every loaded member that still holds the expected
+     * block. Members in unloaded chunks are left untouched; they heal themselves later (see {@link MultiblockParts}).
+     *
+     * @param facing the facing the structure was formed with (pass the OLD facing if the controller is being removed)
+     */
+    public static void release(Level level, BlockPos origin, Direction facing, MultiblockDefinition def) {
+        for (MultiblockMember member : def.members()) {
+            BlockPos pos = StructureOrientation.toWorld(origin, facing, member.offset());
+            if (level.isLoaded(pos) && level.getBlockState(pos).is(member.block().get())) {
+                setFormed(level, pos, false);
+            }
+        }
+        if (level.getBlockState(origin).is(def.controller().get())) {
+            setFormed(level, origin, false);
+        }
+    }
+
+    private static void setFormed(Level level, BlockPos pos, boolean formed) {
+        BlockState state = level.getBlockState(pos);
+        if (state.hasProperty(FORMED) && state.getValue(FORMED) != formed) {
+            level.setBlock(pos, state.setValue(FORMED, formed), Block.UPDATE_ALL);
+        }
+    }
+
+    // ---------------------------------------------------------------- owner lookup
+
+    public sealed interface OwnerLookup {
+        record Found(BlockPos controllerPos, MultiblockController controller) implements OwnerLookup {
+        }
+
+        /** No loaded candidate owns the part, but some candidate controller position is unloaded. */
+        record Unknown() implements OwnerLookup {
+        }
+
+        record None() implements OwnerLookup {
+        }
+    }
+
+    /**
+     * Finds the formed controller whose structure contains {@code partPos} as a member requiring {@code partBlock}.
+     * Bounded: for each definition, (members requiring this block) x 4 facings candidate positions are checked.
+     *
+     * @param ignoreController a controller position to skip (the one currently forming), or null
+     */
+    public static OwnerLookup findOwner(Level level, BlockPos partPos, Block partBlock, @Nullable BlockPos ignoreController) {
+        boolean anyUnloaded = false;
+        for (MultiblockDefinition def : ModMultiblocks.all()) {
+            List<Integer> indices = def.memberIndicesFor(partBlock);
+            if (indices.isEmpty()) {
+                continue;
+            }
+            for (StructureOrientation.Candidate candidate : StructureOrientation.candidateOrigins(partPos, def.offsets(), indices)) {
+                BlockPos origin = candidate.origin();
+                if (origin.equals(ignoreController)) {
+                    continue;
+                }
+                if (!level.isLoaded(origin)) {
+                    anyUnloaded = true;
+                    continue;
+                }
+                BlockState state = level.getBlockState(origin);
+                if (state.is(def.controller().get())
+                        && state.getValue(FORMED)
+                        && state.getValue(BlockStateProperties.HORIZONTAL_FACING) == candidate.facing()
+                        && level.getBlockEntity(origin) instanceof MultiblockController controller) {
+                    return new OwnerLookup.Found(origin, controller);
+                }
+            }
+        }
+        return anyUnloaded ? new OwnerLookup.Unknown() : new OwnerLookup.None();
+    }
+}

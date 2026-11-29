@@ -128,6 +128,16 @@ public class EngineGameTests {
     }
 
     @GameTest(template = TEMPLATE)
+    public static void creativeEnergySourceChargesAdjacentController(GameTestHelper helper) {
+        EngineControllerBlockEntity controller = buildAndForm(helper);
+        helper.setBlock(CONTROLLER.relative(FACING.getClockWise()), ModBlocks.CREATIVE_ENERGY_SOURCE.get());
+        helper.runAfterDelay(10, () -> {
+            helper.assertTrue(controller.energyStorage().getEnergyStored() > 0, "controller was not charged");
+            helper.succeed();
+        });
+    }
+
+    @GameTest(template = TEMPLATE)
     public static void fuelTankRejectsNonGasoline(GameTestHelper helper) {
         buildAndForm(helper);
         helper.assertTrue(fillFuel(helper, new FluidStack(Fluids.WATER, 1000)) == 0, "water was accepted as fuel");

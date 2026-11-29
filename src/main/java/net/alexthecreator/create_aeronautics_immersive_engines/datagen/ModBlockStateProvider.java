@@ -47,6 +47,7 @@ public class ModBlockStateProvider extends BlockStateProvider {
         // High-speed drivetrain
         shaft(ModBlocks.HIGH_SPEED_SHAFT);
         blockWithItem(ModBlocks.HIGH_SPEED_GEARBOX);
+        blockWithItem(ModBlocks.CREATIVE_ENERGY_SOURCE);
         axisWithItem(ModBlocks.HIGH_SPEED_CLUTCH, tex("high_speed_clutch_side"), tex("high_speed_clutch_end"));
         axisWithItem(ModBlocks.HIGH_SPEED_AUTOMATIC_CLUTCH, tex("high_speed_automatic_clutch_side"), tex("high_speed_clutch_end"));
         // Converter: front (facing) = IE-RPM side, back = Create side.

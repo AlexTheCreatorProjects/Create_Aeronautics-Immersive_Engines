@@ -5,6 +5,7 @@ import net.alexthecreator.create_aeronautics_immersive_engines.block.custom.Faci
 import net.alexthecreator.create_aeronautics_immersive_engines.block.custom.FuelTankBlock;
 import net.alexthecreator.create_aeronautics_immersive_engines.fluid.ModFluids;
 import net.alexthecreator.create_aeronautics_immersive_engines.block.custom.HighSpeedShaftBlock;
+import net.alexthecreator.create_aeronautics_immersive_engines.block.custom.CreativeEnergySourceBlock;
 import net.alexthecreator.create_aeronautics_immersive_engines.block.custom.EngineControllerBlock;
 import net.alexthecreator.create_aeronautics_immersive_engines.block.custom.HorizontalMultiblockPartBlock;
 import net.alexthecreator.create_aeronautics_immersive_engines.block.custom.MultiblockPartBlock;
@@ -63,6 +64,10 @@ public class ModBlocks {
             registerBlock("high_speed_large_propeller", () -> new FacingBlock(metal()));
     public static final DeferredBlock<FacingBlock> LARGE_PROPELLER_MOUNT =
             registerBlock("large_propeller_mount", () -> new FacingBlock(metal()));
+
+    // --- Creative / testing ---
+    public static final DeferredBlock<CreativeEnergySourceBlock> CREATIVE_ENERGY_SOURCE =
+            registerBlock("creative_energy_source", () -> new CreativeEnergySourceBlock(metal()));
 
     // --- Fluids (no block item; the bucket is registered in ModItems) ---
     public static final DeferredBlock<LiquidBlock> GASOLINE = BLOCKS.register("gasoline",

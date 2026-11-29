@@ -35,6 +35,7 @@ public class ModLanguageProvider extends LanguageProvider {
 
         add(ModBlocks.HIGH_SPEED_LARGE_PROPELLER.get(), "High-Speed Large Propeller");
         add(ModBlocks.LARGE_PROPELLER_MOUNT.get(), "Large Propeller Mount");
+        add(ModBlocks.CREATIVE_ENERGY_SOURCE.get(), "Creative Energy Source");
 
         // Gasoline
         add("fluid_type." + CreateAeronauticsImmersiveEngines.MOD_ID + ".gasoline", "Gasoline");

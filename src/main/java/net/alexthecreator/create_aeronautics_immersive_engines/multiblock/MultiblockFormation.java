@@ -7,7 +7,7 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.HorizontalDirectionalBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
-import net.minecraft.world.level.block.state.properties.BooleanProperty;
+import net.minecraft.world.level.block.state.properties.EnumProperty;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
@@ -26,7 +26,12 @@ public final class MultiblockFormation {
     private MultiblockFormation() {
     }
 
-    public static final BooleanProperty FORMED = BooleanProperty.create("formed");
+    /** {@code none}, or the controller facing of the structure this block is formed into. See {@link FormedState}. */
+    public static final EnumProperty<FormedState> FORMED = EnumProperty.create("formed", FormedState.class);
+
+    public static boolean isFormed(BlockState state) {
+        return state.hasProperty(FORMED) && state.getValue(FORMED).isFormed();
+    }
 
     public sealed interface FormResult {
         record Formed() implements FormResult {
@@ -68,7 +73,7 @@ public final class MultiblockFormation {
 
     public static FormResult tryForm(Level level, BlockPos origin, MultiblockDefinition def) {
         BlockState controllerState = level.getBlockState(origin);
-        if (controllerState.getValue(FORMED)) {
+        if (isFormed(controllerState)) {
             return new FormResult.AlreadyFormed();
         }
         Direction facing = controllerState.getValue(HorizontalDirectionalBlock.FACING);
@@ -97,8 +102,8 @@ public final class MultiblockFormation {
         for (MultiblockMember member : def.members()) {
             BlockPos pos = StructureOrientation.toWorld(origin, facing, member.offset());
             BlockState state = level.getBlockState(pos);
-            if (state.getValue(FORMED)) {
-                OwnerLookup owner = findOwner(level, pos, state.getBlock(), origin);
+            if (isFormed(state)) {
+                OwnerLookup owner = findOwner(level, pos, state, origin);
                 if (owner instanceof OwnerLookup.Found found) {
                     return new FormResult.MemberInUse(pos, found.controllerPos());
                 }
@@ -107,9 +112,9 @@ public final class MultiblockFormation {
 
         for (MultiblockMember member : def.members()) {
             BlockPos pos = StructureOrientation.toWorld(origin, facing, member.offset());
-            setFormed(level, pos, true);
+            setFormed(level, pos, FormedState.of(facing));
         }
-        setFormed(level, origin, true);
+        setFormed(level, origin, FormedState.of(facing));
         return new FormResult.Formed();
     }
 
@@ -125,15 +130,15 @@ public final class MultiblockFormation {
         for (MultiblockMember member : def.members()) {
             BlockPos pos = StructureOrientation.toWorld(origin, facing, member.offset());
             if (level.isLoaded(pos) && level.getBlockState(pos).is(member.block().get())) {
-                setFormed(level, pos, false);
+                setFormed(level, pos, FormedState.NONE);
             }
         }
         if (level.getBlockState(origin).is(def.controller().get())) {
-            setFormed(level, origin, false);
+            setFormed(level, origin, FormedState.NONE);
         }
     }
 
-    private static void setFormed(Level level, BlockPos pos, boolean formed) {
+    private static void setFormed(Level level, BlockPos pos, FormedState formed) {
         BlockState state = level.getBlockState(pos);
         if (state.hasProperty(FORMED) && state.getValue(FORMED) != formed) {
             level.setBlock(pos, state.setValue(FORMED, formed), Block.UPDATE_ALL);
@@ -155,12 +160,15 @@ public final class MultiblockFormation {
     }
 
     /**
-     * Finds the formed controller whose structure contains {@code partPos} as a member requiring {@code partBlock}.
+     * Finds the formed controller whose structure contains {@code partPos} as a member requiring {@code partState}'s block.
+     * If the part itself is formed, only controllers facing its recorded formed direction are considered.
      * Bounded: for each definition, (members requiring this block) x 4 facings candidate positions are checked.
      *
      * @param ignoreController a controller position to skip (the one currently forming), or null
      */
-    public static OwnerLookup findOwner(Level level, BlockPos partPos, Block partBlock, @Nullable BlockPos ignoreController) {
+    public static OwnerLookup findOwner(Level level, BlockPos partPos, BlockState partState, @Nullable BlockPos ignoreController) {
+        Block partBlock = partState.getBlock();
+        Direction formedFacing = partState.hasProperty(FORMED) ? partState.getValue(FORMED).facing() : null;
         boolean anyUnloaded = false;
         for (MultiblockDefinition def : ModMultiblocks.all()) {
             List<Integer> indices = def.memberIndicesFor(partBlock);
@@ -169,7 +177,7 @@ public final class MultiblockFormation {
             }
             for (StructureOrientation.Candidate candidate : StructureOrientation.candidateOrigins(partPos, def.offsets(), indices)) {
                 BlockPos origin = candidate.origin();
-                if (origin.equals(ignoreController)) {
+                if (origin.equals(ignoreController) || (formedFacing != null && candidate.facing() != formedFacing)) {
                     continue;
                 }
                 if (!level.isLoaded(origin)) {
@@ -178,7 +186,7 @@ public final class MultiblockFormation {
                 }
                 BlockState state = level.getBlockState(origin);
                 if (state.is(def.controller().get())
-                        && state.getValue(FORMED)
+                        && isFormed(state)
                         && state.getValue(BlockStateProperties.HORIZONTAL_FACING) == candidate.facing()
                         && level.getBlockEntity(origin) instanceof MultiblockController controller) {
                     return new OwnerLookup.Found(origin, controller);

@@ -1,6 +1,7 @@
 package net.alexthecreator.create_aeronautics_immersive_engines.block.custom;
 
 import com.mojang.serialization.MapCodec;
+import net.alexthecreator.create_aeronautics_immersive_engines.multiblock.FormedState;
 import net.alexthecreator.create_aeronautics_immersive_engines.multiblock.MultiblockFormation;
 import net.alexthecreator.create_aeronautics_immersive_engines.multiblock.MultiblockParts;
 import net.minecraft.core.BlockPos;
@@ -10,18 +11,17 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.HorizontalDirectionalBlock;
 import net.minecraft.world.level.BlockGetter;
-import net.minecraft.world.level.block.RenderShape;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import net.minecraft.world.level.block.state.StateDefinition;
 
-/** A horizontally oriented multiblock member block (front faces the player on placement) with a FORMED state. */
+/** A horizontally oriented multiblock member block (front faces the player on placement) with a FORMED state (none or the engine facing). */
 public class HorizontalMultiblockPartBlock extends HorizontalFacingBlock {
     public static final MapCodec<HorizontalMultiblockPartBlock> CODEC = simpleCodec(HorizontalMultiblockPartBlock::new);
 
     public HorizontalMultiblockPartBlock(Properties properties) {
         super(properties);
-        registerDefaultState(defaultBlockState().setValue(MultiblockFormation.FORMED, false));
+        registerDefaultState(defaultBlockState().setValue(MultiblockFormation.FORMED, FormedState.NONE));
     }
 
     @Override
@@ -51,10 +51,11 @@ public class HorizontalMultiblockPartBlock extends HorizontalFacingBlock {
         MultiblockParts.randomTick(state, level, pos);
     }
 
-    // Formed appearance: invisible block, drawn by the controller renderer (see MultiblockParts).
+    // Formed appearance: the blockstate model is this block's piece of the formed engine (see MultiblockParts).
     @Override
-    protected RenderShape getRenderShape(BlockState state) {
-        return MultiblockParts.renderShape(state);
+    protected float getShadeBrightness(BlockState state, BlockGetter level, BlockPos pos) {
+        float value = MultiblockParts.shadeBrightnessOrNaN(state);
+        return Float.isNaN(value) ? super.getShadeBrightness(state, level, pos) : value;
     }
 
     @Override

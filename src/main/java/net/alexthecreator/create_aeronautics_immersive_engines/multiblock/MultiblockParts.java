@@ -4,7 +4,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.RenderShape;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
@@ -22,30 +21,27 @@ public final class MultiblockParts {
      * (breaking, replacing, explosions, pistons, /setblock), after the new state is already in the world.
      */
     public static void onRemove(BlockState oldState, Level level, BlockPos pos, BlockState newState) {
-        if (level.isClientSide || !oldState.getValue(MultiblockFormation.FORMED)) {
+        if (level.isClientSide || !isFormed(oldState)) {
             return;
         }
-        if (newState.is(oldState.getBlock()) && !newState.getValue(MultiblockFormation.FORMED)) {
+        if (newState.is(oldState.getBlock()) && !isFormed(newState)) {
             return; // the framework itself is releasing this part
         }
-        if (MultiblockFormation.findOwner(level, pos, oldState.getBlock(), null) instanceof MultiblockFormation.OwnerLookup.Found found) {
+        if (MultiblockFormation.findOwner(level, pos, oldState, null) instanceof MultiblockFormation.OwnerLookup.Found found) {
             found.controller().onMemberChanged(pos);
         }
     }
 
     // ---------------------------------------------------------------- formed appearance (IE-style transformation)
     //
-    // A formed block stays a real block (collision, hitbox, mining, Jade, drops are unchanged) but is not drawn;
-    // the controller's renderer draws the combined engine model instead. Because the block no longer looks solid,
-    // it must also stop hiding neighbour faces and stop blocking light, otherwise the model would be unlit and
-    // neighbouring blocks would show holes. All of these are per-state values that vanilla caches per BlockState.
+    // A formed block stays a real block (collision, hitbox, mining, Jade, drops are unchanged), but its blockstate
+    // selects its piece of the formed engine model (rotated by the FORMED facing) instead of its normal cube model.
+    // The pieces are not full cubes, so a formed block must stop hiding neighbour faces, stop blocking light and stop
+    // darkening its neighbours' ambient occlusion — otherwise the model would be dark and neighbours would show holes.
+    // All of these are per-state values that vanilla caches per BlockState.
 
     public static boolean isFormed(BlockState state) {
-        return state.hasProperty(MultiblockFormation.FORMED) && state.getValue(MultiblockFormation.FORMED);
-    }
-
-    public static RenderShape renderShape(BlockState state) {
-        return isFormed(state) ? RenderShape.INVISIBLE : RenderShape.MODEL;
+        return MultiblockFormation.isFormed(state);
     }
 
     /** @return null to fall back to the default occlusion shape */
@@ -58,17 +54,22 @@ public final class MultiblockParts {
         return isFormed(state) ? 0 : -1;
     }
 
+    /** Ambient-occlusion contribution; 1.0 = does not darken neighbours (like air/glass). @return NaN for default */
+    public static float shadeBrightnessOrNaN(BlockState state) {
+        return isFormed(state) ? 1.0F : Float.NaN;
+    }
+
     // ---------------------------------------------------------------- healing
 
     /** Formed parts random-tick so that a part whose controller vanished (e.g. while its chunk was unloaded) heals. */
     public static boolean isRandomlyTicking(BlockState state) {
-        return state.getValue(MultiblockFormation.FORMED);
+        return isFormed(state);
     }
 
     public static void randomTick(BlockState state, ServerLevel level, BlockPos pos) {
-        if (state.getValue(MultiblockFormation.FORMED)
-                && MultiblockFormation.findOwner(level, pos, state.getBlock(), null) instanceof MultiblockFormation.OwnerLookup.None) {
-            level.setBlock(pos, state.setValue(MultiblockFormation.FORMED, false), Block.UPDATE_ALL);
+        if (isFormed(state)
+                && MultiblockFormation.findOwner(level, pos, state, null) instanceof MultiblockFormation.OwnerLookup.None) {
+            level.setBlock(pos, state.setValue(MultiblockFormation.FORMED, FormedState.NONE), Block.UPDATE_ALL);
         }
     }
 }

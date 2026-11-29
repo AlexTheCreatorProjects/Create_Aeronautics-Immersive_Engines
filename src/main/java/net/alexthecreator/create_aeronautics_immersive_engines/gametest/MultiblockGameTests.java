@@ -3,6 +3,7 @@ package net.alexthecreator.create_aeronautics_immersive_engines.gametest;
 import net.alexthecreator.create_aeronautics_immersive_engines.CreateAeronauticsImmersiveEngines;
 import net.alexthecreator.create_aeronautics_immersive_engines.block.ModBlocks;
 import net.alexthecreator.create_aeronautics_immersive_engines.block.entity.EngineControllerBlockEntity;
+import net.alexthecreator.create_aeronautics_immersive_engines.multiblock.FormedState;
 import net.alexthecreator.create_aeronautics_immersive_engines.multiblock.ModMultiblocks;
 import net.alexthecreator.create_aeronautics_immersive_engines.multiblock.MultiblockDefinition;
 import net.alexthecreator.create_aeronautics_immersive_engines.multiblock.MultiblockFormation;
@@ -67,7 +68,7 @@ public class MultiblockGameTests {
 
     private static boolean formed(GameTestHelper helper, BlockPos pos) {
         BlockState state = helper.getBlockState(pos);
-        return state.hasProperty(MultiblockFormation.FORMED) && state.getValue(MultiblockFormation.FORMED);
+        return MultiblockFormation.isFormed(state);
     }
 
     /** Asserts that no position of the layout (controller included) is FORMED. */
@@ -131,19 +132,21 @@ public class MultiblockGameTests {
     }
 
     @GameTest(template = TEMPLATE)
-    public static void formedBlocksAreInvisibleAndDoNotBlockLight(GameTestHelper helper) {
+    public static void formedBlocksCarryEngineFacingAndDoNotBlockLight(GameTestHelper helper) {
         buildI4(helper);
         BlockPos part = memberPos(ModBlocks.ENGINE_CRANKCASE.get(), 1);
-        helper.assertTrue(helper.getBlockState(part).getRenderShape() == RenderShape.MODEL, "unformed part should render");
+        helper.assertTrue(helper.getBlockState(part).isSolidRender(helper.getLevel(), helper.absolutePos(part)), "unformed part should be a solid cube");
         form(helper);
         for (BlockPos pos : new BlockPos[]{CONTROLLER, part}) {
             BlockState state = helper.getBlockState(pos);
-            helper.assertTrue(state.getRenderShape() == RenderShape.INVISIBLE, "formed block should be invisible at " + pos);
+            helper.assertTrue(state.getValue(MultiblockFormation.FORMED) == FormedState.of(FACING), "formed state should carry the engine facing at " + pos);
+            helper.assertTrue(state.getRenderShape() == RenderShape.MODEL, "formed block renders its piece model at " + pos);
             helper.assertTrue(state.getLightBlock(helper.getLevel(), helper.absolutePos(pos)) == 0, "formed block should not block light at " + pos);
             helper.assertTrue(!state.isSolidRender(helper.getLevel(), helper.absolutePos(pos)), "formed block should not occlude at " + pos);
         }
         helper.destroyBlock(memberPos(ModBlocks.ENGINE_CYLINDER.get(), 0));
-        helper.assertTrue(helper.getBlockState(part).getRenderShape() == RenderShape.MODEL, "released part should render again");
+        helper.assertTrue(helper.getBlockState(part).getValue(MultiblockFormation.FORMED) == FormedState.NONE, "released part should be unformed");
+        helper.assertTrue(helper.getBlockState(part).isSolidRender(helper.getLevel(), helper.absolutePos(part)), "released part should be solid again");
         helper.succeed();
     }
 
@@ -201,14 +204,14 @@ public class MultiblockGameTests {
         // A part left FORMED without an owner (e.g. its controller vanished while the part's chunk was unloaded).
         buildI4(helper);
         BlockPos stale = memberPos(ModBlocks.ENGINE_CRANKCASE.get(), 0);
-        helper.setBlock(stale, helper.getBlockState(stale).setValue(MultiblockFormation.FORMED, true));
+        helper.setBlock(stale, helper.getBlockState(stale).setValue(MultiblockFormation.FORMED, FormedState.of(FACING)));
 
         // Healing path: a random tick on an ownerless formed part clears FORMED.
         MultiblockParts.randomTick(helper.getBlockState(stale), helper.getLevel(), helper.absolutePos(stale));
         helper.assertTrue(!formed(helper, stale), "stale part did not heal");
 
         // Claim path: formation is not blocked by an ownerless formed part.
-        helper.setBlock(stale, helper.getBlockState(stale).setValue(MultiblockFormation.FORMED, true));
+        helper.setBlock(stale, helper.getBlockState(stale).setValue(MultiblockFormation.FORMED, FormedState.of(FACING)));
         helper.assertTrue(form(helper) instanceof MultiblockFormation.FormResult.Formed, "stale part blocked formation");
         helper.succeed();
     }

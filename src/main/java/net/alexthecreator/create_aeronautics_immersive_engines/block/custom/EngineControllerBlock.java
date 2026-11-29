@@ -4,6 +4,7 @@ import com.mojang.serialization.MapCodec;
 import net.alexthecreator.create_aeronautics_immersive_engines.block.entity.EngineControllerBlockEntity;
 import net.alexthecreator.create_aeronautics_immersive_engines.block.entity.ModBlockEntities;
 import net.alexthecreator.create_aeronautics_immersive_engines.multiblock.ModMultiblocks;
+import net.alexthecreator.create_aeronautics_immersive_engines.multiblock.FormedState;
 import net.alexthecreator.create_aeronautics_immersive_engines.multiblock.MultiblockFormation;
 import net.alexthecreator.create_aeronautics_immersive_engines.multiblock.MultiblockParts;
 import net.minecraft.core.BlockPos;
@@ -17,7 +18,6 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityTicker;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.BlockGetter;
-import net.minecraft.world.level.block.RenderShape;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import net.minecraft.world.level.block.state.StateDefinition;
@@ -33,7 +33,7 @@ public class EngineControllerBlock extends HorizontalFacingBlock implements Enti
 
     public EngineControllerBlock(Properties properties) {
         super(properties);
-        registerDefaultState(defaultBlockState().setValue(MultiblockFormation.FORMED, false));
+        registerDefaultState(defaultBlockState().setValue(MultiblockFormation.FORMED, FormedState.NONE));
     }
 
     @Override
@@ -70,7 +70,7 @@ public class EngineControllerBlock extends HorizontalFacingBlock implements Enti
 
     @Override
     protected void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean movedByPiston) {
-        if (!level.isClientSide && state.getValue(MultiblockFormation.FORMED)) {
+        if (!level.isClientSide && MultiblockFormation.isFormed(state)) {
             boolean removed = !newState.is(this);
             boolean rotated = !removed && newState.getValue(FACING) != state.getValue(FACING);
             if (removed || rotated) {
@@ -85,10 +85,11 @@ public class EngineControllerBlock extends HorizontalFacingBlock implements Enti
         super.onRemove(state, level, pos, newState, movedByPiston);
     }
 
-    // Formed appearance: invisible block, drawn by the controller renderer (see MultiblockParts).
+    // Formed appearance: the blockstate model is this block's piece of the formed engine (see MultiblockParts).
     @Override
-    protected RenderShape getRenderShape(BlockState state) {
-        return MultiblockParts.renderShape(state);
+    protected float getShadeBrightness(BlockState state, BlockGetter level, BlockPos pos) {
+        float value = MultiblockParts.shadeBrightnessOrNaN(state);
+        return Float.isNaN(value) ? super.getShadeBrightness(state, level, pos) : value;
     }
 
     @Override

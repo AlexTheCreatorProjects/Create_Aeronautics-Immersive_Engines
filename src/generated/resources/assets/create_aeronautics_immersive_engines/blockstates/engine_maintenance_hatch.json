@@ -1,33 +1,78 @@
 {
   "variants": {
-    "facing=east,formed=false": {
+    "facing=east,formed=east": {
+      "model": "create_aeronautics_immersive_engines:block/formed/i4/rear_cover",
+      "y": 90
+    },
+    "facing=east,formed=none": {
       "model": "create_aeronautics_immersive_engines:block/engine_maintenance_hatch",
       "y": 90
     },
-    "facing=east,formed=true": {
-      "model": "create_aeronautics_immersive_engines:block/engine_maintenance_hatch",
+    "facing=east,formed=north": {
+      "model": "create_aeronautics_immersive_engines:block/formed/i4/rear_cover"
+    },
+    "facing=east,formed=south": {
+      "model": "create_aeronautics_immersive_engines:block/formed/i4/rear_cover",
+      "y": 180
+    },
+    "facing=east,formed=west": {
+      "model": "create_aeronautics_immersive_engines:block/formed/i4/rear_cover",
+      "y": 270
+    },
+    "facing=north,formed=east": {
+      "model": "create_aeronautics_immersive_engines:block/formed/i4/rear_cover",
       "y": 90
     },
-    "facing=north,formed=false": {
+    "facing=north,formed=none": {
       "model": "create_aeronautics_immersive_engines:block/engine_maintenance_hatch"
     },
-    "facing=north,formed=true": {
-      "model": "create_aeronautics_immersive_engines:block/engine_maintenance_hatch"
+    "facing=north,formed=north": {
+      "model": "create_aeronautics_immersive_engines:block/formed/i4/rear_cover"
     },
-    "facing=south,formed=false": {
+    "facing=north,formed=south": {
+      "model": "create_aeronautics_immersive_engines:block/formed/i4/rear_cover",
+      "y": 180
+    },
+    "facing=north,formed=west": {
+      "model": "create_aeronautics_immersive_engines:block/formed/i4/rear_cover",
+      "y": 270
+    },
+    "facing=south,formed=east": {
+      "model": "create_aeronautics_immersive_engines:block/formed/i4/rear_cover",
+      "y": 90
+    },
+    "facing=south,formed=none": {
       "model": "create_aeronautics_immersive_engines:block/engine_maintenance_hatch",
       "y": 180
     },
-    "facing=south,formed=true": {
-      "model": "create_aeronautics_immersive_engines:block/engine_maintenance_hatch",
+    "facing=south,formed=north": {
+      "model": "create_aeronautics_immersive_engines:block/formed/i4/rear_cover"
+    },
+    "facing=south,formed=south": {
+      "model": "create_aeronautics_immersive_engines:block/formed/i4/rear_cover",
       "y": 180
     },
-    "facing=west,formed=false": {
+    "facing=south,formed=west": {
+      "model": "create_aeronautics_immersive_engines:block/formed/i4/rear_cover",
+      "y": 270
+    },
+    "facing=west,formed=east": {
+      "model": "create_aeronautics_immersive_engines:block/formed/i4/rear_cover",
+      "y": 90
+    },
+    "facing=west,formed=none": {
       "model": "create_aeronautics_immersive_engines:block/engine_maintenance_hatch",
       "y": 270
     },
-    "facing=west,formed=true": {
-      "model": "create_aeronautics_immersive_engines:block/engine_maintenance_hatch",
+    "facing=west,formed=north": {
+      "model": "create_aeronautics_immersive_engines:block/formed/i4/rear_cover"
+    },
+    "facing=west,formed=south": {
+      "model": "create_aeronautics_immersive_engines:block/formed/i4/rear_cover",
+      "y": 180
+    },
+    "facing=west,formed=west": {
+      "model": "create_aeronautics_immersive_engines:block/formed/i4/rear_cover",
       "y": 270
     }
   }

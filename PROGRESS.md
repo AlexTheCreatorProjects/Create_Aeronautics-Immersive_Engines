@@ -29,7 +29,7 @@ Git: branch `main`, remote `origin` (GitHub; never pushed by Claude). See `git l
 |---|---|---|
 | 0. Repository cleanup and baseline | **Implemented & build-verified** | |
 | 1. Registrations and datagen | **Implemented; user confirmed all content shows in-game** | Placeholder art. |
-| 2. Multiblock framework | **Implemented; user verified in-game (incl. reload). Follow-up (2.1) adds wrong-orientation message + IE-style transformation** | 2.1 rendering not yet seen in-game. |
+| 2. Multiblock framework | **Implemented; user verified in-game. 2.1 (orientation message + transformation) verified by user; 2.2 moves the formed model into chunk rendering** | 2.2 not yet seen in-game. |
 | 3. Engine framework and I4 behavior | Not started | Must stop the engine in `EngineControllerBlockEntity#onUnformed`. |
 | 4. IE-RPM network | Not started | |
 | 5. Create integration | Not started | Also: engine guide via Create **Ponder** (see decisions). |
@@ -81,16 +81,14 @@ M maintenance hatch — its front must point rearwards (away from the engine)
 | `StructureValidator` | Pure bounded validation loop: VALID / INVALID / UNKNOWN (unloaded). A definite mismatch beats unloaded. |
 | `MultiblockMember`, `MultiblockDefinition` | Data-only layout (offset, block supplier, optional state rule). |
 | `ModMultiblocks` | Layout definitions (I4 only). |
-| `MultiblockFormation` | World side: `FORMED` property, `validate`, `tryForm`, `release`, `findOwner`. Never reads/writes unloaded chunks. |
+| `FormedState` | Value of the `formed` blockstate property: `none` or the engine facing (`north/east/south/west`). |
+| `MultiblockFormation` | World side: `FORMED` property + `isFormed`, `validate`, `tryForm`, `release`, `findOwner`. Never reads/writes unloaded chunks. |
 | `MultiblockParts` | Shared part behavior: `onRemove` → owner lookup → controller recheck; random-tick self-heal of ownerless formed parts. |
 | `MultiblockController` | Interface for controller BEs: `onMemberChanged`, `onUnformed`. |
 | `block/custom/MultiblockPartBlock`, `HorizontalMultiblockPartBlock` | Part blocks: ordinary blocks + `formed` state, **no block entity**. |
 | `block/custom/EngineControllerBlock` | Controller block (`facing`, `formed`), right-click = form/status, release on removal/rotation. |
 | `block/entity/EngineControllerBlockEntity`, `ModBlockEntities` | BE type `engine_controller`; server ticker re-validates every 20 ticks while formed; `isStructureAvailable()`. Persists nothing. |
 | `gametest/MultiblockGameTests` | 12 GameTests (dev-only registration). Template `data/.../structure/empty_5x5x9.nbt` (all air, generated). |
-| `client/FormedMultiblockModels` | CLIENT. Slot → model-piece table per multiblock (I4: front_cover, fuel_tank, 4x crankcase/cylinder/cylinder_head, rear_cover); registers them as standalone models. |
-| `client/FormedMultiblockRenderer` | CLIENT. Controller BER: draws the pieces rotated to the controller facing, per-slot light, `Sheets.solidBlockSheet()`; render AABB covers the structure. |
-| `client/ModClientEvents` | CLIENT. Registers the BER and the additional models. |
 
 ### Behavior
 
@@ -100,8 +98,8 @@ M maintenance hatch — its front must point rearwards (away from the engine)
 - **Backstop**: formed controllers re-validate every 20 ticks (15 block reads). Unloaded members → structure paused (`isStructureAvailable()=false`), never destroyed.
 - **Duplicates**: formation refuses a part already owned by another live formed controller; ownerless formed parts are claimable and self-heal via random tick.
 - **Wrong orientation** (2.1): if the right block is present but faces the wrong way, the message says so explicitly, with the current and required compass direction and a relative hint ("away from the engine, towards its rear"). Members declare orientation as `MultiblockMember.RelativeFacing` (FRONT/BACK/LEFT/RIGHT relative to the controller).
-- **Transformation** (2.1, IE-style): when formed, the controller and every part become *invisible* but remain real, normal blocks (collision, hitbox outline per block, mining, drops, Jade unchanged). The controller's BER draws a combined engine model from per-slot pieces (`models/block/formed/i4/*.json`, generated, TEMPORARY placeholder geometry). Formed blocks also stop occluding neighbour faces and stop blocking light (per-state overrides), so the model is lit correctly and nothing behind it shows holes. Unforming restores the normal block look instantly. Everything keys off the synced FORMED blockstate — no extra networking.
-- Known visual limitations: no block-breaking crack overlay on formed (invisible) blocks; flat per-piece lighting (no smooth AO); if the controller's chunk is not rendered but a part's chunk is, that part is invisible with no model (render-distance edge only).
+- **Transformation** (IE-style; 2.1 used a BER, replaced in 2.2): when formed, every block stays a real, normal block (collision, per-block outline, mining, drops, Jade unchanged), but its `formed=<engine facing>` blockstate selects its piece of the engine model (`models/block/formed/i4/*.json`, generated, TEMPORARY placeholder geometry) rotated to the engine facing. The formed engine is therefore part of normal chunk rendering: vanilla smooth lighting, ambient occlusion and block-breaking cracks work, and there is no per-frame renderer. Formed blocks stop occluding neighbour faces, stop blocking light and do not darken neighbour AO (per-state overrides). No client-only code and no extra networking.
+- Trade-off: a piece is chosen by block type (+ engine facing), not by slot. Fine for the I4 (all crankcases/cylinders/heads identical). A future engine needing different pieces for the same block type, or reusing these parts in another engine type, needs an extra blockstate property or another mechanism. Moving parts (crankshaft etc.) will need a separate renderer (BER or Flywheel) later.
 - Jade sees the normal blocks (no integration needed; Jade is not installed here, so not verified by Claude).
 
 ## Verified results (2026-11-29, Stage 2)
@@ -116,6 +114,7 @@ M maintenance hatch — its front must point rearwards (away from the engine)
 | `./gradlew runClient --offline` | Stage 2: client launched to resource load, no warnings. **Not re-run for 2.1** (Claude cannot close the client window; auto-mode denies stopping the process). |
 | User in-game test (Stage 2) | **Passed** — user reported everything works in-game. |
 | **Stage 2.1 (2026-11-29)** | `runData --offline` passed (7 files written: 6 formed pieces + lang); reference check 110 refs / 0 missing; `build --offline` incl. 13 unit tests passed; `runGameTestServer --offline` **12/12 passed** (new: wrong-orientation result, formed blocks invisible/non-occluding/light-transparent, restored on release). Dedicated GameTest server did not load client classes. **Transformed rendering not seen by Claude** — user must verify. |
+| **Stage 2.2 (2026-11-29)** | `formed` boolean → `FormedState` enum; BER/client package removed; `runData --offline` passed (6 blockstates rewritten, stale formed controller model removed); reference check 147 refs / 0 missing; `build --offline` incl. 13 unit tests passed; `runGameTestServer --offline` **12/12 passed**. **Not seen in-game by Claude.** |
 | In-game manual behavior | **Not verified by Claude** — see checklist in the Stage 2 report |
 | Save/reload and chunk-unload behavior | **Not verified** (no automated test possible here); logic is unit-tested at validator level |
 

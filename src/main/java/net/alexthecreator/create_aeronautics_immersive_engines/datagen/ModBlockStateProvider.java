@@ -2,7 +2,10 @@ package net.alexthecreator.create_aeronautics_immersive_engines.datagen;
 
 import net.alexthecreator.create_aeronautics_immersive_engines.CreateAeronauticsImmersiveEngines;
 import net.alexthecreator.create_aeronautics_immersive_engines.block.ModBlocks;
+import net.alexthecreator.create_aeronautics_immersive_engines.multiblock.FormedState;
 import net.alexthecreator.create_aeronautics_immersive_engines.multiblock.MultiblockFormation;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.neoforged.neoforge.client.model.generators.ConfiguredModel;
 import net.minecraft.core.Direction;
 import net.minecraft.data.PackOutput;
 import net.minecraft.resources.ResourceLocation;
@@ -28,14 +31,18 @@ public class ModBlockStateProvider extends BlockStateProvider {
     protected void registerStatesAndModels() {
         ResourceLocation crankcase = tex("engine_crankcase");
 
-        // Engine controller and structural parts
-        engineController(ModBlocks.SIMPLE_4_STROKE_I4_GASOLINE_ENGINE_CONTROLLER, crankcase);
-        blockWithItem(ModBlocks.ENGINE_CRANKCASE);
-        blockWithItem(ModBlocks.ENGINE_CYLINDER);
-        blockWithItem(ModBlocks.ENGINE_CYLINDER_HEAD);
-        horizontalWithItem(ModBlocks.ENGINE_MAINTENANCE_HATCH, crankcase, tex("engine_maintenance_hatch_front"), crankcase);
-        blockWithItem(ModBlocks.ENGINE_FUEL_TANK);
-        formedI4Models();
+        // Engine controller and structural parts. Unformed: their own block model. Formed: their piece of the engine.
+        I4Pieces i4 = formedI4Models();
+        formedPart(ModBlocks.SIMPLE_4_STROKE_I4_GASOLINE_ENGINE_CONTROLLER,
+                models().orientable(name(ModBlocks.SIMPLE_4_STROKE_I4_GASOLINE_ENGINE_CONTROLLER), crankcase,
+                        tex("simple_4_stroke_i4_gasoline_engine_controller_front"), crankcase), true, i4.frontCover());
+        formedPart(ModBlocks.ENGINE_CRANKCASE, cubeAll(ModBlocks.ENGINE_CRANKCASE.get()), false, i4.crankcase());
+        formedPart(ModBlocks.ENGINE_CYLINDER, cubeAll(ModBlocks.ENGINE_CYLINDER.get()), false, i4.cylinder());
+        formedPart(ModBlocks.ENGINE_CYLINDER_HEAD, cubeAll(ModBlocks.ENGINE_CYLINDER_HEAD.get()), false, i4.cylinderHead());
+        formedPart(ModBlocks.ENGINE_MAINTENANCE_HATCH,
+                models().orientable(name(ModBlocks.ENGINE_MAINTENANCE_HATCH), crankcase, tex("engine_maintenance_hatch_front"), crankcase),
+                true, i4.rearCover());
+        formedPart(ModBlocks.ENGINE_FUEL_TANK, cubeAll(ModBlocks.ENGINE_FUEL_TANK.get()), false, i4.fuelTank());
 
         // High-speed drivetrain
         shaft(ModBlocks.HIGH_SPEED_SHAFT);
@@ -53,12 +60,17 @@ public class ModBlockStateProvider extends BlockStateProvider {
                 tex("large_propeller_mount_side"), tex("large_propeller_mount_front"));
     }
 
+    private record I4Pieces(ModelFile frontCover, ModelFile fuelTank, ModelFile crankcase, ModelFile cylinder,
+                            ModelFile cylinderHead, ModelFile rearCover) {
+    }
+
     /**
-     * Pieces of the formed (transformed) I4 engine, drawn by the client FormedMultiblockRenderer. Authored for a
-     * controller facing NORTH: north = engine front, the engine extends to +Z. TEMPORARY placeholder geometry built
-     * from the placeholder textures; replace these models (same names) with real art later.
+     * Pieces of the formed (transformed) I4 engine. Each formed block shows its piece via its blockstate, rotated by
+     * the FORMED facing, so the engine is chunk-rendered (smooth lighting, AO, breaking cracks).
+     * Authored for a controller facing NORTH: north = engine front, the engine extends to +Z. Pieces may overhang
+     * their block (-16..32). TEMPORARY placeholder geometry; replace these models (same names) with real art later.
      */
-    private void formedI4Models() {
+    private I4Pieces formedI4Models() {
         ResourceLocation casing = tex("engine_crankcase");
         ResourceLocation cylinder = tex("engine_cylinder");
         ResourceLocation head = tex("engine_cylinder_head");
@@ -77,10 +89,12 @@ public class ModBlockStateProvider extends BlockStateProvider {
         box(tank, 6, 9, 6, 10, 11, 10, "#cap");
 
         // Crankcase: continuous lower block, tiles seamlessly along the engine.
-        box(formedPiece("i4/crankcase", casing), 1, 0, 0, 15, 14, 16, "#casing");
+        BlockModelBuilder crank = formedPiece("i4/crankcase", casing);
+        box(crank, 1, 0, 0, 15, 14, 16, "#casing");
 
         // Cylinder: separate barrels with a 2px gap between neighbours; reaches down into the crankcase.
-        box(formedPiece("i4/cylinder", cylinder), 3, -2, 1, 13, 16, 15, "#casing");
+        BlockModelBuilder cyl = formedPiece("i4/cylinder", cylinder);
+        box(cyl, 3, -2, 1, 13, 16, 15, "#casing");
 
         // Cylinder head: continuous valve cover plus one spark plug per cylinder.
         BlockModelBuilder headPiece = formedPiece("i4/cylinder_head", head).texture("plug", steel);
@@ -91,6 +105,32 @@ public class ModBlockStateProvider extends BlockStateProvider {
         BlockModelBuilder rear = formedPiece("i4/rear_cover", casing)
                 .texture("hatch", tex("engine_maintenance_hatch_front"));
         box(rear, 0, 0, 0, 16, 15, 6, "#casing").face(Direction.SOUTH).texture("#hatch").end();
+
+        return new I4Pieces(front, tank, crank, cyl, headPiece, rear);
+    }
+
+    /**
+     * Blockstates for a multiblock member: {@code formed=none} uses the normal model (rotated by its own FACING if
+     * {@code horizontal}); {@code formed=<dir>} uses the formed piece rotated to the engine facing.
+     */
+    private void formedPart(DeferredBlock<? extends Block> block, ModelFile unformed, boolean horizontal, ModelFile piece) {
+        getVariantBuilder(block.get()).forAllStates(state -> {
+            FormedState formed = state.getValue(MultiblockFormation.FORMED);
+            if (formed.isFormed()) {
+                return ConfiguredModel.builder().modelFile(piece).rotationY(yRotation(formed.facing())).build();
+            }
+            ConfiguredModel.Builder<?> builder = ConfiguredModel.builder().modelFile(unformed);
+            if (horizontal) {
+                builder.rotationY(yRotation(state.getValue(BlockStateProperties.HORIZONTAL_FACING)));
+            }
+            return builder.build();
+        });
+        simpleBlockItem(block.get(), unformed);
+    }
+
+    /** Blockstate y-rotation for a model authored facing north (same convention as {@code horizontalBlock}). */
+    private static int yRotation(Direction facing) {
+        return ((int) facing.toYRot() + 180) % 360;
     }
 
     private BlockModelBuilder formedPiece(String name, ResourceLocation casing) {
@@ -118,21 +158,6 @@ public class ModBlockStateProvider extends BlockStateProvider {
         simpleBlockWithItem(deferredBlock.get(), cubeAll(deferredBlock.get()));
     }
 
-    /** Horizontal-facing block; the model's front faces north and is rotated by FACING. */
-    private void horizontalWithItem(DeferredBlock<? extends Block> block, ResourceLocation side, ResourceLocation front, ResourceLocation top) {
-        ModelFile model = models().orientable(name(block), side, front, top);
-        horizontalBlock(block.get(), model);
-        simpleBlockItem(block.get(), model);
-    }
-
-    /** Engine controller: the front texture shows whether the multiblock is formed. Parts look the same either way. */
-    private void engineController(DeferredBlock<? extends Block> block, ResourceLocation casing) {
-        String front = name(block) + "_front";
-        ModelFile unformed = models().orientable(name(block), casing, tex(front), casing);
-        ModelFile formed = models().orientable(name(block) + "_formed", casing, tex(front + "_formed"), casing);
-        horizontalBlock(block.get(), state -> state.getValue(MultiblockFormation.FORMED) ? formed : unformed);
-        simpleBlockItem(block.get(), unformed);
-    }
 
     /** Six-way facing block; the model's front is on top (up) and is rotated by FACING. */
     private void facingWithItem(DeferredBlock<? extends Block> block, ResourceLocation side, ResourceLocation back, ResourceLocation front) {

@@ -55,7 +55,7 @@ public class EngineControllerBlockEntity extends BlockEntity implements Multiblo
     }
 
     public boolean isFormed() {
-        return getBlockState().getValue(MultiblockFormation.FORMED);
+        return MultiblockFormation.isFormed(getBlockState());
     }
 
     /** Whether the formed structure is currently complete and fully loaded. Stage 3 should only run the engine when true. */

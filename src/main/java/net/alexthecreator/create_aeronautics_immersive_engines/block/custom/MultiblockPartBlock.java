@@ -1,6 +1,7 @@
 package net.alexthecreator.create_aeronautics_immersive_engines.block.custom;
 
 import com.mojang.serialization.MapCodec;
+import net.alexthecreator.create_aeronautics_immersive_engines.multiblock.FormedState;
 import net.alexthecreator.create_aeronautics_immersive_engines.multiblock.MultiblockFormation;
 import net.alexthecreator.create_aeronautics_immersive_engines.multiblock.MultiblockParts;
 import net.minecraft.core.BlockPos;
@@ -9,18 +10,17 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.BlockGetter;
-import net.minecraft.world.level.block.RenderShape;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import net.minecraft.world.level.block.state.StateDefinition;
 
-/** A plain (non-oriented) multiblock member block with a FORMED state. */
+/** A plain (non-oriented) multiblock member block with a FORMED state (none or the engine facing). */
 public class MultiblockPartBlock extends Block {
     public static final MapCodec<MultiblockPartBlock> CODEC = simpleCodec(MultiblockPartBlock::new);
 
     public MultiblockPartBlock(Properties properties) {
         super(properties);
-        registerDefaultState(stateDefinition.any().setValue(MultiblockFormation.FORMED, false));
+        registerDefaultState(stateDefinition.any().setValue(MultiblockFormation.FORMED, FormedState.NONE));
     }
 
     @Override
@@ -49,10 +49,11 @@ public class MultiblockPartBlock extends Block {
         MultiblockParts.randomTick(state, level, pos);
     }
 
-    // Formed appearance: invisible block, drawn by the controller renderer (see MultiblockParts).
+    // Formed appearance: the blockstate model is this block's piece of the formed engine (see MultiblockParts).
     @Override
-    protected RenderShape getRenderShape(BlockState state) {
-        return MultiblockParts.renderShape(state);
+    protected float getShadeBrightness(BlockState state, BlockGetter level, BlockPos pos) {
+        float value = MultiblockParts.shadeBrightnessOrNaN(state);
+        return Float.isNaN(value) ? super.getShadeBrightness(state, level, pos) : value;
     }
 
     @Override

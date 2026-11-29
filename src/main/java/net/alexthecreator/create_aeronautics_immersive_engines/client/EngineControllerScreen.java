@@ -95,7 +95,8 @@ public class EngineControllerScreen extends AbstractContainerScreen<EngineContro
         line(graphics, 3, Component.translatable(KEY + "throttle"), Component.literal(menu.throttlePercent() + " %"), TEXT);
         line(graphics, 4, Component.translatable(KEY + "torque"), Component.literal(fmt(menu.torqueNm()) + " N·m"), TEXT);
         line(graphics, 5, Component.translatable(KEY + "power"), Component.literal(fmt(menu.powerKw()) + " kW"), TEXT);
-        line(graphics, 6, Component.translatable(KEY + "load"), Component.literal(fmt(menu.loadNm()) + " N·m"), DIM);
+        double shaftKw = menu.loadNm() * menu.rpm() * 2 * Math.PI / 60 / 1000;
+        line(graphics, 6, Component.translatable(KEY + "load"), Component.literal(fmt(menu.loadNm()) + " N·m / " + fmt(shaftKw) + " kW"), DIM);
         double temp = menu.temperatureC();
         line(graphics, 7, Component.translatable(KEY + "temperature"), Component.literal(fmt(temp) + " °C"),
                 temp >= 110 ? BAD : temp >= 95 ? WARN : TEXT);

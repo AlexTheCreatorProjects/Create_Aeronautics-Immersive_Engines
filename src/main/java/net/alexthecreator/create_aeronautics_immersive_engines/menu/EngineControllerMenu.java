@@ -26,7 +26,9 @@ public class EngineControllerMenu extends AbstractContainerMenu {
     public static final int DATA_RPM = 2;
     public static final int DATA_THROTTLE_PCT = 3;
     public static final int DATA_TEMP_DECI_C = 4;
+    /** gross combustion torque (before friction/load) */
     public static final int DATA_TORQUE_DECI_NM = 5;
+    /** gross combustion power */
     public static final int DATA_POWER_DECA_W = 6;
     public static final int DATA_FUEL_MB = 7;
     public static final int DATA_FUEL_CAPACITY_MB = 8;

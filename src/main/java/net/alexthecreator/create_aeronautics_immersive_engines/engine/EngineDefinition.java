@@ -5,7 +5,9 @@ package net.alexthecreator.create_aeronautics_immersive_engines.engine;
  * All values use the units documented in {@link EngineUnits}.
  *
  * @param idleRpm                  target speed of the idle governor at zero throttle
- * @param redlineRpm               rev limiter: combustion is cut at or above this speed
+ * @param redlineRpm               rev limiter: no combustion at or above this speed
+ * @param limiterBandRpm           soft limiter: throttle fades linearly to 0 over this band below redline
+ *                                 (a hard cut makes the engine bounce and readouts flicker)
  * @param minFiringRpm             below this speed the engine cannot fire
  * @param runningRpm               CRANKING becomes RUNNING at or above this speed
  * @param stallRpm                 RUNNING becomes STALLED below this speed
@@ -32,7 +34,7 @@ package net.alexthecreator.create_aeronautics_immersive_engines.engine;
  * @param restartBelowC            a FAULTED engine can only be restarted below this temperature
  */
 public record EngineDefinition(
-        double idleRpm, double redlineRpm, double minFiringRpm, double runningRpm, double stallRpm,
+        double idleRpm, double redlineRpm, double limiterBandRpm, double minFiringRpm, double runningRpm, double stallRpm,
         double peakTorqueNm, double peakTorqueRpm, double torqueCurveHalfWidthRpm, double minTorqueFraction,
         double idleBaseThrottle, double idleGovernorGain,
         double frictionStaticNm, double frictionViscousNmPerRadS, double inertiaKgM2,
@@ -44,6 +46,7 @@ public record EngineDefinition(
     public EngineDefinition {
         require(minFiringRpm < runningRpm && stallRpm < runningRpm && runningRpm < idleRpm && idleRpm < redlineRpm,
                 "speeds must satisfy minFiring, stall < running < idle < redline");
+        require(limiterBandRpm > 0 && redlineRpm - limiterBandRpm > idleRpm, "limiter band must lie above idle");
         require(peakTorqueNm > 0 && inertiaKgM2 > 0 && torqueCurveHalfWidthRpm > 0, "torque/inertia must be positive");
         require(minTorqueFraction >= 0 && minTorqueFraction <= 1, "minTorqueFraction must be in [0,1]");
         require(starterNoLoadRpm > minFiringRpm, "the starter must be able to reach the minimum firing speed");
@@ -78,6 +81,11 @@ public record EngineDefinition(
     public double governorThrottle(double rpm) {
         double underSpeed = (idleRpm - rpm) / idleRpm;
         return Math.min(1.0, Math.max(0.0, idleBaseThrottle + idleGovernorGain * underSpeed));
+    }
+
+    /** Soft rev limiter factor in [0, 1]: 1 below the band, falling linearly to 0 at redline. */
+    public double limiterFactor(double rpm) {
+        return Math.min(1.0, Math.max(0.0, (redlineRpm - rpm) / limiterBandRpm));
     }
 
     /** Fuel volume (mL = mB) for a given amount of combustion work in joules. */

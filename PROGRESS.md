@@ -124,7 +124,7 @@ STOPPED/STALLED/FAULTED —start→ CRANKING —rpm ≥ 600 (after ≥ 10 ticks)
 
 ### Units and model (documented in `EngineUnits`, `EngineController`, `EngineDefinition`)
 
-RPM / rad/s, N·m, W (P = τ·ω), kg·m², mB = mL, °C, FE (not converted to J). J·dω/dt = τ_comb + τ_starter + τ_ext − τ_friction − τ_load (Euler, 4 substeps/tick). τ_comb = max(throttle, idle governor) · 140 N·m · parabolic curve (peak 4000 RPM), cut at 6500 RPM. Fuel = BSFC 300 g/kWh × combustion work / 0.74 g/mL. Thermal: C·dT/dt = 0.3·P_comb − 140 W/K·(T − 20 °C), C = 24 000 J/K. Starter: 60 N·m stall torque, 400 RPM no-load, 100 FE/tick. Results: idle ≈ 770 RPM, ≈ 59 kW peak, idle fuel < 0.1 mB/s, full load ≈ 8 mB/s, full load overheats after ≈ 3–4 min. NOT a realistic engine simulation.
+RPM / rad/s, N·m, W (P = τ·ω), kg·m², mB = mL, °C, FE (not converted to J). J·dω/dt = τ_comb + τ_starter + τ_ext − τ_friction − τ_load (Euler, 4 substeps/tick). τ_comb = max(throttle, idle governor) · 140 N·m · parabolic curve (peak 4000 RPM) · soft limiter (fades to 0 over 6200–6500 RPM; a hard cut caused GUI flicker, fixed after user report). Fuel = BSFC 300 g/kWh × combustion work / 0.74 g/mL. Thermal: C·dT/dt = 0.3·P_comb − 140 W/K·(T − 20 °C), C = 24 000 J/K. Starter: 60 N·m stall torque, 400 RPM no-load, 100 FE/tick. Results: idle ≈ 770 RPM; no load, full throttle ≈ 6300 RPM, ≈ 14 kW combustion, ≈ 1.5–2 mB/s (all friction, shaft output 0); full load (Stage 4+) ≈ 60–70 kW, ≈ 8 mB/s; full load overheats after ≈ 3–4 min. NOT a realistic engine simulation.
 
 ### Interfaces for later stages
 
@@ -137,6 +137,7 @@ RPM / rad/s, N·m, W (P = τ·ω), kg·m², mB = mL, °C, FE (not converted to J
 - Ambient temperature fixed at 20 °C; no maintenance/wear (Stage 7); no sounds (Stage 7).
 - Fuel in a fuel tank is lost when the tank block is broken. Energy input only on the controller block.
 - **Creative Energy Source** (`creative_energy_source`, testing block added on user request): infinite FE, pushes 1000 FE/tick into every adjacent energy-capable block via scheduled ticks (no block entity). Placeholder texture. Consider hiding/removing before release.
+- GUI shows gross combustion torque/power and a separate shaft output (load × ω, 0 until Stage 4).
 - GUI is a placeholder (flat panels, text); gasoline uses tinted vanilla water textures.
 - Moving parts drawn by the BER have per-part flat-ish lighting (Flywheel is the planned upgrade once Create is a dependency).
 - Engines formed before Stage 3 load fine (new NBT fields default safely).
@@ -154,7 +155,7 @@ RPM / rad/s, N·m, W (P = τ·ω), kg·m², mB = mL, °C, FE (not converted to J
 | User in-game test (Stage 2) | **Passed** — user reported everything works in-game. |
 | **Stage 2.1 (2026-11-29)** | `runData --offline` passed (7 files written: 6 formed pieces + lang); reference check 110 refs / 0 missing; `build --offline` incl. 13 unit tests passed; `runGameTestServer --offline` **12/12 passed** (new: wrong-orientation result, formed blocks invisible/non-occluding/light-transparent, restored on release). Dedicated GameTest server did not load client classes. **Transformed rendering not seen by Claude** — user must verify. |
 | **Stage 2.2 (2026-11-29)** | `formed` boolean → `FormedState` enum; BER/client package removed; `runData --offline` passed (6 blockstates rewritten, stale formed controller model removed); reference check 147 refs / 0 missing; `build --offline` incl. 13 unit tests passed; `runGameTestServer --offline` **12/12 passed**. **Not seen in-game by Claude.** |
-| **Stage 3 (2026-11-29)** | `test --offline`: **29/29 passed** (16 `EngineControllerTest`, 13 multiblock). `runData --offline` passed (lang, fluid tag, gasoline blockstate/model, bucket model, pulley + front cover models). Reference check: 150 OK + 1 checker false positive (bucket `fluid` key). `build --offline` passed. `runGameTestServer --offline`: **18/18 passed** (19/19 after adding the Creative Energy Source test) (12 multiblock + 6 engine: start/run/structure-break stop, no-fuel stall, no-energy refusal, non-gasoline rejected, FE not extractable, persistence). Client **not launched** by Claude (cannot close it afterwards). |
+| **Stage 3 (2026-11-29)** | `test --offline`: **29/29 passed**, 30/30 after the soft-limiter fix (17 `EngineControllerTest`, 13 multiblock). `runData --offline` passed (lang, fluid tag, gasoline blockstate/model, bucket model, pulley + front cover models). Reference check: 150 OK + 1 checker false positive (bucket `fluid` key). `build --offline` passed. `runGameTestServer --offline`: **18/18 passed** (19/19 after adding the Creative Energy Source test) (12 multiblock + 6 engine: start/run/structure-break stop, no-fuel stall, no-energy refusal, non-gasoline rejected, FE not extractable, persistence). Client **not launched** by Claude (cannot close it afterwards). |
 | In-game manual behavior | **Not verified by Claude** — see checklist in the Stage 2 report |
 | Save/reload and chunk-unload behavior | **Not verified** (no automated test possible here); logic is unit-tested at validator level |
 

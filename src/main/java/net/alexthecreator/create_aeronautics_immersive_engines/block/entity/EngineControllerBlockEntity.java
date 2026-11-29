@@ -347,8 +347,8 @@ public class EngineControllerBlockEntity extends BlockEntity implements Multiblo
                 case EngineControllerMenu.DATA_RPM -> toShort(engine.rpm());
                 case EngineControllerMenu.DATA_THROTTLE_PCT -> toShort(engine.throttle() * 100);
                 case EngineControllerMenu.DATA_TEMP_DECI_C -> toShort(engine.temperatureC() * 10);
-                case EngineControllerMenu.DATA_TORQUE_DECI_NM -> toShort(engine.availableTorqueNm() * 10);
-                case EngineControllerMenu.DATA_POWER_DECA_W -> toShort(engine.availablePowerW() / 10);
+                case EngineControllerMenu.DATA_TORQUE_DECI_NM -> toShort(engine.combustionTorqueNm() * 10);
+                case EngineControllerMenu.DATA_POWER_DECA_W -> toShort(engine.combustionPowerW() / 10);
                 case EngineControllerMenu.DATA_FUEL_MB -> toShort(fuelAmountMb());
                 case EngineControllerMenu.DATA_FUEL_CAPACITY_MB -> toShort(fuelCapacityMb());
                 case EngineControllerMenu.DATA_ENERGY_FE -> toShort(energy.getEnergyStored());

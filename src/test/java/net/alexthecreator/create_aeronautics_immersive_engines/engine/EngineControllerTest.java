@@ -165,6 +165,29 @@ class EngineControllerTest {
     }
 
     @Test
+    void softLimiterGivesSteadyReadingsAtFullThrottle() {
+        // Regression: a hard limiter cut combustion to 0 on alternate ticks, making torque/power/fuel flash to 0.
+        FakeEnv env = new FakeEnv(100_000, 10_000);
+        startAndSettle(env);
+        engine.setThrottle(1);
+        run(env, 200); // settle
+        double minRpm = Double.MAX_VALUE, maxRpm = 0;
+        for (int i = 0; i < 200; i++) {
+            engine.tick(env);
+            assertTrue(engine.combustionTorqueNm() > 0, "combustion dropped to 0 at tick " + i);
+            assertTrue(engine.fuelRateMlPerSec() > 0, "fuel rate dropped to 0 at tick " + i);
+            minRpm = Math.min(minRpm, engine.rpm());
+            maxRpm = Math.max(maxRpm, engine.rpm());
+        }
+        assertTrue(maxRpm - minRpm < 20, "rpm oscillates: " + minRpm + ".." + maxRpm);
+        assertTrue(maxRpm < I4.redlineRpm(), "above redline: " + maxRpm);
+        // No load: combustion only overcomes friction (≈ 14 kW, ≈ 1.5–2 mB/s); shaft output is 0.
+        assertTrue(engine.combustionPowerW() > 10_000 && engine.combustionPowerW() < 20_000, "power " + engine.combustionPowerW());
+        assertTrue(engine.fuelRateMlPerSec() > 1 && engine.fuelRateMlPerSec() < 2.5, "fuel " + engine.fuelRateMlPerSec());
+        assertEquals(0, engine.shaftPowerW(), 1e-9);
+    }
+
+    @Test
     void powerIsTorqueTimesAngularVelocity() {
         FakeEnv env = new FakeEnv(10_000, 10_000);
         startAndSettle(env);

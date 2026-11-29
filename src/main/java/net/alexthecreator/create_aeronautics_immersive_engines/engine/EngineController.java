@@ -13,7 +13,8 @@ package net.alexthecreator.create_aeronautics_immersive_engines.engine;
  *   <li>Crank dynamics: J·dω/dt = τ_combustion + τ_starter + τ_external − τ_friction − τ_load, explicit Euler with
  *       {@link #SUBSTEPS} sub-steps per tick; ω never goes below 0.</li>
  *   <li>τ_combustion = throttle_eff · T_peak · curve(rpm) while combustion is allowed, the engine is fueled and
- *       ignition is possible; cut at the rev limiter. throttle_eff = max(player throttle, idle governor).</li>
+ *       ignition is possible. throttle_eff = max(player throttle, idle governor) × soft limiter factor
+ *       (fades to 0 over the last limiterBandRpm below redline, so the engine settles instead of bouncing).</li>
  *   <li>Fuel: BSFC × combustion work / density, accumulated fractionally and drained as whole mB.</li>
  *   <li>Temperature: C·dT/dt = k_heat · P_combustion − k_cool · (T − T_ambient).</li>
  *   <li>The electric starter draws a fixed FE/tick and only produces torque in a tick where the full amount was
@@ -168,7 +169,7 @@ public abstract class EngineController implements EngineOutput, MechanicalStarte
                 || currentRpm >= definition.redlineRpm() || !ignitionPossible(currentRpm, temperatureC)) {
             return 0;
         }
-        double throttleEff = Math.max(throttle, definition.governorThrottle(currentRpm));
+        double throttleEff = Math.max(throttle, definition.governorThrottle(currentRpm)) * definition.limiterFactor(currentRpm);
         return throttleEff * definition.peakTorqueNm() * definition.torqueCurve(currentRpm);
     }
 
@@ -305,6 +306,16 @@ public abstract class EngineController implements EngineOutput, MechanicalStarte
 
     public double combustionTorqueNm() {
         return lastCombustionTorqueNm;
+    }
+
+    /** Gross combustion power (before friction and load), W. */
+    public double combustionPowerW() {
+        return EngineUnits.powerWatts(lastCombustionTorqueNm, rpm);
+    }
+
+    /** Power delivered to the drivetrain load (load torque × ω), W. 0 until a drivetrain applies a load. */
+    public double shaftPowerW() {
+        return EngineUnits.powerWatts(loadTorqueNm, rpm);
     }
 
     public double fuelRateMlPerSec() {

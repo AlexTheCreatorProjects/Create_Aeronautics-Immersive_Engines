@@ -54,9 +54,9 @@ public class ModLanguageProvider extends LanguageProvider {
         add(gui + "state.faulted", "Fault: overheated");
         add(gui + "rpm", "Speed (RPM)");
         add(gui + "throttle", "Throttle");
-        add(gui + "torque", "Output torque");
-        add(gui + "power", "Output power");
-        add(gui + "load", "Load");
+        add(gui + "torque", "Combustion torque");
+        add(gui + "power", "Combustion power");
+        add(gui + "load", "Shaft output");
         add(gui + "temperature", "Temperature");
         add(gui + "fuel", "Gasoline: %1$s / %2$s mB (%3$s mB/s)");
         add(gui + "energy", "Starter energy: %1$s / %2$s FE");

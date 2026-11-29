@@ -1,0 +1,7 @@
+{
+  "variants": {
+    "": {
+      "model": "create_aeronautics_immersive_engines:block/engine_fuel_tank"
+    }
+  }
+}

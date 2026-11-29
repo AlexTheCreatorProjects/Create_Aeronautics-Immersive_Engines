@@ -1,0 +1,30 @@
+{
+  "variants": {
+    "facing=down": {
+      "model": "create_aeronautics_immersive_engines:block/large_propeller_mount",
+      "x": 180
+    },
+    "facing=east": {
+      "model": "create_aeronautics_immersive_engines:block/large_propeller_mount",
+      "x": 90,
+      "y": 90
+    },
+    "facing=north": {
+      "model": "create_aeronautics_immersive_engines:block/large_propeller_mount",
+      "x": 90
+    },
+    "facing=south": {
+      "model": "create_aeronautics_immersive_engines:block/large_propeller_mount",
+      "x": 90,
+      "y": 180
+    },
+    "facing=up": {
+      "model": "create_aeronautics_immersive_engines:block/large_propeller_mount"
+    },
+    "facing=west": {
+      "model": "create_aeronautics_immersive_engines:block/large_propeller_mount",
+      "x": 90,
+      "y": 270
+    }
+  }
+}

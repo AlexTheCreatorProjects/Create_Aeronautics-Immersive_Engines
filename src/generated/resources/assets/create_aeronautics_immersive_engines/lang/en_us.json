@@ -1,0 +1,17 @@
+{
+  "block.create_aeronautics_immersive_engines.engine_crankcase": "Engine Crankcase",
+  "block.create_aeronautics_immersive_engines.engine_cylinder": "Engine Cylinder",
+  "block.create_aeronautics_immersive_engines.engine_cylinder_head": "Engine Cylinder Head",
+  "block.create_aeronautics_immersive_engines.engine_fuel_tank": "Engine Fuel Tank",
+  "block.create_aeronautics_immersive_engines.engine_maintenance_hatch": "Engine Maintenance Hatch",
+  "block.create_aeronautics_immersive_engines.high_speed_automatic_clutch": "High-Speed Automatic Clutch",
+  "block.create_aeronautics_immersive_engines.high_speed_clutch": "High-Speed Clutch",
+  "block.create_aeronautics_immersive_engines.high_speed_converter": "High-Speed Converter",
+  "block.create_aeronautics_immersive_engines.high_speed_gearbox": "High-Speed Gearbox",
+  "block.create_aeronautics_immersive_engines.high_speed_large_propeller": "High-Speed Large Propeller",
+  "block.create_aeronautics_immersive_engines.high_speed_shaft": "High-Speed Shaft",
+  "block.create_aeronautics_immersive_engines.large_propeller_mount": "Large Propeller Mount",
+  "block.create_aeronautics_immersive_engines.simple_4_stroke_i4_gasoline_engine_controller": "Simple 4 Stroke I4 gasoline Engine Controller",
+  "creativetab.create_aeronautics_immersive_engines": "Create Aeronautics: Immersive Engines",
+  "item.create_aeronautics_immersive_engines.simple_4_stroke_i4_gasoline_engine": "Simple 4 Stroke I4 gasoline Engine"
+}

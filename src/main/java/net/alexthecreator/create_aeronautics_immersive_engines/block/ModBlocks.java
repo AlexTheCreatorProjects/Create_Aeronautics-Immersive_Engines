@@ -1,22 +1,71 @@
 package net.alexthecreator.create_aeronautics_immersive_engines.block;
 
 import net.alexthecreator.create_aeronautics_immersive_engines.CreateAeronauticsImmersiveEngines;
+import net.alexthecreator.create_aeronautics_immersive_engines.block.custom.FacingBlock;
+import net.alexthecreator.create_aeronautics_immersive_engines.block.custom.HighSpeedShaftBlock;
+import net.alexthecreator.create_aeronautics_immersive_engines.block.custom.HorizontalFacingBlock;
 import net.alexthecreator.create_aeronautics_immersive_engines.item.ModItems;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.RotatedPillarBlock;
+import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.state.BlockBehaviour;
+import net.minecraft.world.level.material.MapColor;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.registries.DeferredBlock;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
 import java.util.function.Supplier;
 
+/**
+ * Block registrations. Stage 1 scope: registration, orientation and shape only.
+ * No multiblock, engine, drivetrain or thrust behavior is implemented yet.
+ */
 public class ModBlocks {
     public static final DeferredRegister.Blocks BLOCKS =
             DeferredRegister.createBlocks(CreateAeronauticsImmersiveEngines.MOD_ID);
 
-    /* Register Blocks here */
+    // --- Engine controller and multiblock structural parts ---
+    public static final DeferredBlock<HorizontalFacingBlock> SIMPLE_4_STROKE_I4_GASOLINE_ENGINE_CONTROLLER =
+            registerBlock("simple_4_stroke_i4_gasoline_engine_controller", () -> new HorizontalFacingBlock(metal()));
+    public static final DeferredBlock<Block> ENGINE_CRANKCASE =
+            registerBlock("engine_crankcase", () -> new Block(metal()));
+    public static final DeferredBlock<Block> ENGINE_CYLINDER =
+            registerBlock("engine_cylinder", () -> new Block(metal()));
+    public static final DeferredBlock<Block> ENGINE_CYLINDER_HEAD =
+            registerBlock("engine_cylinder_head", () -> new Block(metal()));
+    public static final DeferredBlock<HorizontalFacingBlock> ENGINE_MAINTENANCE_HATCH =
+            registerBlock("engine_maintenance_hatch", () -> new HorizontalFacingBlock(metal()));
+    public static final DeferredBlock<Block> ENGINE_FUEL_TANK =
+            registerBlock("engine_fuel_tank", () -> new Block(metal()));
 
+    // --- High-speed (IE-RPM) drivetrain ---
+    public static final DeferredBlock<HighSpeedShaftBlock> HIGH_SPEED_SHAFT =
+            registerBlock("high_speed_shaft", () -> new HighSpeedShaftBlock(metal().noOcclusion()));
+    public static final DeferredBlock<Block> HIGH_SPEED_GEARBOX =
+            registerBlock("high_speed_gearbox", () -> new Block(metal()));
+    public static final DeferredBlock<RotatedPillarBlock> HIGH_SPEED_CLUTCH =
+            registerBlock("high_speed_clutch", () -> new RotatedPillarBlock(metal()));
+    public static final DeferredBlock<RotatedPillarBlock> HIGH_SPEED_AUTOMATIC_CLUTCH =
+            registerBlock("high_speed_automatic_clutch", () -> new RotatedPillarBlock(metal()));
+    public static final DeferredBlock<FacingBlock> HIGH_SPEED_CONVERTER =
+            registerBlock("high_speed_converter", () -> new FacingBlock(metal()));
+
+    // --- Propeller ---
+    public static final DeferredBlock<FacingBlock> HIGH_SPEED_LARGE_PROPELLER =
+            registerBlock("high_speed_large_propeller", () -> new FacingBlock(metal()));
+    public static final DeferredBlock<FacingBlock> LARGE_PROPELLER_MOUNT =
+            registerBlock("large_propeller_mount", () -> new FacingBlock(metal()));
+
+    /** Shared base properties for machined-metal parts. Returns a fresh instance per call. */
+    private static BlockBehaviour.Properties metal() {
+        return BlockBehaviour.Properties.of()
+                .mapColor(MapColor.METAL)
+                .strength(3.5F, 6.0F)
+                .sound(SoundType.METAL)
+                .requiresCorrectToolForDrops();
+    }
 
     private static <T extends Block> DeferredBlock<T> registerBlock(String name, Supplier<T> block) {
         DeferredBlock<T> toReturn = BLOCKS.register(name, block);

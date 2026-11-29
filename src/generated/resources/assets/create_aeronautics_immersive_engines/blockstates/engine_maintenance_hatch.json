@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=east": {
+      "model": "create_aeronautics_immersive_engines:block/engine_maintenance_hatch",
+      "y": 90
+    },
+    "facing=north": {
+      "model": "create_aeronautics_immersive_engines:block/engine_maintenance_hatch"
+    },
+    "facing=south": {
+      "model": "create_aeronautics_immersive_engines:block/engine_maintenance_hatch",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "create_aeronautics_immersive_engines:block/engine_maintenance_hatch",
+      "y": 270
+    }
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "values": [
+    "create_aeronautics_immersive_engines:simple_4_stroke_i4_gasoline_engine_controller",
+    "create_aeronautics_immersive_engines:engine_crankcase",
+    "create_aeronautics_immersive_engines:engine_cylinder",
+    "create_aeronautics_immersive_engines:engine_cylinder_head",
+    "create_aeronautics_immersive_engines:engine_maintenance_hatch",
+    "create_aeronautics_immersive_engines:engine_fuel_tank",
+    "create_aeronautics_immersive_engines:high_speed_shaft",
+    "create_aeronautics_immersive_engines:high_speed_gearbox",
+    "create_aeronautics_immersive_engines:high_speed_clutch",
+    "create_aeronautics_immersive_engines:high_speed_automatic_clutch",
+    "create_aeronautics_immersive_engines:high_speed_converter",
+    "create_aeronautics_immersive_engines:high_speed_large_propeller",
+    "create_aeronautics_immersive_engines:large_propeller_mount"
+  ]
+}

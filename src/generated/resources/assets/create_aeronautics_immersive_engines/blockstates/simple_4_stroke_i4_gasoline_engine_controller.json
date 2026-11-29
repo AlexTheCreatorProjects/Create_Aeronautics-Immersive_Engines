@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=east": {
+      "model": "create_aeronautics_immersive_engines:block/simple_4_stroke_i4_gasoline_engine_controller",
+      "y": 90
+    },
+    "facing=north": {
+      "model": "create_aeronautics_immersive_engines:block/simple_4_stroke_i4_gasoline_engine_controller"
+    },
+    "facing=south": {
+      "model": "create_aeronautics_immersive_engines:block/simple_4_stroke_i4_gasoline_engine_controller",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "create_aeronautics_immersive_engines:block/simple_4_stroke_i4_gasoline_engine_controller",
+      "y": 270
+    }
+  }
+}

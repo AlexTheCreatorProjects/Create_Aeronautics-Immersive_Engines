@@ -16,9 +16,10 @@ public class ModBlockLootTableProvider extends BlockLootSubProvider {
 
     @Override
     protected void generate() {
-
+        // Every block currently drops itself. Blocks that later need special drops (e.g. a broken propeller)
+        // should be handled explicitly here before this fallback.
+        getKnownBlocks().forEach(this::dropSelf);
     }
-
 
     @Override
     protected Iterable<Block> getKnownBlocks() {

@@ -24,7 +24,7 @@ import org.jetbrains.annotations.Nullable;
  * High-Speed Automatic Clutch: like the manual clutch (ENGAGED = one rigid part, otherwise two), but its block entity
  * disengages it above a configurable IE-RPM threshold and re-engages with hysteresis (see
  * {@link net.alexthecreator.create_aeronautics_immersive_engines.network.AutomaticClutchLogic}).
- * Right-click: threshold +500 IE-RPM; sneak + right-click: threshold −500. Every click also shows the status.
+ * Right-click opens a small GUI where both speeds can be typed in.
  */
 public class HighSpeedAutomaticClutchBlock extends HighSpeedAxisBlock implements EntityBlock {
     public static final MapCodec<HighSpeedAutomaticClutchBlock> CODEC = simpleCodec(HighSpeedAutomaticClutchBlock::new);
@@ -43,11 +43,6 @@ public class HighSpeedAutomaticClutchBlock extends HighSpeedAxisBlock implements
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
         super.createBlockStateDefinition(builder);
         builder.add(HighSpeedClutchBlock.ENGAGED);
-    }
-
-    @Override
-    protected int groupCount(BlockState state) {
-        return state.getValue(HighSpeedClutchBlock.ENGAGED) ? 1 : 2;
     }
 
     @Override
@@ -72,9 +67,7 @@ public class HighSpeedAutomaticClutchBlock extends HighSpeedAxisBlock implements
     @Override
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hitResult) {
         if (!level.isClientSide && level.getBlockEntity(pos) instanceof AutomaticClutchBlockEntity clutch) {
-            clutch.cycleThreshold(player.isShiftKeyDown());
-            clutch.sendStatus(player);
-            showDiagnostics(state, level, pos, player);
+            player.openMenu(clutch, pos);
         }
         return InteractionResult.sidedSuccess(level.isClientSide);
     }

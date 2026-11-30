@@ -6,6 +6,7 @@ import net.alexthecreator.create_aeronautics_immersive_engines.block.entity.Engi
 import net.alexthecreator.create_aeronautics_immersive_engines.block.entity.AutomaticClutchBlockEntity;
 import net.alexthecreator.create_aeronautics_immersive_engines.block.entity.CreativeDynamometerBlockEntity;
 import net.alexthecreator.create_aeronautics_immersive_engines.block.custom.HighSpeedClutchBlock;
+import net.alexthecreator.create_aeronautics_immersive_engines.block.custom.EnginePortBlock;
 import net.alexthecreator.create_aeronautics_immersive_engines.network.NetworkDiagnostics;
 import net.alexthecreator.create_aeronautics_immersive_engines.item.ModCreativeModeTabs;
 import net.alexthecreator.create_aeronautics_immersive_engines.item.ModItems;
@@ -26,6 +27,8 @@ public class ModLanguageProvider extends LanguageProvider {
 
         add(ModBlocks.SIMPLE_4_STROKE_I4_GASOLINE_ENGINE_CONTROLLER.get(), "Simple 4 Stroke I4 gasoline Engine Controller");
         add(ModBlocks.ENGINE_CRANKCASE.get(), "Engine Crankcase");
+        add(ModBlocks.ENGINE_CASING.get(), "Engine Casing");
+        add(ModBlocks.ENGINE_PORT.get(), "Engine Port");
         add(ModBlocks.ENGINE_CYLINDER.get(), "Engine Cylinder");
         add(ModBlocks.ENGINE_CYLINDER_HEAD.get(), "Engine Cylinder Head");
         add(ModBlocks.ENGINE_MAINTENANCE_HATCH.get(), "Engine Maintenance Hatch");
@@ -42,20 +45,40 @@ public class ModLanguageProvider extends LanguageProvider {
         add(ModBlocks.CREATIVE_ENERGY_SOURCE.get(), "Creative Energy Source");
         add(ModBlocks.CREATIVE_DYNAMOMETER.get(), "Creative Dynamometer");
 
-        // High-speed drivetrain messages
-        add(NetworkDiagnostics.NODE, "%1$s: %2$s IE-RPM (safe limit %3$s) | network: %4$s parts, %5$s engines/consumers, %6$s");
-        add(NetworkDiagnostics.NODE_IDLE, "%1$s: not driven | network: %2$s parts, %3$s engines/consumers, %4$s");
-        add(NetworkDiagnostics.OVERSPEED, " - OVERSPEED");
-        add(NetworkDiagnostics.PART_WHOLE, "Drivetrain");
-        add(NetworkDiagnostics.PART_SIDE, "%1$s side");
+        // High-speed drivetrain: analyzer readout
+        add(ModItems.DRIVETRAIN_ANALYZER.get(), "Drivetrain Analyzer");
+        add(NetworkDiagnostics.SIDE, "%1$s side");
+        add(NetworkDiagnostics.SPEED, "Speed: %1$s IE-RPM (safe limit %2$s)");
+        add(NetworkDiagnostics.NOT_DRIVEN, "Speed: not driven");
+        add(NetworkDiagnostics.NETWORK, "Network: %1$s parts, %2$s engines/consumers");
+        add(NetworkDiagnostics.STATUS_LINE, "Status: %1$s");
+        add(NetworkDiagnostics.OVERSPEED, "OVERSPEED");
+        add(NetworkDiagnostics.PORT_MODE, "Port mode: %1$s");
+        add(NetworkDiagnostics.PORT_INACTIVE, "Inactive: the engine is not formed");
+        add(NetworkDiagnostics.NONE, "Not part of a high-speed drivetrain.");
         add(NetworkDiagnostics.STATUS + "ok", "OK");
-        add(NetworkDiagnostics.STATUS + "jammed", "JAMMED (conflicting gear ratios)");
+        add(NetworkDiagnostics.STATUS + "jammed", "JAMMED");
         add(NetworkDiagnostics.STATUS + "incomplete", "paused (part of it is unloaded)");
         add(NetworkDiagnostics.STATUS + "too_large", "paused (too large)");
         add(NetworkDiagnostics.STATUS + "member_unavailable", "paused (an engine/consumer is not running)");
         add(HighSpeedClutchBlock.MSG_ENGAGED, "Clutch engaged");
         add(HighSpeedClutchBlock.MSG_DISENGAGED, "Clutch disengaged");
-        add(AutomaticClutchBlockEntity.MSG_STATUS, "Automatic clutch: disengages above %1$s IE-RPM, re-engages below %2$s IE-RPM. Now: %3$s");
+
+        // Engine port
+        add(EnginePortBlock.MSG_MODE, "Port mode: %1$s");
+        add(EnginePortBlock.MODE_KEY + "power_output", "Power output");
+        add(EnginePortBlock.MODE_KEY + "fuel_input", "Fuel input");
+        add(EnginePortBlock.MODE_KEY + "energy_input", "Starter energy input");
+
+        // Automatic clutch GUI
+        String clutch = "gui." + CreateAeronauticsImmersiveEngines.MOD_ID + ".automatic_clutch.";
+        add(AutomaticClutchBlockEntity.GUI_TITLE, "Automatic Clutch");
+        add(clutch + "threshold", "Disengage above (IE-RPM)");
+        add(clutch + "reconnect", "Re-engage below (IE-RPM)");
+        add(clutch + "apply", "Apply");
+        add(clutch + "engaged", "Engaged");
+        add(clutch + "disengaged", "Disengaged");
+        add(clutch + "speed", "Current speed: %1$s IE-RPM");
         add(CreativeDynamometerBlockEntity.MSG_READING, "Brake: %1$s N·m | %2$s IE-RPM | absorbing %3$s kW");
 
         // Gasoline
@@ -98,6 +121,7 @@ public class ModLanguageProvider extends LanguageProvider {
         add(gui + "notice.too_hot_to_start", "Too hot to restart - let it cool down");
         add(gui + "notice.not_formed", "Engine structure not formed");
         add(gui + "notice.drivetrain_unavailable", "Drivetrain paused: part of it is unloaded or not ticking");
+        add(gui + "notice.driven_while_off", "Engine off - being turned by the drivetrain");
 
         // Multiblock messages
         add(EngineControllerBlockEntity.MSG_FORMED, "Engine structure formed.");

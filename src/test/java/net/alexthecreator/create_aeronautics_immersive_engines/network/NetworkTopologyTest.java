@@ -40,8 +40,8 @@ class NetworkTopologyTest {
             return this;
         }
 
-        FakeView gearbox(int x, int y, int z, Direction.Axis primary) {
-            blocks.put(new BlockPos(x, y, z), new NetworkTopology.Component(PortLayouts.gearbox(primary), 10_000, null));
+        FakeView gearbox(int x, int y, int z) {
+            blocks.put(new BlockPos(x, y, z), new NetworkTopology.Component(PortLayouts.allSides(), 10_000, null));
             return this;
         }
 
@@ -100,50 +100,70 @@ class NetworkTopologyTest {
     }
 
     @Test
-    void gearboxRatiosAreDeterministicAndDocumented() {
-        // Engine on the gearbox's primary (X) face; consumers on a secondary face (south) and on the far primary face.
+    void gearboxRoutesAllSixFacesOneToOne() {
+        // Engine port into the gearbox's west face; consumers on the east, south and top faces.
         FakeView view = new FakeView()
                 .port(0, 0, 0, Direction.EAST)
-                .gearbox(1, 0, 0, Direction.Axis.X)
-                .member(2, 0, 0)            // primary, other end
+                .gearbox(1, 0, 0)
+                .member(2, 0, 0)
                 .shaft(1, 0, 1, Direction.Axis.Z)
-                .member(1, 0, 2);           // secondary
+                .member(1, 0, 2)
+                .member(1, 1, 0);
         NetworkTopology.Result r = discover(view, 0, 0, 0);
         assertEquals(HighSpeedNetwork.Status.OK, r.status());
-        assertEquals(1.0, r.members().get(new BlockPos(2, 0, 0)), 1e-12, "primary to primary is 1:1");
-        assertEquals(0.5, r.members().get(new BlockPos(1, 0, 2)), 1e-12, "primary to secondary halves the speed");
-
-        // Discovery from the other side gives the reciprocal factors (step-up 1:2).
-        NetworkTopology.Result back = NetworkTopology.discover(view, node(1, 0, 2, 0));
-        assertEquals(2.0, back.members().get(new BlockPos(0, 0, 0)), 1e-12);
+        assertEquals(4, r.members().size());
+        for (double k : r.members().values()) {
+            assertEquals(1.0, k, 1e-12, "no speed change through the gearbox");
+        }
     }
 
     @Test
-    void secondaryToSecondaryIsOneToOne() {
-        FakeView view = new FakeView().member(1, 0, -1).gearbox(1, 0, 0, Direction.Axis.X).member(1, 0, 1);
-        assertEquals(1.0, discover(view, 1, 0, -1).members().get(new BlockPos(1, 0, 1)), 1e-12);
+    void enginePortsLinkThroughTheEngineHub() {
+        // Hub (controller) at (0,5,0) with two ports far apart; a consumer at each port. One network, same speed.
+        BlockPos hub = new BlockPos(0, 5, 0);
+        NetworkTopology.NodeKey hubNode = new NetworkTopology.NodeKey(hub, 0);
+        FakeView view = new FakeView();
+        view.blocks.put(hub, new NetworkTopology.Component(List.of(), 6500, hub,
+                List.of(node(0, 0, 0, 0), node(10, 0, 0, 0))));
+        view.blocks.put(new BlockPos(0, 0, 0), new NetworkTopology.Component(
+                List.of(new NetworkTopology.Port(Direction.WEST, 0, 1.0)), 6500, null, List.of(hubNode)));
+        view.blocks.put(new BlockPos(10, 0, 0), new NetworkTopology.Component(
+                List.of(new NetworkTopology.Port(Direction.EAST, 0, 1.0)), 6500, null, List.of(hubNode)));
+        view.member(-1, 0, 0).member(11, 0, 0);
+        NetworkTopology.Result fromConsumer = discover(view, -1, 0, 0);
+        assertEquals(3, fromConsumer.members().size(), "both consumers and the engine");
+        assertTrue(fromConsumer.members().containsKey(new BlockPos(11, 0, 0)));
+        assertEquals(1.0, fromConsumer.members().get(hub), 1e-12);
+    }
+
+    @Test
+    void oneSidedLinkIsIgnored() {
+        BlockPos hub = new BlockPos(0, 5, 0);
+        FakeView view = new FakeView();
+        view.blocks.put(hub, new NetworkTopology.Component(List.of(), 6500, hub, List.of(node(0, 0, 0, 0))));
+        view.blocks.put(new BlockPos(0, 0, 0), new NetworkTopology.Component(
+                List.of(new NetworkTopology.Port(Direction.WEST, 0, 1.0)), 6500, null, List.of())); // no link back
+        assertEquals(1, NetworkTopology.discover(view, new NetworkTopology.NodeKey(hub, 0)).speedFactors().size());
     }
 
     @Test
     void loopWithInconsistentRatiosIsJammed() {
-        // M -> gearbox primary -> secondary (north, half speed) -> N, but also M -> 1:1 shaft -> P -> N at full speed.
-        FakeView view = new FakeView()
-                .member(0, 0, 0)
-                .gearbox(1, 0, 0, Direction.Axis.X)
-                .shaft(1, 0, -1, Direction.Axis.Z)
-                .member(1, 0, -2)
-                .shaft(0, 0, -1, Direction.Axis.Z)
-                .member(0, 0, -2);
+        // No current block changes speed, but the topology supports ratios (Port.speedFactor) for future parts:
+        // a hypothetical 2:1 face reaching the same node as a 1:1 path must be reported as JAMMED.
+        FakeView view = new FakeView().member(0, 0, 0).member(1, 0, -2).shaft(0, 0, -1, Direction.Axis.Z).member(0, 0, -2);
+        List<NetworkTopology.Port> ports = new java.util.ArrayList<>(PortLayouts.allSides());
+        ports.replaceAll(p -> p.side() == Direction.NORTH ? new NetworkTopology.Port(Direction.NORTH, 0, 0.5) : p);
+        view.blocks.put(new BlockPos(1, 0, 0), new NetworkTopology.Component(ports, 10_000, null));
+        view.shaft(1, 0, -1, Direction.Axis.Z);
         assertEquals(HighSpeedNetwork.Status.JAMMED, discover(view, 0, 0, 0).status());
     }
 
     @Test
     void consistentLoopIsNotJammed() {
-        // A ring of four gearboxes (primary Y) joined through their secondary faces: every path has the same ratio.
         FakeView view = new FakeView()
-                .gearbox(0, 0, 0, Direction.Axis.Y).shaft(1, 0, 0, Direction.Axis.X).gearbox(2, 0, 0, Direction.Axis.Y)
+                .gearbox(0, 0, 0).shaft(1, 0, 0, Direction.Axis.X).gearbox(2, 0, 0)
                 .shaft(0, 0, 1, Direction.Axis.Z).shaft(2, 0, 1, Direction.Axis.Z)
-                .gearbox(0, 0, 2, Direction.Axis.Y).shaft(1, 0, 2, Direction.Axis.X).gearbox(2, 0, 2, Direction.Axis.Y);
+                .gearbox(0, 0, 2).shaft(1, 0, 2, Direction.Axis.X).gearbox(2, 0, 2);
         assertEquals(HighSpeedNetwork.Status.OK, discover(view, 0, 0, 0).status());
     }
 

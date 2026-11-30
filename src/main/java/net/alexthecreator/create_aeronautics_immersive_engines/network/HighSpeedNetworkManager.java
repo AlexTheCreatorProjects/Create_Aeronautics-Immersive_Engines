@@ -97,6 +97,18 @@ public final class HighSpeedNetworkManager {
         }
     }
 
+    /** Call from a drivetrain block's onPlace/onRemove when its state actually changed (server side only acts). */
+    public static void onBlockChanged(net.minecraft.world.level.Level level, BlockPos pos) {
+        if (level instanceof ServerLevel serverLevel) {
+            get(serverLevel).invalidate(pos);
+        }
+    }
+
+    /** The drivetrain component at a loaded position (for the analyzer), or null. */
+    public @Nullable NetworkTopology.Component componentAt(BlockPos pos) {
+        return level.isLoaded(pos) ? view.componentAt(pos) : null;
+    }
+
     /** Networks currently containing a node at {@code pos} (one per rigid group; a disengaged clutch has two). */
     public List<HighSpeedNetwork> networksAt(BlockPos pos) {
         Set<HighSpeedNetwork> set = networksByPos.get(pos);

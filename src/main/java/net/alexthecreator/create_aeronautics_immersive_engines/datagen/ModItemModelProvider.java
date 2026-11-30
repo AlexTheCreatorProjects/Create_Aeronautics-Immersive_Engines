@@ -19,6 +19,7 @@ public class ModItemModelProvider extends ItemModelProvider {
     @Override
     protected void registerModels() {
         basicItem(ModItems.SIMPLE_4_STROKE_I4_GASOLINE_ENGINE.get());
+        basicItem(ModItems.DRIVETRAIN_ANALYZER.get()); // TEMPORARY placeholder texture
         // Gasoline bucket: NeoForge dynamic bucket model, tinted by the fluid (no own texture needed).
         getBuilder(ModItems.GASOLINE_BUCKET.getId().getPath())
                 .parent(new ModelFile.UncheckedModelFile(ResourceLocation.fromNamespaceAndPath("neoforge", "item/bucket")))

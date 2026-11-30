@@ -23,6 +23,7 @@ public final class ModClientEvents {
     @SubscribeEvent
     public static void registerScreens(RegisterMenuScreensEvent event) {
         event.register(ModMenuTypes.ENGINE_CONTROLLER.get(), EngineControllerScreen::new);
+        event.register(ModMenuTypes.AUTOMATIC_CLUTCH.get(), AutomaticClutchScreen::new);
     }
 
     @SubscribeEvent

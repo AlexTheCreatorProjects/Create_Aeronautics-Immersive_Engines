@@ -30,11 +30,11 @@ public record MultiblockDefinition(ResourceLocation id, Supplier<? extends Block
         return members.stream().map(MultiblockMember::offset).toList();
     }
 
-    /** Indices of members that require {@code block}. */
+    /** Indices of members that accept {@code block}. */
     public List<Integer> memberIndicesFor(Block block) {
         List<Integer> result = new ArrayList<>();
         for (int i = 0; i < members.size(); i++) {
-            if (members.get(i).block().get() == block) {
+            if (members.get(i).accepts(block)) {
                 result.add(i);
             }
         }

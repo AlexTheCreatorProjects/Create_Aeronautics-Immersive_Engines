@@ -13,6 +13,7 @@ import net.alexthecreator.create_aeronautics_immersive_engines.block.custom.Crea
 import net.alexthecreator.create_aeronautics_immersive_engines.block.custom.EngineControllerBlock;
 import net.alexthecreator.create_aeronautics_immersive_engines.block.custom.HorizontalMultiblockPartBlock;
 import net.alexthecreator.create_aeronautics_immersive_engines.block.custom.MultiblockPartBlock;
+import net.alexthecreator.create_aeronautics_immersive_engines.block.custom.EnginePortBlock;
 import net.alexthecreator.create_aeronautics_immersive_engines.item.ModItems;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
@@ -41,6 +42,10 @@ public class ModBlocks {
             registerBlock("simple_4_stroke_i4_gasoline_engine_controller", () -> new EngineControllerBlock(metal()));
     public static final DeferredBlock<MultiblockPartBlock> ENGINE_CRANKCASE =
             registerBlock("engine_crankcase", () -> new MultiblockPartBlock(metal()));
+    public static final DeferredBlock<MultiblockPartBlock> ENGINE_CASING =
+            registerBlock("engine_casing", () -> new MultiblockPartBlock(metal()));
+    public static final DeferredBlock<EnginePortBlock> ENGINE_PORT =
+            registerBlock("engine_port", () -> new EnginePortBlock(metal()));
     public static final DeferredBlock<MultiblockPartBlock> ENGINE_CYLINDER =
             registerBlock("engine_cylinder", () -> new MultiblockPartBlock(metal()));
     public static final DeferredBlock<MultiblockPartBlock> ENGINE_CYLINDER_HEAD =

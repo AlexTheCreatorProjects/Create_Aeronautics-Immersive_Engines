@@ -49,10 +49,17 @@ public final class NetworkTopology {
      * @param ports     connectable faces
      * @param safeRpm   component safe speed limit at its node (IE-RPM), for diagnostics
      * @param memberPos position of the block entity whose {@link RotatingMember} sits on group 0 of this node, if any
+     * @param links     rigid 1:1 connections to other nodes that are not through a shared face (an engine's
+     *                  controller and its output ports); must be listed on both sides
      */
-    public record Component(List<Port> ports, double safeRpm, @Nullable BlockPos memberPos) {
+    public record Component(List<Port> ports, double safeRpm, @Nullable BlockPos memberPos, List<NodeKey> links) {
         public Component {
             ports = List.copyOf(ports);
+            links = List.copyOf(links);
+        }
+
+        public Component(List<Port> ports, double safeRpm, @Nullable BlockPos memberPos) {
+            this(ports, safeRpm, memberPos, List.of());
         }
 
         @Nullable
@@ -116,6 +123,31 @@ public final class NetworkTopology {
             safe.put(node, component.safeRpm());
             if (node.group() == 0 && component.memberPos() != null) {
                 members.put(component.memberPos(), kNode);
+            }
+            if (node.group() == 0) {
+                for (NodeKey link : component.links()) {
+                    if (!view.isLoaded(link.pos())) {
+                        status = worse(status, HighSpeedNetwork.Status.INCOMPLETE);
+                        continue;
+                    }
+                    Component linked = view.componentAt(link.pos());
+                    if (linked == null || !linked.links().contains(node)) {
+                        continue; // not (or no longer) linked back
+                    }
+                    if (k.containsKey(link)) {
+                        if (Math.abs(k.get(link) - kNode) > K_TOLERANCE * Math.max(k.get(link), kNode)) {
+                            status = worse(status, HighSpeedNetwork.Status.JAMMED);
+                        }
+                        continue;
+                    }
+                    if (k.size() >= MAX_NODES) {
+                        return new Result(HighSpeedNetwork.Status.TOO_LARGE, Collections.unmodifiableMap(k),
+                                Collections.unmodifiableMap(safe), Collections.unmodifiableMap(members));
+                    }
+                    k.put(link, kNode);
+                    components.put(link, linked);
+                    queue.add(link);
+                }
             }
             for (Direction side : Direction.values()) {
                 Port port = component.port(side);

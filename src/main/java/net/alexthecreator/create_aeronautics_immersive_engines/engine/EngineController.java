@@ -28,6 +28,8 @@ public abstract class EngineController {
     private static final double REST_RPM = 1.0;
     /** Within this many K of ambient the engine counts as cooled down (no thermal work needed). */
     private static final double THERMAL_REST_K = 0.05;
+    /** An engine that is off counts as driven by the drivetrain when it receives more than this torque, N·m. */
+    private static final double DRIVEN_TORQUE_NM = 1.0;
 
     protected final EngineDefinition definition;
 
@@ -230,7 +232,7 @@ public abstract class EngineController {
                 || currentRpm >= definition.redlineRpm() || !ignitionPossible(currentRpm, temperatureC)) {
             return 0;
         }
-        double throttleEff = Math.max(throttle, definition.governorThrottle(currentRpm)) * definition.limiterFactor(currentRpm);
+        double throttleEff = definition.cylinderFill(throttleOpening(currentRpm), currentRpm) * definition.limiterFactor(currentRpm);
         return throttleEff * definition.peakTorqueNm() * definition.torqueCurve(currentRpm);
     }
 
@@ -243,8 +245,19 @@ public abstract class EngineController {
         if (state == EngineState.CRANKING) {
             return 0;
         }
-        double opening = state == EngineState.RUNNING ? Math.max(throttle, definition.governorThrottle(currentRpm)) : 0;
-        return definition.pumpingTorque(currentRpm, opening);
+        double fill = state == EngineState.RUNNING ? definition.cylinderFill(throttleOpening(currentRpm), currentRpm) : 0;
+        return definition.pumpingTorque(currentRpm, fill);
+    }
+
+    /**
+     * Throttle-plate opening in [0, 1]: the player throttle with the idle governor filling the rest of the travel,
+     * open = throttle + governor × (1 − throttle), so every throttle step adds air immediately (a plain
+     * max(throttle, governor) ignored the throttle below the governor's idle opening). Torque then follows the
+     * air-flow-limited cylinder fill ({@link EngineDefinition#cylinderFill}).
+     */
+    private double throttleOpening(double currentRpm) {
+        double governor = definition.governorThrottle(currentRpm);
+        return throttle + governor * (1.0 - throttle);
     }
 
     private void consumeFuel(EngineEnvironment env, double combustionWorkJ) {
@@ -292,6 +305,17 @@ public abstract class EngineController {
             case STOPPING -> {
                 if (rpm == 0) {
                     state = EngineState.STOPPED;
+                } else if (lastShaftTorqueNm < -DRIVEN_TORQUE_NM) {
+                    // Fuel is cut and the drivetrain (another engine) keeps it turning: it is simply off, not "stopping".
+                    state = EngineState.STOPPED;
+                    setNotice(EngineNotice.DRIVEN_WHILE_OFF);
+                }
+            }
+            case STOPPED, STALLED, FAULTED -> {
+                if (rpm == 0 && notice == EngineNotice.DRIVEN_WHILE_OFF) {
+                    setNotice(EngineNotice.NONE);
+                } else if (rpm > 0 && lastShaftTorqueNm < -DRIVEN_TORQUE_NM && notice == EngineNotice.NONE) {
+                    setNotice(EngineNotice.DRIVEN_WHILE_OFF);
                 }
             }
             default -> {

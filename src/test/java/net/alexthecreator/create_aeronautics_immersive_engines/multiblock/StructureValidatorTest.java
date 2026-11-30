@@ -28,13 +28,16 @@ class StructureValidatorTest {
             new Vec3i(0, 0, 1), new Vec3i(0, 0, 2), new Vec3i(0, 0, 3), new Vec3i(0, 0, 4),
             new Vec3i(0, 1, 1), new Vec3i(0, 1, 2), new Vec3i(0, 1, 3), new Vec3i(0, 1, 4),
             new Vec3i(0, 2, 1), new Vec3i(0, 2, 2), new Vec3i(0, 2, 3), new Vec3i(0, 2, 4),
-            new Vec3i(0, 0, 5));
+            new Vec3i(0, 0, 5),
+            new Vec3i(-1, 0, 1), new Vec3i(1, 0, 1), new Vec3i(-1, 0, 2), new Vec3i(1, 0, 2),
+            new Vec3i(-1, 0, 3), new Vec3i(1, 0, 3), new Vec3i(-1, 0, 4), new Vec3i(1, 0, 4));
     private static final List<String> BLOCKS = List.of(
             "fuel_tank",
             "crankcase", "crankcase", "crankcase", "crankcase",
             "cylinder", "cylinder", "cylinder", "cylinder",
             "head", "head", "head", "head",
-            "hatch");
+            "hatch",
+            "casing", "casing", "casing", "casing", "casing", "casing", "casing", "casing");
 
     private static final BlockPos ORIGIN = new BlockPos(100, 64, 100);
 

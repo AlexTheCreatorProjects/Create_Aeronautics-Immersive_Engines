@@ -85,7 +85,10 @@ The first engine is a simple inline-four gasoline engine. The initial structural
 | Engine Cylinder | `engine_cylinder` | Cylinder body; multiple positions may be used in the structure |
 | Engine Cylinder Head | `engine_cylinder_head` | Upper cylinder/head component |
 | Engine Maintenance Hatch | `engine_maintenance_hatch` | Maintenance/service access point |
-| Engine Fuel Tank | `engine_fuel_tank` | Fuel storage/supply component |
+| Engine Fuel Tank | `engine_fuel_tank` |
+| Engine Casing | `engine_casing` |
+| Engine Port | `engine_port` |
+| Drivetrain Analyzer | `drivetrain_analyzer` | Fuel storage/supply component |
 
 Do not add one block type per decorative detail. Reuse block states, block-entity data, or model variants where appropriate.
 
@@ -111,9 +114,15 @@ The initial engine should establish the reusable engine architecture. It should 
 - appropriate sound/state feedback;
 - safe shutdown when the multiblock becomes invalid.
 
+**Engine ports (user decision 2026-11-30):** engine multiblocks have optional port slots. A slot normally holds an Engine Casing (decorative engine part) and may instead hold an Engine Port, whose mode is cycled by right-click: power output to the drivetrain, fuel input, starter-energy input; redstone control is planned. The I4 is 3 wide: eight floor-level slots, four on each side of the crankcase row. Engine power output is only through ports in power-output mode.
+
+**Stopping (user decision 2026-11-30):** "Stop" cuts fuel. An engine that is off but still turned by the drivetrain shows "stopped" (not "stopping") and remains a large load (pumping/compression); damage from this is a Stage 7 topic.
+
 Values, recipes, balance, and exact structure dimensions may be chosen during implementation, but document them and keep them configurable/data-driven where there is a clear benefit. Do not block the architecture on premature balancing.
 
 ## 7. High-speed IE-RPM network
+
+**Rotation direction is not modelled in this mod** (user decision 2026-11-30): speeds are magnitudes only.
 
 Create an addon-owned high-speed mechanical network using **IE-RPM** as the internal terminology/unit. It is separate from Create's rotational network and may support speeds up to approximately **10,000 IE-RPM**. The exact safe limits are component-specific and should be defined explicitly.
 
@@ -132,7 +141,7 @@ The network needs a graph/connection model that supports propagation of rotation
 - Display name: `High-Speed Gearbox`
 - Registry ID: `high_speed_gearbox`
 - Routes/takes connections on all six sides.
-- Its ratio and power/load behavior must be explicit and tested.
+- Like Create's gearbox: pure power routing, **1:1 on every face, no speed change** (user decision 2026-11-30). A ratio gearbox may be added later as a separate decision.
 
 ### 7.3 High-Speed Clutch
 

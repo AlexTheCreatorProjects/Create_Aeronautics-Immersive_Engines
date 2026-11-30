@@ -31,7 +31,7 @@ Git: branch `main`, remote `origin` (GitHub; never pushed by Claude). See `git l
 | 1. Registrations and datagen | **Implemented; user confirmed all content shows in-game** | Placeholder art. |
 | 2. Multiblock framework | **Implemented; user verified in-game, incl. 2.1 transformation and 2.2 chunk-rendered formed model** | |
 | 3. Engine framework and I4 behavior | **Implemented; 29 unit tests + 18 GameTests pass** | GUI, gasoline rendering and the pulley animation not yet seen in-game. |
-| 4. IE-RPM network | **Implemented; 53 unit tests + 24 GameTests pass** | Not seen in-game by Claude. Adds testing block Creative Dynamometer. |
+| 4. IE-RPM network | **Implemented incl. 4.1 feedback round; 56 unit tests + 26 GameTests pass** | Not seen in-game by Claude. Adds testing block Creative Dynamometer. |
 | 5. Create integration | Not started | Also: engine guide via Create **Ponder** (see decisions). |
 | 6. Aeronautics/Sable propeller | Not started | |
 | 7. Maintenance, sound, failures, testing | Not started | |
@@ -42,6 +42,7 @@ Git: branch `main`, remote `origin` (GitHub; never pushed by Claude). See `git l
 - Create target version **6.0.10**.
 - `simple_4_stroke_i4_gasoline_engine` item = **engine guide implemented with Create's Ponder system** (needs the Create dependency; verify the Ponder API in 6.0.10 when added). Currently a plain item with no behavior.
 - Lang: user is used to hand-written lang files; generated `en_us` via `ModLanguageProvider` is accepted for now.
+- Gearbox = 1:1 router (no ratio for now); **no rotation direction, ever**; I4 3 wide with 8 optional Engine Port slots; stopped-but-driven engine stays a big load, shows "stopped"; Drivetrain Analyzer for diagnostics; automatic clutch configured by typed values (all 2026-11-30).
 - **Animations are authored by the user** (animated textures and moving parts). Claude provides the infrastructure (synced state/RPM, client crank angle, moving-part table + renderer); see Stage 3 summary.
 
 ## Stage 0 summary (repository foundation)
@@ -62,7 +63,7 @@ Git: branch `main`, remote `origin` (GitHub; never pushed by Claude). See `git l
 
 ### I4 layout (`multiblock/ModMultiblocks.java`)
 
-1 wide x 3 high x 6 deep, 15 blocks. Controller-local coords `(right, up, back)`; `back` = away from the controller's front.
+**Since Stage 4.1: 3 wide x 3 high x 6 deep, 23 blocks** — the 15 blocks below plus 8 floor-level port slots (right=±1, up=0, back=1..4) that hold an Engine Casing or an Engine Port (see Stage 4.1). Controller-local coords `(right, up, back)`; `back` = away from the controller's front.
 
 ```
 Side view (controller front on the left, facing the player):
@@ -157,13 +158,13 @@ RPM / rad/s, N·m, W (P = τ·ω), kg·m², mB = mL, °C, FE (not converted to J
 | Block | Rule |
 |---|---|
 | `high_speed_shaft` | Ports only on the 2 faces along AXIS, 1:1. |
-| `high_speed_gearbox` | Now has AXIS (placed like a log) = primary. 6 ports, one gear train: primary faces 1, the 4 secondary faces 0.5 → 2:1 reduction (τ×2), ideal/lossless. Datagen: column model, end faces use the clutch end texture (TEMPORARY). |
-| `high_speed_clutch` | New `engaged` blockstate (default true). Right-click toggles, sneak+right-click = diagnostics. Disengaged = two independent nodes. |
-| `high_speed_automatic_clutch` | `engaged` blockstate + BE (`automatic_clutch`: threshold, ticks in state). Trips when speed > threshold; re-engages when both sides < threshold × 0.9 **and** ≥ 20 ticks open. Threshold 500–10 000 (default 6000), right-click +500 / sneak −500 (wraps), each click shows status + diagnostics. |
-| Engine output port | Rear face of the I4 maintenance hatch (back=5, crank line), declared in `ModMultiblocks.OUTPUT_PORTS` (data, not block logic). Recognised by `LevelTopologyView` only while formed. **Design choice by Claude** — user may prefer another face. |
+| `high_speed_gearbox` | **Reverted in 4.1**: plain block, 6 faces, 1:1 (Create-style router). Topology still supports per-face speed factors for a possible future ratio part. |
+| `high_speed_clutch` | New `engaged` blockstate (default true). Right-click toggles. Disengaged = two independent nodes. |
+| `high_speed_automatic_clutch` | `engaged` blockstate + BE (`automatic_clutch`: disengage speed, re-engage speed, ticks in state). Trips above the disengage speed; re-engages when both sides < re-engage speed **and** ≥ 20 ticks open. Right-click opens a GUI with two number fields (disengage 100–10 000, default 6000; re-engage 0..disengage−100, default 5400), sent as vanilla menu-button clicks and clamped server-side. |
+| Engine output | **Since 4.1**: through Engine Ports in POWER_OUTPUT mode (outer face). The controller is a hub node rigidly linked to all its output ports (`Component.links`), so every output port is the same crankshaft. The hatch no longer outputs. |
 | `creative_dynamometer` (NEW, TESTING) | Constant-torque brake, 6 ports 1:1, BE stores brake + rpm. Right-click +20 N·m / sneak −20 (0–400), action bar shows brake/IE-RPM/kW. Placeholder texture (copy of creative energy source). Remove/hide before release. |
 
-Empty-hand right-click on shaft/gearbox shows diagnostics: speed at that part, safe limit, network size, member count, status.
+Diagnostics: **Drivetrain Analyzer** item (4.1) — right-click any block: coloured chat readout (speed, safe limit, network size, member count, status; port mode). Runs before the block's own interaction (`onItemUseFirst`). Components no longer print anything on right-click.
 
 ### Topology, caching, invalidation (`NetworkTopology`, `HighSpeedNetworkManager`, `NetworkEvents`)
 
@@ -176,10 +177,26 @@ Empty-hand right-click on shaft/gearbox shows diagnostics: speed at that part, s
 
 ### Limitations / not verified
 
-- No rotation direction, no shaft inertia, no gear losses, no clutch slip, no component damage (Stage 7).
+- No rotation direction (user decision: never), no shaft inertia, no gear losses, no clutch slip, no component damage (Stage 7).
 - Unloaded-chunk / lazy-chunk behaviour is only unit-tested at topology level (INCOMPLETE) — **not exercised in-game**.
 - Performance: not measured. Cost per tick is O(members) per network; rediscovery is O(nodes) every 100 ticks or on change.
 - Shaft/clutch visuals don't show engaged state (user authors visuals).
+
+## Stage 4.1 (user feedback round, 2026-11-30)
+
+| Change | Details |
+|---|---|
+| Gearbox reverted | 1:1 on all six faces, no axis (see table above). |
+| Engine Casing (`engine_casing`) | New decorative engine part (`MultiblockPartBlock`). Fills the I4's 8 port slots by default. Crankcase kept. |
+| Engine Port (`engine_port`) | `MultiblockPartBlock` + `mode` blockstate: `power_output` (drivetrain, outer face), `fuel_input` (fluid capability → engine's fuel tank), `energy_input` (FE capability → controller starter buffer). Right-click cycles; action bar shows the mode. Works only while formed; mode/formed changes invalidate capability cache and drivetrain. Redstone mode planned, not implemented. Slots: `ModMultiblocks.PortSlot` (offset + outward face); members accept alternatives (`MultiblockMember.alternatives`, `oneOf`). Swapping casing↔port breaks the structure → re-form at the controller. |
+| Formed models | New TEMPORARY pieces `formed/i4/side_casing`, `formed/i4/side_port` (symmetric: one model serves both sides). Placeholder textures `engine_casing.png` (copy of crankcase), `engine_port.png` (copy of clutch end). |
+| Drivetrain Analyzer (`drivetrain_analyzer`) | Item; coloured readout. Placeholder texture (copy of the engine item). |
+| Automatic clutch GUI | `AutomaticClutchMenu` / `AutomaticClutchScreen` (client only). Logic now takes an explicit re-engage speed (`AutomaticClutchLogic.clampThreshold/clampReconnect`). |
+| Throttle response (bug) | Was max(throttle, governor) with a 0.4 idle opening → no reaction below 40 %. Now opening = throttle + governor·(1 − throttle) and part throttle is **air-flow limited**: fill = min(1, opening·6500 / rpm) (`EngineDefinition.throttleFlowRpm`, `cylinderFill`), pumping uses (1 − fill). Governor base 0.04, gain 0.3. Simulated unloaded: idle ≈ 780, 10 % ≈ 1800, 20 % ≈ 3400, 40 % ≈ 5300, 100 % ≈ 6300 RPM; WOT/loaded behaviour unchanged. |
+| Stop while driven | Engine stays a big load (user choice), but STOPPING → STOPPED with notice "Engine off - being turned by the drivetrain" as soon as it receives > 1 N·m from the drivetrain. |
+| Engine GUI | Panel 244 px wide, value column at x = 124 (was 100, touched "Combustion torque"). |
+
+Results (2026-11-30): `runData --offline` passed; `build --offline` passed; `test --offline` **56/56** (19 engine, 13 multiblock, 11 topology, 9 solver, 4 clutch logic); `runGameTestServer --offline` **26/26** (7 network: port→gearbox→shaft drives dyno + shaft break, side-on shaft, casing/fuel port don't output, two output ports = one crank with summed load, fuel+energy input ports, manual clutch, automatic clutch). Client **not launched** by Claude; GUIs, analyzer colours and new models not seen.
 
 ## Verified results (2026-11-29, Stage 2)
 

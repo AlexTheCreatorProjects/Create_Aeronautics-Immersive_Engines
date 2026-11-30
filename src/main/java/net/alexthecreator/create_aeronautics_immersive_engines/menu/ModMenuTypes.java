@@ -15,6 +15,9 @@ public class ModMenuTypes {
     public static final Supplier<MenuType<EngineControllerMenu>> ENGINE_CONTROLLER =
             MENUS.register("engine_controller", () -> IMenuTypeExtension.create(EngineControllerMenu::new));
 
+    public static final Supplier<MenuType<AutomaticClutchMenu>> AUTOMATIC_CLUTCH =
+            MENUS.register("automatic_clutch", () -> IMenuTypeExtension.create(AutomaticClutchMenu::new));
+
     public static void register(IEventBus eventBus) {
         MENUS.register(eventBus);
     }

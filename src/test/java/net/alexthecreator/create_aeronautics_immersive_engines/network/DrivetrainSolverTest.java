@@ -135,11 +135,13 @@ class DrivetrainSolverTest {
     }
 
     @Test
-    void gearboxReductionDoublesTorqueAndConservesPower() {
+    void speedFactorScalesTorqueAndConservesPower() {
+        // Solver support for ratios (no current block uses one): a member at k = 0.5 turns at half speed.
+
         EngineMember engine = runningEngine();
         Brake brake = new Brake(0, 0.05);
         List<DrivetrainSolver.Entry> group = List.of(
-                new DrivetrainSolver.Entry(engine, 1.0), new DrivetrainSolver.Entry(brake, PortLayouts.GEARBOX_SECONDARY_RATIO));
+                new DrivetrainSolver.Entry(engine, 1.0), new DrivetrainSolver.Entry(brake, 0.5));
         run(group, 100);
         engine.engine.setThrottle(1);
         run(group, 200); // rev up unloaded
@@ -215,6 +217,23 @@ class DrivetrainSolverTest {
         run(List.of(new DrivetrainSolver.Entry(driver, 1), new DrivetrainSolver.Entry(dead, 1)), 120);
         assertEquals(EngineState.STALLED, driver.engine.state());
         assertEquals(EngineNotice.START_FAILED, driver.engine.notice());
+    }
+
+    @Test
+    void stoppedEngineDrivenByAnotherSaysStoppedNotStopping() {
+        EngineMember a = runningEngine();
+        EngineMember b = runningEngine();
+        List<DrivetrainSolver.Entry> group = List.of(new DrivetrainSolver.Entry(a, 1), new DrivetrainSolver.Entry(b, 1));
+        run(group, 200);
+        a.engine.setThrottle(0.6);
+        run(group, 100);
+        b.engine.requestStop();
+        run(group, 20);
+        assertEquals(EngineState.STOPPED, b.engine.state(), "fuel cut, turned by the other engine");
+        assertEquals(EngineNotice.DRIVEN_WHILE_OFF, b.engine.notice());
+        assertTrue(b.engine.rpm() > 500, "still turning with the drivetrain");
+        assertTrue(b.engine.shaftTorqueNm() < -1, "and is a load on it");
+        assertEquals(EngineState.RUNNING, a.engine.state());
     }
 
     @Test

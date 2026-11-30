@@ -1,40 +1,49 @@
 package net.alexthecreator.create_aeronautics_immersive_engines.block.custom;
 
 import com.mojang.serialization.MapCodec;
+import net.alexthecreator.create_aeronautics_immersive_engines.network.DrivetrainBlock;
+import net.alexthecreator.create_aeronautics_immersive_engines.network.HighSpeedNetworkManager;
 import net.alexthecreator.create_aeronautics_immersive_engines.network.NetworkTopology;
 import net.alexthecreator.create_aeronautics_immersive_engines.network.PortLayouts;
 import net.minecraft.core.BlockPos;
-import net.minecraft.world.level.block.RotatedPillarBlock;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 
 /**
- * High-Speed Gearbox: connects on all six faces, one rigid gear train. Placed like a log; its AXIS marks the
- * <b>primary</b> shaft.
- *
- * <pre>
- *   primary faces (the two along AXIS):        speed n_p,                   torque τ_p
- *   secondary faces (the four around it):      n_s = n_p × {@value #SECONDARY_RATIO},   τ_s = τ_p / {@value #SECONDARY_RATIO}
- * </pre>
- * i.e. a 2:1 reduction from primary to secondary (half speed, double torque) and a 1:2 step-up the other way.
- * Ideal and lossless: P_s = P_p. Faces of the same kind turn at the same speed. Deterministic: the ratio depends only
- * on which face is used. Safe limit {@link #SAFE_RPM} at the primary shaft.
+ * High-Speed Gearbox: like Create's gearbox, a pure power router. Connects on all six faces, one rigid part, 1:1 on
+ * every face (no speed change; rotation direction is not modelled in this mod). Safe limit {@link HighSpeedAxisBlock#SAFE_RPM}.
  */
-public class HighSpeedGearboxBlock extends HighSpeedAxisBlock {
+public class HighSpeedGearboxBlock extends Block implements DrivetrainBlock {
     public static final MapCodec<HighSpeedGearboxBlock> CODEC = simpleCodec(HighSpeedGearboxBlock::new);
-    /** Secondary face speed / primary face speed. */
-    public static final double SECONDARY_RATIO = PortLayouts.GEARBOX_SECONDARY_RATIO;
 
     public HighSpeedGearboxBlock(Properties properties) {
         super(properties);
     }
 
     @Override
-    public MapCodec<? extends RotatedPillarBlock> codec() {
+    protected MapCodec<? extends Block> codec() {
         return CODEC;
     }
 
     @Override
     public NetworkTopology.Component drivetrainComponent(BlockState state, BlockPos pos) {
-        return new NetworkTopology.Component(PortLayouts.gearbox(state.getValue(AXIS)), SAFE_RPM, null);
+        return new NetworkTopology.Component(PortLayouts.allSides(), HighSpeedAxisBlock.SAFE_RPM, null);
+    }
+
+    @Override
+    protected void onPlace(BlockState state, Level level, BlockPos pos, BlockState oldState, boolean movedByPiston) {
+        super.onPlace(state, level, pos, oldState, movedByPiston);
+        if (oldState != state) {
+            HighSpeedNetworkManager.onBlockChanged(level, pos);
+        }
+    }
+
+    @Override
+    protected void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean movedByPiston) {
+        if (newState != state) {
+            HighSpeedNetworkManager.onBlockChanged(level, pos);
+        }
+        super.onRemove(state, level, pos, newState, movedByPiston);
     }
 }

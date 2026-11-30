@@ -18,7 +18,7 @@ import net.minecraft.world.phys.BlockHitResult;
 
 /**
  * High-Speed Clutch: connects its two end faces along AXIS. ENGAGED (default) = one rigid part (1:1);
- * disengaged = two independent parts. Right-click toggles, sneak + right-click shows diagnostics.
+ * disengaged = two independent parts. Right-click toggles.
  *
  * <p>Switching is safe at any speed: the state change invalidates the network; on engaging, both sides lock at the
  * angular-momentum-conserving common speed (see the network package), on disengaging each side keeps its speed.
@@ -47,11 +47,6 @@ public class HighSpeedClutchBlock extends HighSpeedAxisBlock {
     }
 
     @Override
-    protected int groupCount(BlockState state) {
-        return state.getValue(ENGAGED) ? 1 : 2;
-    }
-
-    @Override
     public NetworkTopology.Component drivetrainComponent(BlockState state, BlockPos pos) {
         boolean engaged = state.getValue(ENGAGED);
         return new NetworkTopology.Component(PortLayouts.axial(state.getValue(AXIS), 0, engaged ? 0 : 1), SAFE_RPM, null);
@@ -59,9 +54,7 @@ public class HighSpeedClutchBlock extends HighSpeedAxisBlock {
 
     @Override
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hitResult) {
-        if (player.isShiftKeyDown()) {
-            showDiagnostics(state, level, pos, player);
-        } else if (!level.isClientSide) {
+        if (!level.isClientSide) {
             boolean engaged = !state.getValue(ENGAGED);
             level.setBlock(pos, state.setValue(ENGAGED, engaged), Block.UPDATE_ALL);
             player.displayClientMessage(Component.translatable(engaged ? MSG_ENGAGED : MSG_DISENGAGED), true);

@@ -1,7 +1,6 @@
 {
-  "parent": "minecraft:block/cube_column",
+  "parent": "minecraft:block/cube_all",
   "textures": {
-    "end": "create_aeronautics_immersive_engines:block/high_speed_clutch_end",
-    "side": "create_aeronautics_immersive_engines:block/high_speed_gearbox"
+    "all": "create_aeronautics_immersive_engines:block/high_speed_gearbox"
   }
 }

@@ -46,6 +46,12 @@ public class EngineGameTests {
     }
 
     static EngineControllerBlockEntity buildAndForm(GameTestHelper helper) {
+        return buildAndForm(helper, h -> {
+        });
+    }
+
+    /** Builds the I4 with default blocks, lets {@code beforeForm} swap some (e.g. a casing for a port), then forms it. */
+    static EngineControllerBlockEntity buildAndForm(GameTestHelper helper, java.util.function.Consumer<GameTestHelper> beforeForm) {
         helper.setBlock(CONTROLLER, ModBlocks.SIMPLE_4_STROKE_I4_GASOLINE_ENGINE_CONTROLLER.get().defaultBlockState()
                 .setValue(BlockStateProperties.HORIZONTAL_FACING, FACING));
         for (MultiblockMember member : ModMultiblocks.SIMPLE_4_STROKE_I4_GASOLINE_ENGINE.members()) {
@@ -55,6 +61,7 @@ public class EngineGameTests {
             }
             helper.setBlock(StructureOrientation.toWorld(CONTROLLER, FACING, member.offset()), state);
         }
+        beforeForm.accept(helper);
         MultiblockFormation.tryForm(helper.getLevel(), helper.absolutePos(CONTROLLER), ModMultiblocks.SIMPLE_4_STROKE_I4_GASOLINE_ENGINE);
         return helper.getBlockEntity(CONTROLLER);
     }

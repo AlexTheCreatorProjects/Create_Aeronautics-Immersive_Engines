@@ -1,5 +1,7 @@
 package net.alexthecreator.create_aeronautics_immersive_engines.network;
 
+import net.alexthecreator.create_aeronautics_immersive_engines.block.custom.EnginePortBlock;
+import net.alexthecreator.create_aeronautics_immersive_engines.block.custom.EnginePortMode;
 import net.alexthecreator.create_aeronautics_immersive_engines.block.entity.EngineControllerBlockEntity;
 import net.alexthecreator.create_aeronautics_immersive_engines.multiblock.ModMultiblocks;
 import net.alexthecreator.create_aeronautics_immersive_engines.multiblock.MultiblockFormation;
@@ -10,12 +12,15 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.ArrayList;
 import java.util.List;
-import java.util.Optional;
 
 /**
  * Reads drivetrain components from a level. Never loads chunks: unloaded positions are reported as such.
- * Besides {@link DrivetrainBlock}s it recognizes formed engines' output ports (see {@link ModMultiblocks#outputPort}).
+ *
+ * <p>Besides {@link DrivetrainBlock}s it models formed engines: the controller is a hub node (the engine member, no
+ * faces) rigidly linked to every Engine Port of its structure that is in {@link EnginePortMode#POWER_OUTPUT} mode;
+ * each such port connects through its outer face. All output ports of one engine are therefore the same crankshaft.
  */
 final class LevelTopologyView implements NetworkTopology.View {
     private final Level level;
@@ -35,28 +40,49 @@ final class LevelTopologyView implements NetworkTopology.View {
         if (state.getBlock() instanceof DrivetrainBlock block) {
             return block.drivetrainComponent(state, pos);
         }
-        if (MultiblockFormation.isFormed(state) && ModMultiblocks.isOutputPortBlock(state.getBlock())) {
+        if (state.getBlock() instanceof EnginePortBlock) {
             return enginePort(pos, state);
+        }
+        if (MultiblockFormation.isFormed(state) && level.getBlockEntity(pos) instanceof EngineControllerBlockEntity engine) {
+            return engineHub(engine);
         }
         return null;
     }
 
-    /** The output port of the formed engine owning this block, if this block is that engine's port member. */
+    /** The controller: member node linked to its output ports. */
+    private NetworkTopology.Component engineHub(EngineControllerBlockEntity engine) {
+        List<NetworkTopology.NodeKey> links = new ArrayList<>();
+        for (ModMultiblocks.PortSlot slot : ModMultiblocks.portSlots(engine.definition())) {
+            BlockPos portPos = StructureOrientation.toWorld(engine.getBlockPos(), engine.facing(), slot.offset());
+            if (level.isLoaded(portPos) && isFormedOutputPort(level.getBlockState(portPos))) {
+                links.add(new NetworkTopology.NodeKey(portPos, 0));
+            }
+        }
+        return new NetworkTopology.Component(List.of(), engine.engine().definition().redlineRpm(), engine.getBlockPos(), links);
+    }
+
+    /** A formed output port: its outer face, linked to its engine's hub. */
     private @Nullable NetworkTopology.Component enginePort(BlockPos pos, BlockState state) {
-        if (!(MultiblockFormation.findOwner(level, pos, state, null) instanceof MultiblockFormation.OwnerLookup.Found found)
-                || !(found.controller() instanceof EngineControllerBlockEntity engine)) {
+        if (!isFormedOutputPort(state)) {
             return null;
         }
-        Optional<ModMultiblocks.OutputPort> port = ModMultiblocks.outputPort(engine.definition());
-        if (port.isEmpty()) {
+        EngineControllerBlockEntity engine = EnginePortBlock.owner(level, pos, state);
+        if (engine == null) {
             return null;
         }
-        Direction facing = engine.facing();
-        if (!StructureOrientation.toWorld(found.controllerPos(), facing, port.get().memberOffset()).equals(pos)) {
-            return null; // same block type, but not the port position
+        for (ModMultiblocks.PortSlot slot : ModMultiblocks.portSlots(engine.definition())) {
+            if (StructureOrientation.toWorld(engine.getBlockPos(), engine.facing(), slot.offset()).equals(pos)) {
+                Direction side = slot.outward().resolve(engine.facing());
+                return new NetworkTopology.Component(List.of(new NetworkTopology.Port(side, 0, 1.0)),
+                        engine.engine().definition().redlineRpm(), null,
+                        List.of(new NetworkTopology.NodeKey(engine.getBlockPos(), 0)));
+            }
         }
-        Direction side = port.get().side().resolve(facing);
-        return new NetworkTopology.Component(List.of(new NetworkTopology.Port(side, 0, 1.0)),
-                engine.engine().definition().redlineRpm(), found.controllerPos());
+        return null;
+    }
+
+    private static boolean isFormedOutputPort(BlockState state) {
+        return state.getBlock() instanceof EnginePortBlock && MultiblockFormation.isFormed(state)
+                && state.getValue(EnginePortBlock.MODE) == EnginePortMode.POWER_OUTPUT;
     }
 }

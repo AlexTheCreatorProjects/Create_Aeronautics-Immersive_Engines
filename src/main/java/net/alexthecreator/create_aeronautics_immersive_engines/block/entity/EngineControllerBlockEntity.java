@@ -40,6 +40,7 @@ import net.minecraft.world.level.block.HorizontalDirectionalBlock;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.neoforge.energy.IEnergyStorage;
+import net.neoforged.neoforge.fluids.capability.IFluidHandler;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
@@ -166,23 +167,14 @@ public class EngineControllerBlockEntity extends BlockEntity implements Multiblo
         // The engine itself is stepped by the drivetrain solver after all block entities ticked (alone when nothing
         // is connected to its output port); see afterDrivetrainStep.
         if (level instanceof ServerLevel serverLevel) {
-            HighSpeedNetworkManager.get(serverLevel).touch(worldPosition, new NetworkTopology.NodeKey(outputPortPos(), 0));
+            HighSpeedNetworkManager.get(serverLevel).touch(worldPosition, new NetworkTopology.NodeKey(worldPosition, 0));
         }
         syncToClientsIfNeeded();
     }
 
-    /** World position of the member block carrying the drivetrain output port (the I4's maintenance hatch). */
-    public BlockPos outputPortPos() {
-        return ModMultiblocks.outputPort(definition())
-                .map(port -> StructureOrientation.toWorld(worldPosition, facing(), port.memberOffset()))
-                .orElse(worldPosition);
-    }
-
     private void invalidateDrivetrain() {
         if (level instanceof ServerLevel serverLevel) {
-            HighSpeedNetworkManager manager = HighSpeedNetworkManager.get(serverLevel);
-            manager.invalidate(worldPosition);
-            manager.invalidate(outputPortPos());
+            HighSpeedNetworkManager.get(serverLevel).invalidate(worldPosition);
         }
     }
 
@@ -330,6 +322,12 @@ public class EngineControllerBlockEntity extends BlockEntity implements Multiblo
             }
         }
         return tanks;
+    }
+
+    /** Fluid input for Engine Ports in FUEL_INPUT mode: the first fuel tank of the structure, or null. */
+    public @Nullable IFluidHandler fuelInputHandler() {
+        List<FuelTankBlockEntity> tanks = fuelTanks();
+        return tanks.isEmpty() ? null : tanks.get(0).fluidHandler();
     }
 
     private int fuelAmountMb() {

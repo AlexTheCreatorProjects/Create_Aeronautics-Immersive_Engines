@@ -7,6 +7,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.List;
 import java.util.function.Supplier;
 
 /**
@@ -15,8 +16,14 @@ import java.util.function.Supplier;
  * @param offset          controller-local offset {@code (right, up, back)}, see {@link StructureOrientation}
  * @param block           the required block (a supplier, because layouts are defined before registration completes)
  * @param requiredFacing  if non-null, the block's HORIZONTAL_FACING must point this way relative to the engine
+ * @param alternatives    other blocks also accepted at this position (e.g. an Engine Port instead of an Engine Casing)
  */
-public record MultiblockMember(Vec3i offset, Supplier<? extends Block> block, @Nullable RelativeFacing requiredFacing) {
+public record MultiblockMember(Vec3i offset, Supplier<? extends Block> block, @Nullable RelativeFacing requiredFacing,
+                               List<Supplier<? extends Block>> alternatives) {
+
+    public MultiblockMember {
+        alternatives = List.copyOf(alternatives);
+    }
 
     /** A horizontal direction expressed relative to the engine (the controller's front is FRONT). */
     public enum RelativeFacing {
@@ -35,15 +42,33 @@ public record MultiblockMember(Vec3i offset, Supplier<? extends Block> block, @N
     }
 
     public MultiblockMember(int right, int up, int back, Supplier<? extends Block> block) {
-        this(new Vec3i(right, up, back), block, null);
+        this(new Vec3i(right, up, back), block, null, List.of());
     }
 
     public MultiblockMember(int right, int up, int back, Supplier<? extends Block> block, RelativeFacing requiredFacing) {
-        this(new Vec3i(right, up, back), block, requiredFacing);
+        this(new Vec3i(right, up, back), block, requiredFacing, List.of());
+    }
+
+    /** A position that accepts {@code block} or one of {@code alternatives}. */
+    @SafeVarargs
+    public static MultiblockMember oneOf(int right, int up, int back, Supplier<? extends Block> block, Supplier<? extends Block>... alternatives) {
+        return new MultiblockMember(new Vec3i(right, up, back), block, null, List.of(alternatives));
+    }
+
+    public boolean accepts(Block candidate) {
+        if (block.get() == candidate) {
+            return true;
+        }
+        for (Supplier<? extends Block> alternative : alternatives) {
+            if (alternative.get() == candidate) {
+                return true;
+            }
+        }
+        return false;
     }
 
     public boolean matchesBlock(BlockState state) {
-        return state.is(block.get());
+        return accepts(state.getBlock());
     }
 
     /** True if no orientation is required, or the state faces the required world direction. */

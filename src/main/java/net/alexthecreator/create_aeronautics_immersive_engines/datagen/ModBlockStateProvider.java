@@ -37,6 +37,8 @@ public class ModBlockStateProvider extends BlockStateProvider {
                 models().orientable(name(ModBlocks.SIMPLE_4_STROKE_I4_GASOLINE_ENGINE_CONTROLLER), crankcase,
                         tex("simple_4_stroke_i4_gasoline_engine_controller_front"), crankcase), true, i4.frontCover());
         formedPart(ModBlocks.ENGINE_CRANKCASE, cubeAll(ModBlocks.ENGINE_CRANKCASE.get()), false, i4.crankcase());
+        formedPart(ModBlocks.ENGINE_CASING, cubeAll(ModBlocks.ENGINE_CASING.get()), false, i4.sideCasing());
+        formedPart(ModBlocks.ENGINE_PORT, cubeAll(ModBlocks.ENGINE_PORT.get()), false, i4.sidePort());
         formedPart(ModBlocks.ENGINE_CYLINDER, cubeAll(ModBlocks.ENGINE_CYLINDER.get()), false, i4.cylinder());
         formedPart(ModBlocks.ENGINE_CYLINDER_HEAD, cubeAll(ModBlocks.ENGINE_CYLINDER_HEAD.get()), false, i4.cylinderHead());
         formedPart(ModBlocks.ENGINE_MAINTENANCE_HATCH,
@@ -46,8 +48,7 @@ public class ModBlockStateProvider extends BlockStateProvider {
 
         // High-speed drivetrain
         shaft(ModBlocks.HIGH_SPEED_SHAFT);
-        // Gearbox: AXIS = primary shaft; end faces (TEMPORARY: clutch end texture) mark the primary side.
-        axisWithItem(ModBlocks.HIGH_SPEED_GEARBOX, tex("high_speed_gearbox"), tex("high_speed_clutch_end"));
+        blockWithItem(ModBlocks.HIGH_SPEED_GEARBOX);
         blockWithItem(ModBlocks.CREATIVE_ENERGY_SOURCE);
         blockWithItem(ModBlocks.CREATIVE_DYNAMOMETER);
         axisWithItem(ModBlocks.HIGH_SPEED_CLUTCH, tex("high_speed_clutch_side"), tex("high_speed_clutch_end"));
@@ -67,7 +68,7 @@ public class ModBlockStateProvider extends BlockStateProvider {
     }
 
     private record I4Pieces(ModelFile frontCover, ModelFile fuelTank, ModelFile crankcase, ModelFile cylinder,
-                            ModelFile cylinderHead, ModelFile rearCover) {
+                            ModelFile cylinderHead, ModelFile rearCover, ModelFile sideCasing, ModelFile sidePort) {
     }
 
     /**
@@ -118,7 +119,18 @@ public class ModBlockStateProvider extends BlockStateProvider {
         BlockModelBuilder pulley = formedPiece("i4/moving/crank_pulley", tex("high_speed_clutch_end"));
         box(pulley, 5, 1, 2, 11, 7, 4, "#casing");
 
-        return new I4Pieces(front, tank, crank, cyl, headPiece, rear);
+        // Side casing (floor-level port slot): low skirt beside the crankcase. Symmetric, because one model serves
+        // both the left and the right side.
+        BlockModelBuilder side = formedPiece("i4/side_casing", casing);
+        box(side, 0, 0, 0, 16, 9, 16, "#casing");
+
+        // Side port: the same skirt with a flange on both outer faces (the active face depends on the side).
+        BlockModelBuilder port = formedPiece("i4/side_port", casing).texture("port", tex("engine_port"));
+        box(port, 0, 0, 0, 16, 9, 16, "#casing");
+        box(port, -1, 2, 5, 0, 8, 11, "#port");
+        box(port, 16, 2, 5, 17, 8, 11, "#port");
+
+        return new I4Pieces(front, tank, crank, cyl, headPiece, rear, side, port);
     }
 
     /**

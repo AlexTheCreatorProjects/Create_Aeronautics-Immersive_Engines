@@ -15,6 +15,10 @@ package net.alexthecreator.create_aeronautics_immersive_engines.engine;
  * @param peakTorqueRpm            speed of peak torque
  * @param torqueCurveHalfWidthRpm  torque falls off parabolically: f = 1 − ((rpm − peak) / halfWidth)²
  * @param minTorqueFraction        lower clamp of the torque curve factor
+ * @param throttleFlowRpm          throttle air-flow limit: at plate opening o the cylinders fill completely only up to
+ *                                 o × throttleFlowRpm; above that, torque scales with o × throttleFlowRpm / rpm (air
+ *                                 per second is limited, so air per revolution falls). Gives a smooth, stable part-throttle
+ *                                 speed response; at wide-open throttle it must exceed the redline (no effect).
  * @param idleBaseThrottle         governor throttle at exactly idle speed
  * @param idleGovernorGain         extra governor throttle per unit of relative under-speed ((idle − rpm) / idle)
  * @param frictionStaticNm         friction torque while turning (independent of throttle), constant part
@@ -40,7 +44,7 @@ package net.alexthecreator.create_aeronautics_immersive_engines.engine;
 public record EngineDefinition(
         double idleRpm, double redlineRpm, double limiterBandRpm, double minFiringRpm, double runningRpm, double stallRpm,
         double peakTorqueNm, double peakTorqueRpm, double torqueCurveHalfWidthRpm, double minTorqueFraction,
-        double idleBaseThrottle, double idleGovernorGain,
+        double throttleFlowRpm, double idleBaseThrottle, double idleGovernorGain,
         double frictionStaticNm, double frictionViscousNmPerRadS,
         double pumpingLossNm, double pumpingLossNmPerKRpm, double inertiaKgM2,
         double bsfcGramsPerKWh, double fuelDensityGramsPerMl,
@@ -53,6 +57,7 @@ public record EngineDefinition(
                 "speeds must satisfy minFiring, stall < running < idle < redline");
         require(limiterBandRpm > 0 && redlineRpm - limiterBandRpm > idleRpm, "limiter band must lie above idle");
         require(peakTorqueNm > 0 && inertiaKgM2 > 0 && torqueCurveHalfWidthRpm > 0, "torque/inertia must be positive");
+        require(throttleFlowRpm >= redlineRpm, "wide-open throttle must not restrict air flow below the redline");
         require(pumpingLossNm >= 0 && pumpingLossNmPerKRpm >= 0, "pumping losses must not be negative");
         require(minTorqueFraction >= 0&& minTorqueFraction <= 1, "minTorqueFraction must be in [0,1]");
         require(starterNoLoadRpm > minFiringRpm, "the starter must be able to reach the minimum firing speed");
@@ -93,6 +98,14 @@ public record EngineDefinition(
     /** Electric starter torque (linear motor line), 0 at or above its no-load speed. */
     public double starterTorque(double rpm) {
         return starterStallTorqueNm * Math.max(0.0, 1.0 - rpm / starterNoLoadRpm);
+    }
+
+    /** Cylinder fill in [0, 1] for a throttle-plate opening at this speed (see {@code throttleFlowRpm}). */
+    public double cylinderFill(double throttleOpening, double rpm) {
+        if (rpm <= 1) {
+            return 1.0;
+        }
+        return Math.min(1.0, Math.max(0.0, throttleOpening) * throttleFlowRpm / rpm);
     }
 
     /** Idle governor throttle: base at idle, more when below idle, never more than 1. */

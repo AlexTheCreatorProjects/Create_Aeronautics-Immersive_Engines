@@ -21,6 +21,9 @@ public class ModItems {
     public static final DeferredItem<Item> SIMPLE_4_STROKE_I4_GASOLINE_ENGINE =
             ITEMS.registerSimpleItem("simple_4_stroke_i4_gasoline_engine", new Item.Properties().stacksTo(1));
 
+    public static final DeferredItem<DrivetrainAnalyzerItem> DRIVETRAIN_ANALYZER = ITEMS.register("drivetrain_analyzer",
+            () -> new DrivetrainAnalyzerItem(new Item.Properties().stacksTo(1)));
+
     public static final DeferredItem<BucketItem> GASOLINE_BUCKET = ITEMS.register("gasoline_bucket",
             () -> new BucketItem(ModFluids.GASOLINE.get(), new Item.Properties().craftRemainder(Items.BUCKET).stacksTo(1)));
 

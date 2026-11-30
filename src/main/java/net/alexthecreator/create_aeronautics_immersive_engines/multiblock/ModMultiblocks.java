@@ -6,6 +6,7 @@ import net.minecraft.core.Vec3i;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.block.Block;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -16,18 +17,25 @@ public final class ModMultiblocks {
     }
 
     /**
-     * Simple 4 Stroke I4 gasoline Engine — 1 wide, 3 high, 6 deep (15 blocks incl. controller).
+     * Simple 4 Stroke I4 gasoline Engine — 3 wide, 3 high, 6 deep (23 blocks incl. controller).
      *
      * <pre>
-     * Side view. The controller's front faces the player; the engine extends straight back from it.
+     * Side view (right=0). The controller's front faces the player; the engine extends straight back from it.
      *
      *   up=2   .   H   H   H   H   .
      *   up=1   F   C   C   C   C   .
      *   up=0   K   B   B   B   B   M
      *  back=   0   1   2   3   4   5
      *
+     * Top view of the floor level (up=0), front on the left:
+     *
+     *   right=-1 (left)    .   E   E   E   E   .
+     *   right= 0           K   B   B   B   B   M
+     *   right=+1 (right)   .   E   E   E   E   .
+     *
      *   K = Engine Controller (any horizontal facing; defines orientation)
      *   B = Engine Crankcase      C = Engine Cylinder      H = Engine Cylinder Head
+     *   E = Engine Casing, or optionally an Engine Port (port slot; the port's outer face is its connection face)
      *   F = Engine Fuel Tank (on top of the controller)
      *   M = Engine Maintenance Hatch; its front must point away from the engine (rearwards), i.e. opposite
      *       to the controller's facing. Placing it while standing behind the engine does this automatically.
@@ -37,54 +45,64 @@ public final class ModMultiblocks {
     public static final MultiblockDefinition SIMPLE_4_STROKE_I4_GASOLINE_ENGINE = new MultiblockDefinition(
             ResourceLocation.fromNamespaceAndPath(CreateAeronauticsImmersiveEngines.MOD_ID, "simple_4_stroke_i4_gasoline_engine"),
             ModBlocks.SIMPLE_4_STROKE_I4_GASOLINE_ENGINE_CONTROLLER,
-            List.of(
-                    new MultiblockMember(0, 1, 0, ModBlocks.ENGINE_FUEL_TANK),
-                    new MultiblockMember(0, 0, 1, ModBlocks.ENGINE_CRANKCASE),
-                    new MultiblockMember(0, 0, 2, ModBlocks.ENGINE_CRANKCASE),
-                    new MultiblockMember(0, 0, 3, ModBlocks.ENGINE_CRANKCASE),
-                    new MultiblockMember(0, 0, 4, ModBlocks.ENGINE_CRANKCASE),
-                    new MultiblockMember(0, 1, 1, ModBlocks.ENGINE_CYLINDER),
-                    new MultiblockMember(0, 1, 2, ModBlocks.ENGINE_CYLINDER),
-                    new MultiblockMember(0, 1, 3, ModBlocks.ENGINE_CYLINDER),
-                    new MultiblockMember(0, 1, 4, ModBlocks.ENGINE_CYLINDER),
-                    new MultiblockMember(0, 2, 1, ModBlocks.ENGINE_CYLINDER_HEAD),
-                    new MultiblockMember(0, 2, 2, ModBlocks.ENGINE_CYLINDER_HEAD),
-                    new MultiblockMember(0, 2, 3, ModBlocks.ENGINE_CYLINDER_HEAD),
-                    new MultiblockMember(0, 2, 4, ModBlocks.ENGINE_CYLINDER_HEAD),
-                    new MultiblockMember(0, 0, 5, ModBlocks.ENGINE_MAINTENANCE_HATCH, MultiblockMember.RelativeFacing.BACK)
-            ));
+            i4Members());
+
+    private static List<MultiblockMember> i4Members() {
+        List<MultiblockMember> members = new ArrayList<>(List.of(
+                new MultiblockMember(0, 1, 0, ModBlocks.ENGINE_FUEL_TANK),
+                new MultiblockMember(0, 0, 1, ModBlocks.ENGINE_CRANKCASE),
+                new MultiblockMember(0, 0, 2, ModBlocks.ENGINE_CRANKCASE),
+                new MultiblockMember(0, 0, 3, ModBlocks.ENGINE_CRANKCASE),
+                new MultiblockMember(0, 0, 4, ModBlocks.ENGINE_CRANKCASE),
+                new MultiblockMember(0, 1, 1, ModBlocks.ENGINE_CYLINDER),
+                new MultiblockMember(0, 1, 2, ModBlocks.ENGINE_CYLINDER),
+                new MultiblockMember(0, 1, 3, ModBlocks.ENGINE_CYLINDER),
+                new MultiblockMember(0, 1, 4, ModBlocks.ENGINE_CYLINDER),
+                new MultiblockMember(0, 2, 1, ModBlocks.ENGINE_CYLINDER_HEAD),
+                new MultiblockMember(0, 2, 2, ModBlocks.ENGINE_CYLINDER_HEAD),
+                new MultiblockMember(0, 2, 3, ModBlocks.ENGINE_CYLINDER_HEAD),
+                new MultiblockMember(0, 2, 4, ModBlocks.ENGINE_CYLINDER_HEAD),
+                new MultiblockMember(0, 0, 5, ModBlocks.ENGINE_MAINTENANCE_HATCH, MultiblockMember.RelativeFacing.BACK)));
+        for (int back = 1; back <= 4; back++) {
+            members.add(MultiblockMember.oneOf(-1, 0, back, ModBlocks.ENGINE_CASING, ModBlocks.ENGINE_PORT));
+            members.add(MultiblockMember.oneOf(1, 0, back, ModBlocks.ENGINE_CASING, ModBlocks.ENGINE_PORT));
+        }
+        return members;
+    }
 
     private static final List<MultiblockDefinition> ALL = List.of(SIMPLE_4_STROKE_I4_GASOLINE_ENGINE);
 
     /**
-     * Where an engine's crankshaft output connects to the high-speed drivetrain: the face {@code side} of the member at
-     * {@code memberOffset}. A High-Speed Shaft (or other drivetrain block) placed against that face connects.
+     * A position where an Engine Port may replace the default block. {@code outward} is the port's connection face
+     * (away from the engine), relative to the engine.
      */
-    public record OutputPort(Vec3i memberOffset, MultiblockMember.RelativeFacing side) {
+    public record PortSlot(Vec3i offset, MultiblockMember.RelativeFacing outward) {
     }
 
-    /** I4: the crank line is up=0; output at the rear face of the maintenance hatch (flywheel end, back=5). */
-    private static final Map<MultiblockDefinition, OutputPort> OUTPUT_PORTS = Map.of(
-            SIMPLE_4_STROKE_I4_GASOLINE_ENGINE, new OutputPort(new Vec3i(0, 0, 5), MultiblockMember.RelativeFacing.BACK));
+    /** I4: the 8 floor-level slots left and right of the four cylinders. */
+    private static final Map<MultiblockDefinition, List<PortSlot>> PORT_SLOTS = Map.of(
+            SIMPLE_4_STROKE_I4_GASOLINE_ENGINE, i4PortSlots());
+
+    private static List<PortSlot> i4PortSlots() {
+        List<PortSlot> slots = new ArrayList<>(8);
+        for (int back = 1; back <= 4; back++) {
+            slots.add(new PortSlot(new Vec3i(-1, 0, back), MultiblockMember.RelativeFacing.LEFT));
+            slots.add(new PortSlot(new Vec3i(1, 0, back), MultiblockMember.RelativeFacing.RIGHT));
+        }
+        return List.copyOf(slots);
+    }
 
     public static List<MultiblockDefinition> all() {
         return ALL;
     }
 
-    public static Optional<OutputPort> outputPort(MultiblockDefinition definition) {
-        return Optional.ofNullable(OUTPUT_PORTS.get(definition));
+    public static List<PortSlot> portSlots(MultiblockDefinition definition) {
+        return PORT_SLOTS.getOrDefault(definition, List.of());
     }
 
-    /** Cheap filter: could a block of this type carry an engine output port? */
-    public static boolean isOutputPortBlock(Block block) {
-        for (Map.Entry<MultiblockDefinition, OutputPort> e : OUTPUT_PORTS.entrySet()) {
-            for (MultiblockMember member : e.getKey().members()) {
-                if (member.offset().equals(e.getValue().memberOffset()) && member.block().get() == block) {
-                    return true;
-                }
-            }
-        }
-        return false;
+    /** The port slot at a controller-local offset, if any. */
+    public static Optional<PortSlot> portSlotAt(MultiblockDefinition definition, Vec3i offset) {
+        return portSlots(definition).stream().filter(slot -> slot.offset().equals(offset)).findFirst();
     }
 
     public static Optional<MultiblockDefinition> forController(Block block) {

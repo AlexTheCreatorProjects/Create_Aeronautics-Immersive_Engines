@@ -222,6 +222,20 @@ class EngineControllerTest {
     }
 
     @Test
+    void everyThrottleStepRaisesTheSpeed() {
+        // Regression: max(throttle, idle governor ≈ 0.4) ignored throttle settings below ≈ 40 %.
+        FakeEnv env = new FakeEnv(100_000, 10_000);
+        startAndSettle(env);
+        double previous = engine.rpm();
+        for (int pct = 10; pct <= 40; pct += 10) {
+            engine.setThrottle(pct / 100.0);
+            run(env, 300);
+            assertTrue(engine.rpm() > previous + 100, pct + " % throttle: " + engine.rpm() + " vs " + previous);
+            previous = engine.rpm();
+        }
+    }
+
+    @Test
     void powerIsTorqueTimesAngularVelocity() {
         FakeEnv env = new FakeEnv(10_000, 10_000);
         startAndSettle(env);

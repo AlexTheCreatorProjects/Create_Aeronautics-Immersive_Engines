@@ -26,10 +26,12 @@ public class EngineControllerScreen extends AbstractContainerScreen<EngineContro
     private static final int GOOD = 0xFF6FD06F;
     private static final int WARN = 0xFFE0B040;
     private static final int BAD = 0xFFE05050;
+    /** Left edge of the value column; leaves room for the longest label ("Combustion torque"). */
+    private static final int VALUE_X = 124;
 
     public EngineControllerScreen(EngineControllerMenu menu, Inventory playerInventory, Component title) {
         super(menu, playerInventory, title);
-        imageWidth = 220;
+        imageWidth = 244;
         imageHeight = 184;
     }
 
@@ -39,8 +41,8 @@ public class EngineControllerScreen extends AbstractContainerScreen<EngineContro
         int y = topPos + imageHeight - 26;
         addRenderableWidget(button("start", EngineControllerBlockEntity.BUTTON_START, leftPos + 8, y, 50));
         addRenderableWidget(button("stop", EngineControllerBlockEntity.BUTTON_STOP, leftPos + 62, y, 50));
-        addRenderableWidget(button("throttle_down", EngineControllerBlockEntity.BUTTON_THROTTLE_DOWN, leftPos + 140, y, 34));
-        addRenderableWidget(button("throttle_up", EngineControllerBlockEntity.BUTTON_THROTTLE_UP, leftPos + 178, y, 34));
+        addRenderableWidget(button("throttle_down", EngineControllerBlockEntity.BUTTON_THROTTLE_DOWN, leftPos + imageWidth - 80, y, 34));
+        addRenderableWidget(button("throttle_up", EngineControllerBlockEntity.BUTTON_THROTTLE_UP, leftPos + imageWidth - 42, y, 34));
     }
 
     private Button button(String key, int id, int x, int y, int width) {
@@ -105,13 +107,13 @@ public class EngineControllerScreen extends AbstractContainerScreen<EngineContro
                 8, 102, DIM, false);
         graphics.drawString(font, Component.translatable(KEY + "energy", menu.energyFe(), menu.energyCapacityFe()),
                 8, 126, DIM, false);
-        graphics.drawString(font, Component.translatable(KEY + "throttle_label"), 140, imageHeight - 36, DIM, false);
+        graphics.drawString(font, Component.translatable(KEY + "throttle_label"), imageWidth - 80, imageHeight - 36, DIM, false);
     }
 
     private void line(GuiGraphics graphics, int row, Component label, Component value, int valueColor) {
         int y = 18 + row * 10 + (row >= 2 ? 4 : 0);
         graphics.drawString(font, label, 8, y, DIM, false);
-        graphics.drawString(font, value, 100, y, valueColor, false);
+        graphics.drawString(font, value, VALUE_X, y, valueColor, false);
     }
 
     private static String lower(Enum<?> value) {

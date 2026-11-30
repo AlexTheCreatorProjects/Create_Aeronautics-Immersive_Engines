@@ -129,7 +129,7 @@ public final class MultiblockFormation {
     public static void release(Level level, BlockPos origin, Direction facing, MultiblockDefinition def) {
         for (MultiblockMember member : def.members()) {
             BlockPos pos = StructureOrientation.toWorld(origin, facing, member.offset());
-            if (level.isLoaded(pos) && level.getBlockState(pos).is(member.block().get())) {
+            if (level.isLoaded(pos) && member.matchesBlock(level.getBlockState(pos))) {
                 setFormed(level, pos, FormedState.NONE);
             }
         }

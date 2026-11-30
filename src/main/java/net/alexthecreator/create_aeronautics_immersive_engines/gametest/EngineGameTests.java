@@ -33,8 +33,8 @@ import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 @PrefixGameTestTemplate(false)
 public class EngineGameTests {
     private static final String TEMPLATE = "empty_5x5x9";
-    private static final BlockPos CONTROLLER = new BlockPos(2, 1, 1);
-    private static final Direction FACING = Direction.NORTH;
+    static final BlockPos CONTROLLER = new BlockPos(2, 1, 1);
+    static final Direction FACING = Direction.NORTH;
 
     private static BlockPos fuelTankPos() {
         for (MultiblockMember member : ModMultiblocks.SIMPLE_4_STROKE_I4_GASOLINE_ENGINE.members()) {
@@ -45,7 +45,7 @@ public class EngineGameTests {
         throw new IllegalStateException("no fuel tank in layout");
     }
 
-    private static EngineControllerBlockEntity buildAndForm(GameTestHelper helper) {
+    static EngineControllerBlockEntity buildAndForm(GameTestHelper helper) {
         helper.setBlock(CONTROLLER, ModBlocks.SIMPLE_4_STROKE_I4_GASOLINE_ENGINE_CONTROLLER.get().defaultBlockState()
                 .setValue(BlockStateProperties.HORIZONTAL_FACING, FACING));
         for (MultiblockMember member : ModMultiblocks.SIMPLE_4_STROKE_I4_GASOLINE_ENGINE.members()) {
@@ -59,7 +59,7 @@ public class EngineGameTests {
         return helper.getBlockEntity(CONTROLLER);
     }
 
-    private static int fillFuel(GameTestHelper helper, FluidStack stack) {
+    static int fillFuel(GameTestHelper helper, FluidStack stack) {
         IFluidHandler handler = helper.getLevel().getCapability(Capabilities.FluidHandler.BLOCK, helper.absolutePos(fuelTankPos()), Direction.UP);
         helper.assertTrue(handler != null, "fuel tank exposes no fluid capability");
         return handler.fill(stack, IFluidHandler.FluidAction.EXECUTE);
@@ -72,7 +72,7 @@ public class EngineGameTests {
     }
 
     /** Inserts energy through the capability in steps (the buffer accepts at most 1000 FE per insert, like a per-tick rate). */
-    private static int charge(GameTestHelper helper, int amount) {
+    static int charge(GameTestHelper helper, int amount) {
         IEnergyStorage storage = energy(helper);
         int inserted = 0;
         for (int i = 0; i < 100 && inserted < amount; i++) {

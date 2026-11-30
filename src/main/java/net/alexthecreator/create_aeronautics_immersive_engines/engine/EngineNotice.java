@@ -12,7 +12,8 @@ public enum EngineNotice {
     OUT_OF_FUEL,
     OVERHEATED,
     TOO_HOT_TO_START,
-    NOT_FORMED;
+    NOT_FORMED,
+    DRIVETRAIN_UNAVAILABLE;
 
     public static EngineNotice byOrdinal(int ordinal) {
         EngineNotice[] values = values();

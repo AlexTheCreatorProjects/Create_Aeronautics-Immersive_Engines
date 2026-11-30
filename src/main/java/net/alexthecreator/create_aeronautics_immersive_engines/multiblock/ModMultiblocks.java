@@ -2,10 +2,12 @@ package net.alexthecreator.create_aeronautics_immersive_engines.multiblock;
 
 import net.alexthecreator.create_aeronautics_immersive_engines.CreateAeronauticsImmersiveEngines;
 import net.alexthecreator.create_aeronautics_immersive_engines.block.ModBlocks;
+import net.minecraft.core.Vec3i;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.block.Block;
 
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 
 /** All multiblock layouts of the mod. */
@@ -54,8 +56,35 @@ public final class ModMultiblocks {
 
     private static final List<MultiblockDefinition> ALL = List.of(SIMPLE_4_STROKE_I4_GASOLINE_ENGINE);
 
+    /**
+     * Where an engine's crankshaft output connects to the high-speed drivetrain: the face {@code side} of the member at
+     * {@code memberOffset}. A High-Speed Shaft (or other drivetrain block) placed against that face connects.
+     */
+    public record OutputPort(Vec3i memberOffset, MultiblockMember.RelativeFacing side) {
+    }
+
+    /** I4: the crank line is up=0; output at the rear face of the maintenance hatch (flywheel end, back=5). */
+    private static final Map<MultiblockDefinition, OutputPort> OUTPUT_PORTS = Map.of(
+            SIMPLE_4_STROKE_I4_GASOLINE_ENGINE, new OutputPort(new Vec3i(0, 0, 5), MultiblockMember.RelativeFacing.BACK));
+
     public static List<MultiblockDefinition> all() {
         return ALL;
+    }
+
+    public static Optional<OutputPort> outputPort(MultiblockDefinition definition) {
+        return Optional.ofNullable(OUTPUT_PORTS.get(definition));
+    }
+
+    /** Cheap filter: could a block of this type carry an engine output port? */
+    public static boolean isOutputPortBlock(Block block) {
+        for (Map.Entry<MultiblockDefinition, OutputPort> e : OUTPUT_PORTS.entrySet()) {
+            for (MultiblockMember member : e.getKey().members()) {
+                if (member.offset().equals(e.getValue().memberOffset()) && member.block().get() == block) {
+                    return true;
+                }
+            }
+        }
+        return false;
     }
 
     public static Optional<MultiblockDefinition> forController(Block block) {

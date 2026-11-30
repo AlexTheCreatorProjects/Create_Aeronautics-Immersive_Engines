@@ -46,8 +46,10 @@ public class ModBlockStateProvider extends BlockStateProvider {
 
         // High-speed drivetrain
         shaft(ModBlocks.HIGH_SPEED_SHAFT);
-        blockWithItem(ModBlocks.HIGH_SPEED_GEARBOX);
+        // Gearbox: AXIS = primary shaft; end faces (TEMPORARY: clutch end texture) mark the primary side.
+        axisWithItem(ModBlocks.HIGH_SPEED_GEARBOX, tex("high_speed_gearbox"), tex("high_speed_clutch_end"));
         blockWithItem(ModBlocks.CREATIVE_ENERGY_SOURCE);
+        blockWithItem(ModBlocks.CREATIVE_DYNAMOMETER);
         axisWithItem(ModBlocks.HIGH_SPEED_CLUTCH, tex("high_speed_clutch_side"), tex("high_speed_clutch_end"));
         axisWithItem(ModBlocks.HIGH_SPEED_AUTOMATIC_CLUTCH, tex("high_speed_automatic_clutch_side"), tex("high_speed_clutch_end"));
         // Converter: front (facing) = IE-RPM side, back = Create side.

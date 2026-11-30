@@ -16,6 +16,12 @@ import net.alexthecreator.create_aeronautics_immersive_engines.multiblock.Multib
 import net.alexthecreator.create_aeronautics_immersive_engines.multiblock.MultiblockMember;
 import net.alexthecreator.create_aeronautics_immersive_engines.multiblock.StructureOrientation;
 import net.alexthecreator.create_aeronautics_immersive_engines.multiblock.StructureValidator;
+import net.alexthecreator.create_aeronautics_immersive_engines.network.DrivetrainMemberHost;
+import net.alexthecreator.create_aeronautics_immersive_engines.network.HighSpeedNetwork;
+import net.alexthecreator.create_aeronautics_immersive_engines.network.HighSpeedNetworkManager;
+import net.alexthecreator.create_aeronautics_immersive_engines.network.NetworkTopology;
+import net.alexthecreator.create_aeronautics_immersive_engines.network.RotatingMember;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
@@ -51,7 +57,7 @@ import java.util.Locale;
  * All simulation runs server-side. Clients receive only the state and RPM (for animations); the open GUI receives its
  * values through menu data slots.
  */
-public class EngineControllerBlockEntity extends BlockEntity implements MultiblockController, MenuProvider {
+public class EngineControllerBlockEntity extends BlockEntity implements MultiblockController, MenuProvider, DrivetrainMemberHost {
     private static final String MSG = "message." + CreateAeronauticsImmersiveEngines.MOD_ID + ".multiblock.";
     public static final String MSG_FORMED = MSG + "formed";
     public static final String MSG_ALREADY_FORMED = MSG + "already_formed";
@@ -131,7 +137,7 @@ public class EngineControllerBlockEntity extends BlockEntity implements Multiblo
         return structureAvailable;
     }
 
-    private Direction facing() {
+    public Direction facing() {
         return getBlockState().getValue(HorizontalDirectionalBlock.FACING);
     }
 
@@ -157,11 +163,90 @@ public class EngineControllerBlockEntity extends BlockEntity implements Multiblo
             return;
         }
         engine.clearNotice(EngineNotice.STRUCTURE_UNAVAILABLE);
-        if (!engine.isAtRest(AMBIENT_C)) {
-            engine.tick(environment);
-            setChanged();
+        // The engine itself is stepped by the drivetrain solver after all block entities ticked (alone when nothing
+        // is connected to its output port); see afterDrivetrainStep.
+        if (level instanceof ServerLevel serverLevel) {
+            HighSpeedNetworkManager.get(serverLevel).touch(worldPosition, new NetworkTopology.NodeKey(outputPortPos(), 0));
         }
         syncToClientsIfNeeded();
+    }
+
+    /** World position of the member block carrying the drivetrain output port (the I4's maintenance hatch). */
+    public BlockPos outputPortPos() {
+        return ModMultiblocks.outputPort(definition())
+                .map(port -> StructureOrientation.toWorld(worldPosition, facing(), port.memberOffset()))
+                .orElse(worldPosition);
+    }
+
+    private void invalidateDrivetrain() {
+        if (level instanceof ServerLevel serverLevel) {
+            HighSpeedNetworkManager manager = HighSpeedNetworkManager.get(serverLevel);
+            manager.invalidate(worldPosition);
+            manager.invalidate(outputPortPos());
+        }
+    }
+
+    // ---------------------------------------------------------------- drivetrain member
+
+    /** The engine as a drivetrain member: engine physics with this block's fuel/energy environment. */
+    private final RotatingMember drivetrainMember = new RotatingMember() {
+        @Override
+        public double inertiaKgM2() {
+            return engine.definition().inertiaKgM2();
+        }
+
+        @Override
+        public double rpm() {
+            return engine.rpm();
+        }
+
+        @Override
+        public boolean isAtRest() {
+            return engine.isAtRest(AMBIENT_C);
+        }
+
+        @Override
+        public void beginStep() {
+            engine.beginStep(environment);
+        }
+
+        @Override
+        public double driveTorqueNm(double rpm) {
+            return engine.stepDriveTorque(rpm);
+        }
+
+        @Override
+        public double resistTorqueNm(double rpm) {
+            return engine.stepResistTorque(rpm);
+        }
+
+        @Override
+        public void afterSubstep(double rpmAfter, double dtSeconds, double shaftTorqueNm) {
+            engine.stepAfterSubstep(rpmAfter, dtSeconds, shaftTorqueNm);
+        }
+
+        @Override
+        public void endStep(double rpm) {
+            engine.endStep(rpm);
+        }
+
+        @Override
+        public void onFrozen(HighSpeedNetwork.Status reason) {
+            if (engine.state().isActive()) {
+                engine.markDrivetrainUnavailable();
+            }
+        }
+    };
+
+    @Override
+    public RotatingMember drivetrainMember() {
+        return drivetrainMember;
+    }
+
+    @Override
+    public void afterDrivetrainStep() {
+        engine.clearNotice(EngineNotice.DRIVETRAIN_UNAVAILABLE);
+        setChanged();
     }
 
     @Override
@@ -197,6 +282,7 @@ public class EngineControllerBlockEntity extends BlockEntity implements Multiblo
         structureAvailable = false;
         checkCooldown = 0;
         engine.onStructureLost();
+        invalidateDrivetrain();
         setChanged();
         forceSync();
     }
@@ -301,6 +387,7 @@ public class EngineControllerBlockEntity extends BlockEntity implements Multiblo
             case MultiblockFormation.FormResult.Formed formed -> {
                 checkCooldown = 0;
                 structureAvailable = true;
+                invalidateDrivetrain(); // the output port now exists
                 yield Component.translatable(MSG_FORMED);
             }
             case MultiblockFormation.FormResult.AlreadyFormed already ->
@@ -353,7 +440,7 @@ public class EngineControllerBlockEntity extends BlockEntity implements Multiblo
                 case EngineControllerMenu.DATA_FUEL_CAPACITY_MB -> toShort(fuelCapacityMb());
                 case EngineControllerMenu.DATA_ENERGY_FE -> toShort(energy.getEnergyStored());
                 case EngineControllerMenu.DATA_ENERGY_CAPACITY_FE -> toShort(energy.getMaxEnergyStored());
-                case EngineControllerMenu.DATA_LOAD_DECI_NM -> toShort(engine.loadTorqueNm() * 10);
+                case EngineControllerMenu.DATA_LOAD_DECI_NM -> toShort(engine.shaftTorqueNm() * 10);
                 case EngineControllerMenu.DATA_FUEL_RATE_CENTI_MB_S -> toShort(engine.fuelRateMlPerSec() * 100);
                 case EngineControllerMenu.DATA_FLAGS -> (isFormed() ? 1 : 0) | (structureAvailable ? 2 : 0);
                 default -> 0;

@@ -285,12 +285,13 @@ class EngineControllerTest {
     }
 
     @Test
-    void mechanicalCrankingStartsWithoutElectricEnergy() {
+    void alreadyTurningEngineStartsWithoutElectricEnergy() {
+        // Bump start: an engine turned by the drivetrain (here: restored while spinning) needs no starter energy.
         FakeEnv env = new FakeEnv(1000, 0);
-        engine.applyCrankingTorqueNm(60);
+        assertEquals(EngineNotice.NO_ENERGY, engine.requestStart(env), "a stopped engine needs the starter");
+        engine.restore(new EngineController.Snapshot(EngineState.STOPPED, EngineNotice.NONE, 900, 20, 0, 0, 0, false));
         assertEquals(EngineNotice.NONE, engine.requestStart(env));
         for (int i = 0; i < 200 && engine.state() == EngineState.CRANKING; i++) {
-            engine.applyCrankingTorqueNm(60);
             engine.tick(env);
         }
         assertEquals(EngineState.RUNNING, engine.state());

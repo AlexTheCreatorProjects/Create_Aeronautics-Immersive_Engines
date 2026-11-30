@@ -5,6 +5,10 @@ import net.alexthecreator.create_aeronautics_immersive_engines.block.custom.Faci
 import net.alexthecreator.create_aeronautics_immersive_engines.block.custom.FuelTankBlock;
 import net.alexthecreator.create_aeronautics_immersive_engines.fluid.ModFluids;
 import net.alexthecreator.create_aeronautics_immersive_engines.block.custom.HighSpeedShaftBlock;
+import net.alexthecreator.create_aeronautics_immersive_engines.block.custom.HighSpeedGearboxBlock;
+import net.alexthecreator.create_aeronautics_immersive_engines.block.custom.HighSpeedClutchBlock;
+import net.alexthecreator.create_aeronautics_immersive_engines.block.custom.HighSpeedAutomaticClutchBlock;
+import net.alexthecreator.create_aeronautics_immersive_engines.block.custom.CreativeDynamometerBlock;
 import net.alexthecreator.create_aeronautics_immersive_engines.block.custom.CreativeEnergySourceBlock;
 import net.alexthecreator.create_aeronautics_immersive_engines.block.custom.EngineControllerBlock;
 import net.alexthecreator.create_aeronautics_immersive_engines.block.custom.HorizontalMultiblockPartBlock;
@@ -15,7 +19,6 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.LiquidBlock;
-import net.minecraft.world.level.block.RotatedPillarBlock;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.material.MapColor;
@@ -27,7 +30,7 @@ import java.util.function.Supplier;
 
 /**
  * Block registrations. Engine parts carry the multiblock FORMED state (Stage 2).
- * No engine simulation, drivetrain or thrust behavior is implemented yet.
+ * Drivetrain blocks implement the high-speed network (Stage 4). No thrust behavior yet.
  */
 public class ModBlocks {
     public static final DeferredRegister.Blocks BLOCKS =
@@ -50,12 +53,12 @@ public class ModBlocks {
     // --- High-speed (IE-RPM) drivetrain ---
     public static final DeferredBlock<HighSpeedShaftBlock> HIGH_SPEED_SHAFT =
             registerBlock("high_speed_shaft", () -> new HighSpeedShaftBlock(metal().noOcclusion()));
-    public static final DeferredBlock<Block> HIGH_SPEED_GEARBOX =
-            registerBlock("high_speed_gearbox", () -> new Block(metal()));
-    public static final DeferredBlock<RotatedPillarBlock> HIGH_SPEED_CLUTCH =
-            registerBlock("high_speed_clutch", () -> new RotatedPillarBlock(metal()));
-    public static final DeferredBlock<RotatedPillarBlock> HIGH_SPEED_AUTOMATIC_CLUTCH =
-            registerBlock("high_speed_automatic_clutch", () -> new RotatedPillarBlock(metal()));
+    public static final DeferredBlock<HighSpeedGearboxBlock> HIGH_SPEED_GEARBOX =
+            registerBlock("high_speed_gearbox", () -> new HighSpeedGearboxBlock(metal()));
+    public static final DeferredBlock<HighSpeedClutchBlock> HIGH_SPEED_CLUTCH =
+            registerBlock("high_speed_clutch", () -> new HighSpeedClutchBlock(metal()));
+    public static final DeferredBlock<HighSpeedAutomaticClutchBlock> HIGH_SPEED_AUTOMATIC_CLUTCH =
+            registerBlock("high_speed_automatic_clutch", () -> new HighSpeedAutomaticClutchBlock(metal()));
     public static final DeferredBlock<FacingBlock> HIGH_SPEED_CONVERTER =
             registerBlock("high_speed_converter", () -> new FacingBlock(metal()));
 
@@ -68,6 +71,8 @@ public class ModBlocks {
     // --- Creative / testing ---
     public static final DeferredBlock<CreativeEnergySourceBlock> CREATIVE_ENERGY_SOURCE =
             registerBlock("creative_energy_source", () -> new CreativeEnergySourceBlock(metal()));
+    public static final DeferredBlock<CreativeDynamometerBlock> CREATIVE_DYNAMOMETER =
+            registerBlock("creative_dynamometer", () -> new CreativeDynamometerBlock(metal()));
 
     // --- Fluids (no block item; the bucket is registered in ModItems) ---
     public static final DeferredBlock<LiquidBlock> GASOLINE = BLOCKS.register("gasoline",

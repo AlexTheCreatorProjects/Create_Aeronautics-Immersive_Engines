@@ -31,7 +31,7 @@ Git: branch `main`, remote `origin` (GitHub; never pushed by Claude). See `git l
 | 1. Registrations and datagen | **Implemented; user confirmed all content shows in-game** | Placeholder art. |
 | 2. Multiblock framework | **Implemented; user verified in-game, incl. 2.1 transformation and 2.2 chunk-rendered formed model** | |
 | 3. Engine framework and I4 behavior | **Implemented; 29 unit tests + 18 GameTests pass** | GUI, gasoline rendering and the pulley animation not yet seen in-game. |
-| 4. IE-RPM network | Not started | |
+| 4. IE-RPM network | **Implemented; 53 unit tests + 24 GameTests pass** | Not seen in-game by Claude. Adds testing block Creative Dynamometer. |
 | 5. Create integration | Not started | Also: engine guide via Create **Ponder** (see decisions). |
 | 6. Aeronautics/Sable propeller | Not started | |
 | 7. Maintenance, sound, failures, testing | Not started | |
@@ -109,7 +109,7 @@ M maintenance hatch — its front must point rearwards (away from the engine)
 
 | Area | Classes |
 |---|---|
-| Engine runtime (pure Java, unit-tested) | `engine/EngineController` (abstract shared lifecycle + physics; implements `EngineOutput`, `MechanicalStarterInput`), `SparkIgnitionEngineController` (gasoline ignition rule), `EngineDefinition` (+ `EngineDefinitions.GASOLINE_I4`), `EngineState`, `EngineNotice`, `EngineUnits`, `EngineEnvironment` |
+| Engine runtime (pure Java, unit-tested) | `engine/EngineController` (abstract shared lifecycle + physics; step API used by the drivetrain solver), `SparkIgnitionEngineController` (gasoline ignition rule), `EngineDefinition` (+ `EngineDefinitions.GASOLINE_I4`), `EngineState`, `EngineNotice`, `EngineUnits`, `EngineEnvironment` |
 | MC glue | `engine/ModEngineTypes` (controller block → engine instance) |
 | Structure | unchanged `multiblock/*`; `EngineControllerBlockEntity#onUnformed` → `engine.onStructureLost()` |
 | Storage | `FuelTankBlock` + `FuelTankBlockEntity` (8000 mB `FluidTank`, gasoline tag only, fluid capability, bucket interaction); `EngineEnergyStorage` (20 000 FE, 1000 FE/insert, insert-only) on the controller |
@@ -124,23 +124,62 @@ STOPPED/STALLED/FAULTED —start→ CRANKING —rpm ≥ 600 (after ≥ 10 ticks)
 
 ### Units and model (documented in `EngineUnits`, `EngineController`, `EngineDefinition`)
 
-RPM / rad/s, N·m, W (P = τ·ω), kg·m², mB = mL, °C, FE (not converted to J). J·dω/dt = τ_comb + τ_starter + τ_ext − τ_friction − τ_pumping − τ_load (Euler, 4 substeps/tick). **Heavy crank (2026-11-30, user feedback "should feel like a gas engine"): J = 1.2 kg·m²** (was 0.25); τ_pumping = closed-throttle engine braking (1 − throttle opening)·(20 N·m + 12 N·m per 1000 RPM), full when shut off, none while cranking, so the coast-down stays ≈ 12–13 s; idle governor base raised 0.1 → 0.4 to hold idle. Start ≈ 2.5 s, idle → 5900 RPM unloaded ≈ 6 s (was 0.65 s / 1.35 s). Idle fuel ≈ 0.25 mB/s. τ_comb = max(throttle, idle governor) · 140 N·m · parabolic curve (peak 4000 RPM) · soft limiter (fades to 0 over 6200–6500 RPM; a hard cut caused GUI flicker, fixed after user report). Fuel = BSFC 300 g/kWh × combustion work / 0.74 g/mL. Thermal: C·dT/dt = 0.3·P_comb − 140 W/K·(T − 20 °C), C = 24 000 J/K. Starter: 60 N·m stall torque, 400 RPM no-load, 100 FE/tick. Results: idle ≈ 770 RPM; no load, full throttle ≈ 6300 RPM, ≈ 14 kW combustion, ≈ 1.5–2 mB/s (all friction, shaft output 0); full load (Stage 4+) ≈ 60–70 kW, ≈ 8 mB/s; full load overheats after ≈ 3–4 min. NOT a realistic engine simulation.
+RPM / rad/s, N·m, W (P = τ·ω), kg·m², mB = mL, °C, FE (not converted to J). J·dω/dt = τ_comb + τ_starter + τ_ext − τ_friction − τ_pumping − τ_load (Euler, 4 substeps/tick). **Heavy crank (2026-11-30, user feedback "should feel like a gas engine"): J = 1.2 kg·m²** (was 0.25); τ_pumping = closed-throttle engine braking (1 − throttle opening)·(20 N·m + 12 N·m per 1000 RPM), full when shut off, none while cranking, so the coast-down stays ≈ 12–13 s; idle governor base raised 0.1 → 0.4 to hold idle. Start ≈ 2.5 s, idle → 5900 RPM unloaded ≈ 6 s (was 0.65 s / 1.35 s). Idle fuel ≈ 0.25 mB/s. τ_comb = max(throttle, idle governor) · 140 N·m · parabolic curve (peak 4000 RPM) · soft limiter (fades to 0 over 6200–6500 RPM; a hard cut caused GUI flicker, fixed after user report). Fuel = BSFC 300 g/kWh × combustion work / 0.74 g/mL. Thermal: C·dT/dt = 0.3·P_comb − 140 W/K·(T − 20 °C), C = 24 000 J/K. Starter: 60 N·m stall torque, 400 RPM no-load, 100 FE/tick. Results: idle ≈ 770 RPM; no load, full throttle ≈ 6300 RPM, ≈ 14 kW combustion, ≈ 1.5–2 mB/s (all friction, shaft output 0); full load (e.g. dynamometer) ≈ 60–70 kW, ≈ 8 mB/s; full load overheats after ≈ 3–4 min. NOT a realistic engine simulation.
 
 ### Interfaces for later stages
 
-- `EngineOutput` (`outputRpm`, `availableTorqueNm`, `availablePowerW`, `setLoadTorqueNm`) — for the Stage 4 IE-RPM network. Load is 0 until then (no way to load the engine in Stage 3).
-- `MechanicalStarterInput.applyCrankingTorqueNm` — mechanical start from another engine via the drivetrain (Stage 4); server-only, re-applied each tick.
+- Superseded in Stage 4: the engine is a `network/RotatingMember` (adapter in the controller BE) stepped by `DrivetrainSolver`; `EngineOutput`/`MechanicalStarterInput` were removed.
 
 ### Not implemented / limitations (Stage 3)
 
-- No load source yet → overheating and load stalls are only reachable in unit tests; in-game the engine free-revs (≈ 50 °C max).
+- Since Stage 4 the engine can be loaded in-game (Creative Dynamometer).
 - Ambient temperature fixed at 20 °C; no maintenance/wear (Stage 7); no sounds (Stage 7).
 - Fuel in a fuel tank is lost when the tank block is broken. Energy input only on the controller block.
 - **Creative Energy Source** (`creative_energy_source`, testing block added on user request): infinite FE, pushes 1000 FE/tick into every adjacent energy-capable block via scheduled ticks (no block entity). Placeholder texture. Consider hiding/removing before release.
-- GUI shows gross combustion torque/power and a separate shaft output (load × ω, 0 until Stage 4).
+- GUI shows gross combustion torque/power and a separate shaft output (torque delivered into the drivetrain × ω; negative while being driven).
 - GUI is a placeholder (flat panels, text); gasoline uses tinted vanilla water textures.
 - Moving parts drawn by the BER have per-part flat-ish lighting (Flywheel is the planned upgrade once Create is a dependency).
 - Engines formed before Stage 3 load fine (new NBT fields default safely).
+
+## Stage 4 summary (IE-RPM high-speed network) — 2026-11-30
+
+### Model (package `network`, documented in `network/package-info.java`)
+
+- **IE-RPM** = rev/min of the component's own shaft (engine crank RPM = its output IE-RPM). Torque N·m, power W, inertia kg·m². Speeds are magnitudes; **rotation direction is not modelled**.
+- Every set of connected components is one **rigid group**: node speed = k × reference speed (k from gear ratios). Shafts, gearboxes and clutches are massless and lossless; only members (engines, consumers) have inertia/torque.
+- `DrivetrainSolver`: J_eq = Σ J·k², J_eq·dω/dt = Σ k·τ_drive − Σ k·τ_resist (4 Euler substeps/tick; static hold at rest). Member shaft torque = drive − resist − J·k·α (exact for rigid coupling; shown in the engine GUI as "Shaft output").
+- **Multiple engines** add torque (no averaging). A stopped engine on the group is dragged along (a load). **Joining groups** (clutch engaged, block placed) = angular-momentum-conserving common speed ω = Σ k·J·ω / Σ k²·J. A turning engine can be **bump-started** without FE (start allowed when rpm ≥ minFiringRpm). The electric starter cannot crank against a second stopped engine or a constant brake → open the clutch to start (documented, tested).
+- Statuses: OK (simulated), JAMMED (loop with inconsistent ratios → locked, engines stall), INCOMPLETE (reaches an unloaded position → frozen), TOO_LARGE (> 4096 nodes → frozen), MEMBER_UNAVAILABLE (a member's BE not touched this tick, e.g. lazy chunk / engine structure unavailable → frozen). Frozen engines show notice "Drivetrain paused".
+- Safe limits: shafts/gearboxes/clutches 10 000 IE-RPM (`HighSpeedAxisBlock.SAFE_RPM`), engine port = redline. Overspeed is only **reported** in diagnostics; consequences are Stage 7.
+
+### Components
+
+| Block | Rule |
+|---|---|
+| `high_speed_shaft` | Ports only on the 2 faces along AXIS, 1:1. |
+| `high_speed_gearbox` | Now has AXIS (placed like a log) = primary. 6 ports, one gear train: primary faces 1, the 4 secondary faces 0.5 → 2:1 reduction (τ×2), ideal/lossless. Datagen: column model, end faces use the clutch end texture (TEMPORARY). |
+| `high_speed_clutch` | New `engaged` blockstate (default true). Right-click toggles, sneak+right-click = diagnostics. Disengaged = two independent nodes. |
+| `high_speed_automatic_clutch` | `engaged` blockstate + BE (`automatic_clutch`: threshold, ticks in state). Trips when speed > threshold; re-engages when both sides < threshold × 0.9 **and** ≥ 20 ticks open. Threshold 500–10 000 (default 6000), right-click +500 / sneak −500 (wraps), each click shows status + diagnostics. |
+| Engine output port | Rear face of the I4 maintenance hatch (back=5, crank line), declared in `ModMultiblocks.OUTPUT_PORTS` (data, not block logic). Recognised by `LevelTopologyView` only while formed. **Design choice by Claude** — user may prefer another face. |
+| `creative_dynamometer` (NEW, TESTING) | Constant-torque brake, 6 ports 1:1, BE stores brake + rpm. Right-click +20 N·m / sneak −20 (0–400), action bar shows brake/IE-RPM/kW. Placeholder texture (copy of creative energy source). Remove/hide before release. |
+
+Empty-hand right-click on shaft/gearbox shows diagnostics: speed at that part, safe limit, network size, member count, status.
+
+### Topology, caching, invalidation (`NetworkTopology`, `HighSpeedNetworkManager`, `NetworkEvents`)
+
+- Discovery: bounded BFS from a member's port node, fixed `Direction.values()` order, never loads chunks; a node already reached with a different k → JAMMED. Pure + unit-tested via `PortLayouts` (the real port rules).
+- Cache per `ServerLevel` (in memory, nothing saved; blockstates are the source of truth): by node position, by member, by chunk.
+- Ticking: member BEs `touch()` each tick → `LevelTickEvent.Post` → find/build network → step each network once. Engines are no longer stepped in their BE tick; a lone engine is a one-member network.
+- Invalidation: drivetrain blocks on place/remove/any state change (incl. clutch toggles) drop networks at the position and its 6 neighbours; engines on form/unform; `ChunkEvent.Unload` drops networks with nodes in the chunk; backstop rediscovery every 100 ticks (OK) / 20 ticks (frozen/jammed/incomplete). `LevelEvent.Unload` drops the manager.
+- Debug: one `LOGGER.debug` line per network build; no per-tick logging.
+- `EngineOutput` / `MechanicalStarterInput` were removed (replaced by `RotatingMember` + rigid coupling). `EngineController.tick()` remains for standalone use/tests and is verified to match the solver exactly.
+
+### Limitations / not verified
+
+- No rotation direction, no shaft inertia, no gear losses, no clutch slip, no component damage (Stage 7).
+- Unloaded-chunk / lazy-chunk behaviour is only unit-tested at topology level (INCOMPLETE) — **not exercised in-game**.
+- Performance: not measured. Cost per tick is O(members) per network; rediscovery is O(nodes) every 100 ticks or on change.
+- Shaft/clutch visuals don't show engaged state (user authors visuals).
 
 ## Verified results (2026-11-29, Stage 2)
 
@@ -157,6 +196,7 @@ RPM / rad/s, N·m, W (P = τ·ω), kg·m², mB = mL, °C, FE (not converted to J
 | **Stage 2.2 (2026-11-29)** | `formed` boolean → `FormedState` enum; BER/client package removed; `runData --offline` passed (6 blockstates rewritten, stale formed controller model removed); reference check 147 refs / 0 missing; `build --offline` incl. 13 unit tests passed; `runGameTestServer --offline` **12/12 passed**. **Not seen in-game by Claude.** |
 | **Stage 3 (2026-11-29)** | `test --offline`: **29/29 passed**, 30/30 after the soft-limiter fix (17 `EngineControllerTest`, 13 multiblock). `runData --offline` passed (lang, fluid tag, gasoline blockstate/model, bucket model, pulley + front cover models). Reference check: 150 OK + 1 checker false positive (bucket `fluid` key). `build --offline` passed. `runGameTestServer --offline`: **18/18 passed** (19/19 after adding the Creative Energy Source test) (12 multiblock + 6 engine: start/run/structure-break stop, no-fuel stall, no-energy refusal, non-gasoline rejected, FE not extractable, persistence). Client **not launched** by Claude (cannot close it afterwards). |
 | **Heavy-engine tuning (2026-11-30)** | `test --offline` **31/31 passed** (new `heavyCrankStartsAndRevsSlowlyButStillCoastsDownInReasonableTime`); `build --offline` passed; `runGameTestServer --offline` **19/19 passed**. Feel **not seen in-game by Claude**. |
+| **Stage 4 (2026-11-30)** | `runData --offline` passed (gearbox axis models, dynamometer block/item/loot, lang, tags). `build --offline` passed. `test --offline` **53/53 passed** (18 engine, 13 multiblock, 10 `NetworkTopologyTest`, 8 `DrivetrainSolverTest`, 4 `AutomaticClutchLogicTest`). `runGameTestServer --offline` **24/24 passed** (5 new: shaft drives dynamometer + breaking it disconnects, side-on shaft does not connect, gearbox 2:1 speed/torque, manual clutch disconnect/reconnect, automatic clutch trip/re-engage). Client **not launched** by Claude. |
 | In-game manual behavior | **Not verified by Claude** — see checklist in the Stage 2 report |
 | Save/reload and chunk-unload behavior | **Not verified** (no automated test possible here); logic is unit-tested at validator level |
 
@@ -172,4 +212,4 @@ RPM / rad/s, N·m, W (P = τ·ω), kg·m², mB = mL, °C, FE (not converted to J
 
 ## Next action
 
-Stage 4: `prompts/04-high-speed-network.md`. First action: read the prompt and `engine/EngineOutput.java` + `MechanicalStarterInput.java` (the network consumes these).
+User in-game test of Stage 4 (checklist in the Stage 4 report), then Stage 5: `prompts/05-create-converter.md` (needs the Create 6.0.10 dependency → download permission first). First action: read the prompt, then `network/RotatingMember.java` (the converter becomes a member).

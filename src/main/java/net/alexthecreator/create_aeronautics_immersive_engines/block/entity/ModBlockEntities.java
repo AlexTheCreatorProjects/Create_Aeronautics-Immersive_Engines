@@ -20,6 +20,14 @@ public class ModBlockEntities {
                     ModBlocks.SIMPLE_4_STROKE_I4_GASOLINE_ENGINE_CONTROLLER.get()
             ).build(null));
 
+    public static final Supplier<BlockEntityType<AutomaticClutchBlockEntity>> AUTOMATIC_CLUTCH =
+            BLOCK_ENTITY_TYPES.register("automatic_clutch", () -> BlockEntityType.Builder.of(
+                    AutomaticClutchBlockEntity::new, ModBlocks.HIGH_SPEED_AUTOMATIC_CLUTCH.get()).build(null));
+
+    public static final Supplier<BlockEntityType<CreativeDynamometerBlockEntity>> CREATIVE_DYNAMOMETER =
+            BLOCK_ENTITY_TYPES.register("creative_dynamometer", () -> BlockEntityType.Builder.of(
+                    CreativeDynamometerBlockEntity::new, ModBlocks.CREATIVE_DYNAMOMETER.get()).build(null));
+
     public static final Supplier<BlockEntityType<FuelTankBlockEntity>> FUEL_TANK =
             BLOCK_ENTITY_TYPES.register("fuel_tank", () -> BlockEntityType.Builder.of(
                     FuelTankBlockEntity::new, ModBlocks.ENGINE_FUEL_TANK.get()).build(null));

@@ -3,6 +3,10 @@ package net.alexthecreator.create_aeronautics_immersive_engines.datagen;
 import net.alexthecreator.create_aeronautics_immersive_engines.CreateAeronauticsImmersiveEngines;
 import net.alexthecreator.create_aeronautics_immersive_engines.block.ModBlocks;
 import net.alexthecreator.create_aeronautics_immersive_engines.block.entity.EngineControllerBlockEntity;
+import net.alexthecreator.create_aeronautics_immersive_engines.block.entity.AutomaticClutchBlockEntity;
+import net.alexthecreator.create_aeronautics_immersive_engines.block.entity.CreativeDynamometerBlockEntity;
+import net.alexthecreator.create_aeronautics_immersive_engines.block.custom.HighSpeedClutchBlock;
+import net.alexthecreator.create_aeronautics_immersive_engines.network.NetworkDiagnostics;
 import net.alexthecreator.create_aeronautics_immersive_engines.item.ModCreativeModeTabs;
 import net.alexthecreator.create_aeronautics_immersive_engines.item.ModItems;
 import net.minecraft.data.PackOutput;
@@ -36,6 +40,23 @@ public class ModLanguageProvider extends LanguageProvider {
         add(ModBlocks.HIGH_SPEED_LARGE_PROPELLER.get(), "High-Speed Large Propeller");
         add(ModBlocks.LARGE_PROPELLER_MOUNT.get(), "Large Propeller Mount");
         add(ModBlocks.CREATIVE_ENERGY_SOURCE.get(), "Creative Energy Source");
+        add(ModBlocks.CREATIVE_DYNAMOMETER.get(), "Creative Dynamometer");
+
+        // High-speed drivetrain messages
+        add(NetworkDiagnostics.NODE, "%1$s: %2$s IE-RPM (safe limit %3$s) | network: %4$s parts, %5$s engines/consumers, %6$s");
+        add(NetworkDiagnostics.NODE_IDLE, "%1$s: not driven | network: %2$s parts, %3$s engines/consumers, %4$s");
+        add(NetworkDiagnostics.OVERSPEED, " - OVERSPEED");
+        add(NetworkDiagnostics.PART_WHOLE, "Drivetrain");
+        add(NetworkDiagnostics.PART_SIDE, "%1$s side");
+        add(NetworkDiagnostics.STATUS + "ok", "OK");
+        add(NetworkDiagnostics.STATUS + "jammed", "JAMMED (conflicting gear ratios)");
+        add(NetworkDiagnostics.STATUS + "incomplete", "paused (part of it is unloaded)");
+        add(NetworkDiagnostics.STATUS + "too_large", "paused (too large)");
+        add(NetworkDiagnostics.STATUS + "member_unavailable", "paused (an engine/consumer is not running)");
+        add(HighSpeedClutchBlock.MSG_ENGAGED, "Clutch engaged");
+        add(HighSpeedClutchBlock.MSG_DISENGAGED, "Clutch disengaged");
+        add(AutomaticClutchBlockEntity.MSG_STATUS, "Automatic clutch: disengages above %1$s IE-RPM, re-engages below %2$s IE-RPM. Now: %3$s");
+        add(CreativeDynamometerBlockEntity.MSG_READING, "Brake: %1$s N·m | %2$s IE-RPM | absorbing %3$s kW");
 
         // Gasoline
         add("fluid_type." + CreateAeronauticsImmersiveEngines.MOD_ID + ".gasoline", "Gasoline");
@@ -76,6 +97,7 @@ public class ModLanguageProvider extends LanguageProvider {
         add(gui + "notice.overheated", "Overheated - let it cool down");
         add(gui + "notice.too_hot_to_start", "Too hot to restart - let it cool down");
         add(gui + "notice.not_formed", "Engine structure not formed");
+        add(gui + "notice.drivetrain_unavailable", "Drivetrain paused: part of it is unloaded or not ticking");
 
         // Multiblock messages
         add(EngineControllerBlockEntity.MSG_FORMED, "Engine structure formed.");

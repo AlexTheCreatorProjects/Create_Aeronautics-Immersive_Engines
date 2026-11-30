@@ -22,7 +22,7 @@ package net.alexthecreator.create_aeronautics_immersive_engines.engine;
  *       available.</li>
  * </ul>
  */
-public abstract class EngineController implements EngineOutput, MechanicalStarterInput {
+public abstract class EngineController {
     public static final int SUBSTEPS = 4;
     /** Below this speed the crank is considered at rest (avoids endless tiny decay). */
     private static final double REST_RPM = 1.0;
@@ -42,9 +42,21 @@ public abstract class EngineController implements EngineOutput, MechanicalStarte
 
     // Per-tick inputs/outputs (not persisted)
     private double loadTorqueNm;
-    private double externalCrankingTorqueNm;
     private double lastCombustionTorqueNm;
     private double lastPumpingTorqueNm;
+    private double lastShaftTorqueNm;
+
+    // Current step (between beginStep and endStep; not persisted)
+    private EngineEnvironment stepEnv;
+    private boolean stepStarterPowered;
+    private boolean stepFueled;
+    private double stepCombustionWorkJ;
+    private double stepCombustionSum;
+    private double stepPumpingSum;
+    private double stepShaftSum;
+    private int stepSubsteps;
+    private double subCombustionNm;
+    private double subPumpingNm;
     private double lastFuelRateMlPerSec;
 
     protected EngineController(EngineDefinition definition) {
@@ -68,7 +80,9 @@ public abstract class EngineController implements EngineOutput, MechanicalStarte
             return setNotice(EngineNotice.TOO_HOT_TO_START);
         }
         boolean electric = env.extractStarterEnergy(definition.starterEnergyPerTick(), true) >= definition.starterEnergyPerTick();
-        if (!electric && externalCrankingTorqueNm <= 0) {
+        // An engine that is already turning (e.g. driven through the drivetrain by another engine) can be started
+        // by just enabling ignition, without the electric starter.
+        if (!electric && rpm < definition.minFiringRpm()) {
             return setNotice(EngineNotice.NO_ENERGY);
         }
         state = EngineState.CRANKING;
@@ -99,9 +113,9 @@ public abstract class EngineController implements EngineOutput, MechanicalStarte
         fuelDebtMl = 0;
         fuelStarved = false;
         loadTorqueNm = 0;
-        externalCrankingTorqueNm = 0;
         lastCombustionTorqueNm = 0;
         lastPumpingTorqueNm = 0;
+        lastShaftTorqueNm = 0;
         lastFuelRateMlPerSec = 0;
         setNotice(EngineNotice.STRUCTURE_LOST);
     }
@@ -110,65 +124,105 @@ public abstract class EngineController implements EngineOutput, MechanicalStarte
 
     /** True when ticking would change nothing (at rest, cooled down, no input pending). Lets the caller skip work. */
     public boolean isAtRest(double ambientC) {
-        return !state.isActive() && rpm == 0 && externalCrankingTorqueNm == 0
+        return !state.isActive() && rpm == 0
                 && (Double.isNaN(temperatureC) || Math.abs(temperatureC - ambientC) < THERMAL_REST_K);
     }
 
-    /** Advance one server tick. Only call while the structure is formed and fully loaded. */
+    /**
+     * Advance one server tick on its own (no drivetrain coupling): the engine integrates its own crank with the
+     * external brake load set by {@link #setLoadTorqueNm}. Used by unit tests; in the game every engine is stepped
+     * through the drivetrain solver (network package), which calls the step methods below with the same physics.
+     */
     public void tick(EngineEnvironment env) {
         ensureTemperature(env);
-        double ambient = env.ambientTemperatureC();
-        if (isAtRest(ambient)) {
-            temperatureC = ambient;
+        if (isAtRest(env.ambientTemperatureC())) {
+            temperatureC = env.ambientTemperatureC();
             return;
         }
-
-        // Resources for this tick are reserved up front (whole units).
-        boolean starterPowered = false;
-        if (state == EngineState.CRANKING && definition.starterEnergyPerTick() > 0) {
-            int fe = definition.starterEnergyPerTick();
-            if (env.extractStarterEnergy(fe, true) >= fe) {
-                starterPowered = env.extractStarterEnergy(fe, false) >= fe;
-            }
-        }
-        boolean fueled = !fuelStarved && (fuelDebtMl < 0 || env.drainFuel(1, true) >= 1);
-
+        beginStep(env);
         double dt = EngineUnits.SECONDS_PER_TICK / SUBSTEPS;
         double omega = EngineUnits.rpmToRadPerSec(rpm);
-        double combustionWorkJ = 0;
-        double combustionTorqueSum = 0;
-        double pumpingTorqueSum = 0;
         for (int i = 0; i < SUBSTEPS; i++) {
             double currentRpm = EngineUnits.radPerSecToRpm(omega);
-            double combustion = combustionTorque(currentRpm, fueled);
-            double starter = 0;
-            if (state == EngineState.CRANKING) {
-                starter = (starterPowered ? definition.starterTorque(currentRpm) : 0) + externalCrankingTorqueNm;
-            }
-            double pumping = pumpingTorque(currentRpm);
-            double resisting = definition.frictionTorque(currentRpm) + pumping + (omega > 0 ? loadTorqueNm : 0);
-            double drive = combustion + starter;
+            double drive = stepDriveTorque(currentRpm);
+            double resisting = stepResistTorque(currentRpm) + (omega > 0 ? loadTorqueNm : 0);
             if (omega <= 0 && drive <= resisting) {
                 omega = 0; // static: cannot break away
             } else {
                 omega = Math.max(0, omega + (drive - resisting) / definition.inertiaKgM2() * dt);
             }
-            combustionWorkJ += combustion * omega * dt;
-            combustionTorqueSum += combustion;
-            pumpingTorqueSum += pumping;
+            double rpmAfter = EngineUnits.radPerSecToRpm(omega);
+            stepAfterSubstep(rpmAfter, dt, rpmAfter > 0 ? loadTorqueNm : 0);
         }
-        rpm = EngineUnits.radPerSecToRpm(omega);
+        endStep(EngineUnits.radPerSecToRpm(omega));
+    }
+
+    // ------------------------------------------------------------------ step API (one tick, split for coupling)
+
+    /**
+     * Start of a tick: reserves this tick's starter energy and checks fuel (whole units, up front).
+     * Must be followed by {@link #SUBSTEPS} × ({@link #stepDriveTorque}, {@link #stepResistTorque},
+     * {@link #stepAfterSubstep}) and one {@link #endStep}.
+     */
+    public void beginStep(EngineEnvironment env) {
+        ensureTemperature(env);
+        stepEnv = env;
+        stepStarterPowered = false;
+        if (state == EngineState.CRANKING && definition.starterEnergyPerTick() > 0) {
+            int fe = definition.starterEnergyPerTick();
+            if (env.extractStarterEnergy(fe, true) >= fe) {
+                stepStarterPowered = env.extractStarterEnergy(fe, false) >= fe;
+            }
+        }
+        stepFueled = !fuelStarved && (fuelDebtMl < 0 || env.drainFuel(1, true) >= 1);
+        stepCombustionWorkJ = 0;
+        stepCombustionSum = 0;
+        stepPumpingSum = 0;
+        stepShaftSum = 0;
+        stepSubsteps = 0;
+    }
+
+    /** Driving torque at this speed: combustion + electric starter, N·m. */
+    public double stepDriveTorque(double currentRpm) {
+        subCombustionNm = combustionTorque(currentRpm, stepFueled);
+        double starter = state == EngineState.CRANKING && stepStarterPowered ? definition.starterTorque(currentRpm) : 0;
+        return subCombustionNm + starter;
+    }
+
+    /** Internal resisting torque at this speed: friction + pumping (not the drivetrain load), N·m. */
+    public double stepResistTorque(double currentRpm) {
+        subPumpingNm = pumpingTorque(currentRpm);
+        return definition.frictionTorque(currentRpm) + subPumpingNm;
+    }
+
+    /** End of a sub-step: accounts combustion work at the new speed and the torque delivered to the shaft. */
+    public void stepAfterSubstep(double rpmAfter, double dtSeconds, double shaftTorqueNm) {
+        stepCombustionWorkJ += subCombustionNm * EngineUnits.rpmToRadPerSec(rpmAfter) * dtSeconds;
+        stepCombustionSum += subCombustionNm;
+        stepPumpingSum += subPumpingNm;
+        stepShaftSum += shaftTorqueNm;
+        stepSubsteps++;
+    }
+
+    /** End of the tick: final speed; fuel, temperature and state transitions. */
+    public void endStep(double finalRpm) {
+        EngineEnvironment env = stepEnv;
+        if (env == null) {
+            throw new IllegalStateException("endStep without beginStep");
+        }
+        stepEnv = null;
+        rpm = Math.max(0, finalRpm);
         if (rpm < REST_RPM && !state.isCombustionAllowed()) {
             rpm = 0;
         }
-        lastCombustionTorqueNm = combustionTorqueSum / SUBSTEPS;
-        lastPumpingTorqueNm = pumpingTorqueSum / SUBSTEPS;
+        int n = Math.max(1, stepSubsteps);
+        lastCombustionTorqueNm = stepCombustionSum / n;
+        lastPumpingTorqueNm = stepPumpingSum / n;
+        lastShaftTorqueNm = stepShaftSum / n;
 
-        consumeFuel(env, combustionWorkJ);
-        updateTemperature(ambient, combustionWorkJ / EngineUnits.SECONDS_PER_TICK);
-        updateState(starterPowered, fueled);
-
-        externalCrankingTorqueNm = 0; // must be re-applied every tick
+        consumeFuel(env, stepCombustionWorkJ);
+        updateTemperature(env.ambientTemperatureC(), stepCombustionWorkJ / EngineUnits.SECONDS_PER_TICK);
+        updateState(stepStarterPowered, stepFueled);
     }
 
     private double combustionTorque(double currentRpm, boolean fueled) {
@@ -261,37 +315,37 @@ public abstract class EngineController implements EngineOutput, MechanicalStarte
         setNotice(EngineNotice.STRUCTURE_UNAVAILABLE);
     }
 
+    /** Set by the drivetrain when the engine's network cannot be simulated this tick (unloaded part etc.). */
+    public void markDrivetrainUnavailable() {
+        setNotice(EngineNotice.DRIVETRAIN_UNAVAILABLE);
+    }
+
     public void clearNotice(EngineNotice ifEquals) {
         if (notice == ifEquals) {
             notice = EngineNotice.NONE;
         }
     }
 
-    // ------------------------------------------------------------------ EngineOutput / MechanicalStarterInput
+    // ------------------------------------------------------------------ output
 
-    @Override
+    /** Current crankshaft speed = output speed at the drivetrain port, RPM (IE-RPM). */
     public double outputRpm() {
         return rpm;
     }
 
-    @Override
+    /** Net torque the engine can currently deliver at its shaft (combustion − friction − pumping, ≥ 0), N·m. */
     public double availableTorqueNm() {
         return Math.max(0, lastCombustionTorqueNm - definition.frictionTorque(rpm) - lastPumpingTorqueNm);
     }
 
-    @Override
+    /** {@link #availableTorqueNm()} × ω, W. */
     public double availablePowerW() {
         return EngineUnits.powerWatts(availableTorqueNm(), rpm);
     }
 
-    @Override
+    /** External brake load for the standalone {@link #tick} (tests), N·m ≥ 0. The drivetrain does not use it. */
     public void setLoadTorqueNm(double loadTorqueNm) {
         this.loadTorqueNm = Math.max(0, loadTorqueNm);
-    }
-
-    @Override
-    public void applyCrankingTorqueNm(double torqueNm) {
-        this.externalCrankingTorqueNm = Math.max(0, torqueNm);
     }
 
     // ------------------------------------------------------------------ observation
@@ -320,8 +374,9 @@ public abstract class EngineController implements EngineOutput, MechanicalStarte
         return throttle;
     }
 
-    public double loadTorqueNm() {
-        return loadTorqueNm;
+    /** Torque delivered into the drivetrain last tick (negative = the engine was being driven), N·m. */
+    public double shaftTorqueNm() {
+        return lastShaftTorqueNm;
     }
 
     public double combustionTorqueNm() {
@@ -333,9 +388,9 @@ public abstract class EngineController implements EngineOutput, MechanicalStarte
         return EngineUnits.powerWatts(lastCombustionTorqueNm, rpm);
     }
 
-    /** Power delivered to the drivetrain load (load torque × ω), W. 0 until a drivetrain applies a load. */
+    /** Power delivered into the drivetrain (shaft torque × ω), W; negative while being driven. */
     public double shaftPowerW() {
-        return EngineUnits.powerWatts(loadTorqueNm, rpm);
+        return EngineUnits.powerWatts(lastShaftTorqueNm, rpm);
     }
 
     public double fuelRateMlPerSec() {

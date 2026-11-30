@@ -124,11 +124,20 @@ public class ModBlockStateProvider extends BlockStateProvider {
         BlockModelBuilder side = formedPiece("i4/side_casing", casing);
         box(side, 0, 0, 0, 16, 9, 16, "#casing");
 
-        // Side port: the same skirt with a flange on both outer faces (the active face depends on the side).
-        BlockModelBuilder port = formedPiece("i4/side_port", casing).texture("port", tex("engine_port"));
-        box(port, 0, 0, 0, 16, 9, 16, "#casing");
-        box(port, -1, 2, 5, 0, 8, 11, "#port");
-        box(port, 16, 2, 5, 17, 8, 11, "#port");
+        // Side port: a slightly narrower skirt with a shaft stub straight through it at the height of a normal
+        // High-Speed Shaft (6x6, y/z 5..11), exactly one block (16 px) long, so a shaft placed next to the port lines
+        // up. The skirt is inset 1 px on both sides so no stub face is coplanar with a skirt face (no z-fighting).
+        // Symmetric, because one model serves both the left and the right side.
+        BlockModelBuilder port = formedPiece("i4/side_port", casing).texture("port", steel);
+        box(port, 1, 0, 0, 15, 9, 16, "#casing");
+        port.element().from(0, 5, 5).to(16, 11, 11).allFaces((dir, face) -> {
+            face.texture("#port");
+            if (dir.getAxis() == Direction.Axis.X) {
+                face.uvs(5, 5, 11, 11);
+            } else {
+                face.uvs(0, 5, 16, 11);
+            }
+        });
 
         return new I4Pieces(front, tank, crank, cyl, headPiece, rear, side, port);
     }
@@ -164,10 +173,29 @@ public class ModBlockStateProvider extends BlockStateProvider {
                 .texture("casing", casing);
     }
 
-    /** Adds a box element with every face textured {@code texture}; returns the element for further face tweaks. */
+    /**
+     * Adds a box element with every face textured {@code texture}; returns the element for further face tweaks.
+     * UVs are written explicitly (vanilla's defaults, clamped to 0..16): boxes may overhang their block (-16..32),
+     * and unclamped default UVs would then sample neighbouring sprites of the texture atlas (animated lava/water
+     * showing up on the model).
+     */
     private static ModelBuilder<BlockModelBuilder>.ElementBuilder box(BlockModelBuilder model, float x1, float y1, float z1,
                                                                       float x2, float y2, float z2, String texture) {
-        return model.element().from(x1, y1, z1).to(x2, y2, z2).allFaces((dir, face) -> face.texture(texture));
+        return model.element().from(x1, y1, z1).to(x2, y2, z2).allFaces((dir, face) -> {
+            float[] uv = switch (dir) {
+                case DOWN -> new float[]{x1, 16 - z2, x2, 16 - z1};
+                case UP -> new float[]{x1, z1, x2, z2};
+                case NORTH -> new float[]{16 - x2, 16 - y2, 16 - x1, 16 - y1};
+                case SOUTH -> new float[]{x1, 16 - y2, x2, 16 - y1};
+                case WEST -> new float[]{z1, 16 - y2, z2, 16 - y1};
+                case EAST -> new float[]{16 - z2, 16 - y2, 16 - z1, 16 - y1};
+            };
+            face.texture(texture).uvs(clampUv(uv[0]), clampUv(uv[1]), clampUv(uv[2]), clampUv(uv[3]));
+        });
+    }
+
+    private static float clampUv(float value) {
+        return Math.max(0, Math.min(16, value));
     }
 
     private ResourceLocation tex(String name) {

@@ -47,9 +47,8 @@ public class ModLanguageProvider extends LanguageProvider {
 
         // High-speed drivetrain: analyzer readout
         add(ModItems.DRIVETRAIN_ANALYZER.get(), "Drivetrain Analyzer");
-        add(NetworkDiagnostics.SIDE, "%1$s side");
-        add(NetworkDiagnostics.SPEED, "Speed: %1$s IE-RPM (safe limit %2$s)");
-        add(NetworkDiagnostics.NOT_DRIVEN, "Speed: not driven");
+        add(NetworkDiagnostics.SIDE, "%1$s Side");
+        add(NetworkDiagnostics.SPEED, "Speed: %1$s RPM (safe limit %2$s)");
         add(NetworkDiagnostics.NETWORK, "Network: %1$s parts, %2$s engines/consumers");
         add(NetworkDiagnostics.STATUS_LINE, "Status: %1$s");
         add(NetworkDiagnostics.OVERSPEED, "OVERSPEED");
@@ -73,13 +72,13 @@ public class ModLanguageProvider extends LanguageProvider {
         // Automatic clutch GUI
         String clutch = "gui." + CreateAeronauticsImmersiveEngines.MOD_ID + ".automatic_clutch.";
         add(AutomaticClutchBlockEntity.GUI_TITLE, "Automatic Clutch");
-        add(clutch + "threshold", "Disengage above (IE-RPM)");
-        add(clutch + "reconnect", "Re-engage below (IE-RPM)");
+        add(clutch + "threshold", "Disengage above (RPM)");
+        add(clutch + "reconnect", "Re-engage below (RPM)");
         add(clutch + "apply", "Apply");
         add(clutch + "engaged", "Engaged");
         add(clutch + "disengaged", "Disengaged");
-        add(clutch + "speed", "Current speed: %1$s IE-RPM");
-        add(CreativeDynamometerBlockEntity.MSG_READING, "Brake: %1$s N·m | %2$s IE-RPM | absorbing %3$s kW");
+        add(clutch + "speed", "Current speed: %1$s RPM");
+        add(CreativeDynamometerBlockEntity.MSG_READING, "Brake: %1$s N·m | %2$s RPM | absorbing %3$s kW");
 
         // Gasoline
         add("fluid_type." + CreateAeronauticsImmersiveEngines.MOD_ID + ".gasoline", "Gasoline");

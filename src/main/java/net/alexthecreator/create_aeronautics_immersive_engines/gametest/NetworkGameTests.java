@@ -185,6 +185,34 @@ public class NetworkGameTests {
         });
     }
 
+    @GameTest(template = TEMPLATE, timeoutTicks = 400)
+    public static void engagingAManualClutchNextToATrippedAutomaticClutchDoesNotReconnectIt(GameTestHelper helper) {
+        // Regression (user report): toggling the neighbouring clutch dropped the cached networks, the automatic clutch
+        // read 0 RPM on both sides in that tick and briefly re-engaged, kicking the load to ~3000 RPM.
+        EngineControllerBlockEntity controller = engineWithPort(helper, EnginePortMode.POWER_OUTPUT);
+        helper.setBlock(OUTSIDE_RIGHT_PORT, ModBlocks.HIGH_SPEED_GEARBOX.get());
+        helper.setBlock(ALONG_1, axis(ModBlocks.HIGH_SPEED_AUTOMATIC_CLUTCH.get(), Direction.Axis.Z));
+        AutomaticClutchBlockEntity auto = helper.getBlockEntity(ALONG_1);
+        auto.setThresholdRpm(2000);
+        auto.setReconnectRpm(1900);
+        helper.setBlock(ALONG_2, axis(ModBlocks.HIGH_SPEED_CLUTCH.get(), Direction.Axis.Z).setValue(HighSpeedClutchBlock.ENGAGED, false));
+        CreativeDynamometerBlockEntity dyno = dyno(helper, new BlockPos(0, 1, 5));
+        helper.runAfterDelay(2, () -> start(helper, controller, 1.0));
+        helper.runAfterDelay(250, () -> {
+            helper.assertTrue(controller.engine().rpm() > 2000, "engine rpm " + controller.engine().rpm());
+            helper.assertFalse(helper.getBlockState(ALONG_1).getValue(HighSpeedClutchBlock.ENGAGED), "automatic clutch should be open");
+            helper.setBlock(ALONG_2, helper.getBlockState(ALONG_2).setValue(HighSpeedClutchBlock.ENGAGED, true));
+        });
+        for (int t = 251; t <= 290; t++) {
+            int tick = t;
+            helper.runAfterDelay(t, () -> {
+                helper.assertFalse(helper.getBlockState(ALONG_1).getValue(HighSpeedClutchBlock.ENGAGED), "re-engaged at tick " + tick);
+                helper.assertTrue(dyno.rpm() == 0, "load was kicked to " + dyno.rpm() + " at tick " + tick);
+            });
+        }
+        helper.runAfterDelay(291, helper::succeed);
+    }
+
     @GameTest(template = TEMPLATE, timeoutTicks = 600)
     public static void automaticClutchTripsAboveThresholdAndReengagesBelowIt(GameTestHelper helper) {
         EngineControllerBlockEntity controller = engineWithPort(helper, EnginePortMode.POWER_OUTPUT);

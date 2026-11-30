@@ -7,19 +7,43 @@
           "texture": "#casing"
         },
         "east": {
-          "texture": "#casing"
+          "texture": "#casing",
+          "uv": [
+            1.0,
+            0.0,
+            15.0,
+            16.0
+          ]
         },
         "north": {
-          "texture": "#casing"
+          "texture": "#casing",
+          "uv": [
+            3.0,
+            0.0,
+            13.0,
+            16.0
+          ]
         },
         "south": {
-          "texture": "#casing"
+          "texture": "#casing",
+          "uv": [
+            3.0,
+            0.0,
+            13.0,
+            16.0
+          ]
         },
         "up": {
           "texture": "#casing"
         },
         "west": {
-          "texture": "#casing"
+          "texture": "#casing",
+          "uv": [
+            1.0,
+            0.0,
+            15.0,
+            16.0
+          ]
         }
       },
       "from": [

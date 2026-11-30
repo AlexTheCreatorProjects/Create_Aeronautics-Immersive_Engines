@@ -22,7 +22,6 @@ public final class NetworkDiagnostics {
     public static final String KEY = "message." + CreateAeronauticsImmersiveEngines.MOD_ID + ".analyzer.";
     public static final String SIDE = KEY + "side";
     public static final String SPEED = KEY + "speed";
-    public static final String NOT_DRIVEN = KEY + "not_driven";
     public static final String NETWORK = KEY + "network";
     public static final String STATUS_LINE = KEY + "status";
     public static final String OVERSPEED = KEY + "overspeed";
@@ -64,7 +63,7 @@ public final class NetworkDiagnostics {
         for (int group = 0; group < groups; group++) {
             if (groups > 1 && axis != null) {
                 Direction side = Direction.get(group == 0 ? Direction.AxisDirection.NEGATIVE : Direction.AxisDirection.POSITIVE, axis);
-                player.displayClientMessage(Component.translatable(SIDE, side.getSerializedName())
+                player.displayClientMessage(Component.translatable(SIDE, capitalize(side.getSerializedName()))
                         .withStyle(ChatFormatting.WHITE, ChatFormatting.UNDERLINE), false);
             }
             describe(manager, new NetworkTopology.NodeKey(pos, group), player);
@@ -72,26 +71,22 @@ public final class NetworkDiagnostics {
     }
 
     private static void describe(HighSpeedNetworkManager manager, NetworkTopology.NodeKey node, Player player) {
-        for (HighSpeedNetwork network : manager.networksAt(node.pos())) {
-            if (network.speedFactors().containsKey(node)) {
-                double speed = network.speedAt(node);
-                double safe = network.safeRpmAt(node);
-                boolean over = speed > safe;
-                MutableComponent speedLine = label(SPEED, value(fmt(speed), over ? ChatFormatting.RED : ChatFormatting.AQUA),
-                        value(fmt(safe), ChatFormatting.DARK_AQUA));
-                if (over) {
-                    speedLine.append(" ").append(Component.translatable(OVERSPEED).withStyle(ChatFormatting.RED, ChatFormatting.BOLD));
-                }
-                player.displayClientMessage(speedLine, false);
-                player.displayClientMessage(label(NETWORK, value(network.nodeCount()), value(network.members().size())), false);
-                player.displayClientMessage(label(STATUS_LINE, status(network.status(), network.wasFrozen())), false);
-                return;
+        HighSpeedNetwork network = manager.networkFor(node);
+        if (network != null) {
+            double speed = network.speedAt(node);
+            double safe = network.safeRpmAt(node);
+            boolean over = speed > safe;
+            MutableComponent speedLine = label(SPEED, value(fmt(speed), over ? ChatFormatting.RED : ChatFormatting.AQUA),
+                    value(fmt(safe), ChatFormatting.DARK_AQUA));
+            if (over) {
+                speedLine.append(" ").append(Component.translatable(OVERSPEED).withStyle(ChatFormatting.RED, ChatFormatting.BOLD));
             }
+            player.displayClientMessage(speedLine, false);
+            player.displayClientMessage(label(NETWORK, value(network.nodeCount()), value(network.members().size())), false);
+            player.displayClientMessage(label(STATUS_LINE, status(network.status(), network.wasFrozen())), false);
+            return;
         }
-        NetworkTopology.Result result = manager.discoverUncached(node);
-        player.displayClientMessage(Component.translatable(NOT_DRIVEN).withStyle(ChatFormatting.GRAY), false);
-        player.displayClientMessage(label(NETWORK, value(result.speedFactors().size()), value(result.members().size())), false);
-        player.displayClientMessage(label(STATUS_LINE, status(result.status(), false)), false);
+        player.displayClientMessage(label(SPEED, value("0", ChatFormatting.AQUA), value("-", ChatFormatting.DARK_AQUA)), false);
     }
 
     private static MutableComponent label(String key, Object... args) {
@@ -115,6 +110,10 @@ public final class NetworkDiagnostics {
             default -> ChatFormatting.YELLOW;
         };
         return Component.translatable(STATUS + shown.name().toLowerCase(Locale.ROOT)).withStyle(color);
+    }
+
+    private static String capitalize(String text) {
+        return text.isEmpty() ? text : Character.toUpperCase(text.charAt(0)) + text.substring(1);
     }
 
     private static String fmt(double value) {

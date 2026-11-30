@@ -115,19 +115,35 @@ public final class HighSpeedNetworkManager {
         return set == null ? List.of() : List.copyOf(set);
     }
 
-    /** Last simulated speed of a node, IE-RPM (0 if it belongs to no cached network). */
-    public double speedAt(NetworkTopology.NodeKey node) {
+    /**
+     * The network containing {@code node}, (re)discovering and caching it on demand if needed — also networks without
+     * any member (plain shafts), which are cached but never stepped. A freshly built network starts at the
+     * momentum-conserving speed of its members, so a reader never sees a false 0 just because the network was
+     * invalidated earlier in the same tick (e.g. an automatic clutch next to a clutch that was just toggled).
+     * Returns null if the node is unloaded or not a drivetrain part.
+     */
+    public @Nullable HighSpeedNetwork networkFor(NetworkTopology.NodeKey node) {
+        long now = level.getGameTime();
         for (HighSpeedNetwork network : networksAt(node.pos())) {
             if (network.speedFactors().containsKey(node)) {
-                return network.speedAt(node);
+                if (!isDue(network, now)) {
+                    return network;
+                }
+                drop(network);
+                break;
             }
         }
-        return 0;
+        if (!level.isLoaded(node.pos())) {
+            return null;
+        }
+        HighSpeedNetwork built = build(node, null, now);
+        return built.speedFactors().containsKey(node) ? built : null;
     }
 
-    /** One-off, uncached discovery for diagnostics of parts not attached to any member. */
-    public NetworkTopology.Result discoverUncached(NetworkTopology.NodeKey start) {
-        return NetworkTopology.discover(view, start);
+    /** Current speed of a node, RPM (0 if it is not part of any drivetrain or not driven). */
+    public double speedAt(NetworkTopology.NodeKey node) {
+        HighSpeedNetwork network = networkFor(node);
+        return network == null ? 0 : network.speedAt(node);
     }
 
     // ------------------------------------------------------------------ events
@@ -172,19 +188,32 @@ public final class HighSpeedNetworkManager {
         return now - network.builtAtTick() >= interval;
     }
 
-    private HighSpeedNetwork build(NetworkTopology.NodeKey start, BlockPos memberPos, long now) {
+    /** @param memberPos the member that requested the build (it is always included), or null for an on-demand build */
+    private HighSpeedNetwork build(NetworkTopology.NodeKey start, @Nullable BlockPos memberPos, long now) {
         NetworkTopology.Result result = NetworkTopology.discover(view, start);
-        if (!result.members().containsKey(memberPos)) {
+        if (memberPos != null && !result.members().containsKey(memberPos)) {
             // The member's port could not be resolved (e.g. structure just changed): simulate it alone.
             result = new NetworkTopology.Result(HighSpeedNetwork.Status.OK, Map.of(start, 1.0), Map.of(), Map.of(memberPos, 1.0));
         }
         HighSpeedNetwork network = new HighSpeedNetwork(result, now);
+        network.setReferenceRpm(initialReferenceRpm(network));
         register(network);
         if (LOGGER.isDebugEnabled()) {
             LOGGER.debug("High-speed network built from {}: {} nodes, {} members, status {}",
                     start.pos(), network.nodeCount(), network.members().size(), network.status());
         }
         return network;
+    }
+
+    /** Momentum-conserving common speed of the members as they are now (what the next solver step starts from). */
+    private double initialReferenceRpm(HighSpeedNetwork network) {
+        List<DrivetrainSolver.Entry> entries = new ArrayList<>(network.members().size());
+        for (Map.Entry<BlockPos, Double> e : network.members().entrySet()) {
+            if (level.isLoaded(e.getKey()) && level.getBlockEntity(e.getKey()) instanceof DrivetrainMemberHost host) {
+                entries.add(new DrivetrainSolver.Entry(host.drivetrainMember(), e.getValue()));
+            }
+        }
+        return net.alexthecreator.create_aeronautics_immersive_engines.engine.EngineUnits.radPerSecToRpm(DrivetrainSolver.commonOmega(entries));
     }
 
     private void register(HighSpeedNetwork network) {

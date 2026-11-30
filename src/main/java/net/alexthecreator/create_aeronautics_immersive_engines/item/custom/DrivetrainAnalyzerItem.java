@@ -1,4 +1,4 @@
-package net.alexthecreator.create_aeronautics_immersive_engines.item;
+package net.alexthecreator.create_aeronautics_immersive_engines.item.custom;
 
 import net.alexthecreator.create_aeronautics_immersive_engines.network.NetworkDiagnostics;
 import net.minecraft.server.level.ServerLevel;

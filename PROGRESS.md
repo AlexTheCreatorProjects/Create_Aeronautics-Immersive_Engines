@@ -31,7 +31,7 @@ Git: branch `main`, remote `origin` (GitHub; never pushed by Claude). See `git l
 | 1. Registrations and datagen | **Implemented; user confirmed all content shows in-game** | Placeholder art. |
 | 2. Multiblock framework | **Implemented; user verified in-game, incl. 2.1 transformation and 2.2 chunk-rendered formed model** | |
 | 3. Engine framework and I4 behavior | **Implemented; 29 unit tests + 18 GameTests pass** | GUI, gasoline rendering and the pulley animation not yet seen in-game. |
-| 4. IE-RPM network | **Implemented incl. 4.1 feedback round; 56 unit tests + 26 GameTests pass** | Not seen in-game by Claude. Adds testing block Creative Dynamometer. |
+| 4. IE-RPM network | **Implemented incl. 4.1/4.2 feedback rounds; 56 unit tests + 27 GameTests pass** | Not seen in-game by Claude. Adds testing block Creative Dynamometer. |
 | 5. Create integration | Not started | Also: engine guide via Create **Ponder** (see decisions). |
 | 6. Aeronautics/Sable propeller | Not started | |
 | 7. Maintenance, sound, failures, testing | Not started | |
@@ -197,6 +197,18 @@ Diagnostics: **Drivetrain Analyzer** item (4.1) — right-click any block: colou
 | Engine GUI | Panel 244 px wide, value column at x = 124 (was 100, touched "Combustion torque"). |
 
 Results (2026-11-30): `runData --offline` passed; `build --offline` passed; `test --offline` **56/56** (19 engine, 13 multiblock, 11 topology, 9 solver, 4 clutch logic); `runGameTestServer --offline` **26/26** (7 network: port→gearbox→shaft drives dyno + shaft break, side-on shaft, casing/fuel port don't output, two output ports = one crank with summed load, fuel+energy input ports, manual clutch, automatic clutch). Client **not launched** by Claude; GUIs, analyzer colours and new models not seen.
+
+## Stage 4.2 (user feedback round 2, 2026-11-30)
+
+- **Bug: automatic clutch briefly re-engaged** when a neighbouring clutch was toggled (only when adjacent). Cause: invalidation dropped the networks around the toggled block; the automatic clutch's BE ticked before the manager rebuilt them and read 0 RPM on both sides. Fix: `HighSpeedNetworkManager.networkFor(node)` rebuilds and caches on demand (also member-less networks, never stepped) and a new network starts at the members' momentum-conserving speed (`initialReferenceRpm`). Regression GameTest `engagingAManualClutchNextToATrippedAutomaticClutchDoesNotReconnectIt` (verified to fail with the old lookup).
+- **Model texture bleeding** ("animated lava/snow" on the port stub): elements outside 0..16 got default UVs outside the sprite. `ModBlockStateProvider.box()` now writes clamped UVs (also fixed the latent case on the formed cylinder, y = −2). Port stub rebuilt: 6x6 at normal shaft height (y/z 5..11), exactly 16 px long, shaft texture; port skirt inset 1 px (x 1..15) to avoid z-fighting.
+- Analyzer: unattached parts show "Speed: 0 RPM"; clutch side headers capitalized ("West Side").
+- Player-visible text uses "RPM", never "IE-RPM" (code/docs keep the IE-RPM term).
+- Automatic clutch GUI: wider (224 px), fields at x = 156, no label overlap.
+- `DrivetrainAnalyzerItem` moved to `item/custom` (convention: custom item classes live in `item/custom`).
+- `structure/empty_5x5x9.nbt` had been re-saved by the IDE: decompressed content identical (tag order only); restored to the committed bytes.
+
+Results: `runData`, `build`, `test` **56/56**, `runGameTestServer` **27/27** (all `--offline`). Client not launched by Claude.
 
 ## Verified results (2026-11-29, Stage 2)
 

@@ -23,12 +23,12 @@
         }
       },
       "from": [
-        0,
+        1,
         0,
         0
       ],
       "to": [
-        16,
+        15,
         9,
         16
       ]
@@ -55,45 +55,13 @@
         }
       },
       "from": [
-        -1,
-        2,
-        5
-      ],
-      "to": [
         0,
-        8,
-        11
-      ]
-    },
-    {
-      "faces": {
-        "down": {
-          "texture": "#port"
-        },
-        "east": {
-          "texture": "#port"
-        },
-        "north": {
-          "texture": "#port"
-        },
-        "south": {
-          "texture": "#port"
-        },
-        "up": {
-          "texture": "#port"
-        },
-        "west": {
-          "texture": "#port"
-        }
-      },
-      "from": [
-        16,
-        2,
+        5,
         5
       ],
       "to": [
-        17,
-        8,
+        16,
+        11,
         11
       ]
     }
@@ -101,6 +69,6 @@
   "textures": {
     "casing": "create_aeronautics_immersive_engines:block/engine_crankcase",
     "particle": "create_aeronautics_immersive_engines:block/engine_crankcase",
-    "port": "create_aeronautics_immersive_engines:block/engine_port"
+    "port": "create_aeronautics_immersive_engines:block/high_speed_shaft"
   }
 }

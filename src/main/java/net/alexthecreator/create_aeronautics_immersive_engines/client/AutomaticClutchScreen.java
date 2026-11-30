@@ -11,7 +11,7 @@ import net.minecraft.world.entity.player.Inventory;
 import org.lwjgl.glfw.GLFW;
 
 /**
- * CLIENT ONLY. Automatic clutch settings: two number fields (disengage above / re-engage below, IE-RPM) and an
+ * CLIENT ONLY. Automatic clutch settings: two number fields (disengage above / re-engage below, RPM) and an
  * Apply button (Enter also applies). The server clamps the values; the fields show what the server accepted after
  * applying. TEMPORARY look: flat panels.
  */
@@ -23,6 +23,8 @@ public class AutomaticClutchScreen extends AbstractContainerScreen<AutomaticClut
     private static final int DIM = 0xFF9AA0A8;
     private static final int GOOD = 0xFF6FD06F;
     private static final int WARN = 0xFFE0B040;
+    /** Left edge of the number fields; leaves room for the longest label. */
+    private static final int FIELD_X = 156;
 
     private EditBox thresholdBox;
     private EditBox reconnectBox;
@@ -31,15 +33,15 @@ public class AutomaticClutchScreen extends AbstractContainerScreen<AutomaticClut
 
     public AutomaticClutchScreen(AutomaticClutchMenu menu, Inventory playerInventory, Component title) {
         super(menu, playerInventory, title);
-        imageWidth = 200;
+        imageWidth = 224;
         imageHeight = 112;
     }
 
     @Override
     protected void init() {
         super.init();
-        thresholdBox = numberBox(leftPos + 132, topPos + 22);
-        reconnectBox = numberBox(leftPos + 132, topPos + 44);
+        thresholdBox = numberBox(leftPos + FIELD_X, topPos + 22);
+        reconnectBox = numberBox(leftPos + FIELD_X, topPos + 44);
         addRenderableWidget(Button.builder(Component.translatable(KEY + "apply"), b -> apply())
                 .bounds(leftPos + imageWidth - 68, topPos + imageHeight - 26, 60, 20).build());
         fieldsInitialised = false;

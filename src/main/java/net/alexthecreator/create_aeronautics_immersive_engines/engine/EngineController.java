@@ -10,7 +10,8 @@ package net.alexthecreator.create_aeronautics_immersive_engines.engine;
  *
  * <h2>Model (simplified — not a realistic engine simulation)</h2>
  * <ul>
- *   <li>Crank dynamics: J·dω/dt = τ_combustion + τ_starter + τ_external − τ_friction − τ_load, explicit Euler with
+ *   <li>Crank dynamics: J·dω/dt = τ_combustion + τ_starter + τ_external − τ_friction − τ_pumping − τ_load
+ *       (τ_pumping = closed-throttle engine braking, see {@link EngineDefinition#pumpingTorque}), explicit Euler with
  *       {@link #SUBSTEPS} sub-steps per tick; ω never goes below 0.</li>
  *   <li>τ_combustion = throttle_eff · T_peak · curve(rpm) while combustion is allowed, the engine is fueled and
  *       ignition is possible. throttle_eff = max(player throttle, idle governor) × soft limiter factor
@@ -43,6 +44,7 @@ public abstract class EngineController implements EngineOutput, MechanicalStarte
     private double loadTorqueNm;
     private double externalCrankingTorqueNm;
     private double lastCombustionTorqueNm;
+    private double lastPumpingTorqueNm;
     private double lastFuelRateMlPerSec;
 
     protected EngineController(EngineDefinition definition) {
@@ -99,6 +101,7 @@ public abstract class EngineController implements EngineOutput, MechanicalStarte
         loadTorqueNm = 0;
         externalCrankingTorqueNm = 0;
         lastCombustionTorqueNm = 0;
+        lastPumpingTorqueNm = 0;
         lastFuelRateMlPerSec = 0;
         setNotice(EngineNotice.STRUCTURE_LOST);
     }
@@ -134,6 +137,7 @@ public abstract class EngineController implements EngineOutput, MechanicalStarte
         double omega = EngineUnits.rpmToRadPerSec(rpm);
         double combustionWorkJ = 0;
         double combustionTorqueSum = 0;
+        double pumpingTorqueSum = 0;
         for (int i = 0; i < SUBSTEPS; i++) {
             double currentRpm = EngineUnits.radPerSecToRpm(omega);
             double combustion = combustionTorque(currentRpm, fueled);
@@ -141,7 +145,8 @@ public abstract class EngineController implements EngineOutput, MechanicalStarte
             if (state == EngineState.CRANKING) {
                 starter = (starterPowered ? definition.starterTorque(currentRpm) : 0) + externalCrankingTorqueNm;
             }
-            double resisting = definition.frictionTorque(currentRpm) + (omega > 0 ? loadTorqueNm : 0);
+            double pumping = pumpingTorque(currentRpm);
+            double resisting = definition.frictionTorque(currentRpm) + pumping + (omega > 0 ? loadTorqueNm : 0);
             double drive = combustion + starter;
             if (omega <= 0 && drive <= resisting) {
                 omega = 0; // static: cannot break away
@@ -150,12 +155,14 @@ public abstract class EngineController implements EngineOutput, MechanicalStarte
             }
             combustionWorkJ += combustion * omega * dt;
             combustionTorqueSum += combustion;
+            pumpingTorqueSum += pumping;
         }
         rpm = EngineUnits.radPerSecToRpm(omega);
         if (rpm < REST_RPM && !state.isCombustionAllowed()) {
             rpm = 0;
         }
         lastCombustionTorqueNm = combustionTorqueSum / SUBSTEPS;
+        lastPumpingTorqueNm = pumpingTorqueSum / SUBSTEPS;
 
         consumeFuel(env, combustionWorkJ);
         updateTemperature(ambient, combustionWorkJ / EngineUnits.SECONDS_PER_TICK);
@@ -171,6 +178,19 @@ public abstract class EngineController implements EngineOutput, MechanicalStarte
         }
         double throttleEff = Math.max(throttle, definition.governorThrottle(currentRpm)) * definition.limiterFactor(currentRpm);
         return throttleEff * definition.peakTorqueNm() * definition.torqueCurve(currentRpm);
+    }
+
+    /**
+     * Closed-throttle pumping loss. While running the throttle plate is open as far as the player throttle or the
+     * idle governor asks; once the engine is shut off (stopping, stalled, faulted) it counts as closed, which gives
+     * the heavy crank its engine braking. Not applied while cranking (the starter tuning already covers it).
+     */
+    private double pumpingTorque(double currentRpm) {
+        if (state == EngineState.CRANKING) {
+            return 0;
+        }
+        double opening = state == EngineState.RUNNING ? Math.max(throttle, definition.governorThrottle(currentRpm)) : 0;
+        return definition.pumpingTorque(currentRpm, opening);
     }
 
     private void consumeFuel(EngineEnvironment env, double combustionWorkJ) {
@@ -256,7 +276,7 @@ public abstract class EngineController implements EngineOutput, MechanicalStarte
 
     @Override
     public double availableTorqueNm() {
-        return Math.max(0, lastCombustionTorqueNm - definition.frictionTorque(rpm));
+        return Math.max(0, lastCombustionTorqueNm - definition.frictionTorque(rpm) - lastPumpingTorqueNm);
     }
 
     @Override

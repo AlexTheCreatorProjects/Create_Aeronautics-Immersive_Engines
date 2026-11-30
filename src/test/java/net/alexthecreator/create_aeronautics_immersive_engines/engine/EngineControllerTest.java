@@ -188,6 +188,40 @@ class EngineControllerTest {
     }
 
     @Test
+    void heavyCrankStartsAndRevsSlowlyButStillCoastsDownInReasonableTime() {
+        // User feedback: the 3x6 engine should feel like a heavy gas engine, not an electric motor,
+        // while the stopping time (≈ 12 s from full speed) should stay as it was.
+        FakeEnv env = new FakeEnv(100_000, 100_000);
+        engine.requestStart(env);
+        int startTicks = 0;
+        while (engine.state() == EngineState.CRANKING && startTicks < 200) {
+            engine.tick(env);
+            startTicks++;
+        }
+        assertEquals(EngineState.RUNNING, engine.state());
+        assertTrue(startTicks >= 30 && startTicks <= 80, "start took " + startTicks + " ticks");
+
+        run(env, 200); // settle at idle
+        engine.setThrottle(1);
+        int revTicks = 0;
+        while (engine.rpm() < 5500 && revTicks < 600) {
+            engine.tick(env);
+            revTicks++;
+        }
+        assertTrue(revTicks >= 80 && revTicks <= 160, "idle -> 5500 RPM took " + revTicks + " ticks");
+
+        run(env, 200); // reach the limiter
+        engine.requestStop();
+        int stopTicks = 0;
+        while (engine.state() != EngineState.STOPPED && stopTicks < 1000) {
+            engine.tick(env);
+            stopTicks++;
+        }
+        assertEquals(EngineState.STOPPED, engine.state());
+        assertTrue(stopTicks >= 180 && stopTicks <= 320, "coast-down took " + stopTicks + " ticks");
+    }
+
+    @Test
     void powerIsTorqueTimesAngularVelocity() {
         FakeEnv env = new FakeEnv(10_000, 10_000);
         startAndSettle(env);
@@ -213,7 +247,7 @@ class EngineControllerTest {
         FakeEnv env = new FakeEnv(1_000_000, 100_000);
         startAndSettle(env);
         engine.setThrottle(1);
-        run(env, 40); // rev up before loading (a heavy load at idle simply stalls)
+        run(env, 160); // rev up before loading (a heavy load at idle simply stalls; the crank is heavy)
         int ticks = 0;
         while (engine.state() == EngineState.RUNNING && ticks < 20 * 60 * 20) {
             engine.setLoadTorqueNm(110); // held near full power just above peak-torque speed
@@ -240,12 +274,13 @@ class EngineControllerTest {
         startAndSettle(env);
         double idleRate = engine.fuelRateMlPerSec();
         engine.setThrottle(1);
-        run(env, 40); // rev up first
+        run(env, 160); // rev up first (heavy crank: ~6 s to full speed)
         engine.setLoadTorqueNm(100);
         run(env, 60);
         assertEquals(EngineState.RUNNING, engine.state());
         double loadedRate = engine.fuelRateMlPerSec();
-        assertTrue(idleRate > 0 && idleRate < 0.2, "idle " + idleRate);
+        // Idle overcomes friction + closed-throttle pumping loss: ≈ 0.25 mB/s (a full 8000 mB tank idles ≈ 8 h).
+        assertTrue(idleRate > 0 && idleRate < 0.4, "idle " + idleRate);
         assertTrue(loadedRate > 3 && loadedRate < 12, "loaded " + loadedRate);
     }
 

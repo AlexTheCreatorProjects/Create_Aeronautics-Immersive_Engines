@@ -17,9 +17,13 @@ package net.alexthecreator.create_aeronautics_immersive_engines.engine;
  * @param minTorqueFraction        lower clamp of the torque curve factor
  * @param idleBaseThrottle         governor throttle at exactly idle speed
  * @param idleGovernorGain         extra governor throttle per unit of relative under-speed ((idle − rpm) / idle)
- * @param frictionStaticNm         friction/pumping torque while turning, constant part
- * @param frictionViscousNmPerRadS friction/pumping torque, part proportional to ω
- * @param inertiaKgM2              rotating inertia (crank, flywheel)
+ * @param frictionStaticNm         friction torque while turning (independent of throttle), constant part
+ * @param frictionViscousNmPerRadS friction torque, part proportional to ω
+ * @param pumpingLossNm            closed-throttle pumping loss (engine braking), constant part. Scaled by
+ *                                 (1 − throttle opening): none at wide-open throttle, full when the engine is
+ *                                 shut off. Lets a heavy crank still coast down in a reasonable time.
+ * @param pumpingLossNmPerKRpm     closed-throttle pumping loss, part proportional to speed (per 1000 RPM)
+ * @param inertiaKgM2              rotating inertia (crank, flywheel, attached rotating parts)
  * @param bsfcGramsPerKWh          fuel mass per unit of combustion work
  * @param fuelDensityGramsPerMl    fuel density (1 mB = 1 mL)
  * @param starterStallTorqueNm     electric starter torque at 0 RPM (linear DC-motor line)
@@ -37,7 +41,8 @@ public record EngineDefinition(
         double idleRpm, double redlineRpm, double limiterBandRpm, double minFiringRpm, double runningRpm, double stallRpm,
         double peakTorqueNm, double peakTorqueRpm, double torqueCurveHalfWidthRpm, double minTorqueFraction,
         double idleBaseThrottle, double idleGovernorGain,
-        double frictionStaticNm, double frictionViscousNmPerRadS, double inertiaKgM2,
+        double frictionStaticNm, double frictionViscousNmPerRadS,
+        double pumpingLossNm, double pumpingLossNmPerKRpm, double inertiaKgM2,
         double bsfcGramsPerKWh, double fuelDensityGramsPerMl,
         double starterStallTorqueNm, double starterNoLoadRpm, int starterEnergyPerTick, int minCrankTicks, int maxCrankTicks,
         double heatToCoolantFraction, double coolingWattsPerKelvin, double heatCapacityJoulesPerKelvin,
@@ -48,7 +53,8 @@ public record EngineDefinition(
                 "speeds must satisfy minFiring, stall < running < idle < redline");
         require(limiterBandRpm > 0 && redlineRpm - limiterBandRpm > idleRpm, "limiter band must lie above idle");
         require(peakTorqueNm > 0 && inertiaKgM2 > 0 && torqueCurveHalfWidthRpm > 0, "torque/inertia must be positive");
-        require(minTorqueFraction >= 0 && minTorqueFraction <= 1, "minTorqueFraction must be in [0,1]");
+        require(pumpingLossNm >= 0 && pumpingLossNmPerKRpm >= 0, "pumping losses must not be negative");
+        require(minTorqueFraction >= 0&& minTorqueFraction <= 1, "minTorqueFraction must be in [0,1]");
         require(starterNoLoadRpm > minFiringRpm, "the starter must be able to reach the minimum firing speed");
         require(starterEnergyPerTick >= 0 && minCrankTicks >= 0 && maxCrankTicks > minCrankTicks, "invalid starter timing");
         require(coolingWattsPerKelvin > 0 && heatCapacityJoulesPerKelvin > 0, "thermal values must be positive");
@@ -70,6 +76,18 @@ public record EngineDefinition(
     /** Friction/pumping torque at a given speed (only acts while turning). */
     public double frictionTorque(double rpm) {
         return rpm <= 0 ? 0 : frictionStaticNm + frictionViscousNmPerRadS * EngineUnits.rpmToRadPerSec(rpm);
+    }
+
+    /**
+     * Pumping loss (engine braking) for a throttle-plate opening in [0, 1]: full when closed, none when wide open.
+     * Only acts while turning.
+     */
+    public double pumpingTorque(double rpm, double throttleOpening) {
+        if (rpm <= 0) {
+            return 0;
+        }
+        double closed = 1.0 - Math.min(1.0, Math.max(0.0, throttleOpening));
+        return closed * (pumpingLossNm + pumpingLossNmPerKRpm * rpm / 1000.0);
     }
 
     /** Electric starter torque (linear motor line), 0 at or above its no-load speed. */

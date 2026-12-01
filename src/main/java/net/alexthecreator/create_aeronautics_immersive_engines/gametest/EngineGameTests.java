@@ -52,18 +52,23 @@ public class EngineGameTests {
 
     /** Builds the I4 with default blocks, lets {@code beforeForm} swap some (e.g. a casing for a port), then forms it. */
     static EngineControllerBlockEntity buildAndForm(GameTestHelper helper, java.util.function.Consumer<GameTestHelper> beforeForm) {
-        helper.setBlock(CONTROLLER, ModBlocks.SIMPLE_4_STROKE_I4_GASOLINE_ENGINE_CONTROLLER.get().defaultBlockState()
+        return buildAndForm(helper, CONTROLLER, beforeForm);
+    }
+
+    /** As above with the controller at {@code controller} (facing {@link #FACING}). */
+    static EngineControllerBlockEntity buildAndForm(GameTestHelper helper, BlockPos controller, java.util.function.Consumer<GameTestHelper> beforeForm) {
+        helper.setBlock(controller, ModBlocks.SIMPLE_4_STROKE_I4_GASOLINE_ENGINE_CONTROLLER.get().defaultBlockState()
                 .setValue(BlockStateProperties.HORIZONTAL_FACING, FACING));
         for (MultiblockMember member : ModMultiblocks.SIMPLE_4_STROKE_I4_GASOLINE_ENGINE.members()) {
             BlockState state = member.block().get().defaultBlockState();
             if (state.hasProperty(BlockStateProperties.HORIZONTAL_FACING)) {
                 state = state.setValue(BlockStateProperties.HORIZONTAL_FACING, FACING.getOpposite());
             }
-            helper.setBlock(StructureOrientation.toWorld(CONTROLLER, FACING, member.offset()), state);
+            helper.setBlock(StructureOrientation.toWorld(controller, FACING, member.offset()), state);
         }
         beforeForm.accept(helper);
-        MultiblockFormation.tryForm(helper.getLevel(), helper.absolutePos(CONTROLLER), ModMultiblocks.SIMPLE_4_STROKE_I4_GASOLINE_ENGINE);
-        return helper.getBlockEntity(CONTROLLER);
+        MultiblockFormation.tryForm(helper.getLevel(), helper.absolutePos(controller), ModMultiblocks.SIMPLE_4_STROKE_I4_GASOLINE_ENGINE);
+        return helper.getBlockEntity(controller);
     }
 
     static int fillFuel(GameTestHelper helper, FluidStack stack) {

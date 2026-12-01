@@ -185,6 +185,40 @@ public class NetworkGameTests {
         });
     }
 
+    /**
+     * Two engines side by side (template 11 wide): A (controller (2,1,1)) left port (3,1,2) → shafts x=4..6 → B's right
+     * port (7,1,2); B (controller (8,1,1), off) left port (9,1,2) → dynamometer (10,1,2). The brake behind the switched-off
+     * engine B must load engine A through B's crankshaft, plus B's own drag.
+     */
+    @GameTest(template = "empty_11x5x9", timeoutTicks = 400)
+    public static void loadBehindAStoppedEngineLoadsTheDrivingEngine(GameTestHelper helper) {
+        EngineControllerBlockEntity a = EngineGameTests.buildAndForm(helper, EngineGameTests.CONTROLLER,
+                h -> h.setBlock(new BlockPos(3, 1, 2), port(EnginePortMode.POWER_OUTPUT)));
+        EngineControllerBlockEntity b = EngineGameTests.buildAndForm(helper, new BlockPos(8, 1, 1), h -> {
+            h.setBlock(new BlockPos(7, 1, 2), port(EnginePortMode.POWER_OUTPUT));
+            h.setBlock(new BlockPos(9, 1, 2), port(EnginePortMode.POWER_OUTPUT));
+        });
+        helper.setBlock(new BlockPos(4, 1, 2), axis(ModBlocks.HIGH_SPEED_SHAFT.get(), Direction.Axis.X));
+        helper.setBlock(new BlockPos(6, 1, 2), axis(ModBlocks.HIGH_SPEED_SHAFT.get(), Direction.Axis.X));
+        CreativeDynamometerBlockEntity dyno = dyno(helper, new BlockPos(10, 1, 2));
+        EngineGameTests.fillFuel(helper, new FluidStack(ModFluids.GASOLINE.get(), 4000));
+        EngineGameTests.charge(helper, 20_000);
+        helper.runAfterDelay(2, () -> {
+            helper.assertTrue(a.isFormed() && b.isFormed(), "both engines must be formed");
+            start(helper, a, 1.0); // gap at x=5: A starts alone (a starter cannot crank a second stopped engine)
+        });
+        helper.runAfterDelay(150, () -> helper.setBlock(new BlockPos(5, 1, 2), axis(ModBlocks.HIGH_SPEED_SHAFT.get(), Direction.Axis.X)));
+        helper.runAfterDelay(200, () -> dyno.setBrakeNm(40));
+        helper.runAfterDelay(330, () -> {
+            double rpm = a.engine().rpm();
+            helper.assertTrue(a.engine().state() == EngineState.RUNNING, "A state " + a.engine().state() + " " + a.engine().notice());
+            helper.assertTrue(Math.abs(b.engine().rpm() - rpm) < 1e-6, "B turns with A: " + b.engine().rpm() + " vs " + rpm);
+            helper.assertTrue(Math.abs(dyno.rpm() - rpm) < 1e-6, "dynamometer behind B turns with A: " + dyno.rpm() + " vs " + rpm);
+            helper.assertTrue(a.engine().shaftTorqueNm() > 40 + 5, "A carries the brake plus B's drag: " + a.engine().shaftTorqueNm());
+            helper.succeed();
+        });
+    }
+
     @GameTest(template = TEMPLATE, timeoutTicks = 400)
     public static void engagingAManualClutchNextToATrippedAutomaticClutchDoesNotReconnectIt(GameTestHelper helper) {
         // Regression (user report): toggling the neighbouring clutch dropped the cached networks, the automatic clutch

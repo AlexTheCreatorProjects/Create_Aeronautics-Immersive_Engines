@@ -24,7 +24,6 @@ import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 
 import java.util.List;
-import java.util.Locale;
 
 /**
  * High-Speed Converter: the only bridge between the addon's high-speed network and Create's kinetic network.
@@ -35,14 +34,15 @@ import java.util.Locale;
  *       massless, it stops instantly when nothing drives it (and so does its Create side).</li>
  *   <li>Create side (FACING): a {@link GeneratingKineticBlockEntity} turning at the converted speed (see
  *       {@link ConverterMath}), direction chosen with Create's rotation-direction selector on the converter's sides.</li>
- *   <li>Trip: see {@link ConverterMath#checkTrip}. While tripped it generates nothing and passes no load; it retries
- *       after {@link ConverterMath#TRIP_RETRY_TICKS} ticks. The analyzer shows the state.</li>
+ *   <li>Overstress: the converter never disconnects. If Create is overstressed, Create stops its machines as usual
+ *       and the converter keeps loading the engine with up to its rated torque, so a too-large Create load can stall
+ *       the engine. The analyzer shows connected / idle / overstressed.</li>
  * </ul>
  * Create speed updates re-propagate the Create network, so they are pushed only on integer change and at most every
  * {@link #MIN_UPDATE_INTERVAL_TICKS} ticks (going to 0 is immediate).
  */
 public class HighSpeedConverterBlockEntity extends GeneratingKineticBlockEntity implements DrivetrainMemberHost, AnalyzerInfoProvider {
-    public static final int MIN_UPDATE_INTERVAL_TICKS = 10;
+    public static final int MIN_UPDATE_INTERVAL_TICKS = ConverterMath.MIN_UPDATE_INTERVAL_TICKS;
     private static final double CAPACITY_UPDATE_FRACTION = 0.02;
     private static final String KEY = "message." + CreateAeronauticsImmersiveEngines.MOD_ID + ".converter.";
 
@@ -53,8 +53,6 @@ public class HighSpeedConverterBlockEntity extends GeneratingKineticBlockEntity 
     private float capacityPerRpm;
     private double loadTorqueNm;
     private int ticksSinceUpdate;
-    private ConverterMath.Trip trip = ConverterMath.Trip.NONE;
-    private int tripTicks;
 
     public HighSpeedConverterBlockEntity(BlockEntityType<?> type, BlockPos pos, BlockState state) {
         super(type, pos, state);
@@ -72,8 +70,8 @@ public class HighSpeedConverterBlockEntity extends GeneratingKineticBlockEntity 
         return loadTorqueNm;
     }
 
-    public ConverterMath.Trip trip() {
-        return trip;
+    public boolean createOverstressed() {
+        return isOverStressed();
     }
 
     @Override
@@ -113,31 +111,14 @@ public class HighSpeedConverterBlockEntity extends GeneratingKineticBlockEntity 
         if (ticksSinceUpdate < Integer.MAX_VALUE) {
             ticksSinceUpdate++;
         }
-        if (trip != ConverterMath.Trip.NONE) {
-            loadTorqueNm = 0;
-            if (++tripTicks >= ConverterMath.TRIP_RETRY_TICKS) {
-                trip = ConverterMath.Trip.NONE; // retry
-                setChanged();
-            }
-            setCreateSpeed(0, 0);
-            return;
-        }
+        // No disconnecting: an overstressed Create network keeps loading the engine (it can stall it). The state is
+        // only reported (analyzer).
         updateLoadFromCreate();
-        ConverterMath.Trip check = ConverterMath.checkTrip(isOverStressed(), ieRpm, loadTorqueNm);
-        if (check != ConverterMath.Trip.NONE) {
-            trip = check;
-            tripTicks = 0;
-            loadTorqueNm = 0;
-            setCreateSpeed(0, 0);
-            setChanged();
-            return;
-        }
         int target = ConverterMath.createRpm(ieRpm, maxCreateRpm());
         float targetCapacity = (float) ConverterMath.capacityPerCreateRpm(ieRpm, target);
-        boolean due = ticksSinceUpdate >= MIN_UPDATE_INTERVAL_TICKS;
-        if (target != createRpm && (target == 0 || due)) {
+        if (ConverterMath.shouldPushSpeed(createRpm, target, ticksSinceUpdate)) {
             setCreateSpeed(target, targetCapacity);
-        } else if (createRpm != 0 && due && hasNetwork()
+        } else if (createRpm != 0 && ticksSinceUpdate >= MIN_UPDATE_INTERVAL_TICKS && hasNetwork()
                 && Math.abs(targetCapacity - capacityPerRpm) > CAPACITY_UPDATE_FRACTION * Math.max(capacityPerRpm, 1e-3f)) {
             capacityPerRpm = targetCapacity;
             ticksSinceUpdate = 0;
@@ -189,10 +170,8 @@ public class HighSpeedConverterBlockEntity extends GeneratingKineticBlockEntity 
 
     @Override
     public void addAnalyzerLines(List<Component> lines) {
-        if (trip != ConverterMath.Trip.NONE) {
-            int seconds = (int) Math.ceil((ConverterMath.TRIP_RETRY_TICKS - tripTicks) / 20.0);
-            lines.add(Component.translatable(KEY + "tripped",
-                    Component.translatable(KEY + "trip." + trip.name().toLowerCase(Locale.ROOT)), seconds).withStyle(ChatFormatting.RED));
+        if (createRpm != 0 && isOverStressed()) {
+            lines.add(Component.translatable(KEY + "overstressed").withStyle(ChatFormatting.RED));
         } else if (createRpm == 0) {
             lines.add(Component.translatable(KEY + "idle").withStyle(ChatFormatting.YELLOW));
         } else {
@@ -265,8 +244,6 @@ public class HighSpeedConverterBlockEntity extends GeneratingKineticBlockEntity 
         tag.putDouble("IeRpm", ieRpm);
         tag.putInt("CreateRpm", createRpm);
         tag.putFloat("CapacityPerRpm", capacityPerRpm);
-        tag.putString("Trip", trip.name());
-        tag.putInt("TripTicks", tripTicks);
         super.write(tag, registries, clientPacket);
     }
 
@@ -275,12 +252,6 @@ public class HighSpeedConverterBlockEntity extends GeneratingKineticBlockEntity 
         ieRpm = Math.max(0, tag.getDouble("IeRpm"));
         createRpm = Math.max(0, tag.getInt("CreateRpm"));
         capacityPerRpm = Math.max(0, tag.getFloat("CapacityPerRpm"));
-        try {
-            trip = ConverterMath.Trip.valueOf(tag.getString("Trip"));
-        } catch (IllegalArgumentException e) {
-            trip = ConverterMath.Trip.NONE;
-        }
-        tripTicks = Math.max(0, tag.getInt("TripTicks"));
         super.read(tag, registries, clientPacket);
     }
 }

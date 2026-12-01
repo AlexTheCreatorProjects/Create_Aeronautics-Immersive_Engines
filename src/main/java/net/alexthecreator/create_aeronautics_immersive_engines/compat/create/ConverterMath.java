@@ -18,19 +18,23 @@ import net.alexthecreator.create_aeronautics_immersive_engines.engine.EngineUnit
  *   <li>Load returned to the high-speed side: τ = su_used · W_per_su / (η · ω_IE) ≤ τ_rated; η = {@value #EFFICIENCY}.</li>
  * </ul>
  *
- * <h2>Trip</h2>
- * The converter trips (passes no power, Create side stopped) when the Create side is overstressed, or when the
- * high-speed side is dragged below {@value #MIN_LOADED_IE_RPM} IE-RPM under load (the engine cannot carry it). It
- * re-engages automatically after {@value #TRIP_RETRY_TICKS} ticks. This makes an overstressed Create network a clean
- * disconnect instead of a load that slowly kills the engine.
+ * <h2>Overstress</h2>
+ * The converter never disconnects: an overstressed Create network keeps loading the engine (up to the rated torque),
+ * so Create load can stall an engine. The state is reported by the Drivetrain Analyzer only.
+ *
+ * <h2>Update rate</h2>
+ * See {@link #shouldPushSpeed}: start/stop immediately, real changes ({@value #BIG_CHANGE_RPM}+ RPM) at most every
+ * {@value #MIN_UPDATE_INTERVAL_TICKS} ticks, small drifts only every {@value #SMALL_CHANGE_INTERVAL_TICKS} ticks — each
+ * Create speed change re-propagates the whole Create network (sounds, particles, cost).
  */
 public final class ConverterMath {
     public static final int REDUCTION = 25;
     public static final double WATTS_PER_SU = 8.0;
     public static final double EFFICIENCY = 0.95;
     public static final double RATED_TORQUE_NM = 200.0;
-    public static final double MIN_LOADED_IE_RPM = 600.0;
-    public static final int TRIP_RETRY_TICKS = 100;
+    public static final int MIN_UPDATE_INTERVAL_TICKS = 10;
+    public static final int SMALL_CHANGE_INTERVAL_TICKS = 40;
+    public static final int BIG_CHANGE_RPM = 3;
 
     private ConverterMath() {
     }
@@ -70,25 +74,17 @@ public final class ConverterMath {
         return Math.min(ownCapacitySu, networkStressSu * ownCapacitySu / networkCapacitySu);
     }
 
-    /** Why a converter is not passing power. */
-    public enum Trip {
-        NONE, CREATE_OVERSTRESSED, HIGH_SPEED_SIDE_OVERLOADED
-    }
-
-    /**
-     * Trip decision for a connected (not tripped) converter.
-     *
-     * @param createOverstressed Create reports its network overstressed
-     * @param ieRpm              high-speed side speed
-     * @param loadTorqueNm       load currently passed to the high-speed side
-     */
-    public static Trip checkTrip(boolean createOverstressed, double ieRpm, double loadTorqueNm) {
-        if (createOverstressed) {
-            return Trip.CREATE_OVERSTRESSED;
+    /** Whether a new Create speed should be pushed now (see class doc). */
+    public static boolean shouldPushSpeed(int currentRpm, int targetRpm, int ticksSinceLastPush) {
+        if (targetRpm == currentRpm) {
+            return false;
         }
-        if (loadTorqueNm > 0 && ieRpm < MIN_LOADED_IE_RPM) {
-            return Trip.HIGH_SPEED_SIDE_OVERLOADED;
+        if (targetRpm == 0 || currentRpm == 0) {
+            return true;
         }
-        return Trip.NONE;
+        if (ticksSinceLastPush < MIN_UPDATE_INTERVAL_TICKS) {
+            return false;
+        }
+        return Math.abs(targetRpm - currentRpm) >= BIG_CHANGE_RPM || ticksSinceLastPush >= SMALL_CHANGE_INTERVAL_TICKS;
     }
 }

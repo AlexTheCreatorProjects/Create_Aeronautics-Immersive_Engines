@@ -10,6 +10,7 @@ import net.alexthecreator.create_aeronautics_immersive_engines.block.custom.Engi
 import net.alexthecreator.create_aeronautics_immersive_engines.network.NetworkDiagnostics;
 import net.alexthecreator.create_aeronautics_immersive_engines.item.ModCreativeModeTabs;
 import net.alexthecreator.create_aeronautics_immersive_engines.item.ModItems;
+import net.alexthecreator.create_aeronautics_immersive_engines.item.ModTooltips;
 import net.minecraft.data.PackOutput;
 import net.neoforged.neoforge.common.data.LanguageProvider;
 
@@ -65,12 +66,13 @@ public class ModLanguageProvider extends LanguageProvider {
         String converter = "message." + CreateAeronauticsImmersiveEngines.MOD_ID + ".converter.";
         add(converter + "connected", "Converter: connected");
         add(converter + "idle", "Converter: idle (nothing drives it)");
-        add(converter + "tripped", "Converter: TRIPPED - %1$s (retry in %2$s s)");
-        add(converter + "trip.create_overstressed", "Create side overstressed");
-        add(converter + "trip.high_speed_side_overloaded", "engine side too slow under load");
-        add(converter + "trip.none", "-");
+        add(converter + "overstressed", "Converter: Create side OVERSTRESSED - still loading the engine");
         add(converter + "create_side", "Create side: %1$s RPM, stress %2$s / %3$s su");
         add(converter + "load", "Load on the engine side: %1$s N·m");
+
+        add(ModTooltips.HOLD_SHIFT, "Hold %1$s for more");
+        add(ModTooltips.SHIFT, "[Shift]");
+        add(ModTooltips.NO_DETAILS, "No details yet.");
 
         // Engine port
         add(EnginePortBlock.MSG_MODE, "Port mode: %1$s");

@@ -246,6 +246,15 @@ Create is NOT provided transitively by anything; declared explicitly. API verifi
 
 Results: `runData` ok; `build` ok; `test` **64/64**; `runGameTestServer` **31/31** (new: port rejected under the cylinders; converter stops instantly when its drive is cut and resumes when reconnected); client launched to resource load with Create, no errors.
 
+## Stage 5.2 (user feedback round, 2026-12-01)
+
+- Port slots are chosen explicitly in one place: `ModMultiblocks.I4_LAYOUT` (`Layout` builder: `casing(...)` = no port, `portSlot(..., outward)` = casing or port). The drivetrain's port-slot list is derived from it.
+- Converter: **no trip/disconnect any more** (user decision) — an overstressed Create network keeps loading the engine (up to 200 N·m) and can stall it; the analyzer only reports connected / idle / overstressed. Speed updates calmer (`ConverterMath.shouldPushSpeed`: start/stop at once, ≥ 3 RPM changes every ≥ 10 ticks, small drifts every 40 ticks) to reduce Create network re-propagation.
+- Converter shaft rendered black: block used a full-cube shape (counted as solid for lighting). Now Create's `AllShapes.CASING_12PX` like the model. Converters placed before this keep stale light until re-placed.
+- Tooltips: `item/ModTooltips.add(item, Component...)` + `define()` for the user's lines; client `ModTooltipEvents` appends "Hold [Shift] for more" to every item of the mod (lines or "No details yet." while Shift is held).
+
+Results: `runData` ok, `build` ok, `test` **64/64**, `runGameTestServer` **31/31**, client loaded to resource load without errors (tooltips/shaft lighting not seen by Claude).
+
 ## Verified results (2026-11-29, Stage 2)
 
 | Check | Result |

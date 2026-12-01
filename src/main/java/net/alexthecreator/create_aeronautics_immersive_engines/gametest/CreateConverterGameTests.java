@@ -62,7 +62,7 @@ public class CreateConverterGameTests {
             helper.assertTrue(Math.abs(converter.ieRpm() - ieRpm) < 1e-6, "converter turns with the engine");
             helper.assertTrue(Math.abs(converter.createRpm() - expected) <= 2, "create rpm " + converter.createRpm() + " expected ~" + expected);
             helper.assertTrue(converter.createRpm() > 0 && converter.createRpm() <= max, "within Create's limit: " + converter.createRpm());
-            helper.assertTrue(converter.trip() == ConverterMath.Trip.NONE, "tripped: " + converter.trip());
+            helper.assertTrue(!converter.createOverstressed(), "Create side overstressed");
             helper.assertTrue(Math.abs(shaft.getSpeed()) == converter.createRpm(), "Create shaft speed " + shaft.getSpeed());
             helper.assertTrue(Math.abs(fan.getSpeed()) == converter.createRpm(), "fan speed " + fan.getSpeed());
             helper.assertTrue(!fan.isOverStressed(), "Create network overstressed");

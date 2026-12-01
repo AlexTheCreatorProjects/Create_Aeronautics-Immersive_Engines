@@ -81,10 +81,7 @@
   "message.create_aeronautics_immersive_engines.converter.create_side": "Create side: %1$s RPM, stress %2$s / %3$s su",
   "message.create_aeronautics_immersive_engines.converter.idle": "Converter: idle (nothing drives it)",
   "message.create_aeronautics_immersive_engines.converter.load": "Load on the engine side: %1$s N·m",
-  "message.create_aeronautics_immersive_engines.converter.trip.create_overstressed": "Create side overstressed",
-  "message.create_aeronautics_immersive_engines.converter.trip.high_speed_side_overloaded": "engine side too slow under load",
-  "message.create_aeronautics_immersive_engines.converter.trip.none": "-",
-  "message.create_aeronautics_immersive_engines.converter.tripped": "Converter: TRIPPED - %1$s (retry in %2$s s)",
+  "message.create_aeronautics_immersive_engines.converter.overstressed": "Converter: Create side OVERSTRESSED - still loading the engine",
   "message.create_aeronautics_immersive_engines.dynamometer.reading": "Brake: %1$s N·m | %2$s RPM | absorbing %3$s kW",
   "message.create_aeronautics_immersive_engines.engine_port.mode": "Port mode: %1$s",
   "message.create_aeronautics_immersive_engines.engine_port.mode.energy_input": "Starter energy input",
@@ -105,5 +102,8 @@
   "message.create_aeronautics_immersive_engines.multiblock.relative.right": "towards the engine's right side",
   "message.create_aeronautics_immersive_engines.multiblock.status_unavailable": "Engine structure is formed, but part of it is in an unloaded area.",
   "message.create_aeronautics_immersive_engines.multiblock.unloaded": "Cannot form the engine: position %1$s, %2$s, %3$s is in an unloaded area.",
-  "message.create_aeronautics_immersive_engines.multiblock.wrong_orientation": "%1$s at %2$s, %3$s, %4$s is the right part but faces the wrong way: it faces %5$s, it must face %6$s (%7$s)."
+  "message.create_aeronautics_immersive_engines.multiblock.wrong_orientation": "%1$s at %2$s, %3$s, %4$s is the right part but faces the wrong way: it faces %5$s, it must face %6$s (%7$s).",
+  "tooltip.create_aeronautics_immersive_engines.hold_shift": "Hold %1$s for more",
+  "tooltip.create_aeronautics_immersive_engines.no_details": "No details yet.",
+  "tooltip.create_aeronautics_immersive_engines.shift": "[Shift]"
 }

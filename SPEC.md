@@ -164,7 +164,7 @@ The network needs a graph/connection model that supports propagation of rotation
 - Must obey the target Create API's supported speed/stress/load mechanics and must not change or bypass Create's global speed limit.
 - Define how input RPM, output RPM, torque, and available power map across the conversion boundary. Account for ratios and losses consistently.
 - Verify actual Create API and stress behavior in the targeted version. Do not assume a generic kinetic block API exists.
-- **Decisions (user, 2026-12-01):** one direction only (high-speed → Create; Create never drives the high-speed side); one fixed speed formula, no selectable ratio, capped at Create's max (256 by default); visible Create half shaft on the Create side; Create rotation-direction selector on the converter's sides (like the windmill bearing); trips (disconnects) when one side is overstressed, status shown by the Drivetrain Analyzer; a converter that nothing drives stops instantly.
+- **Decisions (user, 2026-12-01):** one direction only (high-speed → Create; Create never drives the high-speed side); one fixed speed formula, no selectable ratio, capped at Create's max (256 by default); visible Create half shaft on the Create side; Create rotation-direction selector on the converter's sides (like the windmill bearing); it never disconnects on overstress (Create load may stall the engine), the state is only shown by the Drivetrain Analyzer; a converter that nothing drives stops instantly.
 
 ## 8. Aeronautics propeller integration
 

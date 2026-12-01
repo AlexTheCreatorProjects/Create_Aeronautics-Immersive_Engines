@@ -4,6 +4,8 @@ import net.alexthecreator.create_aeronautics_immersive_engines.engine.EngineUnit
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class ConverterMathTest {
     @Test
@@ -55,10 +57,13 @@ class ConverterMathTest {
     }
 
     @Test
-    void tripsOnCreateOverstressOrWhenTheEngineSideIsDraggedDown() {
-        assertEquals(ConverterMath.Trip.CREATE_OVERSTRESSED, ConverterMath.checkTrip(true, 5000, 50));
-        assertEquals(ConverterMath.Trip.HIGH_SPEED_SIDE_OVERLOADED, ConverterMath.checkTrip(false, 500, 50));
-        assertEquals(ConverterMath.Trip.NONE, ConverterMath.checkTrip(false, 500, 0), "slow but unloaded is fine");
-        assertEquals(ConverterMath.Trip.NONE, ConverterMath.checkTrip(false, 3000, 150));
+    void speedUpdatesAreCalmButStartAndStopAtOnce() {
+        assertTrue(ConverterMath.shouldPushSpeed(0, 30, 0), "start immediately");
+        assertTrue(ConverterMath.shouldPushSpeed(200, 0, 0), "stop immediately");
+        assertFalse(ConverterMath.shouldPushSpeed(200, 200, 999), "no change");
+        assertFalse(ConverterMath.shouldPushSpeed(200, 230, ConverterMath.MIN_UPDATE_INTERVAL_TICKS - 1), "rate limited");
+        assertTrue(ConverterMath.shouldPushSpeed(200, 203, ConverterMath.MIN_UPDATE_INTERVAL_TICKS), "real change");
+        assertFalse(ConverterMath.shouldPushSpeed(200, 201, ConverterMath.MIN_UPDATE_INTERVAL_TICKS), "small drift waits");
+        assertTrue(ConverterMath.shouldPushSpeed(200, 201, ConverterMath.SMALL_CHANGE_INTERVAL_TICKS), "small drift eventually");
     }
 }

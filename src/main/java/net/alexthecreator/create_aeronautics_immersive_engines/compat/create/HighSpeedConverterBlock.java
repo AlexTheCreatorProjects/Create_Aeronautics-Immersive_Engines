@@ -1,5 +1,6 @@
 package net.alexthecreator.create_aeronautics_immersive_engines.compat.create;
 
+import com.simibubi.create.AllShapes;
 import com.simibubi.create.content.kinetics.base.DirectionalKineticBlock;
 import com.simibubi.create.foundation.block.IBE;
 import net.alexthecreator.create_aeronautics_immersive_engines.block.custom.HighSpeedAxisBlock;
@@ -10,9 +11,12 @@ import net.alexthecreator.create_aeronautics_immersive_engines.network.NetworkTo
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.shapes.CollisionContext;
+import net.minecraft.world.phys.shapes.VoxelShape;
 
 import java.util.List;
 
@@ -47,6 +51,13 @@ public class HighSpeedConverterBlock extends DirectionalKineticBlock implements 
     @Override
     public BlockEntityType<? extends HighSpeedConverterBlockEntity> getBlockEntityType() {
         return ModBlockEntities.HIGH_SPEED_CONVERTER.get();
+    }
+
+    /** Same 12 px body as the model (open toward the Create side), like Create's motor; a full-cube shape made the
+     * block count as solid for lighting, so the rotating half shaft rendered inside it was black. */
+    @Override
+    protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
+        return AllShapes.CASING_12PX.get(state.getValue(FACING));
     }
 
     // ---------------------------------------------------------------- high-speed side

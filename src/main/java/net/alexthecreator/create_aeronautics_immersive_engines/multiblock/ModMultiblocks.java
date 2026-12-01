@@ -11,6 +11,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.function.Supplier;
 
 /** All multiblock layouts of the mod. */
 public final class ModMultiblocks {
@@ -43,54 +44,75 @@ public final class ModMultiblocks {
      * </pre>
      * Positions marked '.' are not part of the structure and may contain anything.
      */
+    /**
+     * The I4 layout. <b>To choose which positions accept an Engine Port, use {@code portSlot(...)} for them and
+     * {@code casing(...)} (or another block) for the rest</b> — nothing else needs changing; the port-slot list used by
+     * the drivetrain is derived from this.
+     */
+    private static final Layout I4_LAYOUT = new Layout()
+            .block(0, 1, 0, ModBlocks.ENGINE_FUEL_TANK)
+            // lower engine block under the cylinders: Engine Casing, no ports
+            .casing(0, 0, 1, EngineCasingBlock.PIECE_LOWER)
+            .casing(0, 0, 2, EngineCasingBlock.PIECE_LOWER)
+            .casing(0, 0, 3, EngineCasingBlock.PIECE_LOWER)
+            .casing(0, 0, 4, EngineCasingBlock.PIECE_LOWER)
+            .block(0, 1, 1, ModBlocks.ENGINE_CYLINDER)
+            .block(0, 1, 2, ModBlocks.ENGINE_CYLINDER)
+            .block(0, 1, 3, ModBlocks.ENGINE_CYLINDER)
+            .block(0, 1, 4, ModBlocks.ENGINE_CYLINDER)
+            .block(0, 2, 1, ModBlocks.ENGINE_CYLINDER_HEAD)
+            .block(0, 2, 2, ModBlocks.ENGINE_CYLINDER_HEAD)
+            .block(0, 2, 3, ModBlocks.ENGINE_CYLINDER_HEAD)
+            .block(0, 2, 4, ModBlocks.ENGINE_CYLINDER_HEAD)
+            .member(new MultiblockMember(0, 0, 5, ModBlocks.ENGINE_MAINTENANCE_HATCH, MultiblockMember.RelativeFacing.BACK))
+            // side skirt beside the cylinders: Engine Casing by default, an Engine Port may replace it
+            .portSlot(-1, 0, 1, MultiblockMember.RelativeFacing.LEFT).portSlot(1, 0, 1, MultiblockMember.RelativeFacing.RIGHT)
+            .portSlot(-1, 0, 2, MultiblockMember.RelativeFacing.LEFT).portSlot(1, 0, 2, MultiblockMember.RelativeFacing.RIGHT)
+            .portSlot(-1, 0, 3, MultiblockMember.RelativeFacing.LEFT).portSlot(1, 0, 3, MultiblockMember.RelativeFacing.RIGHT)
+            .portSlot(-1, 0, 4, MultiblockMember.RelativeFacing.LEFT).portSlot(1, 0, 4, MultiblockMember.RelativeFacing.RIGHT);
+
     public static final MultiblockDefinition SIMPLE_4_STROKE_I4_GASOLINE_ENGINE = new MultiblockDefinition(
             ResourceLocation.fromNamespaceAndPath(CreateAeronauticsImmersiveEngines.MOD_ID, "simple_4_stroke_i4_gasoline_engine"),
             ModBlocks.SIMPLE_4_STROKE_I4_GASOLINE_ENGINE_CONTROLLER,
-            i4Members());
-
-    private static List<MultiblockMember> i4Members() {
-        List<MultiblockMember> members = new ArrayList<>(List.of(
-                new MultiblockMember(0, 1, 0, ModBlocks.ENGINE_FUEL_TANK),
-                new MultiblockMember(0, 0, 1, ModBlocks.ENGINE_CASING).withPiece(EngineCasingBlock.PIECE_LOWER),
-                new MultiblockMember(0, 0, 2, ModBlocks.ENGINE_CASING).withPiece(EngineCasingBlock.PIECE_LOWER),
-                new MultiblockMember(0, 0, 3, ModBlocks.ENGINE_CASING).withPiece(EngineCasingBlock.PIECE_LOWER),
-                new MultiblockMember(0, 0, 4, ModBlocks.ENGINE_CASING).withPiece(EngineCasingBlock.PIECE_LOWER),
-                new MultiblockMember(0, 1, 1, ModBlocks.ENGINE_CYLINDER),
-                new MultiblockMember(0, 1, 2, ModBlocks.ENGINE_CYLINDER),
-                new MultiblockMember(0, 1, 3, ModBlocks.ENGINE_CYLINDER),
-                new MultiblockMember(0, 1, 4, ModBlocks.ENGINE_CYLINDER),
-                new MultiblockMember(0, 2, 1, ModBlocks.ENGINE_CYLINDER_HEAD),
-                new MultiblockMember(0, 2, 2, ModBlocks.ENGINE_CYLINDER_HEAD),
-                new MultiblockMember(0, 2, 3, ModBlocks.ENGINE_CYLINDER_HEAD),
-                new MultiblockMember(0, 2, 4, ModBlocks.ENGINE_CYLINDER_HEAD),
-                new MultiblockMember(0, 0, 5, ModBlocks.ENGINE_MAINTENANCE_HATCH, MultiblockMember.RelativeFacing.BACK)));
-        for (int back = 1; back <= 4; back++) {
-            members.add(MultiblockMember.oneOf(-1, 0, back, ModBlocks.ENGINE_CASING, ModBlocks.ENGINE_PORT));
-            members.add(MultiblockMember.oneOf(1, 0, back, ModBlocks.ENGINE_CASING, ModBlocks.ENGINE_PORT));
-        }
-        return members;
-    }
+            I4_LAYOUT.members);
 
     private static final List<MultiblockDefinition> ALL = List.of(SIMPLE_4_STROKE_I4_GASOLINE_ENGINE);
 
     /**
-     * A position where an Engine Port may replace the default block. {@code outward} is the port's connection face
-     * (away from the engine), relative to the engine.
+     * A position where an Engine Port may replace the default Engine Casing. {@code outward} is the port's connection
+     * face (away from the engine), relative to the engine.
      */
     public record PortSlot(Vec3i offset, MultiblockMember.RelativeFacing outward) {
     }
 
-    /** I4: the 8 floor-level slots left and right of the four cylinders. */
     private static final Map<MultiblockDefinition, List<PortSlot>> PORT_SLOTS = Map.of(
-            SIMPLE_4_STROKE_I4_GASOLINE_ENGINE, i4PortSlots());
+            SIMPLE_4_STROKE_I4_GASOLINE_ENGINE, List.copyOf(I4_LAYOUT.portSlots));
 
-    private static List<PortSlot> i4PortSlots() {
-        List<PortSlot> slots = new ArrayList<>(8);
-        for (int back = 1; back <= 4; back++) {
-            slots.add(new PortSlot(new Vec3i(-1, 0, back), MultiblockMember.RelativeFacing.LEFT));
-            slots.add(new PortSlot(new Vec3i(1, 0, back), MultiblockMember.RelativeFacing.RIGHT));
+    /** Small builder so members and port slots are declared in one place. */
+    private static final class Layout {
+        final List<MultiblockMember> members = new ArrayList<>();
+        final List<PortSlot> portSlots = new ArrayList<>();
+
+        Layout member(MultiblockMember member) {
+            members.add(member);
+            return this;
         }
-        return List.copyOf(slots);
+
+        Layout block(int right, int up, int back, Supplier<? extends Block> block) {
+            return member(new MultiblockMember(right, up, back, block));
+        }
+
+        /** Engine Casing that does NOT accept a port, with the given formed look. */
+        Layout casing(int right, int up, int back, int piece) {
+            return member(new MultiblockMember(right, up, back, ModBlocks.ENGINE_CASING).withPiece(piece));
+        }
+
+        /** Engine Casing (side look) that may be replaced by an Engine Port connecting through {@code outward}. */
+        Layout portSlot(int right, int up, int back, MultiblockMember.RelativeFacing outward) {
+            portSlots.add(new PortSlot(new Vec3i(right, up, back), outward));
+            return member(MultiblockMember.oneOf(right, up, back, ModBlocks.ENGINE_CASING, ModBlocks.ENGINE_PORT)
+                    .withPiece(EngineCasingBlock.PIECE_SIDE));
+        }
     }
 
     public static List<MultiblockDefinition> all() {

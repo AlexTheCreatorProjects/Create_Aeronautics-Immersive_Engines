@@ -117,6 +117,15 @@ public class NetworkGameTests {
         });
     }
 
+    @GameTest(template = TEMPLATE)
+    public static void portIsNotAcceptedUnderTheCylinders(GameTestHelper helper) {
+        // (2,1,2) is the lower Engine Casing directly under the first cylinder: not a port slot.
+        EngineControllerBlockEntity controller = EngineGameTests.buildAndForm(helper,
+                h -> h.setBlock(new BlockPos(2, 1, 2), port(EnginePortMode.POWER_OUTPUT)));
+        helper.assertFalse(controller.isFormed(), "an Engine Port under the cylinders must not form the engine");
+        helper.succeed();
+    }
+
     @GameTest(template = TEMPLATE, timeoutTicks = 300)
     public static void twoOutputPortsAreTheSameCrankshaft(GameTestHelper helper) {
         EngineControllerBlockEntity controller = EngineGameTests.buildAndForm(helper, h -> {

@@ -12,6 +12,8 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.block.state.BlockState;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Locale;
 
 /**
@@ -45,6 +47,13 @@ public final class NetworkDiagnostics {
             if (!MultiblockFormation.isFormed(state)) {
                 player.displayClientMessage(Component.translatable(PORT_INACTIVE).withStyle(ChatFormatting.YELLOW), false);
                 return;
+            }
+        }
+        if (level.getBlockEntity(pos) instanceof AnalyzerInfoProvider provider) {
+            List<Component> extra = new ArrayList<>();
+            provider.addAnalyzerLines(extra);
+            for (Component line : extra) {
+                player.displayClientMessage(line, false);
             }
         }
         NetworkTopology.Component component = manager.componentAt(pos);

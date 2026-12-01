@@ -2,6 +2,7 @@ package net.alexthecreator.create_aeronautics_immersive_engines.multiblock;
 
 import net.alexthecreator.create_aeronautics_immersive_engines.CreateAeronauticsImmersiveEngines;
 import net.alexthecreator.create_aeronautics_immersive_engines.block.ModBlocks;
+import net.alexthecreator.create_aeronautics_immersive_engines.block.custom.EngineCasingBlock;
 import net.minecraft.core.Vec3i;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.block.Block;
@@ -34,7 +35,7 @@ public final class ModMultiblocks {
      *   right=+1 (right)   .   E   E   E   E   .
      *
      *   K = Engine Controller (any horizontal facing; defines orientation)
-     *   B = Engine Crankcase      C = Engine Cylinder      H = Engine Cylinder Head
+     *   B = Engine Casing (lower block; no port allowed)      C = Engine Cylinder      H = Engine Cylinder Head
      *   E = Engine Casing, or optionally an Engine Port (port slot; the port's outer face is its connection face)
      *   F = Engine Fuel Tank (on top of the controller)
      *   M = Engine Maintenance Hatch; its front must point away from the engine (rearwards), i.e. opposite
@@ -50,10 +51,10 @@ public final class ModMultiblocks {
     private static List<MultiblockMember> i4Members() {
         List<MultiblockMember> members = new ArrayList<>(List.of(
                 new MultiblockMember(0, 1, 0, ModBlocks.ENGINE_FUEL_TANK),
-                new MultiblockMember(0, 0, 1, ModBlocks.ENGINE_CRANKCASE),
-                new MultiblockMember(0, 0, 2, ModBlocks.ENGINE_CRANKCASE),
-                new MultiblockMember(0, 0, 3, ModBlocks.ENGINE_CRANKCASE),
-                new MultiblockMember(0, 0, 4, ModBlocks.ENGINE_CRANKCASE),
+                new MultiblockMember(0, 0, 1, ModBlocks.ENGINE_CASING).withPiece(EngineCasingBlock.PIECE_LOWER),
+                new MultiblockMember(0, 0, 2, ModBlocks.ENGINE_CASING).withPiece(EngineCasingBlock.PIECE_LOWER),
+                new MultiblockMember(0, 0, 3, ModBlocks.ENGINE_CASING).withPiece(EngineCasingBlock.PIECE_LOWER),
+                new MultiblockMember(0, 0, 4, ModBlocks.ENGINE_CASING).withPiece(EngineCasingBlock.PIECE_LOWER),
                 new MultiblockMember(0, 1, 1, ModBlocks.ENGINE_CYLINDER),
                 new MultiblockMember(0, 1, 2, ModBlocks.ENGINE_CYLINDER),
                 new MultiblockMember(0, 1, 3, ModBlocks.ENGINE_CYLINDER),

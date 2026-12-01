@@ -17,12 +17,22 @@ import java.util.function.Supplier;
  * @param block           the required block (a supplier, because layouts are defined before registration completes)
  * @param requiredFacing  if non-null, the block's HORIZONTAL_FACING must point this way relative to the engine
  * @param alternatives    other blocks also accepted at this position (e.g. an Engine Port instead of an Engine Casing)
+ * @param piece           formed-model variant written to {@link MultiblockFormation#PIECE} on formation (for blocks that
+ *                        have that property), so one block type can look different in different slots
  */
 public record MultiblockMember(Vec3i offset, Supplier<? extends Block> block, @Nullable RelativeFacing requiredFacing,
-                               List<Supplier<? extends Block>> alternatives) {
+                               List<Supplier<? extends Block>> alternatives, int piece) {
 
     public MultiblockMember {
         alternatives = List.copyOf(alternatives);
+        if (piece < 0 || piece > MultiblockFormation.MAX_PIECE) {
+            throw new IllegalArgumentException("piece out of range: " + piece);
+        }
+    }
+
+    /** The same member with another formed-model variant. */
+    public MultiblockMember withPiece(int newPiece) {
+        return new MultiblockMember(offset, block, requiredFacing, alternatives, newPiece);
     }
 
     /** A horizontal direction expressed relative to the engine (the controller's front is FRONT). */
@@ -42,17 +52,17 @@ public record MultiblockMember(Vec3i offset, Supplier<? extends Block> block, @N
     }
 
     public MultiblockMember(int right, int up, int back, Supplier<? extends Block> block) {
-        this(new Vec3i(right, up, back), block, null, List.of());
+        this(new Vec3i(right, up, back), block, null, List.of(), 0);
     }
 
     public MultiblockMember(int right, int up, int back, Supplier<? extends Block> block, RelativeFacing requiredFacing) {
-        this(new Vec3i(right, up, back), block, requiredFacing, List.of());
+        this(new Vec3i(right, up, back), block, requiredFacing, List.of(), 0);
     }
 
     /** A position that accepts {@code block} or one of {@code alternatives}. */
     @SafeVarargs
     public static MultiblockMember oneOf(int right, int up, int back, Supplier<? extends Block> block, Supplier<? extends Block>... alternatives) {
-        return new MultiblockMember(new Vec3i(right, up, back), block, null, List.of(alternatives));
+        return new MultiblockMember(new Vec3i(right, up, back), block, null, List.of(alternatives), 0);
     }
 
     public boolean accepts(Block candidate) {

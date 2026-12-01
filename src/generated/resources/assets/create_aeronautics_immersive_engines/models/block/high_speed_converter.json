@@ -1,8 +1,44 @@
 {
-  "parent": "minecraft:block/cube_bottom_top",
+  "parent": "minecraft:block/block",
+  "elements": [
+    {
+      "faces": {
+        "down": {
+          "cullface": "down",
+          "texture": "#back"
+        },
+        "east": {
+          "texture": "#side"
+        },
+        "north": {
+          "texture": "#side"
+        },
+        "south": {
+          "texture": "#side"
+        },
+        "up": {
+          "texture": "#front"
+        },
+        "west": {
+          "texture": "#side"
+        }
+      },
+      "from": [
+        0,
+        0,
+        0
+      ],
+      "to": [
+        16,
+        12,
+        16
+      ]
+    }
+  ],
   "textures": {
-    "bottom": "create_aeronautics_immersive_engines:block/high_speed_converter_back",
-    "side": "create_aeronautics_immersive_engines:block/high_speed_converter_side",
-    "top": "create_aeronautics_immersive_engines:block/high_speed_converter_front"
+    "back": "create_aeronautics_immersive_engines:block/high_speed_converter_back",
+    "front": "create_aeronautics_immersive_engines:block/high_speed_converter_front",
+    "particle": "create_aeronautics_immersive_engines:block/high_speed_converter_side",
+    "side": "create_aeronautics_immersive_engines:block/high_speed_converter_side"
   }
 }

@@ -2,7 +2,7 @@
   "parent": "minecraft:block/orientable",
   "textures": {
     "front": "create_aeronautics_immersive_engines:block/simple_4_stroke_i4_gasoline_engine_controller_front",
-    "side": "create_aeronautics_immersive_engines:block/engine_crankcase",
-    "top": "create_aeronautics_immersive_engines:block/engine_crankcase"
+    "side": "create_aeronautics_immersive_engines:block/engine_casing",
+    "top": "create_aeronautics_immersive_engines:block/engine_casing"
   }
 }

@@ -81,7 +81,7 @@ The first engine is a simple inline-four gasoline engine. The initial structural
 
 | Display name | Registry ID | Role (initial intent) |
 |---|---|---|
-| Engine Crankcase | `engine_crankcase` | Main lower structural body |
+| Engine Casing | `engine_casing` | Generic structural part (replaced the Engine Crankcase, user decision 2026-12-01); lower engine block and port slots |
 | Engine Cylinder | `engine_cylinder` | Cylinder body; multiple positions may be used in the structure |
 | Engine Cylinder Head | `engine_cylinder_head` | Upper cylinder/head component |
 | Engine Maintenance Hatch | `engine_maintenance_hatch` | Maintenance/service access point |
@@ -164,6 +164,7 @@ The network needs a graph/connection model that supports propagation of rotation
 - Must obey the target Create API's supported speed/stress/load mechanics and must not change or bypass Create's global speed limit.
 - Define how input RPM, output RPM, torque, and available power map across the conversion boundary. Account for ratios and losses consistently.
 - Verify actual Create API and stress behavior in the targeted version. Do not assume a generic kinetic block API exists.
+- **Decisions (user, 2026-12-01):** one direction only (high-speed → Create; Create never drives the high-speed side); one fixed speed formula, no selectable ratio, capped at Create's max (256 by default); visible Create half shaft on the Create side; Create rotation-direction selector on the converter's sides (like the windmill bearing); trips (disconnects) when one side is overstressed, status shown by the Drivetrain Analyzer; a converter that nothing drives stops instantly.
 
 ## 8. Aeronautics propeller integration
 
@@ -212,7 +213,6 @@ Use these exact initial display names and registry IDs unless the user changes t
 | High-Speed Large Propeller | `high_speed_large_propeller` |
 | Large Propeller Mount | `large_propeller_mount` |
 | Simple 4 Stroke I4 gasoline Engine Controller | `simple_4_stroke_i4_gasoline_engine_controller` |
-| Engine Crankcase | `engine_crankcase` |
 | Engine Cylinder | `engine_cylinder` |
 | Engine Cylinder Head | `engine_cylinder_head` |
 | Engine Maintenance Hatch | `engine_maintenance_hatch` |

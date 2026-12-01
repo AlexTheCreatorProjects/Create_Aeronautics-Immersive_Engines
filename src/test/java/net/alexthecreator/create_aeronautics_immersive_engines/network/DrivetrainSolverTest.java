@@ -248,6 +248,15 @@ class DrivetrainSolverTest {
     }
 
     @Test
+    void groupWithoutInertiaStopsInstantly() {
+        // E.g. a converter (massless) that nothing drives any more: it must not coast.
+        Brake massless = new Brake(0, 0.0);
+        massless.rpm = 3000;
+        DrivetrainSolver.step(List.of(new DrivetrainSolver.Entry(massless, 1)), false);
+        assertEquals(0, massless.rpm, 1e-12);
+    }
+
+    @Test
     void brakeAtRestHoldsAgainstWeakerDrive() {
         Brake brake = new Brake(50, 0.05);
         RotatingMember weakMotor = new Brake(0, 0.1) {

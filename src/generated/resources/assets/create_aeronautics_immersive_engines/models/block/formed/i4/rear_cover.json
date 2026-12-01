@@ -35,8 +35,8 @@
     }
   ],
   "textures": {
-    "casing": "create_aeronautics_immersive_engines:block/engine_crankcase",
+    "casing": "create_aeronautics_immersive_engines:block/engine_casing",
     "hatch": "create_aeronautics_immersive_engines:block/engine_maintenance_hatch_front",
-    "particle": "create_aeronautics_immersive_engines:block/engine_crankcase"
+    "particle": "create_aeronautics_immersive_engines:block/engine_casing"
   }
 }

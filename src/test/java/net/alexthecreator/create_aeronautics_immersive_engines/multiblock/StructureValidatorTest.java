@@ -33,7 +33,7 @@ class StructureValidatorTest {
             new Vec3i(-1, 0, 3), new Vec3i(1, 0, 3), new Vec3i(-1, 0, 4), new Vec3i(1, 0, 4));
     private static final List<String> BLOCKS = List.of(
             "fuel_tank",
-            "crankcase", "crankcase", "crankcase", "crankcase",
+            "casing", "casing", "casing", "casing",
             "cylinder", "cylinder", "cylinder", "cylinder",
             "head", "head", "head", "head",
             "hatch",
@@ -99,7 +99,7 @@ class StructureValidatorTest {
     @Test
     void replacedMemberInvalidates() {
         build(Direction.WEST);
-        world.put(StructureOrientation.toWorld(ORIGIN, Direction.WEST, OFFSETS.get(6)), "crankcase"); // cylinder -> crankcase
+        world.put(StructureOrientation.toWorld(ORIGIN, Direction.WEST, OFFSETS.get(6)), "casing"); // cylinder -> casing
         assertEquals(StructureValidator.Outcome.INVALID, validate(Direction.WEST).outcome());
     }
 

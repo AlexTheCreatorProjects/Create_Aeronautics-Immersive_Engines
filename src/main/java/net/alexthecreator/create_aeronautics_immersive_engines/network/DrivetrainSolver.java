@@ -53,7 +53,10 @@ public final class DrivetrainSolver {
         for (Entry e : entries) {
             inertia += e.k() * e.k() * e.member().inertiaKgM2();
         }
-        double omega = locked ? 0 : commonOmega(entries);
+        // A group without inertia (e.g. only a converter, nothing driving it) cannot keep turning: it stops at once,
+        // like a Create network that lost its source. Members still get a full step (with 0 speed).
+        boolean massless = inertia <= 0;
+        double omega = locked || massless ? 0 : commonOmega(entries);
         double dt = EngineUnits.SECONDS_PER_TICK / SUBSTEPS;
         int n = entries.size();
         double[] drive = new double[n];
@@ -75,7 +78,7 @@ public final class DrivetrainSolver {
                 totalResist += e.k() * resist[i];
             }
             double next;
-            if (locked || (omega <= 0 && totalDrive <= totalResist)) {
+            if (locked || massless || (omega <= 0 && totalDrive <= totalResist)) {
                 next = 0; // jammed, or at rest and unable to break away
             } else {
                 next = Math.max(0, omega + (totalDrive - totalResist) / inertia * dt);

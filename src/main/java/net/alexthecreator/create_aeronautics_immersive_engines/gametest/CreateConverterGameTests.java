@@ -58,18 +58,32 @@ public class CreateConverterGameTests {
             KineticBlockEntity fan = helper.getBlockEntity(FAN);
             double ieRpm = engine.engine().rpm();
             int max = AllConfigs.server().kinetics.maxRotationSpeed.get();
-            int expected = ConverterMath.createRpm(ieRpm, converter.ratio(), max);
+            int expected = ConverterMath.createRpm(ieRpm, max);
             helper.assertTrue(Math.abs(converter.ieRpm() - ieRpm) < 1e-6, "converter turns with the engine");
             helper.assertTrue(Math.abs(converter.createRpm() - expected) <= 2, "create rpm " + converter.createRpm() + " expected ~" + expected);
             helper.assertTrue(converter.createRpm() > 0 && converter.createRpm() <= max, "within Create's limit: " + converter.createRpm());
+            helper.assertTrue(converter.trip() == ConverterMath.Trip.NONE, "tripped: " + converter.trip());
             helper.assertTrue(Math.abs(shaft.getSpeed()) == converter.createRpm(), "Create shaft speed " + shaft.getSpeed());
             helper.assertTrue(Math.abs(fan.getSpeed()) == converter.createRpm(), "fan speed " + fan.getSpeed());
             helper.assertTrue(!fan.isOverStressed(), "Create network overstressed");
             double load = engine.engine().shaftTorqueNm();
             helper.assertTrue(load > 3 && load < 8, "fan load on the engine (expected ≈ 5 N·m): " + load);
+            helper.destroyBlock(GEARBOX); // cut the drive: the massless converter must stop at once
+        });
+        helper.runAfterDelay(322, () -> {
+            HighSpeedConverterBlockEntity converter = helper.getBlockEntity(CONVERTER);
+            KineticBlockEntity shaft = helper.getBlockEntity(SHAFT);
+            helper.assertTrue(converter.ieRpm() == 0 && converter.createRpm() == 0, "converter coasts: " + converter.ieRpm());
+            helper.assertTrue(shaft.getSpeed() == 0, "Create shaft still turning without drive: " + shaft.getSpeed());
+            helper.assertTrue(Math.abs(engine.engine().shaftTorqueNm()) < 1e-6, "engine still loaded: " + engine.engine().shaftTorqueNm());
+            helper.setBlock(GEARBOX, ModBlocks.HIGH_SPEED_GEARBOX.get());
+        });
+        helper.runAfterDelay(345, () -> {
+            KineticBlockEntity shaft = helper.getBlockEntity(SHAFT);
+            helper.assertTrue(Math.abs(shaft.getSpeed()) > 0, "reconnected: Create should turn again");
             helper.destroyBlock(CONVERTER);
         });
-        helper.runAfterDelay(330, () -> {
+        helper.runAfterDelay(350, () -> {
             KineticBlockEntity shaft = helper.getBlockEntity(SHAFT);
             helper.assertTrue(shaft.getSpeed() == 0, "Create shaft still turning after the converter was removed: " + shaft.getSpeed());
             helper.assertTrue(Math.abs(engine.engine().shaftTorqueNm()) < 1e-6, "engine still loaded: " + engine.engine().shaftTorqueNm());

@@ -1,20 +1,74 @@
 {
   "variants": {
-    "formed=east": {
+    "formed=east,piece=0": {
       "model": "create_aeronautics_immersive_engines:block/formed/i4/side_casing",
       "y": 90
     },
-    "formed=none": {
+    "formed=east,piece=1": {
+      "model": "create_aeronautics_immersive_engines:block/formed/i4/lower_casing",
+      "y": 90
+    },
+    "formed=east,piece=2": {
+      "model": "create_aeronautics_immersive_engines:block/formed/i4/side_casing",
+      "y": 90
+    },
+    "formed=east,piece=3": {
+      "model": "create_aeronautics_immersive_engines:block/formed/i4/side_casing",
+      "y": 90
+    },
+    "formed=none,piece=0": {
       "model": "create_aeronautics_immersive_engines:block/engine_casing"
     },
-    "formed=north": {
+    "formed=none,piece=1": {
+      "model": "create_aeronautics_immersive_engines:block/engine_casing"
+    },
+    "formed=none,piece=2": {
+      "model": "create_aeronautics_immersive_engines:block/engine_casing"
+    },
+    "formed=none,piece=3": {
+      "model": "create_aeronautics_immersive_engines:block/engine_casing"
+    },
+    "formed=north,piece=0": {
       "model": "create_aeronautics_immersive_engines:block/formed/i4/side_casing"
     },
-    "formed=south": {
+    "formed=north,piece=1": {
+      "model": "create_aeronautics_immersive_engines:block/formed/i4/lower_casing"
+    },
+    "formed=north,piece=2": {
+      "model": "create_aeronautics_immersive_engines:block/formed/i4/side_casing"
+    },
+    "formed=north,piece=3": {
+      "model": "create_aeronautics_immersive_engines:block/formed/i4/side_casing"
+    },
+    "formed=south,piece=0": {
       "model": "create_aeronautics_immersive_engines:block/formed/i4/side_casing",
       "y": 180
     },
-    "formed=west": {
+    "formed=south,piece=1": {
+      "model": "create_aeronautics_immersive_engines:block/formed/i4/lower_casing",
+      "y": 180
+    },
+    "formed=south,piece=2": {
+      "model": "create_aeronautics_immersive_engines:block/formed/i4/side_casing",
+      "y": 180
+    },
+    "formed=south,piece=3": {
+      "model": "create_aeronautics_immersive_engines:block/formed/i4/side_casing",
+      "y": 180
+    },
+    "formed=west,piece=0": {
+      "model": "create_aeronautics_immersive_engines:block/formed/i4/side_casing",
+      "y": 270
+    },
+    "formed=west,piece=1": {
+      "model": "create_aeronautics_immersive_engines:block/formed/i4/lower_casing",
+      "y": 270
+    },
+    "formed=west,piece=2": {
+      "model": "create_aeronautics_immersive_engines:block/formed/i4/side_casing",
+      "y": 270
+    },
+    "formed=west,piece=3": {
       "model": "create_aeronautics_immersive_engines:block/formed/i4/side_casing",
       "y": 270
     }

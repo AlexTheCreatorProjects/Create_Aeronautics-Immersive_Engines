@@ -32,7 +32,7 @@ Git: branch `main`, remote `origin` (GitHub; never pushed by Claude). See `git l
 | 2. Multiblock framework | **Implemented; user verified in-game, incl. 2.1 transformation and 2.2 chunk-rendered formed model** | |
 | 3. Engine framework and I4 behavior | **Implemented; 29 unit tests + 18 GameTests pass** | GUI, gasoline rendering and the pulley animation not yet seen in-game. |
 | 4. IE-RPM network | **Implemented incl. 4.1/4.2 feedback rounds; 56 unit tests + 27 GameTests pass** | Not seen in-game by Claude. Adds testing block Creative Dynamometer. |
-| 5. Create integration | **Implemented; 63 unit tests + 30 GameTests pass; client launched with Create** | Converter is one-way (high-speed → Create). Engine guide via Create **Ponder** still open (see decisions). |
+| 5. Create integration | **Implemented incl. 5.1 feedback; 64 unit tests + 31 GameTests pass; client launched with Create** | Converter is one-way (high-speed → Create). Engine guide via Create **Ponder** still open (see decisions). |
 | 6. Aeronautics/Sable propeller | Not started | |
 | 7. Maintenance, sound, failures, testing | Not started | |
 | 8. Integration review and release | Not started | |
@@ -71,7 +71,7 @@ Side view (controller front on the left, facing the player):
   up=1   F   C   C   C   C   .
   up=0   K   B   B   B   B   M
  back=   0   1   2   3   4   5
-K controller · B crankcase x4 · C cylinder x4 · H cylinder head x4 · F fuel tank (on top of K)
+K controller · B Engine Casing x4 (lower block; crankcase removed 2026-12-01) · C cylinder x4 · H cylinder head x4 · F fuel tank (on top of K)
 M maintenance hatch — its front must point rearwards (away from the engine)
 ```
 
@@ -101,7 +101,7 @@ M maintenance hatch — its front must point rearwards (away from the engine)
 - **Duplicates**: formation refuses a part already owned by another live formed controller; ownerless formed parts are claimable and self-heal via random tick.
 - **Wrong orientation** (2.1): if the right block is present but faces the wrong way, the message says so explicitly, with the current and required compass direction and a relative hint ("away from the engine, towards its rear"). Members declare orientation as `MultiblockMember.RelativeFacing` (FRONT/BACK/LEFT/RIGHT relative to the controller).
 - **Transformation** (IE-style; 2.1 used a BER, replaced in 2.2): when formed, every block stays a real, normal block (collision, per-block outline, mining, drops, Jade unchanged), but its `formed=<engine facing>` blockstate selects its piece of the engine model (`models/block/formed/i4/*.json`, generated, TEMPORARY placeholder geometry) rotated to the engine facing. The formed engine is therefore part of normal chunk rendering: vanilla smooth lighting, ambient occlusion and block-breaking cracks work, and there is no per-frame renderer. Formed blocks stop occluding neighbour faces, stop blocking light and do not darken neighbour AO (per-state overrides). No client-only code and no extra networking.
-- Trade-off: a piece is chosen by block type (+ engine facing), not by slot. Fine for the I4 (all crankcases/cylinders/heads identical). A future engine needing different pieces for the same block type, or reusing these parts in another engine type, needs an extra blockstate property or another mechanism. Moving parts (crankshaft etc.) will need a separate renderer (BER or Flywheel) later.
+- Trade-off: a piece is chosen by block type (+ engine facing), not by slot — since 5.1 blocks with the `piece` property (Engine Casing) can differ per slot. Fine for the I4 (all lower casings/cylinders/heads identical). A future engine needing different pieces for the same block type, or reusing these parts in another engine type, needs an extra blockstate property or another mechanism. Moving parts (crankshaft etc.) will need a separate renderer (BER or Flywheel) later.
 - Jade sees the normal blocks (no integration needed; Jade is not installed here, so not verified by Claude).
 
 ## Stage 3 summary (engine framework + I4)
@@ -238,6 +238,14 @@ Create is NOT provided transitively by anything; declared explicitly. API verifi
 
 `dependencies` resolved online (approved); `runData --offline` passed (lang only); `build --offline` passed; `test` **63/63** (+7 `ConverterMathTest`); `runGameTestServer --offline` **30/30** with Create loaded (new: converter drives Create shaft + encased fan at the expected speed ≤ max, fan stress loads the engine ≈ 5 N·m, removing the converter stops the Create shaft and unloads the engine; idle converter leaves Create still). **Client launched by Claude with Create 6.0.10: reached resource loading (sound engine, 2048x1024 block atlas), no missing models, no errors from this mod**; closed afterwards. Not seen in-game: goggles readout, behaviour with real Create machines under overstress, multiple sources.
 
+## Stage 5.1 (user feedback round, 2026-12-01)
+
+- **Crankcase removed** from the mod (block, item, lang, texture, models). The I4's lower row is now **Engine Casing** (`EngineCasingBlock`, look `PIECE_LOWER`), which does **not** accept a port; only the 8 side slots do. New generic mechanism: `MultiblockMember.piece` → `MultiblockFormation.PIECE` blockstate (set on formation), so one block type can have different formed looks per slot (`formed/i4/lower_casing`, `formed/i4/side_casing`). Old worlds lose placed crankcase blocks.
+- **Converter**: fixed formula Create RPM = min(floor(IE-RPM / 25), Create max) — no ratio cycling (right-click does nothing now). Create **rotation-direction selector** (Create `ScrollOptionBehaviour<WindmillBearingBlockEntity.RotationDirection>`, `CenteredSideValueBoxTransform` on the 4 sides). Visible **Create half shaft** (Flywheel `OrientedRotatingVisual.of(SHAFT_HALF)` + `KineticBlockEntityRenderer` fallback, in `compat/create/client`); block model body 12 px so the shaft shows. **Massless** high-speed member: the solver stops a group with zero total inertia at once, so a converter nothing drives (and its Create side) stops instantly. **Trip**: Create side overstressed, or engine side below 600 IE-RPM under load → no power, Create side 0, auto-retry after 5 s. Analyzer shows connected / idle / tripped (reason, retry countdown), Create RPM, stress/capacity, load (`AnalyzerInfoProvider` hook keeps the network package Create-free). Create never drives the high-speed side.
+- Two-engine chain: user reports it works now (GameTest `loadBehindAStoppedEngineLoadsTheDrivingEngine` also passes).
+
+Results: `runData` ok; `build` ok; `test` **64/64**; `runGameTestServer` **31/31** (new: port rejected under the cylinders; converter stops instantly when its drive is cut and resumes when reconnected); client launched to resource load with Create, no errors.
+
 ## Verified results (2026-11-29, Stage 2)
 
 | Check | Result |
@@ -269,4 +277,4 @@ Create is NOT provided transitively by anything; declared explicitly. API verifi
 
 ## Next action
 
-User in-game test of Stage 5 (converter with real Create machines, goggles) and of the two-engine chain the user reported (a brake behind a stopped engine did not seem to load the driving engine; the GameTest `loadBehindAStoppedEngineLoadsTheDrivingEngine` passes, so the user's exact setup is still needed). Then Stage 6: `prompts/06-aeronautics-propeller.md` (needs Create Aeronautics + Sable dependencies → download permission). First action: read the prompt and find the exact Sable/Aeronautics artifacts for MC 1.21.1.
+User in-game test of Stage 5.1 (converter shaft visual, direction selector, instant stop, trip + analyzer readout; Engine Casing replacing the crankcase). Then Stage 6: `prompts/06-aeronautics-propeller.md` (needs Create Aeronautics + Sable dependencies → download permission). First action: read the prompt and find the exact Sable/Aeronautics artifacts for MC 1.21.1.

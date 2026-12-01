@@ -2,6 +2,7 @@ package net.alexthecreator.create_aeronautics_immersive_engines.datagen;
 
 import net.alexthecreator.create_aeronautics_immersive_engines.CreateAeronauticsImmersiveEngines;
 import net.alexthecreator.create_aeronautics_immersive_engines.block.ModBlocks;
+import net.alexthecreator.create_aeronautics_immersive_engines.block.custom.EngineCasingBlock;
 import net.alexthecreator.create_aeronautics_immersive_engines.multiblock.FormedState;
 import net.alexthecreator.create_aeronautics_immersive_engines.multiblock.MultiblockFormation;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
@@ -29,20 +30,19 @@ public class ModBlockStateProvider extends BlockStateProvider {
 
     @Override
     protected void registerStatesAndModels() {
-        ResourceLocation crankcase = tex("engine_crankcase");
+        ResourceLocation casingTex = tex("engine_casing");
 
         // Engine controller and structural parts. Unformed: their own block model. Formed: their piece of the engine.
         I4Pieces i4 = formedI4Models();
         formedPart(ModBlocks.SIMPLE_4_STROKE_I4_GASOLINE_ENGINE_CONTROLLER,
-                models().orientable(name(ModBlocks.SIMPLE_4_STROKE_I4_GASOLINE_ENGINE_CONTROLLER), crankcase,
-                        tex("simple_4_stroke_i4_gasoline_engine_controller_front"), crankcase), true, i4.frontCover());
-        formedPart(ModBlocks.ENGINE_CRANKCASE, cubeAll(ModBlocks.ENGINE_CRANKCASE.get()), false, i4.crankcase());
-        formedPart(ModBlocks.ENGINE_CASING, cubeAll(ModBlocks.ENGINE_CASING.get()), false, i4.sideCasing());
+                models().orientable(name(ModBlocks.SIMPLE_4_STROKE_I4_GASOLINE_ENGINE_CONTROLLER), casingTex,
+                        tex("simple_4_stroke_i4_gasoline_engine_controller_front"), casingTex), true, i4.frontCover());
+        engineCasing(cubeAll(ModBlocks.ENGINE_CASING.get()), i4.sideCasing(), i4.lowerCasing());
         formedPart(ModBlocks.ENGINE_PORT, cubeAll(ModBlocks.ENGINE_PORT.get()), false, i4.sidePort());
         formedPart(ModBlocks.ENGINE_CYLINDER, cubeAll(ModBlocks.ENGINE_CYLINDER.get()), false, i4.cylinder());
         formedPart(ModBlocks.ENGINE_CYLINDER_HEAD, cubeAll(ModBlocks.ENGINE_CYLINDER_HEAD.get()), false, i4.cylinderHead());
         formedPart(ModBlocks.ENGINE_MAINTENANCE_HATCH,
-                models().orientable(name(ModBlocks.ENGINE_MAINTENANCE_HATCH), crankcase, tex("engine_maintenance_hatch_front"), crankcase),
+                models().orientable(name(ModBlocks.ENGINE_MAINTENANCE_HATCH), casingTex, tex("engine_maintenance_hatch_front"), casingTex),
                 true, i4.rearCover());
         formedPart(ModBlocks.ENGINE_FUEL_TANK, cubeAll(ModBlocks.ENGINE_FUEL_TANK.get()), false, i4.fuelTank());
 
@@ -54,8 +54,7 @@ public class ModBlockStateProvider extends BlockStateProvider {
         axisWithItem(ModBlocks.HIGH_SPEED_CLUTCH, tex("high_speed_clutch_side"), tex("high_speed_clutch_end"));
         axisWithItem(ModBlocks.HIGH_SPEED_AUTOMATIC_CLUTCH, tex("high_speed_automatic_clutch_side"), tex("high_speed_clutch_end"));
         // Converter: front (FACING) = Create shaft side, back = high-speed port (see HighSpeedConverterBlock).
-        facingWithItem(ModBlocks.HIGH_SPEED_CONVERTER, tex("high_speed_converter_side"),
-                tex("high_speed_converter_back"), tex("high_speed_converter_front"));
+        converter();
 
         // Propeller
         facingWithItem(ModBlocks.HIGH_SPEED_LARGE_PROPELLER, tex("high_speed_large_propeller_side"),
@@ -67,7 +66,7 @@ public class ModBlockStateProvider extends BlockStateProvider {
         simpleBlock(ModBlocks.GASOLINE.get(), models().getBuilder("gasoline").texture("particle", mcLoc("block/water_still")));
     }
 
-    private record I4Pieces(ModelFile frontCover, ModelFile fuelTank, ModelFile crankcase, ModelFile cylinder,
+    private record I4Pieces(ModelFile frontCover, ModelFile fuelTank, ModelFile lowerCasing, ModelFile cylinder,
                             ModelFile cylinderHead, ModelFile rearCover, ModelFile sideCasing, ModelFile sidePort) {
     }
 
@@ -78,7 +77,7 @@ public class ModBlockStateProvider extends BlockStateProvider {
      * their block (-16..32). TEMPORARY placeholder geometry; replace these models (same names) with real art later.
      */
     private I4Pieces formedI4Models() {
-        ResourceLocation casing = tex("engine_crankcase");
+        ResourceLocation casing = tex("engine_casing");
         ResourceLocation cylinder = tex("engine_cylinder");
         ResourceLocation head = tex("engine_cylinder_head");
         ResourceLocation steel = tex("high_speed_shaft");
@@ -96,11 +95,11 @@ public class ModBlockStateProvider extends BlockStateProvider {
         tank.texture("cap", head);
         box(tank, 6, 9, 6, 10, 11, 10, "#cap");
 
-        // Crankcase: continuous lower block, tiles seamlessly along the engine.
-        BlockModelBuilder crank = formedPiece("i4/crankcase", casing);
+        // Lower casing (Engine Casing under the cylinders): continuous lower block, tiles seamlessly along the engine.
+        BlockModelBuilder crank = formedPiece("i4/lower_casing", casing);
         box(crank, 1, 0, 0, 15, 14, 16, "#casing");
 
-        // Cylinder: separate barrels with a 2px gap between neighbours; reaches down into the crankcase.
+        // Cylinder: separate barrels with a 2px gap between neighbours; reaches down into the lower casing.
         BlockModelBuilder cyl = formedPiece("i4/cylinder", cylinder);
         box(cyl, 3, -2, 1, 13, 16, 15, "#casing");
 
@@ -109,7 +108,7 @@ public class ModBlockStateProvider extends BlockStateProvider {
         box(headPiece, 2, 0, 0, 14, 5, 16, "#casing");
         box(headPiece, 7, 5, 7, 9, 8, 9, "#plug");
 
-        // Rear (hatch slot): bell housing bolted to the crankcase, maintenance hatch on its rear face.
+        // Rear (hatch slot): bell housing bolted to the lower casing, maintenance hatch on its rear face.
         BlockModelBuilder rear = formedPiece("i4/rear_cover", casing)
                 .texture("hatch", tex("engine_maintenance_hatch_front"));
         box(rear, 0, 0, 0, 16, 15, 6, "#casing").face(Direction.SOUTH).texture("#hatch").end();
@@ -119,7 +118,7 @@ public class ModBlockStateProvider extends BlockStateProvider {
         BlockModelBuilder pulley = formedPiece("i4/moving/crank_pulley", tex("high_speed_clutch_end"));
         box(pulley, 5, 1, 2, 11, 7, 4, "#casing");
 
-        // Side casing (floor-level port slot): low skirt beside the crankcase. Symmetric, because one model serves
+        // Side casing (floor-level port slot): low skirt beside the lower casing. Symmetric, because one model serves
         // both the left and the right side.
         BlockModelBuilder side = formedPiece("i4/side_casing", casing);
         box(side, 0, 0, 0, 16, 9, 16, "#casing");
@@ -140,6 +139,38 @@ public class ModBlockStateProvider extends BlockStateProvider {
         });
 
         return new I4Pieces(front, tank, crank, cyl, headPiece, rear, side, port);
+    }
+
+    /**
+     * High-Speed Converter: body 12 px deep (model authored with FACING = up), so the rotating Create half shaft drawn
+     * by the renderer/visual is visible in the open 4 px on the Create side. directionalBlock rotates up to FACING.
+     */
+    private void converter() {
+        String name = name(ModBlocks.HIGH_SPEED_CONVERTER);
+        BlockModelBuilder model = models().getBuilder(name)
+                .parent(models().getExistingFile(mcLoc("block/block")))
+                .texture("particle", tex("high_speed_converter_side"))
+                .texture("side", tex("high_speed_converter_side"))
+                .texture("back", tex("high_speed_converter_back"))
+                .texture("front", tex("high_speed_converter_front"));
+        box(model, 0, 0, 0, 16, 12, 16, "#side")
+                .face(Direction.UP).texture("#front").end()
+                .face(Direction.DOWN).texture("#back").cullface(Direction.DOWN).end();
+        directionalBlock(ModBlocks.HIGH_SPEED_CONVERTER.get(), model);
+        simpleBlockItem(ModBlocks.HIGH_SPEED_CONVERTER.get(), model);
+    }
+
+    /** Engine Casing: unformed cube; formed look chosen by its PIECE (side skirt or lower block), rotated to the engine. */
+    private void engineCasing(ModelFile unformed, ModelFile side, ModelFile lower) {
+        getVariantBuilder(ModBlocks.ENGINE_CASING.get()).forAllStates(state -> {
+            FormedState formed = state.getValue(MultiblockFormation.FORMED);
+            if (!formed.isFormed()) {
+                return ConfiguredModel.builder().modelFile(unformed).build();
+            }
+            boolean lowerPiece = state.getValue(MultiblockFormation.PIECE) == EngineCasingBlock.PIECE_LOWER;
+            return ConfiguredModel.builder().modelFile(lowerPiece ? lower : side).rotationY(yRotation(formed.facing())).build();
+        });
+        simpleBlockItem(ModBlocks.ENGINE_CASING.get(), unformed);
     }
 
     /**

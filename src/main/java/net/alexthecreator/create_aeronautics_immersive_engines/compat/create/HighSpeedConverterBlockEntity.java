@@ -1,56 +1,63 @@
 package net.alexthecreator.create_aeronautics_immersive_engines.compat.create;
 
+import com.simibubi.create.content.contraptions.bearing.WindmillBearingBlockEntity.RotationDirection;
 import com.simibubi.create.content.kinetics.base.DirectionalKineticBlock;
 import com.simibubi.create.content.kinetics.base.GeneratingKineticBlockEntity;
+import com.simibubi.create.foundation.blockEntity.behaviour.BlockEntityBehaviour;
+import com.simibubi.create.foundation.blockEntity.behaviour.CenteredSideValueBoxTransform;
+import com.simibubi.create.foundation.blockEntity.behaviour.scrollValue.ScrollOptionBehaviour;
+import com.simibubi.create.foundation.utility.CreateLang;
 import com.simibubi.create.infrastructure.config.AllConfigs;
+import net.alexthecreator.create_aeronautics_immersive_engines.CreateAeronauticsImmersiveEngines;
+import net.alexthecreator.create_aeronautics_immersive_engines.network.AnalyzerInfoProvider;
 import net.alexthecreator.create_aeronautics_immersive_engines.network.DrivetrainMemberHost;
 import net.alexthecreator.create_aeronautics_immersive_engines.network.HighSpeedNetworkManager;
 import net.alexthecreator.create_aeronautics_immersive_engines.network.NetworkTopology;
 import net.alexthecreator.create_aeronautics_immersive_engines.network.RotatingMember;
+import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 
+import java.util.List;
+import java.util.Locale;
+
 /**
  * High-Speed Converter: the only bridge between the addon's high-speed network and Create's kinetic network.
- * Direction: high-speed network → Create (it is a Create <i>generator</i>; Create cannot drive the high-speed side).
+ * One direction only: high-speed network → Create. Create rotation never drives the high-speed side.
  *
  * <ul>
- *   <li>High-speed side (back face): a {@link RotatingMember} with a small inertia whose resisting torque is the load
- *       Create puts on it, converted by {@link ConverterMath}.</li>
- *   <li>Create side (FACING, shaft): a {@link GeneratingKineticBlockEntity} turning at the converted, integer, capped
- *       speed with a capacity derived from the high-speed side's speed.</li>
+ *   <li>High-speed side (back face): a massless {@link RotatingMember} whose resisting torque is the Create load. Being
+ *       massless, it stops instantly when nothing drives it (and so does its Create side).</li>
+ *   <li>Create side (FACING): a {@link GeneratingKineticBlockEntity} turning at the converted speed (see
+ *       {@link ConverterMath}), direction chosen with Create's rotation-direction selector on the converter's sides.</li>
+ *   <li>Trip: see {@link ConverterMath#checkTrip}. While tripped it generates nothing and passes no load; it retries
+ *       after {@link ConverterMath#TRIP_RETRY_TICKS} ticks. The analyzer shows the state.</li>
  * </ul>
- * Create speed updates re-propagate the whole Create network, so they are only pushed when the integer speed changes
- * and at most every {@link #MIN_UPDATE_INTERVAL_TICKS} ticks (going to 0 is applied immediately). Removing the block
- * runs Create's normal removal (detaches the kinetic network) and invalidates the high-speed network.
+ * Create speed updates re-propagate the Create network, so they are pushed only on integer change and at most every
+ * {@link #MIN_UPDATE_INTERVAL_TICKS} ticks (going to 0 is immediate).
  */
-public class HighSpeedConverterBlockEntity extends GeneratingKineticBlockEntity implements DrivetrainMemberHost {
+public class HighSpeedConverterBlockEntity extends GeneratingKineticBlockEntity implements DrivetrainMemberHost, AnalyzerInfoProvider {
     public static final int MIN_UPDATE_INTERVAL_TICKS = 10;
-    /** Capacity changes smaller than this fraction are not pushed to Create (avoids network churn). */
     private static final double CAPACITY_UPDATE_FRACTION = 0.02;
-    public static final double INERTIA_KG_M2 = 0.05;
+    private static final String KEY = "message." + CreateAeronauticsImmersiveEngines.MOD_ID + ".converter.";
 
-    private int ratio = ConverterMath.DEFAULT_RATIO;
-    /** Speed of the high-speed side, IE-RPM (server). */
+    protected ScrollOptionBehaviour<RotationDirection> rotationDirection;
+
     private double ieRpm;
-    /** Current generated Create speed (unsigned), RPM. Persisted so Create sees the same value after reload. */
     private int createRpm;
-    /** Per-RPM capacity reported to Create. */
     private float capacityPerRpm;
-    /** Load currently applied to the high-speed side, N·m. */
     private double loadTorqueNm;
     private int ticksSinceUpdate;
+    private ConverterMath.Trip trip = ConverterMath.Trip.NONE;
+    private int tripTicks;
 
     public HighSpeedConverterBlockEntity(BlockEntityType<?> type, BlockPos pos, BlockState state) {
         super(type, pos, state);
-    }
-
-    public int ratio() {
-        return ratio;
     }
 
     public double ieRpm() {
@@ -65,11 +72,23 @@ public class HighSpeedConverterBlockEntity extends GeneratingKineticBlockEntity 
         return loadTorqueNm;
     }
 
-    /** Cycles the ratio (server) and pushes the new speed right away. */
-    public void cycleRatio() {
-        ratio = ConverterMath.nextRatio(ratio);
-        ticksSinceUpdate = MIN_UPDATE_INTERVAL_TICKS;
-        setChanged();
+    public ConverterMath.Trip trip() {
+        return trip;
+    }
+
+    @Override
+    public void addBehaviours(List<BlockEntityBehaviour> behaviours) {
+        super.addBehaviours(behaviours);
+        rotationDirection = new ScrollOptionBehaviour<>(RotationDirection.class,
+                CreateLang.translateDirect("contraptions.windmill.rotation_direction"), this,
+                new CenteredSideValueBoxTransform((state, side) ->
+                        side.getAxis() != state.getValue(DirectionalKineticBlock.FACING).getAxis()));
+        rotationDirection.withCallback(i -> {
+            if (level != null && !level.isClientSide && createRpm != 0) {
+                updateGeneratedRotation();
+            }
+        });
+        behaviours.add(rotationDirection);
     }
 
     private static int maxCreateRpm() {
@@ -94,20 +113,30 @@ public class HighSpeedConverterBlockEntity extends GeneratingKineticBlockEntity 
         if (ticksSinceUpdate < Integer.MAX_VALUE) {
             ticksSinceUpdate++;
         }
-        pushCreateSpeedIfNeeded();
+        if (trip != ConverterMath.Trip.NONE) {
+            loadTorqueNm = 0;
+            if (++tripTicks >= ConverterMath.TRIP_RETRY_TICKS) {
+                trip = ConverterMath.Trip.NONE; // retry
+                setChanged();
+            }
+            setCreateSpeed(0, 0);
+            return;
+        }
         updateLoadFromCreate();
-    }
-
-    private void pushCreateSpeedIfNeeded() {
-        int target = ConverterMath.createRpm(ieRpm, ratio, maxCreateRpm());
+        ConverterMath.Trip check = ConverterMath.checkTrip(isOverStressed(), ieRpm, loadTorqueNm);
+        if (check != ConverterMath.Trip.NONE) {
+            trip = check;
+            tripTicks = 0;
+            loadTorqueNm = 0;
+            setCreateSpeed(0, 0);
+            setChanged();
+            return;
+        }
+        int target = ConverterMath.createRpm(ieRpm, maxCreateRpm());
         float targetCapacity = (float) ConverterMath.capacityPerCreateRpm(ieRpm, target);
         boolean due = ticksSinceUpdate >= MIN_UPDATE_INTERVAL_TICKS;
         if (target != createRpm && (target == 0 || due)) {
-            createRpm = target;
-            capacityPerRpm = targetCapacity;
-            ticksSinceUpdate = 0;
-            updateGeneratedRotation();
-            setChanged();
+            setCreateSpeed(target, targetCapacity);
         } else if (createRpm != 0 && due && hasNetwork()
                 && Math.abs(targetCapacity - capacityPerRpm) > CAPACITY_UPDATE_FRACTION * Math.max(capacityPerRpm, 1e-3f)) {
             capacityPerRpm = targetCapacity;
@@ -115,6 +144,17 @@ public class HighSpeedConverterBlockEntity extends GeneratingKineticBlockEntity 
             notifyStressCapacityChange(calculateAddedStressCapacity());
             setChanged();
         }
+    }
+
+    private void setCreateSpeed(int rpm, float perRpmCapacity) {
+        if (rpm == createRpm) {
+            return;
+        }
+        createRpm = rpm;
+        capacityPerRpm = perRpmCapacity;
+        ticksSinceUpdate = 0;
+        updateGeneratedRotation();
+        setChanged();
     }
 
     /** Converts this converter's share of the Create network's stress into load on the high-speed side. */
@@ -135,7 +175,8 @@ public class HighSpeedConverterBlockEntity extends GeneratingKineticBlockEntity 
         if (!(getBlockState().getBlock() instanceof HighSpeedConverterBlock)) {
             return 0;
         }
-        return convertToDirection(createRpm, getBlockState().getValue(DirectionalKineticBlock.FACING));
+        int sign = rotationDirection != null && rotationDirection.get() == RotationDirection.COUNTER_CLOCKWISE ? -1 : 1;
+        return convertToDirection(sign * createRpm, getBlockState().getValue(DirectionalKineticBlock.FACING));
     }
 
     @Override
@@ -144,12 +185,33 @@ public class HighSpeedConverterBlockEntity extends GeneratingKineticBlockEntity 
         return capacityPerRpm;
     }
 
+    // ---------------------------------------------------------------- analyzer
+
+    @Override
+    public void addAnalyzerLines(List<Component> lines) {
+        if (trip != ConverterMath.Trip.NONE) {
+            int seconds = (int) Math.ceil((ConverterMath.TRIP_RETRY_TICKS - tripTicks) / 20.0);
+            lines.add(Component.translatable(KEY + "tripped",
+                    Component.translatable(KEY + "trip." + trip.name().toLowerCase(Locale.ROOT)), seconds).withStyle(ChatFormatting.RED));
+        } else if (createRpm == 0) {
+            lines.add(Component.translatable(KEY + "idle").withStyle(ChatFormatting.YELLOW));
+        } else {
+            lines.add(Component.translatable(KEY + "connected").withStyle(ChatFormatting.GREEN));
+        }
+        lines.add(Component.translatable(KEY + "create_side",
+                Component.literal(Integer.toString(createRpm)).withStyle(ChatFormatting.AQUA),
+                Component.literal(Long.toString(Math.round(stress))).withStyle(ChatFormatting.WHITE),
+                Component.literal(Long.toString(Math.round(capacity))).withStyle(ChatFormatting.WHITE)).withStyle(ChatFormatting.GRAY));
+        lines.add(Component.translatable(KEY + "load",
+                Component.literal(Long.toString(Math.round(loadTorqueNm))).withStyle(ChatFormatting.WHITE)).withStyle(ChatFormatting.GRAY));
+    }
+
     // ---------------------------------------------------------------- high-speed side
 
     private final RotatingMember member = new RotatingMember() {
         @Override
         public double inertiaKgM2() {
-            return INERTIA_KG_M2;
+            return 0; // massless: stops at once when nothing drives it
         }
 
         @Override
@@ -200,20 +262,25 @@ public class HighSpeedConverterBlockEntity extends GeneratingKineticBlockEntity 
 
     @Override
     protected void write(CompoundTag tag, HolderLookup.Provider registries, boolean clientPacket) {
-        tag.putInt("Ratio", ratio);
         tag.putDouble("IeRpm", ieRpm);
         tag.putInt("CreateRpm", createRpm);
         tag.putFloat("CapacityPerRpm", capacityPerRpm);
+        tag.putString("Trip", trip.name());
+        tag.putInt("TripTicks", tripTicks);
         super.write(tag, registries, clientPacket);
     }
 
     @Override
     protected void read(CompoundTag tag, HolderLookup.Provider registries, boolean clientPacket) {
-        int stored = tag.getInt("Ratio");
-        ratio = ConverterMath.isValidRatio(stored) ? stored : ConverterMath.DEFAULT_RATIO;
         ieRpm = Math.max(0, tag.getDouble("IeRpm"));
         createRpm = Math.max(0, tag.getInt("CreateRpm"));
         capacityPerRpm = Math.max(0, tag.getFloat("CapacityPerRpm"));
+        try {
+            trip = ConverterMath.Trip.valueOf(tag.getString("Trip"));
+        } catch (IllegalArgumentException e) {
+            trip = ConverterMath.Trip.NONE;
+        }
+        tripTicks = Math.max(0, tag.getInt("TripTicks"));
         super.read(tag, registries, clientPacket);
     }
 }

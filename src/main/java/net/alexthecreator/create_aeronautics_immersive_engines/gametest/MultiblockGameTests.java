@@ -134,7 +134,7 @@ public class MultiblockGameTests {
     @GameTest(template = TEMPLATE)
     public static void formedBlocksCarryEngineFacingAndDoNotBlockLight(GameTestHelper helper) {
         buildI4(helper);
-        BlockPos part = memberPos(ModBlocks.ENGINE_CRANKCASE.get(), 1);
+        BlockPos part = memberPos(ModBlocks.ENGINE_CASING.get(), 1);
         helper.assertTrue(helper.getBlockState(part).isSolidRender(helper.getLevel(), helper.absolutePos(part)), "unformed part should be a solid cube");
         form(helper);
         for (BlockPos pos : new BlockPos[]{CONTROLLER, part}) {
@@ -164,7 +164,7 @@ public class MultiblockGameTests {
     public static void replacingAPartUnformsImmediately(GameTestHelper helper) {
         buildI4(helper);
         form(helper);
-        helper.setBlock(memberPos(ModBlocks.ENGINE_CRANKCASE.get(), 3), Blocks.STONE);
+        helper.setBlock(memberPos(ModBlocks.ENGINE_CASING.get(), 3), Blocks.STONE);
         assertNothingFormed(helper);
         helper.succeed();
     }
@@ -203,7 +203,7 @@ public class MultiblockGameTests {
     public static void staleFormedPartIsClaimableAndHeals(GameTestHelper helper) {
         // A part left FORMED without an owner (e.g. its controller vanished while the part's chunk was unloaded).
         buildI4(helper);
-        BlockPos stale = memberPos(ModBlocks.ENGINE_CRANKCASE.get(), 0);
+        BlockPos stale = memberPos(ModBlocks.ENGINE_CASING.get(), 0);
         helper.setBlock(stale, helper.getBlockState(stale).setValue(MultiblockFormation.FORMED, FormedState.of(FACING)));
 
         // Healing path: a random tick on an ownerless formed part clears FORMED.

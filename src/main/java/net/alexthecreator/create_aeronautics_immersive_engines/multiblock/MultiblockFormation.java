@@ -8,6 +8,7 @@ import net.minecraft.world.level.block.HorizontalDirectionalBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.EnumProperty;
+import net.minecraft.world.level.block.state.properties.IntegerProperty;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
@@ -28,6 +29,9 @@ public final class MultiblockFormation {
 
     /** {@code none}, or the controller facing of the structure this block is formed into. See {@link FormedState}. */
     public static final EnumProperty<FormedState> FORMED = EnumProperty.create("formed", FormedState.class);
+    public static final int MAX_PIECE = 3;
+    /** Optional formed-model variant of a member block (see {@link MultiblockMember#piece}); 0 when not formed. */
+    public static final IntegerProperty PIECE = IntegerProperty.create("piece", 0, MAX_PIECE);
 
     public static boolean isFormed(BlockState state) {
         return state.hasProperty(FORMED) && state.getValue(FORMED).isFormed();
@@ -112,9 +116,9 @@ public final class MultiblockFormation {
 
         for (MultiblockMember member : def.members()) {
             BlockPos pos = StructureOrientation.toWorld(origin, facing, member.offset());
-            setFormed(level, pos, FormedState.of(facing));
+            setFormed(level, pos, FormedState.of(facing), member.piece());
         }
-        setFormed(level, origin, FormedState.of(facing));
+        setFormed(level, origin, FormedState.of(facing), 0);
         return new FormResult.Formed();
     }
 
@@ -130,18 +134,25 @@ public final class MultiblockFormation {
         for (MultiblockMember member : def.members()) {
             BlockPos pos = StructureOrientation.toWorld(origin, facing, member.offset());
             if (level.isLoaded(pos) && member.matchesBlock(level.getBlockState(pos))) {
-                setFormed(level, pos, FormedState.NONE);
+                setFormed(level, pos, FormedState.NONE, 0);
             }
         }
         if (level.getBlockState(origin).is(def.controller().get())) {
-            setFormed(level, origin, FormedState.NONE);
+            setFormed(level, origin, FormedState.NONE, 0);
         }
     }
 
-    private static void setFormed(Level level, BlockPos pos, FormedState formed) {
+    private static void setFormed(Level level, BlockPos pos, FormedState formed, int piece) {
         BlockState state = level.getBlockState(pos);
-        if (state.hasProperty(FORMED) && state.getValue(FORMED) != formed) {
-            level.setBlock(pos, state.setValue(FORMED, formed), Block.UPDATE_ALL);
+        if (!state.hasProperty(FORMED)) {
+            return;
+        }
+        BlockState next = state.setValue(FORMED, formed);
+        if (next.hasProperty(PIECE)) {
+            next = next.setValue(PIECE, piece);
+        }
+        if (next != state) {
+            level.setBlock(pos, next, Block.UPDATE_ALL);
         }
     }
 

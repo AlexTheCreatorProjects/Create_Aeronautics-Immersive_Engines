@@ -15,6 +15,7 @@ import net.alexthecreator.create_aeronautics_immersive_engines.block.custom.Engi
 import net.alexthecreator.create_aeronautics_immersive_engines.block.custom.HorizontalMultiblockPartBlock;
 import net.alexthecreator.create_aeronautics_immersive_engines.block.custom.MultiblockPartBlock;
 import net.alexthecreator.create_aeronautics_immersive_engines.block.custom.EnginePortBlock;
+import net.alexthecreator.create_aeronautics_immersive_engines.block.custom.EngineCasingBlock;
 import net.alexthecreator.create_aeronautics_immersive_engines.item.ModItems;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
@@ -41,10 +42,8 @@ public class ModBlocks {
     // --- Engine controller and multiblock structural parts ---
     public static final DeferredBlock<EngineControllerBlock> SIMPLE_4_STROKE_I4_GASOLINE_ENGINE_CONTROLLER =
             registerBlock("simple_4_stroke_i4_gasoline_engine_controller", () -> new EngineControllerBlock(metal()));
-    public static final DeferredBlock<MultiblockPartBlock> ENGINE_CRANKCASE =
-            registerBlock("engine_crankcase", () -> new MultiblockPartBlock(metal()));
-    public static final DeferredBlock<MultiblockPartBlock> ENGINE_CASING =
-            registerBlock("engine_casing", () -> new MultiblockPartBlock(metal()));
+    public static final DeferredBlock<EngineCasingBlock> ENGINE_CASING =
+            registerBlock("engine_casing", () -> new EngineCasingBlock(metal()));
     public static final DeferredBlock<EnginePortBlock> ENGINE_PORT =
             registerBlock("engine_port", () -> new EnginePortBlock(metal()));
     public static final DeferredBlock<MultiblockPartBlock> ENGINE_CYLINDER =
@@ -66,7 +65,7 @@ public class ModBlocks {
     public static final DeferredBlock<HighSpeedAutomaticClutchBlock> HIGH_SPEED_AUTOMATIC_CLUTCH =
             registerBlock("high_speed_automatic_clutch", () -> new HighSpeedAutomaticClutchBlock(metal()));
     public static final DeferredBlock<HighSpeedConverterBlock> HIGH_SPEED_CONVERTER =
-            registerBlock("high_speed_converter", () -> new HighSpeedConverterBlock(metal()));
+            registerBlock("high_speed_converter", () -> new HighSpeedConverterBlock(metal().noOcclusion()));
 
     // --- Propeller ---
     public static final DeferredBlock<FacingBlock> HIGH_SPEED_LARGE_PROPELLER =

@@ -7,7 +7,6 @@ import net.alexthecreator.create_aeronautics_immersive_engines.block.entity.Auto
 import net.alexthecreator.create_aeronautics_immersive_engines.block.entity.CreativeDynamometerBlockEntity;
 import net.alexthecreator.create_aeronautics_immersive_engines.block.custom.HighSpeedClutchBlock;
 import net.alexthecreator.create_aeronautics_immersive_engines.block.custom.EnginePortBlock;
-import net.alexthecreator.create_aeronautics_immersive_engines.compat.create.HighSpeedConverterBlock;
 import net.alexthecreator.create_aeronautics_immersive_engines.network.NetworkDiagnostics;
 import net.alexthecreator.create_aeronautics_immersive_engines.item.ModCreativeModeTabs;
 import net.alexthecreator.create_aeronautics_immersive_engines.item.ModItems;
@@ -27,7 +26,6 @@ public class ModLanguageProvider extends LanguageProvider {
         add(ModItems.SIMPLE_4_STROKE_I4_GASOLINE_ENGINE.get(), "Simple 4 Stroke I4 gasoline Engine");
 
         add(ModBlocks.SIMPLE_4_STROKE_I4_GASOLINE_ENGINE_CONTROLLER.get(), "Simple 4 Stroke I4 gasoline Engine Controller");
-        add(ModBlocks.ENGINE_CRANKCASE.get(), "Engine Crankcase");
         add(ModBlocks.ENGINE_CASING.get(), "Engine Casing");
         add(ModBlocks.ENGINE_PORT.get(), "Engine Port");
         add(ModBlocks.ENGINE_CYLINDER.get(), "Engine Cylinder");
@@ -64,7 +62,15 @@ public class ModLanguageProvider extends LanguageProvider {
         add(HighSpeedClutchBlock.MSG_ENGAGED, "Clutch engaged");
         add(HighSpeedClutchBlock.MSG_DISENGAGED, "Clutch disengaged");
 
-        add(HighSpeedConverterBlock.MSG_STATUS, "Converter %1$s:1 | %2$s RPM in -> %3$s RPM to Create | load %4$s N·m");
+        String converter = "message." + CreateAeronauticsImmersiveEngines.MOD_ID + ".converter.";
+        add(converter + "connected", "Converter: connected");
+        add(converter + "idle", "Converter: idle (nothing drives it)");
+        add(converter + "tripped", "Converter: TRIPPED - %1$s (retry in %2$s s)");
+        add(converter + "trip.create_overstressed", "Create side overstressed");
+        add(converter + "trip.high_speed_side_overloaded", "engine side too slow under load");
+        add(converter + "trip.none", "-");
+        add(converter + "create_side", "Create side: %1$s RPM, stress %2$s / %3$s su");
+        add(converter + "load", "Load on the engine side: %1$s N·m");
 
         // Engine port
         add(EnginePortBlock.MSG_MODE, "Port mode: %1$s");

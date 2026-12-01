@@ -18,7 +18,7 @@
 | JDK | Temurin 21.0.11 | `java -version` |
 | Test deps | JUnit 5.10.2 (BOM) via `mavenCentral()`, test scope only; now cached | `build.gradle` |
 | Template | Kaupenjoe NeoForge-Tutorial-1.21.X `11-datagen` (upstream NeoForge 21.1.42; bumped to 21.1.265 before Stage 0) | upstream compared |
-| Create | **Target: 6.0.10** (user decision 2026-11-29). Not yet declared, not cached. | user |
+| Create | **6.0.10-281** (slim) + Ponder 1.0.82, Flywheel 1.0.6, Registrate MC1.21-1.3.0+67; declared and cached (Stage 5), required in mods.toml | Create tag `mc1.21.1-6.0.10` |
 | Create Aeronautics / Sable | Not yet chosen or declared. Not cached. | — |
 
 Git: branch `main`, remote `origin` (GitHub; never pushed by Claude). See `git log` for the latest stage commit.
@@ -32,7 +32,7 @@ Git: branch `main`, remote `origin` (GitHub; never pushed by Claude). See `git l
 | 2. Multiblock framework | **Implemented; user verified in-game, incl. 2.1 transformation and 2.2 chunk-rendered formed model** | |
 | 3. Engine framework and I4 behavior | **Implemented; 29 unit tests + 18 GameTests pass** | GUI, gasoline rendering and the pulley animation not yet seen in-game. |
 | 4. IE-RPM network | **Implemented incl. 4.1/4.2 feedback rounds; 56 unit tests + 27 GameTests pass** | Not seen in-game by Claude. Adds testing block Creative Dynamometer. |
-| 5. Create integration | Not started | Also: engine guide via Create **Ponder** (see decisions). |
+| 5. Create integration | **Implemented; 63 unit tests + 30 GameTests pass; client launched with Create** | Converter is one-way (high-speed → Create). Engine guide via Create **Ponder** still open (see decisions). |
 | 6. Aeronautics/Sable propeller | Not started | |
 | 7. Maintenance, sound, failures, testing | Not started | |
 | 8. Integration review and release | Not started | |
@@ -210,6 +210,34 @@ Results (2026-11-30): `runData --offline` passed; `build --offline` passed; `tes
 
 Results: `runData`, `build`, `test` **56/56**, `runGameTestServer` **27/27** (all `--offline`). Client not launched by Claude.
 
+## Stage 5 summary (High-Speed Converter / Create interop) — 2026-12-01
+
+### Dependencies (verified)
+
+| Item | Value | Evidence |
+|---|---|---|
+| Create | `com.simibubi.create:create-1.21.1:6.0.10-281:slim` (transitive=false), repo `https://maven.createmod.net` | Create tag `mc1.21.1-6.0.10` gradle.properties; maven-metadata.xml (6.0.10-281 = last 6.0.10 build, next is 6.0.11-282) |
+| Ponder | `net.createmod.ponder:ponder-neoforge:1.0.82+mc1.21.1` | same tag |
+| Flywheel | api 1.0.6 compileOnly, `flywheel-neoforge-1.21.1:1.0.6` runtimeOnly | same tag |
+| Registrate | `com.tterrag.registrate:Registrate:MC1.21-1.3.0+67`, repo `https://maven.ithundxr.dev/snapshots` | same tag |
+| mods.toml | `create` **required**, `[6.0.10,6.1)`, ordering AFTER | — |
+| Create Aeronautics | not a build dependency yet. Newest NeoForge 1.21.1 release 1.3.3+mc1.21.1 requires Create (unpinned); Aeronautics 1.1.0 changelog: "Update to Create 6.0.10" | Modrinth API |
+
+Create is NOT provided transitively by anything; declared explicitly. API verified from the Create 6.0.10 sources jar (GeneratingKineticBlockEntity, KineticNetwork stress = Σ per-RPM value × |RPM|, CKinetics.maxRotationSpeed default 256, DirectionalKineticBlock, IBE).
+
+### Converter (`compat/create/`)
+
+- `HighSpeedConverterBlock` extends Create `DirectionalKineticBlock`, `IBE`, our `DrivetrainBlock`. FACING = Create shaft side; opposite face = high-speed port. Never a Create shaft on the high-speed side, never a high-speed part on the Create side.
+- `HighSpeedConverterBlockEntity` extends Create `GeneratingKineticBlockEntity`, is a `RotatingMember` (inertia 0.05). One direction only: high-speed → Create.
+- `ConverterMath` (pure, unit-tested): Create RPM = min(floor(IE-RPM / ratio), Create maxRotationSpeed); ratios 8/16/24/32/48/64:1, default 32 (6300 → 196). **1 su = 8 W**, η = 0.95, rated 200 N·m: capacity su = η·200·ω/8; load τ = su_used·8/(η·ω) ≤ 200 N·m; stress split across sources by capacity.
+- Speed pushed to Create only on integer change, max every 10 ticks (to 0 immediately); capacity re-pushed on >2 % change. Removal = Create's normal BE removal + drivetrain invalidation.
+- Right-click: cycle ratio (sneak: status only); action bar shows ratio, input RPM, Create RPM, load.
+- No moving visual (full-cube block hides a half shaft). Placeholder textures unchanged.
+
+### Results
+
+`dependencies` resolved online (approved); `runData --offline` passed (lang only); `build --offline` passed; `test` **63/63** (+7 `ConverterMathTest`); `runGameTestServer --offline` **30/30** with Create loaded (new: converter drives Create shaft + encased fan at the expected speed ≤ max, fan stress loads the engine ≈ 5 N·m, removing the converter stops the Create shaft and unloads the engine; idle converter leaves Create still). **Client launched by Claude with Create 6.0.10: reached resource loading (sound engine, 2048x1024 block atlas), no missing models, no errors from this mod**; closed afterwards. Not seen in-game: goggles readout, behaviour with real Create machines under overstress, multiple sources.
+
 ## Verified results (2026-11-29, Stage 2)
 
 | Check | Result |
@@ -241,4 +269,4 @@ Results: `runData`, `build`, `test` **56/56**, `runGameTestServer` **27/27** (al
 
 ## Next action
 
-User in-game test of Stage 4 (checklist in the Stage 4 report), then Stage 5: `prompts/05-create-converter.md` (needs the Create 6.0.10 dependency → download permission first). First action: read the prompt, then `network/RotatingMember.java` (the converter becomes a member).
+User in-game test of Stage 5 (converter with real Create machines, goggles) and of the two-engine chain the user reported (a brake behind a stopped engine did not seem to load the driving engine; the GameTest `loadBehindAStoppedEngineLoadsTheDrivingEngine` passes, so the user's exact setup is still needed). Then Stage 6: `prompts/06-aeronautics-propeller.md` (needs Create Aeronautics + Sable dependencies → download permission). First action: read the prompt and find the exact Sable/Aeronautics artifacts for MC 1.21.1.

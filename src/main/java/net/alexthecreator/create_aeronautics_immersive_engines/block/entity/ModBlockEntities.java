@@ -2,6 +2,7 @@ package net.alexthecreator.create_aeronautics_immersive_engines.block.entity;
 
 import net.alexthecreator.create_aeronautics_immersive_engines.CreateAeronauticsImmersiveEngines;
 import net.alexthecreator.create_aeronautics_immersive_engines.block.ModBlocks;
+import net.alexthecreator.create_aeronautics_immersive_engines.compat.create.HighSpeedConverterBlockEntity;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.neoforged.bus.api.IEventBus;
@@ -27,6 +28,12 @@ public class ModBlockEntities {
     public static final Supplier<BlockEntityType<CreativeDynamometerBlockEntity>> CREATIVE_DYNAMOMETER =
             BLOCK_ENTITY_TYPES.register("creative_dynamometer", () -> BlockEntityType.Builder.of(
                     CreativeDynamometerBlockEntity::new, ModBlocks.CREATIVE_DYNAMOMETER.get()).build(null));
+
+    /** Create kinetic block entity (Create is a required dependency; the class lives in compat/create). */
+    public static final Supplier<BlockEntityType<HighSpeedConverterBlockEntity>> HIGH_SPEED_CONVERTER =
+            BLOCK_ENTITY_TYPES.register("high_speed_converter", () -> BlockEntityType.Builder.of(
+                    (pos, state) -> new HighSpeedConverterBlockEntity(ModBlockEntities.HIGH_SPEED_CONVERTER.get(), pos, state),
+                    ModBlocks.HIGH_SPEED_CONVERTER.get()).build(null));
 
     public static final Supplier<BlockEntityType<FuelTankBlockEntity>> FUEL_TANK =
             BLOCK_ENTITY_TYPES.register("fuel_tank", () -> BlockEntityType.Builder.of(

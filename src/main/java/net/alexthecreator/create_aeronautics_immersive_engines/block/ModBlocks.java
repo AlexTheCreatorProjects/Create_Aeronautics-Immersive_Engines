@@ -2,6 +2,7 @@ package net.alexthecreator.create_aeronautics_immersive_engines.block;
 
 import net.alexthecreator.create_aeronautics_immersive_engines.CreateAeronauticsImmersiveEngines;
 import net.alexthecreator.create_aeronautics_immersive_engines.block.custom.FacingBlock;
+import net.alexthecreator.create_aeronautics_immersive_engines.compat.create.HighSpeedConverterBlock;
 import net.alexthecreator.create_aeronautics_immersive_engines.block.custom.FuelTankBlock;
 import net.alexthecreator.create_aeronautics_immersive_engines.fluid.ModFluids;
 import net.alexthecreator.create_aeronautics_immersive_engines.block.custom.HighSpeedShaftBlock;
@@ -64,8 +65,8 @@ public class ModBlocks {
             registerBlock("high_speed_clutch", () -> new HighSpeedClutchBlock(metal()));
     public static final DeferredBlock<HighSpeedAutomaticClutchBlock> HIGH_SPEED_AUTOMATIC_CLUTCH =
             registerBlock("high_speed_automatic_clutch", () -> new HighSpeedAutomaticClutchBlock(metal()));
-    public static final DeferredBlock<FacingBlock> HIGH_SPEED_CONVERTER =
-            registerBlock("high_speed_converter", () -> new FacingBlock(metal()));
+    public static final DeferredBlock<HighSpeedConverterBlock> HIGH_SPEED_CONVERTER =
+            registerBlock("high_speed_converter", () -> new HighSpeedConverterBlock(metal()));
 
     // --- Propeller ---
     public static final DeferredBlock<FacingBlock> HIGH_SPEED_LARGE_PROPELLER =

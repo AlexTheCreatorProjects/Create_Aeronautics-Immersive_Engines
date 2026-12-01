@@ -7,6 +7,7 @@ import net.alexthecreator.create_aeronautics_immersive_engines.block.entity.Auto
 import net.alexthecreator.create_aeronautics_immersive_engines.block.entity.CreativeDynamometerBlockEntity;
 import net.alexthecreator.create_aeronautics_immersive_engines.block.custom.HighSpeedClutchBlock;
 import net.alexthecreator.create_aeronautics_immersive_engines.block.custom.EnginePortBlock;
+import net.alexthecreator.create_aeronautics_immersive_engines.compat.create.HighSpeedConverterBlock;
 import net.alexthecreator.create_aeronautics_immersive_engines.network.NetworkDiagnostics;
 import net.alexthecreator.create_aeronautics_immersive_engines.item.ModCreativeModeTabs;
 import net.alexthecreator.create_aeronautics_immersive_engines.item.ModItems;
@@ -62,6 +63,8 @@ public class ModLanguageProvider extends LanguageProvider {
         add(NetworkDiagnostics.STATUS + "member_unavailable", "paused (an engine/consumer is not running)");
         add(HighSpeedClutchBlock.MSG_ENGAGED, "Clutch engaged");
         add(HighSpeedClutchBlock.MSG_DISENGAGED, "Clutch disengaged");
+
+        add(HighSpeedConverterBlock.MSG_STATUS, "Converter %1$s:1 | %2$s RPM in -> %3$s RPM to Create | load %4$s N·m");
 
         // Engine port
         add(EnginePortBlock.MSG_MODE, "Port mode: %1$s");

@@ -53,7 +53,7 @@ public class ModBlockStateProvider extends BlockStateProvider {
         blockWithItem(ModBlocks.CREATIVE_DYNAMOMETER);
         axisWithItem(ModBlocks.HIGH_SPEED_CLUTCH, tex("high_speed_clutch_side"), tex("high_speed_clutch_end"));
         axisWithItem(ModBlocks.HIGH_SPEED_AUTOMATIC_CLUTCH, tex("high_speed_automatic_clutch_side"), tex("high_speed_clutch_end"));
-        // Converter: front (facing) = IE-RPM side, back = Create side.
+        // Converter: front (FACING) = Create shaft side, back = high-speed port (see HighSpeedConverterBlock).
         facingWithItem(ModBlocks.HIGH_SPEED_CONVERTER, tex("high_speed_converter_side"),
                 tex("high_speed_converter_back"), tex("high_speed_converter_front"));
 

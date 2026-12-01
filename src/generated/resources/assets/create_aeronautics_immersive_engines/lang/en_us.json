@@ -78,6 +78,7 @@
   "message.create_aeronautics_immersive_engines.analyzer.status.too_large": "paused (too large)",
   "message.create_aeronautics_immersive_engines.clutch.disengaged": "Clutch disengaged",
   "message.create_aeronautics_immersive_engines.clutch.engaged": "Clutch engaged",
+  "message.create_aeronautics_immersive_engines.converter.status": "Converter %1$s:1 | %2$s RPM in -> %3$s RPM to Create | load %4$s N·m",
   "message.create_aeronautics_immersive_engines.dynamometer.reading": "Brake: %1$s N·m | %2$s RPM | absorbing %3$s kW",
   "message.create_aeronautics_immersive_engines.engine_port.mode": "Port mode: %1$s",
   "message.create_aeronautics_immersive_engines.engine_port.mode.energy_input": "Starter energy input",

@@ -103,7 +103,7 @@
   "message.create_aeronautics_immersive_engines.multiblock.status_unavailable": "Engine structure is formed, but part of it is in an unloaded area.",
   "message.create_aeronautics_immersive_engines.multiblock.unloaded": "Cannot form the engine: position %1$s, %2$s, %3$s is in an unloaded area.",
   "message.create_aeronautics_immersive_engines.multiblock.wrong_orientation": "%1$s at %2$s, %3$s, %4$s is the right part but faces the wrong way: it faces %5$s, it must face %6$s (%7$s).",
-  "tooltip.create_aeronautics_immersive_engines.hold_shift": "Hold %1$s for more",
-  "tooltip.create_aeronautics_immersive_engines.no_details": "No details yet.",
-  "tooltip.create_aeronautics_immersive_engines.shift": "[Shift]"
+  "tooltip.create_aeronautics_immersive_engines.drivetrain_analyzer": "Provides valuable Information about a High-Speed Part on Right Click",
+  "tooltip.create_aeronautics_immersive_engines.hold_shift": "§7Hold §6[Shift]§7 for more§r",
+  "tooltip.create_aeronautics_immersive_engines.shift": "§eHold §6[Shift]§e for more§r"
 }

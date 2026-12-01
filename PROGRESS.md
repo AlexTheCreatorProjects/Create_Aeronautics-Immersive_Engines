@@ -41,7 +41,8 @@ Git: branch `main`, remote `origin` (GitHub; never pushed by Claude). See `git l
 
 - Create target version **6.0.10**.
 - `simple_4_stroke_i4_gasoline_engine` item = **engine guide implemented with Create's Ponder system** (needs the Create dependency; verify the Ponder API in 6.0.10 when added). Currently a plain item with no behavior.
-- Lang: user is used to hand-written lang files; generated `en_us` via `ModLanguageProvider` is accepted for now.
+- **Lang: hand-written** (user decision 2026-12-01). `src/main/resources/assets/create_aeronautics_immersive_engines/lang/en_us.json` is edited by hand; `ModLanguageProvider` was removed (datagen no longer writes lang). Add a key there whenever code adds a translatable text.
+- Tooltips: user-written with `appendHoverText` (Kaupenjoe style, see `DrivetrainAnalyzerItem`); the `ModTooltips` system from 5.2 was removed.
 - Gearbox = 1:1 router (no ratio for now); **no rotation direction, ever**; I4 3 wide with 8 optional Engine Port slots; stopped-but-driven engine stays a big load, shows "stopped"; Drivetrain Analyzer for diagnostics; automatic clutch configured by typed values (all 2026-11-30).
 - **Animations are authored by the user** (animated textures and moving parts). Claude provides the infrastructure (synced state/RPM, client crank angle, moving-part table + renderer); see Stage 3 summary.
 

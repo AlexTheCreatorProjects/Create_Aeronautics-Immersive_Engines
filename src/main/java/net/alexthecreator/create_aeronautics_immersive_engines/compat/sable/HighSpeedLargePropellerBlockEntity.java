@@ -2,7 +2,7 @@ package net.alexthecreator.create_aeronautics_immersive_engines.compat.sable;
 
 import com.simibubi.create.foundation.blockEntity.SmartBlockEntity;
 import com.simibubi.create.foundation.blockEntity.behaviour.BlockEntityBehaviour;
-import com.simibubi.create.foundation.blockEntity.behaviour.CenteredSideValueBoxTransform;
+import com.simibubi.create.content.contraptions.DirectionalExtenderScrollOptionSlot;
 import com.simibubi.create.foundation.blockEntity.behaviour.scrollValue.INamedIconOptions;
 import com.simibubi.create.foundation.blockEntity.behaviour.scrollValue.ScrollOptionBehaviour;
 import com.simibubi.create.foundation.gui.AllIcons;
@@ -50,9 +50,10 @@ import java.util.Locale;
  * state; the client never decides thrust.
  *
  * <h2>Thrust direction</h2>
- * Rotation direction is not modelled, so the direction is a setting (Create value box on the four sides):
- * {@link ThrustDirection#TOWARDS_FRONT} pulls the ship towards the front face, {@link ThrustDirection#TOWARDS_BACK}
- * pushes it towards the back. Sign convention for Sable: a positive {@link #getThrust()} pushes towards −FACING.
+ * Rotation direction is not modelled, so the direction is a setting. Same selector as Aeronautics' propeller bearing
+ * (user decision): Create's {@code DirectionalExtenderScrollOptionSlot} on the four sides, icons and labels "Pull air
+ * when clockwise" / "Push air when clockwise". {@link ThrustDirection#TOWARDS_FRONT} ("pull") pulls the ship towards
+ * the front face, {@link ThrustDirection#TOWARDS_BACK} ("push") pushes it towards the back. Sign convention for Sable: a positive {@link #getThrust()} pushes towards −FACING.
  *
  * <h2>Overspeed</h2>
  * Fatigue accumulates above {@link PropellerMath#SAFE_RPM} and is saved. At the limit the server replaces this block
@@ -81,8 +82,8 @@ public class HighSpeedLargePropellerBlockEntity extends SmartBlockEntity
     }
 
     public enum ThrustDirection implements INamedIconOptions {
-        TOWARDS_FRONT(AllIcons.I_PRIORITY_HIGH, "towards_front"),
-        TOWARDS_BACK(AllIcons.I_PRIORITY_LOW, "towards_back");
+        TOWARDS_FRONT(AllIcons.I_REFRESH, "pull_when_clockwise"),
+        TOWARDS_BACK(AllIcons.I_ROTATE_CCW, "push_when_clockwise");
 
         private final AllIcons icon;
         private final String translationKey;
@@ -107,7 +108,7 @@ public class HighSpeedLargePropellerBlockEntity extends SmartBlockEntity
     public void addBehaviours(List<BlockEntityBehaviour> behaviours) {
         thrustDirection = new ScrollOptionBehaviour<>(ThrustDirection.class,
                 Component.translatable(CreateAeronauticsImmersiveEngines.MOD_ID + ".propeller.thrust_direction"), this,
-                new CenteredSideValueBoxTransform((state, side) ->
+                new DirectionalExtenderScrollOptionSlot((state, side) ->
                         side.getAxis() != state.getValue(FacingBlock.FACING).getAxis()));
         behaviours.add(thrustDirection);
     }

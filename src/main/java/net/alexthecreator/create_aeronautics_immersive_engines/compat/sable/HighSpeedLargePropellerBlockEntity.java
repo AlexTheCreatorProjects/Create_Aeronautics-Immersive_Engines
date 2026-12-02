@@ -1,0 +1,281 @@
+package net.alexthecreator.create_aeronautics_immersive_engines.compat.sable;
+
+import com.simibubi.create.foundation.blockEntity.SmartBlockEntity;
+import com.simibubi.create.foundation.blockEntity.behaviour.BlockEntityBehaviour;
+import com.simibubi.create.foundation.blockEntity.behaviour.CenteredSideValueBoxTransform;
+import com.simibubi.create.foundation.blockEntity.behaviour.scrollValue.INamedIconOptions;
+import com.simibubi.create.foundation.blockEntity.behaviour.scrollValue.ScrollOptionBehaviour;
+import com.simibubi.create.foundation.gui.AllIcons;
+import dev.ryanhcode.sable.Sable;
+import dev.ryanhcode.sable.api.block.propeller.BlockEntityPropeller;
+import dev.ryanhcode.sable.api.block.propeller.BlockEntitySubLevelPropellerActor;
+import net.alexthecreator.create_aeronautics_immersive_engines.CreateAeronauticsImmersiveEngines;
+import net.alexthecreator.create_aeronautics_immersive_engines.block.ModBlocks;
+import net.alexthecreator.create_aeronautics_immersive_engines.block.custom.FacingBlock;
+import net.alexthecreator.create_aeronautics_immersive_engines.engine.EngineUnits;
+import net.alexthecreator.create_aeronautics_immersive_engines.network.AnalyzerInfoProvider;
+import net.alexthecreator.create_aeronautics_immersive_engines.network.DrivetrainMemberHost;
+import net.alexthecreator.create_aeronautics_immersive_engines.network.HighSpeedNetworkManager;
+import net.alexthecreator.create_aeronautics_immersive_engines.network.NetworkTopology;
+import net.alexthecreator.create_aeronautics_immersive_engines.network.RotatingMember;
+import net.alexthecreator.create_aeronautics_immersive_engines.propeller.PropellerMath;
+import net.alexthecreator.create_aeronautics_immersive_engines.propeller.PropellerRotor;
+import net.minecraft.ChatFormatting;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.entity.BlockEntityType;
+import net.minecraft.world.level.block.state.BlockState;
+
+import java.util.List;
+import java.util.Locale;
+
+/**
+ * High-Speed Large Propeller: a load on the IE-RPM network ({@link PropellerRotor}, model in {@link PropellerMath})
+ * and a Sable propeller actor.
+ *
+ * <h2>Sable integration (verified against sable-common 2.0.6 sources)</h2>
+ * Implements {@link BlockEntityPropeller} + {@link BlockEntitySubLevelPropellerActor}. When this block is inside a
+ * sub-level's plot, Sable's {@code LevelPlot#onBlockChange} registers the block entity as an actor and calls
+ * {@code sable$physicsTick(ServerSubLevel, RigidBodyHandle, timeStep)} on the server thread for every physics
+ * sub-step; the default implementation queues a point force at the block centre into the sub-level's PROPULSION
+ * force group: force = normal(FACING) × getScaledThrust() (= −getThrust() × airflow scaling × air pressure). Outside a
+ * sub-level nothing calls it, so a propeller on the ground only loads the drivetrain. All values come from server
+ * state; the client never decides thrust.
+ *
+ * <h2>Thrust direction</h2>
+ * Rotation direction is not modelled, so the direction is a setting (Create value box on the four sides):
+ * {@link ThrustDirection#TOWARDS_FRONT} pulls the ship towards the front face, {@link ThrustDirection#TOWARDS_BACK}
+ * pushes it towards the back. Sign convention for Sable: a positive {@link #getThrust()} pushes towards −FACING.
+ *
+ * <h2>Overspeed</h2>
+ * Fatigue accumulates above {@link PropellerMath#SAFE_RPM} and is saved. At the limit the server replaces this block
+ * with a Large Propeller Mount (same facing) in one {@code setBlock}: no drops, no break particles/animation. The
+ * replacement runs in this block entity's own tick, never inside the drivetrain step.
+ */
+public class HighSpeedLargePropellerBlockEntity extends SmartBlockEntity
+        implements DrivetrainMemberHost, AnalyzerInfoProvider, BlockEntityPropeller, BlockEntitySubLevelPropellerActor {
+    private static final String KEY = "message." + CreateAeronauticsImmersiveEngines.MOD_ID + ".propeller.";
+    private static final int SYNC_INTERVAL_TICKS = 4;
+
+    private final PropellerRotor rotor = new PropellerRotor();
+    protected ScrollOptionBehaviour<ThrustDirection> thrustDirection;
+
+    private boolean replaced;
+    private double lastSyncedRpm;
+    private int ticksSinceSync;
+
+    // client-only animation state (for the user's propeller visuals)
+    private double clientRpm;
+    private float bladeAngle;
+    private float previousBladeAngle;
+
+    public HighSpeedLargePropellerBlockEntity(BlockEntityType<?> type, BlockPos pos, BlockState state) {
+        super(type, pos, state);
+    }
+
+    public enum ThrustDirection implements INamedIconOptions {
+        TOWARDS_FRONT(AllIcons.I_PRIORITY_HIGH, "towards_front"),
+        TOWARDS_BACK(AllIcons.I_PRIORITY_LOW, "towards_back");
+
+        private final AllIcons icon;
+        private final String translationKey;
+
+        ThrustDirection(AllIcons icon, String name) {
+            this.icon = icon;
+            this.translationKey = CreateAeronauticsImmersiveEngines.MOD_ID + ".propeller.thrust_direction." + name;
+        }
+
+        @Override
+        public AllIcons getIcon() {
+            return icon;
+        }
+
+        @Override
+        public String getTranslationKey() {
+            return translationKey;
+        }
+    }
+
+    @Override
+    public void addBehaviours(List<BlockEntityBehaviour> behaviours) {
+        thrustDirection = new ScrollOptionBehaviour<>(ThrustDirection.class,
+                Component.translatable(CreateAeronauticsImmersiveEngines.MOD_ID + ".propeller.thrust_direction"), this,
+                new CenteredSideValueBoxTransform((state, side) ->
+                        side.getAxis() != state.getValue(FacingBlock.FACING).getAxis()));
+        behaviours.add(thrustDirection);
+    }
+
+    public PropellerRotor rotor() {
+        return rotor;
+    }
+
+    public ThrustDirection thrustDirectionSetting() {
+        return thrustDirection != null ? thrustDirection.get() : ThrustDirection.TOWARDS_FRONT;
+    }
+
+    /** Sets the thrust direction (server side; also used by tests). */
+    public void setThrustDirection(ThrustDirection direction) {
+        thrustDirection.setValue(direction.ordinal());
+    }
+
+    // ---------------------------------------------------------------- ticking
+
+    @Override
+    public void tick() {
+        super.tick();
+        if (level == null) {
+            return;
+        }
+        if (level.isClientSide) {
+            previousBladeAngle = bladeAngle;
+            bladeAngle = (float) ((bladeAngle + clientRpm * 360.0 / 60.0 / 20.0) % 360.0);
+            return;
+        }
+        if (rotor.isBroken()) {
+            replaceWithMount();
+            return;
+        }
+        HighSpeedNetworkManager.get((ServerLevel) level).touch(worldPosition, new NetworkTopology.NodeKey(worldPosition, 0));
+        syncIfNeeded();
+    }
+
+    private void syncIfNeeded() {
+        if (ticksSinceSync < Integer.MAX_VALUE) {
+            ticksSinceSync++;
+        }
+        double rpm = rotor.rpm();
+        boolean startedOrStopped = (rpm == 0) != (lastSyncedRpm == 0);
+        boolean changed = Math.abs(rpm - lastSyncedRpm) > Math.max(10, 0.02 * lastSyncedRpm);
+        if (startedOrStopped || (changed && ticksSinceSync >= SYNC_INTERVAL_TICKS)) {
+            lastSyncedRpm = rpm;
+            ticksSinceSync = 0;
+            sendData();
+        }
+    }
+
+    /** One atomic server-side replacement with the mount: no drops, no break animation. */
+    private void replaceWithMount() {
+        if (replaced || !(level instanceof ServerLevel serverLevel)) {
+            return;
+        }
+        replaced = true;
+        Direction facing = getBlockState().getValue(FacingBlock.FACING);
+        BlockState mount = ModBlocks.LARGE_PROPELLER_MOUNT.get().defaultBlockState().setValue(FacingBlock.FACING, facing);
+        serverLevel.setBlock(worldPosition, mount, Block.UPDATE_ALL);
+        serverLevel.playSound(null, worldPosition, SoundEvents.ITEM_BREAK, SoundSource.BLOCKS, 1.5F, 0.6F);
+    }
+
+    // ---------------------------------------------------------------- drivetrain member
+
+    @Override
+    public RotatingMember drivetrainMember() {
+        return rotor;
+    }
+
+    @Override
+    public void afterDrivetrainStep() {
+        setChanged();
+    }
+
+    // ---------------------------------------------------------------- Sable propeller
+
+    @Override
+    public BlockEntityPropeller getPropeller() {
+        return this;
+    }
+
+    @Override
+    public Direction getBlockDirection() {
+        return getBlockState().getValue(FacingBlock.FACING);
+    }
+
+    /** Signed for Sable: positive pushes towards −FACING (back), negative pulls towards the front. [pN] */
+    @Override
+    public double getThrust() {
+        return directionSign() * rotor.thrustPn();
+    }
+
+    /** Same sign as {@link #getThrust()} (Sable compares it with the ship's velocity along FACING). [m/s] */
+    @Override
+    public double getAirflow() {
+        return directionSign() * rotor.airflowMs();
+    }
+
+    @Override
+    public boolean isActive() {
+        return !replaced && !isRemoved() && rotor.isSpinning();
+    }
+
+    private double directionSign() {
+        return thrustDirectionSetting() == ThrustDirection.TOWARDS_FRONT ? -1 : 1;
+    }
+
+    // ---------------------------------------------------------------- analyzer
+
+    @Override
+    public void addAnalyzerLines(List<Component> lines) {
+        boolean onShip = level != null && Sable.HELPER.getContaining(level, worldPosition) != null;
+        double thrust = onShip && isActive() ? Math.abs(getScaledThrust()) : rotor.thrustPn();
+        Component direction = Component.translatable(thrustDirectionSetting().getTranslationKey());
+        lines.add(Component.translatable(KEY + "thrust",
+                Component.literal(Long.toString(Math.round(thrust))).withStyle(ChatFormatting.AQUA),
+                direction.copy().withStyle(ChatFormatting.WHITE)).withStyle(ChatFormatting.GRAY));
+        if (!onShip) {
+            lines.add(Component.translatable(KEY + "not_on_ship").withStyle(ChatFormatting.YELLOW));
+        }
+        lines.add(Component.translatable(KEY + "airflow",
+                Component.literal(String.format(Locale.ROOT, "%.1f", rotor.airflowMs())).withStyle(ChatFormatting.WHITE)).withStyle(ChatFormatting.GRAY));
+        double kw = EngineUnits.powerWatts(rotor.loadTorqueNm(), rotor.rpm()) / 1000.0;
+        lines.add(Component.translatable(KEY + "load",
+                Component.literal(Long.toString(Math.round(rotor.loadTorqueNm()))).withStyle(ChatFormatting.WHITE),
+                Component.literal(String.format(Locale.ROOT, "%.1f", kw)).withStyle(ChatFormatting.WHITE)).withStyle(ChatFormatting.GRAY));
+        long fatiguePercent = Math.round(100 * rotor.fatigue() / PropellerMath.FATIGUE_LIMIT);
+        lines.add(Component.translatable(KEY + "fatigue",
+                Component.literal(fatiguePercent + "%").withStyle(fatiguePercent > 0 ? ChatFormatting.RED : ChatFormatting.GREEN),
+                Component.literal(Long.toString(Math.round(PropellerMath.SAFE_RPM))).withStyle(ChatFormatting.WHITE)).withStyle(ChatFormatting.GRAY));
+    }
+
+    // ---------------------------------------------------------------- client animation hook
+
+    /** Synced speed (client), IE-RPM. */
+    public double clientRpm() {
+        return clientRpm;
+    }
+
+    /** Blade angle in degrees for rendering, interpolated (client only). */
+    public float getBladeAngle(float partialTick) {
+        float delta = bladeAngle - previousBladeAngle;
+        if (delta < 0) {
+            delta += 360;
+        }
+        return (previousBladeAngle + delta * partialTick) % 360;
+    }
+
+    // ---------------------------------------------------------------- persistence / sync
+
+    @Override
+    protected void write(CompoundTag tag, HolderLookup.Provider registries, boolean clientPacket) {
+        tag.putDouble("Rpm", rotor.rpm());
+        if (!clientPacket) {
+            tag.putDouble("Fatigue", rotor.fatigue());
+        }
+        super.write(tag, registries, clientPacket);
+    }
+
+    @Override
+    protected void read(CompoundTag tag, HolderLookup.Provider registries, boolean clientPacket) {
+        if (clientPacket) {
+            clientRpm = Math.max(0, tag.getDouble("Rpm"));
+        } else {
+            rotor.load(tag.getDouble("Rpm"), tag.getDouble("Fatigue"));
+        }
+        super.read(tag, registries, clientPacket);
+    }
+}

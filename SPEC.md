@@ -176,6 +176,7 @@ The network needs a graph/connection model that supports propagation of rotation
 - Thrust should scale sensibly with IE-RPM and available mechanical power, subject to defined limits.
 - Define a maximum safe RPM. Overspeed should accumulate damage; once the damage threshold is reached, the propeller breaks abruptly (no break animation) and is replaced with the mount block.
 - The server must own the break/damage decision to avoid desynchronization or client cheating.
+- **Implemented decisions (Stage 6, 2026-12-02):** front (FACING) = blade side, high-speed port on the back face; a Create-style **thrust direction selector** on the four sides ("pull towards the front" / "push towards the back", user request); thrust through Sable's `BlockEntitySubLevelPropellerActor` API (Sable required, Aeronautics not required to load); safe limit 6000 RPM, permanent fatigue above it, replaced by the mount at the limit. Model and units: see `PropellerMath`.
 
 ### Large Propeller Mount
 

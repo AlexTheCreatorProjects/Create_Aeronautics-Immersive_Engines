@@ -98,3 +98,11 @@ description='''${mod_description}'''
     versionRange="${create_version_range}"
     ordering="AFTER"
     side="BOTH"
+
+# Sable (physics of Aeronautics ships/sub-levels): the High-Speed Large Propeller implements Sable's propeller API.
+[[dependencies.${mod_id}]]
+    modId="sable"
+    type="required"
+    versionRange="${sable_version_range}"
+    ordering="AFTER"
+    side="BOTH"

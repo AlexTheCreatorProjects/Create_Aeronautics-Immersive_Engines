@@ -4,6 +4,8 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Mirror;
+import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.HorizontalDirectionalBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
@@ -35,6 +37,25 @@ public final class MultiblockFormation {
 
     public static boolean isFormed(BlockState state) {
         return state.hasProperty(FORMED) && state.getValue(FORMED).isFormed();
+    }
+
+    /**
+     * Rotates the engine facing stored in {@link #FORMED} together with the block (structure templates, and Sable
+     * ship disassembly, which re-places every block with {@code state.rotate(rotation)}). Call from {@code Block#rotate}.
+     */
+    public static BlockState rotateFormed(BlockState state, Rotation rotation) {
+        if (!isFormed(state)) {
+            return state;
+        }
+        return state.setValue(FORMED, FormedState.of(rotation.rotate(state.getValue(FORMED).facing())));
+    }
+
+    /** Mirrors the engine facing stored in {@link #FORMED}. Call from {@code Block#mirror} of blocks without FACING. */
+    public static BlockState mirrorFormed(BlockState state, Mirror mirror) {
+        if (!isFormed(state)) {
+            return state;
+        }
+        return state.setValue(FORMED, FormedState.of(mirror.mirror(state.getValue(FORMED).facing())));
     }
 
     public sealed interface FormResult {

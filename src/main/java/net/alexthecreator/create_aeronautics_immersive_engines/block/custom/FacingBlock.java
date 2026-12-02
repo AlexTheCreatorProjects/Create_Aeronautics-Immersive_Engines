@@ -10,7 +10,10 @@ import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 
-/** A block with a front face pointing in any of the six directions, placed facing the player. No behavior beyond orientation. */
+/**
+ * A block with a front face pointing in any of the six directions. Placed with its back against the clicked block
+ * (front = clicked face), like a propeller put onto a shaft end; sneaking places it the other way round.
+ */
 public class FacingBlock extends DirectionalBlock {
     public static final MapCodec<FacingBlock> CODEC = simpleCodec(FacingBlock::new);
 
@@ -31,7 +34,9 @@ public class FacingBlock extends DirectionalBlock {
 
     @Override
     public BlockState getStateForPlacement(BlockPlaceContext context) {
-        return defaultBlockState().setValue(FACING, context.getNearestLookingDirection().getOpposite());
+        Direction front = context.getClickedFace();
+        boolean sneaking = context.getPlayer() != null && context.getPlayer().isShiftKeyDown();
+        return defaultBlockState().setValue(FACING, sneaking ? front.getOpposite() : front);
     }
 
     @Override

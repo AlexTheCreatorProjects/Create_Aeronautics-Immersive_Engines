@@ -3,7 +3,9 @@ package net.alexthecreator.create_aeronautics_immersive_engines.block.custom;
 import com.mojang.serialization.MapCodec;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.block.Block;
+import net.alexthecreator.create_aeronautics_immersive_engines.multiblock.MultiblockFormation;
 import net.minecraft.world.level.block.HorizontalDirectionalBlock;
+import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 
@@ -29,5 +31,11 @@ public class HorizontalFacingBlock extends HorizontalDirectionalBlock {
     @Override
     public BlockState getStateForPlacement(BlockPlaceContext context) {
         return defaultBlockState().setValue(FACING, context.getHorizontalDirection().getOpposite());
+    }
+
+    /** Also rotates a multiblock FORMED facing, if this block has one (controller, hatch). Mirror goes through here too. */
+    @Override
+    protected BlockState rotate(BlockState state, Rotation rotation) {
+        return MultiblockFormation.rotateFormed(super.rotate(state, rotation), rotation);
     }
 }

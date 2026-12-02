@@ -25,6 +25,19 @@ repositories {
     maven { url = "https://maven.createmod.net" }
     // Registrate (Create dependency)
     maven { url = "https://maven.ithundxr.dev/snapshots" }
+    // Sable API (sable-common + sable-companion), per the Sable wiki "Depending on Sable"
+    exclusiveContent {
+        forRepository { maven { url = "https://maven.ryanhcode.dev/releases" } }
+        filter {
+            includeGroup "dev.ryanhcode.sable"
+            includeGroup "dev.ryanhcode.sable-companion"
+        }
+    }
+    // Runtime-only mod jars for local testing (Sable for NeoForge, Create Aeronautics bundle) are only on Modrinth
+    exclusiveContent {
+        forRepository { maven { url = "https://api.modrinth.com/maven" } }
+        filter { includeGroup "maven.modrinth" }
+    }
 }
 
 base {
@@ -131,6 +144,14 @@ dependencies {
     runtimeOnly("dev.engine-room.flywheel:flywheel-neoforge-${minecraft_version}:${flywheel_version}")
     implementation("com.tterrag.registrate:Registrate:${registrate_version}")
 
+    // Sable (required at runtime, see mods.toml): compile against the common API jar; the NeoForge mod jar (which
+    // contains the same classes plus the native physics engine) is what runs. Aeronautics is not needed to compile;
+    // it is only on the local runtime so ships can be assembled in the dev client.
+    compileOnly("dev.ryanhcode.sable:sable-common-${minecraft_version}:${sable_version}") { transitive = false }
+    compileOnly("dev.ryanhcode.sable-companion:sable-companion-common-${minecraft_version}:${sable_companion_version}") { transitive = false }
+    localRuntime("maven.modrinth:sable:${sable_modrinth_version}")
+    localRuntime("maven.modrinth:create-aeronautics:${aeronautics_modrinth_version}")
+
     // Example optional mod dependency with JEI
     // The JEI API is declared for compile time use, while the full JEI artifact is used at runtime
     // compileOnly "mezz.jei:jei-${mc_version}-common-api:${jei_version}"
@@ -183,7 +204,8 @@ tasks.withType(ProcessResources).configureEach {
             mod_version            : mod_version,
             mod_authors            : mod_authors,
             mod_description        : mod_description,
-            create_version_range   : create_version_range
+            create_version_range   : create_version_range,
+            sable_version_range    : sable_version_range
     ]
     inputs.properties replaceProperties
 

@@ -3,6 +3,7 @@ package net.alexthecreator.create_aeronautics_immersive_engines.block.entity;
 import net.alexthecreator.create_aeronautics_immersive_engines.CreateAeronauticsImmersiveEngines;
 import net.alexthecreator.create_aeronautics_immersive_engines.block.ModBlocks;
 import net.alexthecreator.create_aeronautics_immersive_engines.compat.create.HighSpeedConverterBlockEntity;
+import net.alexthecreator.create_aeronautics_immersive_engines.compat.sable.HighSpeedLargePropellerBlockEntity;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.neoforged.bus.api.IEventBus;
@@ -34,6 +35,12 @@ public class ModBlockEntities {
             BLOCK_ENTITY_TYPES.register("high_speed_converter", () -> BlockEntityType.Builder.of(
                     (pos, state) -> new HighSpeedConverterBlockEntity(ModBlockEntities.HIGH_SPEED_CONVERTER.get(), pos, state),
                     ModBlocks.HIGH_SPEED_CONVERTER.get()).build(null));
+
+    /** Sable propeller actor + drivetrain member (Sable is a required dependency; the class lives in compat/sable). */
+    public static final Supplier<BlockEntityType<HighSpeedLargePropellerBlockEntity>> HIGH_SPEED_LARGE_PROPELLER =
+            BLOCK_ENTITY_TYPES.register("high_speed_large_propeller", () -> BlockEntityType.Builder.of(
+                    (pos, state) -> new HighSpeedLargePropellerBlockEntity(ModBlockEntities.HIGH_SPEED_LARGE_PROPELLER.get(), pos, state),
+                    ModBlocks.HIGH_SPEED_LARGE_PROPELLER.get()).build(null));
 
     public static final Supplier<BlockEntityType<FuelTankBlockEntity>> FUEL_TANK =
             BLOCK_ENTITY_TYPES.register("fuel_tank", () -> BlockEntityType.Builder.of(

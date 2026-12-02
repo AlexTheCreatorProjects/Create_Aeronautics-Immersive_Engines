@@ -19,7 +19,8 @@
 | Test deps | JUnit 5.10.2 (BOM) via `mavenCentral()`, test scope only; now cached | `build.gradle` |
 | Template | Kaupenjoe NeoForge-Tutorial-1.21.X `11-datagen` (upstream NeoForge 21.1.42; bumped to 21.1.265 before Stage 0) | upstream compared |
 | Create | **6.0.10-281** (slim) + Ponder 1.0.82, Flywheel 1.0.6, Registrate MC1.21-1.3.0+67; declared and cached (Stage 5), required in mods.toml | Create tag `mc1.21.1-6.0.10` |
-| Create Aeronautics / Sable | Not yet chosen or declared. Not cached. | — |
+| Sable | **2.0.6** (API `sable-common` compileOnly; mod `sable` required in mods.toml) | Stage 6 |
+| Create Aeronautics | **1.3.3** bundle, dev runtime only (`localRuntime`), not required | Stage 6 |
 
 Git: branch `main`, remote `origin` (GitHub; never pushed by Claude). See `git log` for the latest stage commit.
 
@@ -33,9 +34,8 @@ Git: branch `main`, remote `origin` (GitHub; never pushed by Claude). See `git l
 | 3. Engine framework and I4 behavior | **Implemented; 29 unit tests + 18 GameTests pass** | GUI, gasoline rendering and the pulley animation not yet seen in-game. |
 | 4. IE-RPM network | **Implemented incl. 4.1/4.2 feedback rounds; 56 unit tests + 27 GameTests pass** | Not seen in-game by Claude. Adds testing block Creative Dynamometer. |
 | 5. Create integration | **Implemented incl. 5.1 feedback; 64 unit tests + 31 GameTests pass; client launched with Create** | Converter is one-way (high-speed → Create). Engine guide via Create **Ponder** still open (see decisions). |
-| 6. Aeronautics/Sable propeller | Not started | |
-| 7. Maintenance, sound, failures, testing | Not started | |
-| 8. Integration review and release | Not started | |
+| 6. Aeronautics/Sable propeller (`prompts/new/06`) | **Implemented; 71 unit tests + 36 GameTests pass (incl. real Sable assembly + thrust); client launched with Sable + Aeronautics** | Not tested by a player on an Aeronautics-assembled ship yet. |
+| 7–12 (`prompts/new/07`…`12`) | Not started | Old `prompts/old/06–08` are superseded; do not use. |
 
 ## User decisions
 
@@ -256,28 +256,66 @@ Results: `runData` ok; `build` ok; `test` **64/64**; `runGameTestServer` **31/31
 
 Results: `runData` ok, `build` ok, `test` **64/64**, `runGameTestServer` **31/31**, client loaded to resource load without errors (tooltips/shaft lighting not seen by Claude).
 
-## Stage 6 readiness (research only, 2026-12-01 — nothing implemented, no jars downloaded)
+## Stage 6 summary (Sable/Aeronautics large propeller) — 2026-12-02
 
-Sources read: Sable repo main (common/…), Sable wiki, maven.ryanhcode.dev listings, Simulated-Project gradle files, Create Simple Thrusters. Everything below is from source/metadata unless marked UNVERIFIED; re-verify against the exact jar in Stage 6.
+Prompt: `prompts/new/06-aeronautics-propeller.md` (prompts were reorganised into `prompts/old/` (original plan, do not use 06–08) and `prompts/new/` (06–12, current plan)).
 
-**Dependencies**
-- Sable: `dev.ryanhcode.sable:sable-common-1.21.1:<ver>` from `https://maven.ryanhcode.dev/releases` (wiki "Depending on Sable"; repo should be exclusiveContent for groups `dev.ryanhcode.sable`, `dev.ryanhcode.sable-companion`). Public versions 2.0.0–2.0.6; 2.0.6 has a `-sources.jar`. Sable main is 2.0.7 (Create 6.0.10-280, Ponder 1.0.82, Flywheel 1.0.6 — matches ours). `sable-neoforge` is NOT on that maven (thrusters use an old 1.1.3 jar from Modrinth).
-- Aeronautics 1.3.3 builds against `sable_version=2.0.4-37`, range `[2.0.0,3.0.0)`. Simulated (`dev.simulated_team.simulated:simulated-common-1.21.1`, `simulated-neoforge-1.21.1`, latest 1.3.2) is on the same maven; **Aeronautics itself is not on a maven** (Modrinth only, project oWaK0Q19). For an in-game ship test the runtime needs Sable + Simulated + Aeronautics mod jars (Modrinth downloads → ask first).
+### Dependencies (verified from artifacts)
 
-**Thrust API (Sable)**
-- `dev.ryanhcode.sable.api.block.propeller.BlockEntityPropeller`: abstract `getBlockDirection()`, `getAirflow()` (m/s), `getThrust()` (javadoc unit "[pN]" — meaning to verify), `isActive()`, `getLevel()`, `getBlockPos()`; defaults `getScaledThrust()` (= −thrust × airflow scaling × air pressure), `getCurrentAirPressure()`, `getAirflowScaling()`.
-- `...propeller.BlockEntitySubLevelPropellerActor extends api.block.BlockEntitySubLevelActor`: `getPropeller()`; default `sable$physicsTick(ServerSubLevel, RigidBodyHandle, double)` → `applyForces` → point force into `subLevel.getOrCreateQueuedForceGroup(ForceGroups.PROPULSION.get())` at the block centre along `getBlockDirection()`.
-- `BlockEntitySubLevelActor`: "behaviour when mounted on a sub-level"; `sable$tick(ServerSubLevel)`, `sable$physicsTick(...)` "once per physics tick when on a SubLevel". Actors are registered by the plot when the block entity is set (`LevelPlot.onBlockChange`).
-- Threading: physics substeps run inside `SubLevelPhysicsSystem.tick` on the thread that ticks the container — the server thread as far as the code shows (not verified for the native physics step).
+| Item | Value | Evidence |
+|---|---|---|
+| Sable API (compile) | `dev.ryanhcode.sable:sable-common-1.21.1:2.0.6` + `dev.ryanhcode.sable-companion:sable-companion-common-1.21.1:1.6.0`, `compileOnly`, repo `https://maven.ryanhcode.dev/releases` (exclusiveContent) | maven-metadata (2.0.6 = latest), `.module` file, `-sources.jar` read |
+| Sable (runtime, dev) | `maven.modrinth:sable:2.0.6+mc1.21.1` (`localRuntime`), mod id `sable`, needs NeoForge ≥ 21.1.228; jar-in-jar: rapier native physics, veil 4.3.2, companion 1.6.0 | Modrinth API + jar `neoforge.mods.toml` |
+| Create Aeronautics (runtime, dev only) | `maven.modrinth:create-aeronautics:1.3.3+mc1.21.1` (`localRuntime`; bundle of aeronautics, simulated, offroad 1.3.3; they require create ≥ 6.0.10, sable [2.0.0,3.0.0), NeoForge ≥ 21.1.247) | jar metadata |
+| mods.toml | **`sable` required**, `[2.0.6,3.0.0)`, ordering AFTER. Aeronautics is NOT required (only Sable's API is used); players need Aeronautics/Simulated to build ships. | — |
+| Reference sources read | aeronautics-common 1.3.2 + simulated-common 1.3.2 `-sources.jar` (maven.ryanhcode.dev; 1.3.3 sources not published) | — |
 
-**Storage model (important for engines on ships)**
-- Sub-level blocks live in the **same ServerLevel**, in reserved plot chunks (`LevelPlot`: "An allocated & reserved space in a level … holding its own chunk grid"; its chunks are `LevelChunk`s of the container's level). Same model as Valkyrien Skies. So our BlockPos-keyed multiblock, block entities and drivetrain cache should keep working *on* a ship.
-- UNVERIFIED and highest risk: **how assembly moves blocks/block entities** into the plot (setBlock + NBT copy? order?). Our hooks may see the old blocks being removed and unform the engine / drop the network mid-move; engine state (fuel, RPM, temperature) lives in BE NBT. Must be tested first in Stage 6 (read `SubLevelAssemblyHelper` + Aeronautics assembler).
+Downloads this stage (user on Wi-Fi, approved in chat): Sable sources/jars, Aeronautics bundle (~50 MB total), Aeronautics/Simulated sources.
 
-**Stage 6 plan (proposed)**
-1. Download Sable sources (small) and add `sable-common` compileOnly; verify the API above in the exact version.
-2. Download runtime mods (Sable, Simulated, Aeronautics) for a dev-only `localRuntime` → test assembling a ship with a formed engine *before* writing the propeller.
-3. Propeller = network member + `BlockEntitySubLevelPropellerActor`; thrust model from RPM/power; overspeed damage → atomic replacement with the mount.
+### Sable API used (verified in sable-common 2.0.6 sources)
+
+- `dev.ryanhcode.sable.api.block.propeller.BlockEntityPropeller`: `getBlockDirection()`, `getThrust()` [pN], `getAirflow()` [m/s], `isActive()`; defaults `getScaledThrust()` = −thrust × airflow scaling × air pressure, `getAirflowScaling()`, `getCurrentAirPressure()`.
+- `...propeller.BlockEntitySubLevelPropellerActor` (extends `api.block.BlockEntitySubLevelActor`): default `sable$physicsTick(ServerSubLevel, RigidBodyHandle, double)` queues a point force at the block centre into `ForceGroups.PROPULSION`: force = normal(FACING) × getScaledThrust() × dt.
+- Registration: `LevelPlot#onBlockChange` registers any block entity implementing `BlockEntitySubLevelActor` in a sub-level plot. Physics substeps run inside `SubLevelPhysicsSystem#tick` (container tick) on the **server thread**. Client never applies force.
+- Units: mass kpg (default block = 1 kpg), force pN, default gravity 11 m/s² → one block weighs 11 pN. Aeronautics andesite propeller = 256 pN at Create 256 RPM.
+- Tests use `SubLevelAssemblyHelper.assembleBlocks` / `moveBlocks` (public API; same calls Simulated's Physics Assembler makes) and `PhysicsPipeline.teleport/getLinearVelocity`.
+
+### Assembly findings (from `SubLevelAssemblyHelper.moveBlocks`, then tested)
+
+Sub-level blocks live in reserved plot chunks of the **same** ServerLevel. Assembly: for each block, save BE with `saveWithFullMetadata`, place the state in the plot with `LevelChunk#setBlockState(…, isMoving=true)` (Sable suppresses `onPlace`), load the BE from the NBT, then remove all old blocks. Our old-position hooks unform/release the *old* copy only; the plot copy keeps `formed`, BE state (fuel, RPM, temperature, throttle, thrust setting, fatigue). Disassembly does the same with `state.rotate(rotation)`.
+- **Bug found & fixed:** formed blocks did not rotate their `formed=<engine facing>` property, so a rotated disassembly left wrong formed pieces. `MultiblockFormation.rotateFormed/mirrorFormed`, used by `MultiblockPartBlock` and `HorizontalFacingBlock` (controller, hatch).
+- No architectural change was needed to keep engines across assembly.
+
+### Propeller (`propeller/` pure, `compat/sable/` Sable+Create glue)
+
+| Class | Role |
+|---|---|
+| `propeller/PropellerMath` | Pure model + constants (documented units). |
+| `propeller/PropellerRotor` | `RotatingMember`: inertia 0.8 kg·m², load Q(n), per-substep fatigue. |
+| `compat/sable/HighSpeedLargePropellerBlock` | `FacingBlock` + Create `IBE` + `DrivetrainBlock`; FACING = front (blades), **port on the back face**, safe limit 6000. |
+| `compat/sable/HighSpeedLargePropellerBlockEntity` | Create `SmartBlockEntity`, `DrivetrainMemberHost`, `AnalyzerInfoProvider`, Sable `BlockEntityPropeller` + `BlockEntitySubLevelPropellerActor`. Thrust-direction selector, sync, overspeed replacement, client blade-angle hook. |
+
+- **Model** (gameplay calibration, not validated aerodynamics): T = 3000 pN·(n/5000)², Q = 100 N·m·(n/5000)², airflow = 30 m/s·n/5000; thrust and airflow capped at 7500 RPM, load not capped. Power decides speed through the solver. Measured with the real solver: **one I4 at full throttle settles at 5249 RPM → 3306 pN, 110 N·m, 60.6 kW**. Sable then scales thrust by air pressure (1.5 at y ≈ −58) and by the ship's speed vs airflow (thrust fades as the ship approaches the airflow speed).
+- **Thrust direction selector (user request):** Create value box (`ScrollOptionBehaviour<ThrustDirection>`) on the 4 sides: "Pull towards the front" (default) / "Push towards the back". Saved with the BE; survives assembly. Sign for Sable: positive `getThrust()` pushes towards −FACING.
+- **Overspeed:** fatigue += (n/6000 − 1)·1/s above 6000 RPM, never decays, saved in NBT (not synced). At 1.0 the BE's own tick (never inside the drivetrain step) does one `setBlock` to `large_propeller_mount` with the same FACING: no drops, no break particles; vanilla item-break sound. Two I4s on one propeller reach ≈ 6220 RPM and break it after ≈ 41 s (unit test).
+- **Placement:** `FacingBlock` (propeller and mount) now places with its back against the clicked block (front = clicked face); sneak = reversed.
+- **Analyzer:** thrust (Sable-scaled when on a ship) + direction, "Not on a ship: no thrust is applied", airflow, load N·m/kW, blade fatigue %.
+- **Client sync:** RPM only (on start/stop at once, else > 2 % / 10 RPM change, max every 4 ticks); `getBladeAngle(partialTick)` for the user's future renderer. No renderer/animation yet; model is still the placeholder cube.
+- **Starting note:** the electric starter can crank the I4 with one propeller attached (unit test), but **not with four** (`START_FAILED`, inertia) → start first, then couple (clutch).
+
+### Results (2026-12-02)
+
+| Check | Result |
+|---|---|
+| `compileJava` (online once to resolve Sable/Modrinth deps, then `--offline`) | passed |
+| `test --offline` | **71/71** (new: `PropellerMathTest` 5, `PropellerDrivetrainTest` 2) |
+| `runData --offline` | passed, no generated-file changes |
+| `build --offline` | passed |
+| `runGameTestServer` (with Sable 2.0.6 + Aeronautics 1.3.3 loaded) | **36/36** (new `PropellerGameTests` 5: ground propeller loads the engine and signs its thrust; fatigue replacement with mount, no drops, engine unloaded; **real Sable assembly** of a running engine with 4 propellers — engine stays formed and RUNNING with RPM/temperature kept, propellers registered as Sable actors, no stale network at old positions — then in free air: pull → **+4.60 blocks in 10 ticks (v_y +10.8 m/s)**, push → **−5.82 blocks (v_y −14.9 m/s; free fall alone ≈ −1.4)**; rotated (180°) disassembly keeps the engine formed with rotated `formed` values) |
+| `runClient --offline` | **Client launched with Sable + Aeronautics to resource load** (sound engine, 2048x1024 block atlas), no ERROR lines; closed by Claude. No world opened. |
+| In-game ship test by a player | **Not done** — GameTests used Sable's API directly, not Aeronautics' Physics Assembler block. |
+
+Known limitations: thrust acts at the block centre (single point, no disk area); no propeller visuals/animation (user-authored later); value box icons are Create's up/down "priority" arrows; GameTest physics run at random coordinates ~10⁷ (ship from the ground just tips, so the test lifts it into free air first).
 
 ## Verified results (2026-11-29, Stage 2)
 
@@ -300,14 +338,14 @@ Sources read: Sable repo main (common/…), Sable wiki, maven.ryanhcode.dev list
 
 ## Known risks / items to verify
 
-- Create / Aeronautics / Sable versions, coordinates, repositories — not cached; adding them requires a download (ask first).
-- **Aeronautics ship assembly** moves blocks (likely via `setBlock`), which will invalidate formed engines. Decide in Stage 6 how engines survive assembly/disassembly onto sublevels.
-- Sable thrust API; Create kinetic/stress API (unverified).
+- Sable is now a **required** mod (user may want it optional later; would need the propeller BE behind a separate class).
+- Engine-on-ship behaviour verified via Sable API calls in GameTests, not via Aeronautics' Physics Assembler block in a real world.
+- Starter cannot crank against several propellers (inertia) — gameplay note; a clutch is the intended workaround.
 - GameTests + their template live in the main source set (registered only when GameTests are enabled; the 110-byte template ships in the jar).
 - `StructureValidatorTest` keeps a manual copy of the I4 offsets (ModBlocks cannot load without the game bootstrap).
 - `build.gradle` `idea { downloadSources/downloadJavadoc = true }` may download source jars on IntelliJ sync.
-- `FacingBlock` placement uses look direction; propeller/mount may later want clicked-face placement.
+
 
 ## Next action
 
-User in-game test of Stage 5.1 (converter shaft visual, direction selector, instant stop, trip + analyzer readout; Engine Casing replacing the crankcase). Then Stage 6: `prompts/06-aeronautics-propeller.md` (needs Create Aeronautics + Sable dependencies → download permission). First action: read the prompt and find the exact Sable/Aeronautics artifacts for MC 1.21.1.
+User in-game test of Stage 6 (checklist in the Stage 6 report: build a small ship with Aeronautics' Physics Assembler, engine + propeller, direction selector, analyzer readout, overspeed with two engines). Then Stage 7: `prompts/new/07-drivetrain-and-ports.md` (gearboxes, redstone/CC ports, config). First action: read that prompt and the current `HighSpeedGearboxBlock` / port code.

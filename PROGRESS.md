@@ -35,7 +35,7 @@ Git: branch `main`, remote `origin` (GitHub; never pushed by Claude). See `git l
 | 4. IE-RPM network | **Implemented incl. 4.1/4.2 feedback rounds; 56 unit tests + 27 GameTests pass** | Not seen in-game by Claude. Adds testing block Creative Dynamometer. |
 | 5. Create integration | **Implemented incl. 5.1 feedback; 64 unit tests + 31 GameTests pass; client launched with Create** | Converter is one-way (high-speed → Create). Engine guide via Create **Ponder** still open (see decisions). |
 | 6. Aeronautics/Sable propeller (`prompts/new/06`) | **Implemented; 71 unit tests + 36 GameTests pass (incl. real Sable assembly + thrust); client launched with Sable + Aeronautics** | Not tested by a player on an Aeronautics-assembled ship yet. |
-| 7. Drivetrain and ports (`prompts/new/07`) | **Implemented; 85 unit tests + 45 GameTests pass (with and without CC)** | Not seen in-game. Ponder part done by the user. |
+| 7. Drivetrain and ports (`prompts/new/07`) | **Implemented incl. 7.1 feedback (gearbox clutch/freewheel, no new blocks, propeller coast-down); 90 unit tests + 47 GameTests pass (with and without CC)** | 7.1 not seen in-game. Ponder part done by the user. |
 | 8–12 (`prompts/new/08`…`12`) | Not started | Old `prompts/old/06–08` are superseded; do not use. |
 
 ## User decisions
@@ -323,7 +323,7 @@ Known limitations: thrust acts at the block centre (single point, no disk area);
 Ponder (task 12) was done by the user: entry points are `client/CreateAeronauticsImmersiveEnginesClient` (`@Mod(dist = CLIENT)`, `PonderIndex.addPlugin(new IEPonderPlugin())` in client setup), `ponder/IEPonderPlugin`, `IEPonderScenes` (scene on the I4 controller), `IEPonderTags` (tag `create_aeronautics_immersive_engines:engine`), `ponder/scenes/EngineScenes`; structure NBTs in `assets/<modid>/ponder/`. Claude authored no scenes.
 
 ### Gearboxes (`gearbox/` pure + unit-tested, `block/entity/GearboxControllerBlockEntity`)
-- **Mechanical** 3×3×5, **Advanced (CVT)** 3×3×3; shared `gearbox_casing`. The controller is in the middle of a long side face; input = centre of the end face on the controller's left, output = on its right (`IEMultiblocks.gearboxInput/Output`). Uses the same multiblock framework; casings get `PIECE` body/input/output.
+- **Mechanical** 3×3×5, **Advanced (CVT)** 3×3×3 (Stage 7 used a `gearbox_casing` block — replaced in 7.1 by Andesite Casing + Engine Ports, see 7.1). The controller is in the middle of a long side face; input = centre of the end face on the controller's left, output = on its right (`IEMultiblocks.gearboxInput/Output`). Uses the same multiblock framework; casings get `PIECE` body/input/output.
 - **Drivetrain integration:** the controller is a hub node linked 1:1 to the input/output casing nodes; the **ratio is the output port's speed factor** (`LevelTopologyView.gearboxConnection`). The hub is a `RotatingMember` at input speed (0.05 kg·m², spin loss). A ratio change calls `invalidate(controller)`; the rebuilt network starts at the momentum-conserving common speed (synchroniser-like: a shift can cost kinetic energy, never creates it). CVT changes are rate-limited (every 5 ticks, deadband 0.5 %) to bound rebuilds.
 - **Convention:** r = n_out / n_in; τ_out = (τ_in − τ_loss)/r; P_out = P_in − P_loss. Loss = per meshing stage 0.5 N·m + 0.15 N·m/1000 RPM on the input (≈ 1.2 % of the I4 at full load). It is **load-independent** (the rigid-group solver does not know which members are downstream), documented in `GearboxMath`.
 - **Compound selection:** 2 stages × {16:48, 20:40, 24:36, 28:35, direct, 35:28, 36:24, 40:20, 48:16} → distinct products 1/9..9. The best ratio is chosen in log space, with ties going to fewer meshes (1:1 = both stages locked, lossless). Hysteresis 0.04 (log) and 20-tick dwell. Below 50 input RPM nothing shifts. Target 0 → lowest ratio (never disconnects). Unreachable target → saturates and the GUI/analyzer shows "out of range".
@@ -346,7 +346,7 @@ Ponder (task 12) was done by the user: entry points are `client/CreateAeronautic
 - **I4 item removed** (`simple_4_stroke_i4_gasoline_engine` item, its model and texture). Migration: old stacks of that item in existing worlds become air on load (vanilla behaviour for missing item IDs); no blocks are affected. The multiblock id of the same name is unchanged.
 - **Registration classes renamed** to `IEBlocks`, `IEItems`, `IEBlockEntities`, … (commit `d7db260`); registry IDs unchanged.
 - **ComputerCraft (optional):** CC: Tweaked **1.122.0** (`cc.tweaked:cc-tweaked-1.21.1-core-api`/`-forge-api` compileOnly from `maven.squiddev.cc`; full mod as dev `localRuntime`, disable with `-Pie_cc_runtime=false`). `compat/computercraft/` only, registered via `PeripheralCapability.get()` only if `ModList.isLoaded("computercraft")`; `computercraft` is an `optional` dependency in mods.toml. Peripherals: `ie_engine` (isFormed, getState, getNotice, getRpm, get/setThrottle, start → true or false + reason, stop, getTemperature, getFuel, getFuelCapacity, getEnergy, getLoad, getPower) and `ie_gearbox` (getKind, isFormed, get/setTargetRpm, getRatio, getInputRpm, getOutputRpm, getLoss). All `mainThread = true`.
-- Placeholder art (TEMPORARY): gearbox textures are copies (`gearbox_casing` ← high_speed_gearbox, controller fronts ← I4 controller / converter front); formed gearbox = plain cubes with a shaft-end face at input/output.
+- Placeholder art (TEMPORARY): controller fronts are copies (I4 controller / converter front), sides use Create's andesite casing texture; the formed gearbox keeps the normal block looks.
 
 ### Results (2026-12-03)
 
@@ -361,6 +361,26 @@ Ponder (task 12) was done by the user: entry points are `client/CreateAeronautic
 | In-game | **Not verified** by Claude: GUIs, port cycling, gearbox models, recipes in JEI/crafting, CC on a real computer |
 
 Not tested automatically: disabling the periodic validation toggles (logic in `StructureCheckSchedule`/`HighSpeedNetworkManager.isDue`; event-driven paths covered by existing tests).
+
+## Stage 7.1 (user feedback round, 2026-12-03)
+
+User report after testing Stage 7: (1) the gearbox couples both sides, so a fast propeller keeps the engine turning and it takes very long to stop; (2) RPM, at least the propeller's, drops very slowly; (3) no new blocks — build gearboxes from Andesite Casings and Engine Ports; (4) connecting the propeller kills the engine instantly; (5) the CVT first jumps ~2000 RPM over the setting and damages the propeller.
+
+Causes found and changes:
+- **(1)(4)(5) Rigid gearbox.** Stage 7 put the ratio into the rigid network (port speed factor). A ratio change rebuilt the network with momentum sync, which forced the engine to the propeller's speed. A connection was a rigid momentum share (engine 0.3 kg·m² vs propeller 0.8 → the engine dropped below stall). The CVT moved towards target/idle at idle, so full throttle overshot. **Now:** input and output are **separate networks** joined by a **built-in centrifugal clutch with freewheel and overspeed guard** (`gearbox/ClutchCoupling`, `GearboxMath.couplingTorqueOutNm`):
+  - The clutch torque is computed once per tick before stepping: the lock torque comes from the estimated other torques plus half the slip, limited by the capacity (0 below 1000 input RPM, 250 N·m at 2500+).
+  - It is 0 when the output overruns (freewheel) or exceeds 1.2 × target. Target 0 = neutral.
+  - Members: the controller (input side: inertia, spin loss, clutch reaction) and the **output Engine Port position** (output side; resolved by `LevelTopologyView.memberHost`). The manager now looks members up through the view and gained `effectiveInertiaAt`.
+  - Ratio changes no longer touch the topology. The CVT updates every tick (step ≤ 0.05 log).
+  - GUI/analyzer show the clutch state (open/freewheeling, slipping, engaged) and gear + slip loss.
+- **(2) Propeller coast-down.** Aerodynamic drag ∝ n² nearly vanishes at low speed (≈ 7 min to stop). Added **4 N·m bearing friction** and reduced the rotor inertia **0.8 → 0.4 kg·m²**: it coasts from 5000 RPM to rest in ≈ 14 s and from 1000 RPM in ≈ 8 s. The engine's own coast-down (≈ 12 s from full speed, user-set earlier) is unchanged.
+- **(3) No new blocks.** `gearbox_casing` block, texture, models, loot, recipe and config key removed. Gearbox = controller + Create **Andesite Casing** + 2 **Engine Ports** (power mode) at the end-face centres.
+  - Engine Port gained `piece` (0 engine look, 1 = plain port when formed into a gearbox). Its owner can be an engine or a gearbox.
+  - Andesite Casings have no formed state or change callback, so a gearbox re-checks its structure every 20 ticks **even if `periodicStructureValidation` is false** (`StructureCheckSchedule.alwaysPeriodic`). Breaking a casing unforms within ≤ 1 s. Two gearboxes could share casings (not detectable without a formed state).
+  - Datagen now passes `--existing-mod create` (the controller model uses Create's andesite casing texture).
+- A direct rigid shaft between a running engine and a stopped propeller is still a momentum share. With the lighter rotor the I4 at 2000 RPM drops to ≈ 860 RPM instead of ≈ 550, but it can still stall. Use a gearbox (its clutch takes the load up gradually) or a clutch.
+
+Results (2026-12-03): `build --offline` incl. **90/90** unit tests (new `GearboxMathTest` clutch tests: capacity, freewheel, guard/neutral, locked power balance in two coupled groups, slip take-up instead of momentum drop, freewheel coast); `runData --offline` passed; `runGameTestServer --offline` **47/47** with CC and **47/47** with `-Pie_cc_runtime=false` (new/changed: clutch open at idle + freewheel after engine stop; CVT does not overshoot on full throttle; andesite casing break unforms via periodic check; propeller tests use the new friction). Client **not launched**; not seen in-game.
 
 ## Verified results (2026-11-29, Stage 2)
 
@@ -393,4 +413,4 @@ Not tested automatically: disabling the periodic validation toggles (logic in `S
 
 ## Next action
 
-Stage 7 is implemented and committed. Wait for the user's in-game feedback on Stage 7, then the next prompt (`prompts/new/08`). Suggested first action when resuming: read the user's feedback, then `git log -3` and this file.
+Stage 7.1 is implemented and committed. Wait for the user's in-game feedback on 7.1; do **not** start `prompts/new/08` until asked. Suggested first action when resuming: read the feedback, `git log -3`, this file.

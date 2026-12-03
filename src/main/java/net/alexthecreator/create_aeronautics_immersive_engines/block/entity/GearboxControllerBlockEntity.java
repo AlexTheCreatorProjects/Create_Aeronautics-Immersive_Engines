@@ -29,15 +29,14 @@ import java.util.Locale;
 /**
  * Block entity of both gearbox controllers. Separate concerns:
  * <ul>
- *   <li>structure lifecycle ({@link MultiblockController}, same framework as engines);</li>
+ *   <li>structure lifecycle ({@link MultiblockController}, same framework as engines; Andesite Casings cannot report
+ *       changes, so the structure is re-checked periodically even when the config backstop is off);</li>
  *   <li>ratio choice ({@link RatioControl}: compound selector or CVT, chosen by {@link GearboxKind});</li>
- *   <li>drivetrain: the controller is a hub node rigidly linked to the input and output connections (see
- *       {@code LevelTopologyView}); the ratio is the speed factor of the output port. The hub is a
- *       {@link RotatingMember} at <i>input</i> speed carrying the gearbox inertia and its spin loss
- *       ({@link GearboxMath#lossTorqueNm}).</li>
+ *   <li>drivetrain: input and output are <b>two separate networks</b>. The controller is the input-side member (gear
+ *       inertia, spin loss and the clutch reaction r·τ); the output port is the output-side member (it receives τ).
+ *       τ comes from the built-in centrifugal clutch with freewheel ({@link GearboxMath#couplingTorqueOutNm}), computed
+ *       once per tick before the networks are stepped. A ratio change therefore never rebuilds a network.</li>
  * </ul>
- * A ratio change invalidates the drivetrain at the controller; the rebuilt network starts at the momentum-conserving
- * common speed (like a synchroniser), so a shift costs a little kinetic energy, never creates any.
  * Server-authoritative: the target RPM is set through the menu (validated, clamped) or a computer.
  */
 public class GearboxControllerBlockEntity extends BlockEntity implements MultiblockController, MenuProvider,
@@ -56,6 +55,9 @@ public class GearboxControllerBlockEntity extends BlockEntity implements Multibl
     public static final int DEFAULT_TARGET_RPM = 1000;
     /** Gear train inertia seen at the input shaft. */
     public static final double INERTIA_KG_M2 = 0.05;
+    /** Output shaft and clutch drum inertia. */
+    public static final double OUTPUT_INERTIA_KG_M2 = 0.02;
+    private static final double TICK_SECONDS = 0.05;
     public static final double SAFE_RPM = 10_000;
     private static final double BROKEN_MESSAGE_RANGE = 16.0;
 
@@ -64,8 +66,11 @@ public class GearboxControllerBlockEntity extends BlockEntity implements Multibl
     private int targetRpm = DEFAULT_TARGET_RPM;
     /** Input shaft speed (the hub member's own speed), RPM. */
     private double inputRpm;
+    /** Output shaft speed (the output port member), RPM. */
+    private double outputRpm;
+    private final ClutchCoupling clutch = new ClutchCoupling();
     private boolean structureAvailable;
-    private final StructureCheckSchedule checks = new StructureCheckSchedule();
+    private final StructureCheckSchedule checks = StructureCheckSchedule.alwaysPeriodic();
 
     public GearboxControllerBlockEntity(BlockPos pos, BlockState state) {
         super(IEBlockEntities.GEARBOX_CONTROLLER.get(), pos, state);
@@ -127,11 +132,22 @@ public class GearboxControllerBlockEntity extends BlockEntity implements Multibl
     }
 
     public double outputRpm() {
-        return inputRpm * ratio();
+        return outputRpm;
     }
 
+    public double clutchTorqueOutNm() {
+        return clutch.torqueOutNm();
+    }
+
+    /** OPEN = nothing transmitted (below engagement speed, or the output overruns: freewheel). */
+    public ClutchCoupling.State clutchState() {
+        return clutch.state(inputRpm, outputRpm);
+    }
+
+    /** Gear spin loss plus clutch slip loss, W. */
     public double lossW() {
-        return GearboxMath.lossTorqueNm(ratioControl.meshingStages(), inputRpm) * inputRpm * Math.PI / 30.0;
+        double spin = GearboxMath.lossTorqueNm(ratioControl.meshingStages(), inputRpm) * inputRpm * Math.PI / 30.0;
+        return spin + clutch.slipLossW(inputRpm, outputRpm);
     }
 
     /** Server-side: sets the target output speed (clamped to 0..{@link GearboxMath#MAX_TARGET_RPM}). */
@@ -173,13 +189,24 @@ public class GearboxControllerBlockEntity extends BlockEntity implements Multibl
         }
         HighSpeedNetworkManager manager = HighSpeedNetworkManager.get(serverLevel);
         if (ratioControl.tick(inputRpm, targetRpm)) {
-            manager.invalidate(worldPosition);
-            setChanged();
+            setChanged(); // the clutch takes up the new ratio; no network rebuild
         }
+        updateClutch(manager);
+        BlockPos output = outputPos();
         manager.touch(worldPosition, new NetworkTopology.NodeKey(worldPosition, 0));
+        manager.touch(output, new NetworkTopology.NodeKey(output, 0));
     }
 
-    // ---------------------------------------------------------------- drivetrain member (input side)
+    /** Clutch torque for this tick (see {@link ClutchCoupling}). */
+    private void updateClutch(HighSpeedNetworkManager manager) {
+        double jIn = manager.effectiveInertiaAt(worldPosition, INERTIA_KG_M2);
+        double jOut = manager.effectiveInertiaAt(outputPos(), OUTPUT_INERTIA_KG_M2);
+        clutch.update(ratio(), inputRpm, outputRpm, jIn, jOut, TICK_SECONDS, GearboxMath.guardRpm(targetRpm));
+    }
+
+    // ---------------------------------------------------------------- drivetrain members
+
+    /** Input side: gear inertia, spin loss and the clutch reaction (ratio × clutch torque). */
 
     private final RotatingMember drivetrainMember = new RotatingMember() {
         @Override
@@ -194,7 +221,7 @@ public class GearboxControllerBlockEntity extends BlockEntity implements Multibl
 
         @Override
         public boolean isAtRest() {
-            return inputRpm == 0;
+            return inputRpm == 0 && clutch.torqueOutNm() == 0;
         }
 
         @Override
@@ -208,7 +235,7 @@ public class GearboxControllerBlockEntity extends BlockEntity implements Multibl
 
         @Override
         public double resistTorqueNm(double rpm) {
-            return GearboxMath.lossTorqueNm(ratioControl.meshingStages(), rpm);
+            return rpm > 0 ? GearboxMath.lossTorqueNm(ratioControl.meshingStages(), rpm) + clutch.torqueInNm() : 0;
         }
 
         @Override
@@ -224,6 +251,54 @@ public class GearboxControllerBlockEntity extends BlockEntity implements Multibl
         public void onFrozen(HighSpeedNetwork.Status reason) {
         }
     };
+
+    /** Output side (member at the output port): driven by the clutch torque. */
+    private final RotatingMember outputMember = new RotatingMember() {
+        @Override
+        public double inertiaKgM2() {
+            return OUTPUT_INERTIA_KG_M2;
+        }
+
+        @Override
+        public double rpm() {
+            return outputRpm;
+        }
+
+        @Override
+        public boolean isAtRest() {
+            return outputRpm == 0 && clutch.torqueOutNm() == 0;
+        }
+
+        @Override
+        public void beginStep() {
+        }
+
+        @Override
+        public double driveTorqueNm(double rpm) {
+            return clutch.torqueOutNm();
+        }
+
+        @Override
+        public double resistTorqueNm(double rpm) {
+            return 0;
+        }
+
+        @Override
+        public void afterSubstep(double rpmAfter, double dtSeconds, double shaftTorqueNm) {
+        }
+
+        @Override
+        public void endStep(double rpm) {
+            outputRpm = rpm < 0.5 ? 0 : rpm;
+        }
+    };
+
+    private final DrivetrainMemberHost outputHost = () -> outputMember;
+
+    /** Host of the output-side member; resolved by the topology view at the output port position. */
+    public DrivetrainMemberHost outputHost() {
+        return outputHost;
+    }
 
     @Override
     public RotatingMember drivetrainMember() {
@@ -267,8 +342,12 @@ public class GearboxControllerBlockEntity extends BlockEntity implements Multibl
         structureAvailable = false;
         checks.requestNow();
         inputRpm = 0;
+        outputRpm = 0;
+        clutch.reset(0, 0);
         if (level instanceof ServerLevel serverLevel) {
-            HighSpeedNetworkManager.get(serverLevel).invalidate(worldPosition);
+            HighSpeedNetworkManager manager = HighSpeedNetworkManager.get(serverLevel);
+            manager.invalidate(worldPosition);
+            manager.invalidate(outputPos());
         }
         setChanged();
     }
@@ -310,6 +389,8 @@ public class GearboxControllerBlockEntity extends BlockEntity implements Multibl
                 .withStyle(ChatFormatting.GRAY));
         lines.add(Component.translatable(ANALYZER + "speeds", value(targetRpm), value(Math.round(inputRpm)), value(Math.round(outputRpm())))
                 .withStyle(ChatFormatting.GRAY));
+        lines.add(Component.translatable(ANALYZER + "clutch", Component.translatable(ANALYZER + "clutch." + clutchState().name().toLowerCase(Locale.ROOT)),
+                value(Math.round(clutch.torqueInNm()))).withStyle(ChatFormatting.GRAY));
         lines.add(Component.translatable(ANALYZER + "loss", value(String.format(Locale.ROOT, "%.2f", lossW() / 1000.0)))
                 .withStyle(ChatFormatting.GRAY));
         if (isTargetOutOfRange()) {
@@ -357,6 +438,7 @@ public class GearboxControllerBlockEntity extends BlockEntity implements Multibl
                 case GearboxMenu.DATA_STAGE1 -> ratioControl instanceof CompoundGearSelector s ? s.current().stage1() : -1;
                 case GearboxMenu.DATA_STAGE2 -> ratioControl instanceof CompoundGearSelector s ? s.current().stage2() : -1;
                 case GearboxMenu.DATA_LOSS_W -> clampShort(lossW());
+                case GearboxMenu.DATA_CLUTCH -> clutchState().ordinal();
                 case GearboxMenu.DATA_FLAGS -> (isFormed() ? 1 : 0) | (structureAvailable ? 2 : 0)
                         | (kind == GearboxKind.ADVANCED ? 4 : 0) | (isTargetOutOfRange() ? 8 : 0);
                 default -> 0;
@@ -385,6 +467,7 @@ public class GearboxControllerBlockEntity extends BlockEntity implements Multibl
         tag.putInt("TargetRpm", targetRpm);
         tag.putDouble("RatioState", ratioControl.saveState());
         tag.putDouble("InputRpm", inputRpm);
+        tag.putDouble("OutputRpm", outputRpm);
     }
 
     @Override
@@ -397,5 +480,7 @@ public class GearboxControllerBlockEntity extends BlockEntity implements Multibl
             ratioControl.loadState(tag.getDouble("RatioState"));
         }
         inputRpm = Math.max(0, tag.getDouble("InputRpm"));
+        outputRpm = Math.max(0, tag.getDouble("OutputRpm"));
+        clutch.reset(inputRpm, outputRpm);
     }
 }

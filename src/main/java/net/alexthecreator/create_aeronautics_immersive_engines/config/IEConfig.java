@@ -24,7 +24,6 @@ public final class IEConfig {
     public static final ModConfigSpec SPEC;
 
     public static final ModConfigSpec.BooleanValue RECIPE_DRIVETRAIN_ANALYZER;
-    public static final ModConfigSpec.BooleanValue RECIPE_GEARBOX_CASING;
     public static final ModConfigSpec.BooleanValue RECIPE_MECHANICAL_GEARBOX;
     public static final ModConfigSpec.BooleanValue RECIPE_ADVANCED_GEARBOX;
 
@@ -43,7 +42,6 @@ public final class IEConfig {
         ModConfigSpec.Builder b = new ModConfigSpec.Builder();
         b.comment("Recipe switches. false = the recipe is not loaded (applies on /reload or world start).").push("recipes");
         RECIPE_DRIVETRAIN_ANALYZER = b.define("drivetrainAnalyzer", true);
-        RECIPE_GEARBOX_CASING = b.define("gearboxCasing", true);
         RECIPE_MECHANICAL_GEARBOX = b.define("mechanicalGearbox", true);
         RECIPE_ADVANCED_GEARBOX = b.define("advancedGearbox", true);
         b.pop();
@@ -67,7 +65,6 @@ public final class IEConfig {
 
         RECIPES = Map.of(
                 "drivetrain_analyzer", RECIPE_DRIVETRAIN_ANALYZER,
-                "gearbox_casing", RECIPE_GEARBOX_CASING,
                 "mechanical_gearbox", RECIPE_MECHANICAL_GEARBOX,
                 "advanced_gearbox", RECIPE_ADVANCED_GEARBOX);
     }

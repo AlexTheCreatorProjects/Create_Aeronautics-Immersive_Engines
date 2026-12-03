@@ -1,5 +1,6 @@
 package net.alexthecreator.create_aeronautics_immersive_engines.client;
 
+import net.alexthecreator.create_aeronautics_immersive_engines.gearbox.ClutchCoupling;
 import net.alexthecreator.create_aeronautics_immersive_engines.CreateAeronauticsImmersiveEngines;
 import net.alexthecreator.create_aeronautics_immersive_engines.block.entity.GearboxControllerBlockEntity;
 import net.alexthecreator.create_aeronautics_immersive_engines.gearbox.GearboxMath;
@@ -33,7 +34,7 @@ public class GearboxScreen extends AbstractContainerScreen<GearboxMenu> {
     public GearboxScreen(GearboxMenu menu, Inventory playerInventory, Component title) {
         super(menu, playerInventory, title);
         imageWidth = 224;
-        imageHeight = 128;
+        imageHeight = 140;
     }
 
     @Override
@@ -105,12 +106,16 @@ public class GearboxScreen extends AbstractContainerScreen<GearboxMenu> {
         row(graphics, 1, Component.translatable(KEY + "stages"), stages);
         row(graphics, 2, Component.translatable(KEY + "input"), Component.literal(menu.value(GearboxMenu.DATA_INPUT_RPM) + " RPM"));
         row(graphics, 3, Component.translatable(KEY + "output"), Component.literal(menu.value(GearboxMenu.DATA_OUTPUT_RPM) + " RPM"));
+        ClutchCoupling.State[] states = ClutchCoupling.State.values();
+        int clutch = Math.max(0, Math.min(states.length - 1, menu.value(GearboxMenu.DATA_CLUTCH)));
+        row(graphics, 5, Component.translatable(KEY + "clutch"),
+                Component.translatable(KEY + "clutch." + states[clutch].name().toLowerCase(Locale.ROOT)));
         row(graphics, 4, Component.translatable(KEY + "loss"),
                 Component.literal(String.format(Locale.ROOT, "%.2f kW", menu.value(GearboxMenu.DATA_LOSS_W) / 1000.0)));
         if (!menu.hasFlag(2)) {
-            graphics.drawString(font, Component.translatable(KEY + "unavailable"), 8, 100, WARN, false);
+            graphics.drawString(font, Component.translatable(KEY + "unavailable"), 8, 112, WARN, false);
         } else if (menu.hasFlag(8)) {
-            graphics.drawString(font, Component.translatable(KEY + "out_of_range"), 8, 100, WARN, false);
+            graphics.drawString(font, Component.translatable(KEY + "out_of_range"), 8, 112, WARN, false);
         }
     }
 

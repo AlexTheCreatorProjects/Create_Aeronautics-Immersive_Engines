@@ -50,8 +50,6 @@ public class IEBlocks {
             registerBlock("mechanical_gearbox_controller", () -> new GearboxControllerBlock(metal(), GearboxKind.MECHANICAL));
     public static final DeferredBlock<GearboxControllerBlock> ADVANCED_GEARBOX_CONTROLLER =
             registerBlock("advanced_gearbox_controller", () -> new GearboxControllerBlock(metal(), GearboxKind.ADVANCED));
-    public static final DeferredBlock<GearboxCasingBlock> GEARBOX_CASING =
-            registerBlock("gearbox_casing", () -> new GearboxCasingBlock(metal()));
 
     // --- High-speed (IE-RPM) drivetrain ---
     public static final DeferredBlock<HighSpeedShaftBlock> HIGH_SPEED_SHAFT =

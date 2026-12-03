@@ -137,9 +137,9 @@ class NetworkTopologyTest {
     }
 
     @Test
-    void gearboxOutputPortScalesDownstreamSpeed() {
-        // Like LevelTopologyView: hub (controller) linked to an input connection (factor 1) and an output connection
-        // whose port speed factor is the ratio. Members beyond the output turn at ratio × input speed.
+    void portSpeedFactorScalesDownstreamSpeed() {
+        // Generic ratio port (topology feature; the gearboxes no longer use it, they couple two networks by a clutch):
+        // members beyond a port with speed factor 2.5 turn at 2.5 × the hub speed.
         BlockPos hub = new BlockPos(5, 3, 0);
         NetworkTopology.NodeKey hubNode = new NetworkTopology.NodeKey(hub, 0);
         FakeView view = new FakeView();

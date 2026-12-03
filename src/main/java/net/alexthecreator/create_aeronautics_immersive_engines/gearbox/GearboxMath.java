@@ -15,9 +15,25 @@ import java.util.List;
  *   <li>torque: τ_out = (τ_in − τ_loss) / r</li>
  *   <li>power: P_out = P_in − P_loss, with P_loss = τ_loss · ω_in ≥ 0</li>
  * </ul>
- * In the drivetrain the ratio is the speed factor of the output port (see {@code LevelTopologyView}); the rigid-group
- * solver then enforces exactly these relations, and {@link #lossTorqueNm} is applied as a resisting torque on the
- * input shaft. Nothing creates or destroys power apart from that explicit loss.
+ * Input and output are <b>separate drivetrain networks</b> joined by the gearbox's built-in clutch (below), so
+ * changing the ratio never rebuilds a network or redistributes momentum. {@link #lossTorqueNm} is a resisting torque
+ * on the input shaft.
+ *
+ * <h2>Built-in clutch: centrifugal, with freewheel</h2>
+ * Each tick the gearbox computes one torque τ_out on the output (and r·τ_out resisting on the input):
+ * <ul>
+ *   <li><b>Freewheel:</b> it only ever drives the output. If the output turns faster than r · input (engine slowing
+ *       down or stopped, ratio lowered), τ = 0 and the sides spin independently: a propeller coasts on its own and never
+ *       keeps the engine turning.</li>
+ *   <li><b>Centrifugal capacity:</b> at most {@link #clutchCapacityNm} on the input — 0 below
+ *       {@value #CLUTCH_ENGAGE_RPM} input RPM, rising linearly to {@value #CLUTCH_RATED_NM} N·m at
+ *       {@value #CLUTCH_FULL_RPM}. An idling engine is not stalled by a heavy load; while the clutch slips the engine
+ *       speeds the load up gradually.</li>
+ *   <li><b>Overspeed guard:</b> open while the output is above {@link #OVERSPEED_GUARD} × target (see edge cases).</li>
+ *   <li><b>Lock:</b> below capacity, the torque that keeps both sides at n_out = r · n_in ({@link #couplingTorqueOutNm}),
+ *       from the other torques acting on each side (estimated from last tick) plus a correction of half the slip per tick.</li>
+ * </ul>
+ * Slip dissipates power (τ_out · (r·ω_in − ω_out) ≥ 0); the clutch never creates any.
  *
  * <h2>Loss model (choice and limits)</h2>
  * Per <i>meshing</i> stage a speed-dependent spin loss τ = {@value #SPIN_LOSS_NM} N·m + {@value #SPIN_LOSS_NM_PER_KRPM}
@@ -36,15 +52,19 @@ import java.util.List;
  *
  * <h2>Advanced gearbox: CVT</h2>
  * Continuous ratio in [{@link #CVT_MIN_RATIO}, {@link #CVT_MAX_RATIO}], moved towards the desired ratio by at most
- * {@link #CVT_MAX_STEP} (log units) every {@link #CVT_UPDATE_TICKS}, deadband {@link #CVT_DEADBAND}. Loss equal to one
+ * {@link #CVT_MAX_STEP} (log units) every {@link #CVT_UPDATE_TICKS} tick(s), deadband {@link #CVT_DEADBAND}. Loss equal to one
  * meshing stage (no extra operating loss; its only penalty is the crafting cost).
  *
  * <h2>Edge cases</h2>
  * <ul>
- *   <li>Target clamped to [0, {@link #MAX_TARGET_RPM}]; target 0 selects the lowest ratio (a gearbox never
- *       disconnects; use a clutch).</li>
+ *   <li>Target clamped to [0, {@link #MAX_TARGET_RPM}]. <b>Target 0 = neutral</b>: the clutch never drives (the
+ *       overspeed guard is 0); the lowest ratio is selected.</li>
+ *   <li>Overspeed guard: the clutch does not drive the output above {@link #OVERSPEED_GUARD} × target. In steady state
+ *       the mechanical gearbox's closest ratio is well within that, so it only acts in transients (engine revving faster
+ *       than the ratio follows) and protects e.g. propellers.</li>
  *   <li>Unreachable target: the closest end of the ratio range is used (saturation).</li>
  *   <li>Input below {@link #MIN_INPUT_RPM} (stopped/idle drivetrain): the current ratio is held, nothing shifts.</li>
+ *   <li>Zero input: the clutch is open (below its engagement speed), the output freewheels.</li>
  * </ul>
  */
 public final class GearboxMath {
@@ -58,11 +78,22 @@ public final class GearboxMath {
     public static final double SHIFT_HYSTERESIS = 0.04;
     public static final int SHIFT_DWELL_TICKS = 20;
 
+    public static final double CLUTCH_ENGAGE_RPM = 1000;
+    public static final double CLUTCH_FULL_RPM = 2500;
+    public static final double CLUTCH_RATED_NM = 250;
+    /** Fraction of the current slip removed per tick by the lock torque. */
+    public static final double LOCK_GAIN = 0.5;
+    /** Output overrun (RPM) treated as "locked" rather than freewheeling (numerical tolerance). */
+    public static final double FREEWHEEL_TOLERANCE_RPM = 0.5;
+
     public static final double CVT_MIN_RATIO = 0.25;
     public static final double CVT_MAX_RATIO = 4.0;
-    public static final double CVT_MAX_STEP = 0.08;
+    /** Per update, log units: ≈ 2.7× per second. Ratio changes are cheap (no network rebuild), so it updates every tick. */
+    public static final double CVT_MAX_STEP = 0.05;
     public static final double CVT_DEADBAND = 0.005;
-    public static final int CVT_UPDATE_TICKS = 5;
+    public static final int CVT_UPDATE_TICKS = 1;
+    /** The clutch stops driving the output above this multiple of the target (transient overspeed guard). */
+    public static final double OVERSPEED_GUARD = 1.2;
 
     private GearboxMath() {
     }
@@ -208,6 +239,42 @@ public final class GearboxMath {
 
     public static double clampCvt(double ratio) {
         return Math.max(CVT_MIN_RATIO, Math.min(CVT_MAX_RATIO, ratio));
+    }
+
+    /** Output speed above which the clutch stops driving: {@link #OVERSPEED_GUARD} × target; 0 for target 0 (neutral). */
+    public static double guardRpm(int targetRpm) {
+        return OVERSPEED_GUARD * clampTarget(targetRpm);
+    }
+
+    /** Torque the centrifugal clutch can transmit, referred to the input shaft, N·m. */
+    public static double clutchCapacityNm(double inputRpm) {
+        if (!(inputRpm > CLUTCH_ENGAGE_RPM)) {
+            return 0;
+        }
+        return CLUTCH_RATED_NM * Math.min(1.0, (inputRpm - CLUTCH_ENGAGE_RPM) / (CLUTCH_FULL_RPM - CLUTCH_ENGAGE_RPM));
+    }
+
+    /**
+     * Torque on the output for the next tick, N·m, in [0, capacity / r].
+     *
+     * @param jIn        effective inertia of the input network at the input shaft, kg·m² (&gt; 0)
+     * @param jOut       effective inertia of the output network at the output shaft, kg·m² (&gt; 0)
+     * @param qInOther   net torque on the input side without the clutch (drive − resist), N·m
+     * @param qOutOther  net torque on the output side without the clutch, N·m
+     * @param dtSeconds  tick length
+     * @param maxOutputRpm the clutch opens while the output is at or above this speed ({@link #guardRpm})
+     */
+    public static double couplingTorqueOutNm(double ratio, double inputRpm, double outputRpm, double jIn, double jOut,
+                                             double qInOther, double qOutOther, double dtSeconds, double maxOutputRpm) {
+        double capacityOut = clutchCapacityNm(inputRpm) / ratio;
+        double slipRpm = ratio * inputRpm - outputRpm;
+        if (!(capacityOut > 0) || slipRpm < -FREEWHEEL_TOLERANCE_RPM || outputRpm >= maxOutputRpm || !(jIn > 0) || !(jOut > 0)) {
+            return 0;
+        }
+        double slipRad = Math.max(0, slipRpm) * Math.PI / 30.0;
+        double lock = (ratio * qInOther / jIn - qOutOther / jOut + LOCK_GAIN * slipRad / dtSeconds)
+                / (ratio * ratio / jIn + 1.0 / jOut);
+        return Math.max(0, Math.min(capacityOut, lock));
     }
 
     /** Spin loss on the input shaft, N·m (≥ 0). */

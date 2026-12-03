@@ -28,7 +28,7 @@ public final class PropellerRotor implements RotatingMember {
     }
 
     public double loadTorqueNm() {
-        return PropellerMath.loadTorqueNm(rpm);
+        return PropellerMath.shaftResistTorqueNm(rpm);
     }
 
     public boolean isSpinning() {
@@ -69,7 +69,7 @@ public final class PropellerRotor implements RotatingMember {
 
     @Override
     public double resistTorqueNm(double currentRpm) {
-        return PropellerMath.loadTorqueNm(currentRpm);
+        return PropellerMath.shaftResistTorqueNm(currentRpm);
     }
 
     @Override

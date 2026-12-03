@@ -139,6 +139,26 @@ public final class HighSpeedNetworkManager {
         return network == null ? 0 : network.speedAt(node);
     }
 
+    /**
+     * Inertia of the whole network of a member as seen at that member's shaft (Σ k²·J / k_self²), kg·m². Falls back to
+     * {@code ownInertia} when the member has no cached network (e.g. it was just invalidated).
+     */
+    public double effectiveInertiaAt(BlockPos memberPos, double ownInertia) {
+        HighSpeedNetwork network = networksByMember.get(memberPos);
+        Double kSelf = network == null ? null : network.members().get(memberPos);
+        if (kSelf == null || !(kSelf > 0)) {
+            return ownInertia;
+        }
+        double sum = 0;
+        for (Map.Entry<BlockPos, Double> e : network.members().entrySet()) {
+            DrivetrainMemberHost host = level.isLoaded(e.getKey()) ? view.memberHost(e.getKey()) : null;
+            if (host != null) {
+                sum += e.getValue() * e.getValue() * host.drivetrainMember().inertiaKgM2();
+            }
+        }
+        return sum > 0 ? sum / (kSelf * kSelf) : ownInertia;
+    }
+
     // ------------------------------------------------------------------ events
 
     void onChunkUnload(ChunkPos chunk) {
@@ -209,7 +229,8 @@ public final class HighSpeedNetworkManager {
     private double initialReferenceRpm(HighSpeedNetwork network) {
         List<DrivetrainSolver.Entry> entries = new ArrayList<>(network.members().size());
         for (Map.Entry<BlockPos, Double> e : network.members().entrySet()) {
-            if (level.isLoaded(e.getKey()) && level.getBlockEntity(e.getKey()) instanceof DrivetrainMemberHost host) {
+            DrivetrainMemberHost host = level.isLoaded(e.getKey()) ? view.memberHost(e.getKey()) : null;
+            if (host != null) {
                 entries.add(new DrivetrainSolver.Entry(host.drivetrainMember(), e.getValue()));
             }
         }
@@ -277,8 +298,8 @@ public final class HighSpeedNetworkManager {
             default -> null;
         };
         for (Map.Entry<BlockPos, Double> e : network.members().entrySet()) {
-            BlockEntity be = level.getBlockEntity(e.getKey());
-            if (!touched.containsKey(e.getKey()) || !(be instanceof DrivetrainMemberHost host)) {
+            DrivetrainMemberHost host = touched.containsKey(e.getKey()) ? view.memberHost(e.getKey()) : null;
+            if (host == null) {
                 frozen = frozen == null ? HighSpeedNetwork.Status.MEMBER_UNAVAILABLE : frozen;
                 continue;
             }

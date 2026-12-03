@@ -36,8 +36,14 @@ public final class PropellerMath {
     public static final double DESIGN_AIRFLOW_MS = 30;
     /** Thrust stops growing above this speed (bounds the force even if an overspeeding propeller has not broken yet). */
     public static final double THRUST_RPM_CAP = SAFE_RPM * 1.25;
-    /** Rotor inertia, kg·m². */
-    public static final double INERTIA_KG_M2 = 0.8;
+    /**
+     * Bearing and hub friction, N·m (constant while turning). Aerodynamic drag alone (∝ n²) almost vanishes at low speed,
+     * so a free propeller took minutes to stop; with this (and the 0.4 kg·m² rotor) it coasts from 5000 RPM to rest in
+     * ≈ 14 s and from 1000 RPM in ≈ 8 s. Costs ≈ 2 kW (4 %) at the design point.
+     */
+    public static final double BEARING_FRICTION_NM = 4.0;
+    /** Rotor inertia, kg·m² (0.8 before Stage 7.1: too slow to spin down and too heavy for a running engine to take up). */
+    public static final double INERTIA_KG_M2 = 0.4;
     /** Below this speed the propeller counts as stopped (no thrust, no particles/forces). */
     public static final double ACTIVE_RPM = 1.0;
 
@@ -54,6 +60,11 @@ public final class PropellerMath {
         }
         double n = Math.min(rpm, THRUST_RPM_CAP) / DESIGN_RPM;
         return DESIGN_THRUST_PN * n * n;
+    }
+
+    /** Total resisting torque on the shaft: aerodynamic load plus bearing friction, N·m (0 at rest). */
+    public static double shaftResistTorqueNm(double rpm) {
+        return rpm > 0 ? loadTorqueNm(rpm) + BEARING_FRICTION_NM : 0;
     }
 
     /** Aerodynamic load torque on the shaft at this speed, N·m (≥ 0). */

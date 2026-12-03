@@ -143,11 +143,12 @@ The network needs a graph/connection model that supports propagation of rotation
 
 ### 7.2a Mechanical and Advanced Gearbox (ratio gearboxes, Stage 7)
 
-- Blocks: `mechanical_gearbox_controller`, `advanced_gearbox_controller`, shared `gearbox_casing`.
+- Blocks: only the two controllers `mechanical_gearbox_controller`, `advanced_gearbox_controller` (user decision 2026-12-03: no new casing blocks). The body is Create's **Andesite Casing**; input and output are **Engine Ports** (power mode).
 - Mechanical: 3×3×5 multiblock (5 long). Advanced (CVT): 3×3×3. The controller sits in the middle of a long side face; input = centre of the end face on the controller's left, output = centre of the end face on its right. Internal gears are never rendered.
+- **Built-in centrifugal clutch with freewheel** (Stage 7.1): input and output are separate drivetrains. The clutch engages from 1000 input RPM (full 250 N·m at 2500), never drives an output that runs faster than r × input (the output coasts on its own and never keeps the engine turning), and never drives the output above 1.2 × target. Target 0 = neutral.
 - The player types a target output RPM (0..10000). Mechanical: two compound stages from 16:48 … direct … 48:16 (ratio 1/9..9), best ratio in log space with 4 % hysteresis and a 1 s shift dwell. Advanced: continuous 0.25..4, follows in small steps. The advanced gearbox's only penalty is its crafting cost.
 - Convention: ratio = output speed / input speed; τ_out = (τ_in − τ_loss) / r; loss = per meshing stage 0.5 N·m + 0.15 N·m per 1000 input RPM (load-independent; see `GearboxMath`).
-- A gearbox never disconnects (target 0 = lowest ratio). Unreachable targets saturate at the end of the range.
+- Unreachable targets saturate at the end of the range.
 
 ### 7.3 High-Speed Clutch
 

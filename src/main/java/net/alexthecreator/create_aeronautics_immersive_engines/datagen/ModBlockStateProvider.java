@@ -4,7 +4,6 @@ import net.alexthecreator.create_aeronautics_immersive_engines.CreateAeronautics
 import net.alexthecreator.create_aeronautics_immersive_engines.block.IEBlocks;
 import net.alexthecreator.create_aeronautics_immersive_engines.block.custom.EngineCasingBlock;
 import net.alexthecreator.create_aeronautics_immersive_engines.block.custom.EnginePortBlock;
-import net.alexthecreator.create_aeronautics_immersive_engines.block.custom.GearboxCasingBlock;
 import net.alexthecreator.create_aeronautics_immersive_engines.multiblock.FormedState;
 import net.alexthecreator.create_aeronautics_immersive_engines.multiblock.MultiblockFormation;
 import net.minecraft.core.Direction;
@@ -39,9 +38,7 @@ public class ModBlockStateProvider extends BlockStateProvider {
                 models().orientable(name(IEBlocks.SIMPLE_4_STROKE_I4_GASOLINE_ENGINE_CONTROLLER), casingTex,
                         tex("simple_4_stroke_i4_gasoline_engine_controller_front"), casingTex), true, i4.frontCover());
         engineCasing(cubeAll(IEBlocks.ENGINE_CASING.get()), i4.sideCasing(), i4.lowerCasing());
-        // mode and redstone output level do not change the look
-        formedPart(IEBlocks.ENGINE_PORT, cubeAll(IEBlocks.ENGINE_PORT.get()), false, i4.sidePort(),
-                EnginePortBlock.MODE, EnginePortBlock.POWER);
+        enginePort(i4.sidePort());
         formedPart(IEBlocks.ENGINE_CYLINDER, cubeAll(IEBlocks.ENGINE_CYLINDER.get()), false, i4.cylinder());
         formedPart(IEBlocks.ENGINE_CYLINDER_HEAD, cubeAll(IEBlocks.ENGINE_CYLINDER_HEAD.get()), false, i4.cylinderHead());
         formedPart(IEBlocks.ENGINE_MAINTENANCE_HATCH,
@@ -165,34 +162,30 @@ public class ModBlockStateProvider extends BlockStateProvider {
         simpleBlockItem(IEBlocks.HIGH_SPEED_CONVERTER.get(), model);
     }
 
-    /**
-     * Gearboxes. TEMPORARY placeholder looks: controllers are orientable cubes (also when formed); Gearbox Casing is a
-     * cube; formed, the input/output end-face centres show a shaft end on their connection face. Formed pieces are
-     * authored for a controller facing north: input = east face, output = west face (controller's left/right).
-     */
+    /** Gearbox controllers. TEMPORARY placeholder look: orientable cube, also when formed. */
     private void gearboxes() {
-        ResourceLocation casing = tex("gearbox_casing");
-        ResourceLocation shaftEnd = tex("high_speed_clutch_end");
+        ResourceLocation casing = ResourceLocation.fromNamespaceAndPath("create", "block/andesite_casing");
         for (DeferredBlock<? extends Block> controller : List.of(IEBlocks.MECHANICAL_GEARBOX_CONTROLLER, IEBlocks.ADVANCED_GEARBOX_CONTROLLER)) {
             ModelFile model = models().orientable(name(controller), casing, tex(name(controller) + "_front"), casing);
             formedPart(controller, model, true, model);
         }
-        ModelFile unformed = cubeAll(IEBlocks.GEARBOX_CASING.get());
-        ModelFile body = models().cubeAll("block/formed/gearbox/body", casing);
-        ModelFile input = models().cube("block/formed/gearbox/input", casing, casing, casing, casing, shaftEnd, casing)
-                .texture("particle", casing);
-        ModelFile output = models().cube("block/formed/gearbox/output", casing, casing, casing, casing, casing, shaftEnd)
-                .texture("particle", casing);
-        getVariantBuilder(IEBlocks.GEARBOX_CASING.get()).forAllStates(state -> {
+    }
+
+    /**
+     * Engine Port: plain cube when unformed and when formed into a gearbox ({@link EnginePortBlock#PIECE_GEARBOX});
+     * the engine side-skirt piece (rotated to the engine) when formed into an engine. Mode and redstone output level
+     * do not change the look.
+     */
+    private void enginePort(ModelFile enginePiece) {
+        ModelFile plain = cubeAll(IEBlocks.ENGINE_PORT.get());
+        getVariantBuilder(IEBlocks.ENGINE_PORT.get()).forAllStatesExcept(state -> {
             FormedState formed = state.getValue(MultiblockFormation.FORMED);
-            if (!formed.isFormed()) {
-                return ConfiguredModel.builder().modelFile(unformed).build();
+            if (!formed.isFormed() || state.getValue(MultiblockFormation.PIECE) == EnginePortBlock.PIECE_GEARBOX) {
+                return ConfiguredModel.builder().modelFile(plain).build();
             }
-            int piece = state.getValue(MultiblockFormation.PIECE);
-            ModelFile model = piece == GearboxCasingBlock.PIECE_INPUT ? input : piece == GearboxCasingBlock.PIECE_OUTPUT ? output : body;
-            return ConfiguredModel.builder().modelFile(model).rotationY(yRotation(formed.facing())).build();
-        });
-        simpleBlockItem(IEBlocks.GEARBOX_CASING.get(), unformed);
+            return ConfiguredModel.builder().modelFile(enginePiece).rotationY(yRotation(formed.facing())).build();
+        }, EnginePortBlock.MODE, EnginePortBlock.POWER);
+        simpleBlockItem(IEBlocks.ENGINE_PORT.get(), plain);
     }
 
     /** Engine Casing: unformed cube; formed look chosen by its PIECE (side skirt or lower block), rotated to the engine. */

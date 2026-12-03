@@ -38,15 +38,6 @@ public class ModRecipeProvider extends RecipeProvider implements IConditionBuild
                 .unlockedBy("has_electron_tube", has(AllItems.ELECTRON_TUBE.get()))
                 .save(recipeOutput.withConditions(new RecipeEnabledCondition("drivetrain_analyzer")));
 
-        ShapedRecipeBuilder.shaped(RecipeCategory.BUILDING_BLOCKS, IEBlocks.GEARBOX_CASING.get(), 4)
-                .pattern("S S")
-                .pattern(" C ")
-                .pattern("S S")
-                .define('S', AllItems.IRON_SHEET.get())
-                .define('C', AllBlocks.ANDESITE_CASING.get())
-                .unlockedBy("has_andesite_casing", has(AllBlocks.ANDESITE_CASING.get()))
-                .save(recipeOutput.withConditions(new RecipeEnabledCondition("gearbox_casing")));
-
         // Mechanical: cogwheels and a Create gearbox.
         ShapedRecipeBuilder.shaped(RecipeCategory.MISC, IEBlocks.MECHANICAL_GEARBOX_CONTROLLER.get())
                 .pattern("LCL")
@@ -54,9 +45,9 @@ public class ModRecipeProvider extends RecipeProvider implements IConditionBuild
                 .pattern("LCL")
                 .define('L', AllBlocks.LARGE_COGWHEEL.get())
                 .define('C', AllBlocks.COGWHEEL.get())
-                .define('G', IEBlocks.GEARBOX_CASING.get())
+                .define('G', AllBlocks.ANDESITE_CASING.get())
                 .define('B', AllBlocks.GEARBOX.get())
-                .unlockedBy("has_gearbox_casing", has(IEBlocks.GEARBOX_CASING.get()))
+                .unlockedBy("has_andesite_casing", has(AllBlocks.ANDESITE_CASING.get()))
                 .save(recipeOutput.withConditions(new RecipeEnabledCondition("mechanical_gearbox")));
 
         // Advanced (CVT): its only penalty is this higher cost (precision mechanisms, electron tubes, brass casing).
@@ -66,9 +57,9 @@ public class ModRecipeProvider extends RecipeProvider implements IConditionBuild
                 .pattern("PEP")
                 .define('P', AllItems.PRECISION_MECHANISM.get())
                 .define('E', AllItems.ELECTRON_TUBE.get())
-                .define('G', IEBlocks.GEARBOX_CASING.get())
+                .define('G', AllBlocks.ANDESITE_CASING.get())
                 .define('B', AllBlocks.BRASS_CASING.get())
-                .unlockedBy("has_gearbox_casing", has(IEBlocks.GEARBOX_CASING.get()))
+                .unlockedBy("has_andesite_casing", has(AllBlocks.ANDESITE_CASING.get()))
                 .save(recipeOutput.withConditions(new RecipeEnabledCondition("advanced_gearbox")));
     }
 }

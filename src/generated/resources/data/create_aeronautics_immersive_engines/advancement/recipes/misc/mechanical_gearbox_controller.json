@@ -7,11 +7,11 @@
   ],
   "parent": "minecraft:recipes/root",
   "criteria": {
-    "has_gearbox_casing": {
+    "has_andesite_casing": {
       "conditions": {
         "items": [
           {
-            "items": "create_aeronautics_immersive_engines:gearbox_casing"
+            "items": "create:andesite_casing"
           }
         ]
       },
@@ -27,7 +27,7 @@
   "requirements": [
     [
       "has_the_recipe",
-      "has_gearbox_casing"
+      "has_andesite_casing"
     ]
   ],
   "rewards": {

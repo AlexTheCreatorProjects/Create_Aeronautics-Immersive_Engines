@@ -82,7 +82,7 @@ public class PropellerGameTests {
             helper.assertTrue(engine.engine().state() == EngineState.RUNNING, "engine " + engine.engine().state());
             helper.assertTrue(Math.abs(rpm - engine.engine().rpm()) < 1e-6, "propeller turns with the crank");
             helper.assertTrue(rpm > 4000 && rpm < PropellerMath.SAFE_RPM, "settling speed " + rpm);
-            double load = PropellerMath.loadTorqueNm(rpm);
+            double load = PropellerMath.shaftResistTorqueNm(rpm);
             helper.assertTrue(Math.abs(engine.engine().shaftTorqueNm() - load) < 0.05 * load,
                     "engine shaft torque " + engine.engine().shaftTorqueNm() + " vs propeller load " + load);
             // Sable convention: force = normal(FACING) × (−thrust): pulling towards the front (up) needs thrust < 0.

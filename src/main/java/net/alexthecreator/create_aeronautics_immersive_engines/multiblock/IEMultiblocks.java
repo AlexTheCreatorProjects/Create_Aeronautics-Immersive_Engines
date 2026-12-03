@@ -3,7 +3,8 @@ package net.alexthecreator.create_aeronautics_immersive_engines.multiblock;
 import net.alexthecreator.create_aeronautics_immersive_engines.CreateAeronauticsImmersiveEngines;
 import net.alexthecreator.create_aeronautics_immersive_engines.block.IEBlocks;
 import net.alexthecreator.create_aeronautics_immersive_engines.block.custom.EngineCasingBlock;
-import net.alexthecreator.create_aeronautics_immersive_engines.block.custom.GearboxCasingBlock;
+import com.simibubi.create.AllBlocks;
+import net.alexthecreator.create_aeronautics_immersive_engines.block.custom.EnginePortBlock;
 import net.alexthecreator.create_aeronautics_immersive_engines.gearbox.GearboxKind;
 import net.minecraft.core.Vec3i;
 import net.minecraft.resources.ResourceLocation;
@@ -81,11 +82,15 @@ public final class IEMultiblocks {
     /**
      * Mechanical Gearbox, 5 long × 3 high × 3 deep (45 blocks). Advanced Gearbox, 3 × 3 × 3 (27 blocks). Controller in
      * the middle of a long side face (local (0,0,0)), box behind it: right −h..h, up −1..1, back 0..2. Everything else
-     * is Gearbox Casing; the centres of the two end faces are the shaft connections:
+     * is Create's Andesite Casing (no new blocks); the centres of the two end faces are Engine Ports (power mode), the shaft
+     * connections. Andesite Casings carry no formed state: a removed casing is noticed by the controller's structure check
+     * (always periodic for gearboxes, see {@code GearboxControllerBlockEntity}), not by a block callback.
+     * Built into every gearbox: a centrifugal clutch with freewheel between input and output (see {@code GearboxMath}).
+     * All other members are Andesite Casing:
      * <pre>
      *   Top view of the middle layer (up=0), controller front at the bottom, h = 2 (mechanical):
      *   back=2   G G G G G
-     *   back=1   I G G G O     I = input (connects through its left face), O = output (right face)
+     *   back=1   I G G G O     I = input port (connects through its left face), O = output port (right face)
      *   back=0   G G K G G     K = controller
      *   right=  -2 . 0 . 2
      * </pre>
@@ -97,6 +102,11 @@ public final class IEMultiblocks {
 
     private static final List<MultiblockDefinition> ALL = List.of(SIMPLE_4_STROKE_I4_GASOLINE_ENGINE, MECHANICAL_GEARBOX, ADVANCED_GEARBOX);
 
+    /** Create's Andesite Casing, resolved lazily (Create registers it). A method, not a field: static init order. */
+    private static Block andesiteCasing() {
+        return AllBlocks.ANDESITE_CASING.get();
+    }
+
     private static MultiblockDefinition gearbox(String id, Supplier<? extends Block> controller, GearboxKind kind) {
         int h = kind.halfLength();
         List<MultiblockMember> members = new ArrayList<>();
@@ -107,9 +117,10 @@ public final class IEMultiblocks {
                         continue; // controller
                     }
                     Vec3i offset = new Vec3i(right, up, back);
-                    int piece = offset.equals(gearboxInput(kind)) ? GearboxCasingBlock.PIECE_INPUT
-                            : offset.equals(gearboxOutput(kind)) ? GearboxCasingBlock.PIECE_OUTPUT : GearboxCasingBlock.PIECE_BODY;
-                    members.add(new MultiblockMember(right, up, back, IEBlocks.GEARBOX_CASING).withPiece(piece));
+                    boolean shaft = offset.equals(gearboxInput(kind)) || offset.equals(gearboxOutput(kind));
+                    members.add(shaft
+                            ? new MultiblockMember(right, up, back, IEBlocks.ENGINE_PORT).withPiece(EnginePortBlock.PIECE_GEARBOX)
+                            : new MultiblockMember(right, up, back, IEMultiblocks::andesiteCasing));
                 }
             }
         }

@@ -1,6 +1,5 @@
 package net.alexthecreator.create_aeronautics_immersive_engines.network;
 
-import net.alexthecreator.create_aeronautics_immersive_engines.block.custom.GearboxCasingBlock;
 import net.alexthecreator.create_aeronautics_immersive_engines.block.entity.GearboxControllerBlockEntity;
 import net.alexthecreator.create_aeronautics_immersive_engines.block.custom.EnginePortBlock;
 import net.alexthecreator.create_aeronautics_immersive_engines.block.custom.EnginePortMode;
@@ -48,9 +47,6 @@ final class LevelTopologyView implements NetworkTopology.View {
         if (MultiblockFormation.isFormed(state) && level.getBlockEntity(pos) instanceof EngineControllerBlockEntity engine) {
             return engineHub(engine);
         }
-        if (state.getBlock() instanceof GearboxCasingBlock) {
-            return gearboxConnection(pos, state);
-        }
         if (MultiblockFormation.isFormed(state) && level.getBlockEntity(pos) instanceof GearboxControllerBlockEntity gearbox) {
             return gearboxHub(gearbox);
         }
@@ -74,6 +70,10 @@ final class LevelTopologyView implements NetworkTopology.View {
         if (!isFormedOutputPort(state)) {
             return null;
         }
+        GearboxControllerBlockEntity gearbox = EnginePortBlock.gearboxOwner(level, pos, state);
+        if (gearbox != null) {
+            return gearboxPort(pos, gearbox);
+        }
         EngineControllerBlockEntity engine = EnginePortBlock.owner(level, pos, state);
         if (engine == null) {
             return null;
@@ -90,39 +90,46 @@ final class LevelTopologyView implements NetworkTopology.View {
     }
 
     /**
-     * Gearbox controller: member node (input speed, gear inertia and loss), rigidly linked to the input and output
-     * connections. No faces of its own.
+     * Gearbox controller: the input-side member node (input speed, gear inertia, loss and clutch reaction), rigidly
+     * linked to the input port only. The output port is a separate member on its own network; the clutch couples the
+     * two by torque (see {@link GearboxControllerBlockEntity}), so the ratio is not part of the topology.
      */
     private NetworkTopology.Component gearboxHub(GearboxControllerBlockEntity gearbox) {
-        List<NetworkTopology.NodeKey> links = new ArrayList<>(2);
-        for (BlockPos io : List.of(gearbox.inputPos(), gearbox.outputPos())) {
-            if (level.isLoaded(io) && GearboxCasingBlock.isFormedShaftPiece(level.getBlockState(io))) {
-                links.add(new NetworkTopology.NodeKey(io, 0));
-            }
-        }
+        BlockPos input = gearbox.inputPos();
+        List<NetworkTopology.NodeKey> links = level.isLoaded(input) && isFormedOutputPort(level.getBlockState(input))
+                ? List.of(new NetworkTopology.NodeKey(input, 0)) : List.of();
         return new NetworkTopology.Component(List.of(), GearboxControllerBlockEntity.SAFE_RPM, gearbox.getBlockPos(), links);
     }
 
+    /** Port on a gearbox end face: input = linked to the controller node; output = its own member (clutch output). */
+    private @Nullable NetworkTopology.Component gearboxPort(BlockPos pos, GearboxControllerBlockEntity gearbox) {
+        if (pos.equals(gearbox.inputPos())) {
+            return new NetworkTopology.Component(List.of(new NetworkTopology.Port(gearbox.inputSide(), 0, 1.0)),
+                    GearboxControllerBlockEntity.SAFE_RPM, null, List.of(new NetworkTopology.NodeKey(gearbox.getBlockPos(), 0)));
+        }
+        if (pos.equals(gearbox.outputPos())) {
+            return new NetworkTopology.Component(List.of(new NetworkTopology.Port(gearbox.outputSide(), 0, 1.0)),
+                    GearboxControllerBlockEntity.SAFE_RPM, pos, List.of());
+        }
+        return null;
+    }
+
     /**
-     * Centre of a gearbox end face: one port on its outer face, linked to the hub. The output port's speed factor is
-     * the gear ratio (face speed = ratio × input speed); the input port is 1:1. Other casings are not connectable.
+     * The block entity / object that owns the rotating member at {@code pos}: a {@link DrivetrainMemberHost} block entity,
+     * or the output port of a formed gearbox (whose member lives in the gearbox controller). Null if none.
      */
-    private @Nullable NetworkTopology.Component gearboxConnection(BlockPos pos, BlockState state) {
-        if (!GearboxCasingBlock.isFormedShaftPiece(state)) {
-            return null;
+    @Nullable DrivetrainMemberHost memberHost(BlockPos pos) {
+        if (level.getBlockEntity(pos) instanceof DrivetrainMemberHost host) {
+            return host;
         }
-        GearboxControllerBlockEntity gearbox = GearboxCasingBlock.owner(level, pos, state);
-        if (gearbox == null) {
-            return null;
+        BlockState state = level.getBlockState(pos);
+        if (state.getBlock() instanceof EnginePortBlock) {
+            GearboxControllerBlockEntity gearbox = EnginePortBlock.gearboxOwner(level, pos, state);
+            if (gearbox != null && pos.equals(gearbox.outputPos())) {
+                return gearbox.outputHost();
+            }
         }
-        boolean input = state.getValue(MultiblockFormation.PIECE) == GearboxCasingBlock.PIECE_INPUT;
-        if (!pos.equals(input ? gearbox.inputPos() : gearbox.outputPos())) {
-            return null;
-        }
-        NetworkTopology.Port port = new NetworkTopology.Port(input ? gearbox.inputSide() : gearbox.outputSide(), 0,
-                input ? 1.0 : gearbox.ratio());
-        return new NetworkTopology.Component(List.of(port), GearboxControllerBlockEntity.SAFE_RPM, null,
-                List.of(new NetworkTopology.NodeKey(gearbox.getBlockPos(), 0)));
+        return null;
     }
 
     private static boolean isFormedOutputPort(BlockState state) {

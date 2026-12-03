@@ -30,7 +30,9 @@ public class GearboxMenu extends AbstractContainerMenu {
     public static final int DATA_LOSS_W = 6;
     /** bit 0 formed, bit 1 available, bit 2 advanced (CVT), bit 3 target out of range */
     public static final int DATA_FLAGS = 7;
-    public static final int DATA_COUNT = 8;
+    /** GearboxControllerBlockEntity.ClutchState ordinal */
+    public static final int DATA_CLUTCH = 8;
+    public static final int DATA_COUNT = 9;
 
     private static final double MAX_USE_DISTANCE_SQ = 8.0 * 8.0;
 

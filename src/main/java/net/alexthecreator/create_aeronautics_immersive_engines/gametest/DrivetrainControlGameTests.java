@@ -1,10 +1,10 @@
 package net.alexthecreator.create_aeronautics_immersive_engines.gametest;
 
+import net.alexthecreator.create_aeronautics_immersive_engines.gearbox.ClutchCoupling;
 import net.alexthecreator.create_aeronautics_immersive_engines.CreateAeronauticsImmersiveEngines;
 import net.alexthecreator.create_aeronautics_immersive_engines.block.IEBlocks;
 import net.alexthecreator.create_aeronautics_immersive_engines.block.custom.EnginePortBlock;
 import net.alexthecreator.create_aeronautics_immersive_engines.block.custom.EnginePortMode;
-import net.alexthecreator.create_aeronautics_immersive_engines.block.custom.GearboxCasingBlock;
 import net.alexthecreator.create_aeronautics_immersive_engines.block.entity.CreativeDynamometerBlockEntity;
 import net.alexthecreator.create_aeronautics_immersive_engines.block.entity.EngineControllerBlockEntity;
 import net.alexthecreator.create_aeronautics_immersive_engines.block.entity.GearboxControllerBlockEntity;
@@ -13,6 +13,7 @@ import net.alexthecreator.create_aeronautics_immersive_engines.engine.EngineNoti
 import net.alexthecreator.create_aeronautics_immersive_engines.engine.EngineState;
 import net.alexthecreator.create_aeronautics_immersive_engines.fluid.IEFluids;
 import net.alexthecreator.create_aeronautics_immersive_engines.gearbox.GearboxKind;
+import net.alexthecreator.create_aeronautics_immersive_engines.gearbox.GearboxMath;
 import net.alexthecreator.create_aeronautics_immersive_engines.multiblock.MultiblockFormation;
 import net.alexthecreator.create_aeronautics_immersive_engines.multiblock.MultiblockMember;
 import net.alexthecreator.create_aeronautics_immersive_engines.multiblock.StructureOrientation;
@@ -89,9 +90,10 @@ public class DrivetrainControlGameTests {
         GearboxControllerBlockEntity gearbox = buildGearbox(helper, new BlockPos(7, 1, 3), GearboxKind.MECHANICAL);
         helper.assertTrue(gearbox.isFormed(), "gearbox did not form");
         helper.assertTrue(gearbox.inputPos().equals(helper.absolutePos(new BlockPos(5, 1, 2))), "input at " + gearbox.inputPos());
-        helper.assertTrue(helper.getBlockState(new BlockPos(9, 1, 2)).getValue(MultiblockFormation.PIECE) == GearboxCasingBlock.PIECE_OUTPUT,
-                "output piece not at (9,1,2)");
+        helper.assertTrue(helper.getBlockState(new BlockPos(9, 1, 2)).is(IEBlocks.ENGINE_PORT.get())
+                && MultiblockFormation.isFormed(helper.getBlockState(new BlockPos(9, 1, 2))), "output port not formed at (9,1,2)");
         CreativeDynamometerBlockEntity dyno = dyno(helper, new BlockPos(10, 1, 2));
+        dyno.setBrakeNm(15); // a load: after a downshift the output freewheels and must slow down by itself
         gearbox.setTargetRpm(1000);
         helper.runAfterDelay(2, () -> {
             helper.assertTrue(engine.start() == EngineNotice.NONE, "start refused: " + engine.engine().notice());
@@ -102,7 +104,10 @@ public class DrivetrainControlGameTests {
             double ratio = gearbox.ratio();
             helper.assertTrue(ratio < 1.0, "expected a reduction, ratio " + ratio);
             helper.assertTrue(Math.abs(gearbox.inputRpm() - engine.engine().rpm()) < 1e-6, "input not at engine speed");
-            helper.assertTrue(Math.abs(dyno.rpm() - ratio * engine.engine().rpm()) < 1e-3,
+            helper.assertTrue(gearbox.clutchState() == ClutchCoupling.State.LOCKED, "clutch " + gearbox.clutchState() + ": ratio " + ratio
+                    + ", input " + gearbox.inputRpm() + ", output " + gearbox.outputRpm() + ", dyno " + dyno.rpm()
+                    + ", torque " + gearbox.clutchTorqueOutNm() + ", engine " + engine.engine().rpm());
+            helper.assertTrue(Math.abs(dyno.rpm() - ratio * engine.engine().rpm()) < 0.01 * dyno.rpm() + 5,
                     "output " + dyno.rpm() + " != ratio × engine " + ratio * engine.engine().rpm());
             helper.assertTrue(Math.abs(dyno.rpm() - 1000) < 150, "output far from the 1000 RPM target: " + dyno.rpm());
             helper.assertTrue(gearbox.lossW() > 0, "a meshing gearbox must lose some power");
@@ -116,26 +121,73 @@ public class DrivetrainControlGameTests {
         GearboxControllerBlockEntity gearbox = buildGearbox(helper, new BlockPos(6, 1, 3), GearboxKind.ADVANCED);
         helper.assertTrue(gearbox.isFormed(), "CVT did not form");
         CreativeDynamometerBlockEntity dyno = dyno(helper, new BlockPos(8, 1, 2));
+        dyno.setBrakeNm(15);
         gearbox.setTargetRpm(1500);
         helper.runAfterDelay(2, () -> {
             helper.assertTrue(engine.start() == EngineNotice.NONE, "start refused: " + engine.engine().notice());
             engine.engine().setThrottle(0.4);
         });
         helper.runAfterDelay(400, () -> {
-            helper.assertTrue(Math.abs(dyno.rpm() - gearbox.ratio() * engine.engine().rpm()) < 1e-3, "output != ratio × input");
+            helper.assertTrue(Math.abs(dyno.rpm() - gearbox.ratio() * engine.engine().rpm()) < 0.01 * dyno.rpm() + 5, "output != ratio × input");
             helper.assertTrue(Math.abs(dyno.rpm() - 1500) < 1500 * 0.03, "CVT output not within 3 % of 1500: " + dyno.rpm());
             helper.succeed();
         });
     }
 
+    @GameTest(template = WIDE, timeoutTicks = 500)
+    public static void advancedGearboxDoesNotOvershootWhenTheEngineRevsUp(GameTestHelper helper) {
+        // At idle the CVT already moves to a high ratio (target / idle); a sudden full throttle must not push the output
+        // far past the target (user report: CVT jumped ~2000 RPM over the setting and damaged a propeller).
+        EngineControllerBlockEntity engine = engineIntoGearbox(helper);
+        GearboxControllerBlockEntity gearbox = buildGearbox(helper, new BlockPos(6, 1, 3), GearboxKind.ADVANCED);
+        CreativeDynamometerBlockEntity dyno = dyno(helper, new BlockPos(8, 1, 2));
+        dyno.setBrakeNm(10);
+        gearbox.setTargetRpm(2500); // reachable at full throttle (limiter ≈ 6400 RPM × CVT min 0.25 = 1600 is the floor)
+        double[] max = {0};
+        helper.onEachTick(() -> max[0] = Math.max(max[0], dyno.rpm()));
+        helper.runAfterDelay(2, () -> helper.assertTrue(engine.start() == EngineNotice.NONE, "start refused"));
+        helper.runAfterDelay(150, () -> engine.engine().setThrottle(1.0));
+        helper.runAfterDelay(450, () -> {
+            helper.assertTrue(max[0] <= GearboxMath.OVERSPEED_GUARD * 2500 + 50, "output peaked at " + max[0]);
+            helper.assertTrue(Math.abs(dyno.rpm() - 2500) < 2500 * 0.05, "settles near the target: " + dyno.rpm());
+            helper.succeed();
+        });
+    }
+
     @GameTest(template = WIDE, timeoutTicks = 200)
-    public static void breakingAGearboxCasingUnformsAndDisconnects(GameTestHelper helper) {
+    public static void breakingAnAndesiteCasingUnformsTheGearbox(GameTestHelper helper) {
         engineIntoGearbox(helper);
         GearboxControllerBlockEntity gearbox = buildGearbox(helper, new BlockPos(7, 1, 3), GearboxKind.MECHANICAL);
         helper.runAfterDelay(5, () -> helper.destroyBlock(new BlockPos(7, 2, 2)));
-        helper.runAfterDelay(10, () -> {
+        helper.runAfterDelay(35, () -> { // casings have no callback: the periodic structure check (20 ticks) notices
             helper.assertFalse(gearbox.isFormed(), "gearbox still formed after losing a casing");
-            helper.assertFalse(MultiblockFormation.isFormed(helper.getBlockState(new BlockPos(9, 1, 2))), "output casing still formed");
+            helper.assertFalse(MultiblockFormation.isFormed(helper.getBlockState(new BlockPos(9, 1, 2))), "output port still formed");
+            helper.succeed();
+        });
+    }
+
+    @GameTest(template = WIDE, timeoutTicks = 900)
+    public static void clutchStaysOpenAtIdleAndFreewheelsWhenTheEngineStops(GameTestHelper helper) {
+        EngineControllerBlockEntity engine = engineIntoGearbox(helper);
+        GearboxControllerBlockEntity gearbox = buildGearbox(helper, new BlockPos(7, 1, 3), GearboxKind.MECHANICAL);
+        CreativeDynamometerBlockEntity dyno = dyno(helper, new BlockPos(10, 1, 2));
+        gearbox.setTargetRpm(3000);
+        helper.runAfterDelay(2, () -> helper.assertTrue(engine.start() == EngineNotice.NONE, "start refused"));
+        helper.runAfterDelay(120, () -> {
+            helper.assertTrue(engine.engine().state() == EngineState.RUNNING, "not running at idle");
+            helper.assertTrue(gearbox.clutchState() == ClutchCoupling.State.OPEN, "clutch engaged at idle");
+            helper.assertTrue(dyno.rpm() == 0, "output driven at idle: " + dyno.rpm());
+            engine.engine().setThrottle(0.6);
+        });
+        helper.runAfterDelay(400, () -> {
+            helper.assertTrue(engine.engine().state() == EngineState.RUNNING, "engine stalled taking up the load");
+            helper.assertTrue(dyno.rpm() > 1000, "output not driven: " + dyno.rpm());
+            engine.engine().requestStop();
+        });
+        helper.runAfterDelay(760, () -> { // the I4 alone coasts down in ≈ 12 s
+            helper.assertTrue(engine.engine().state() == EngineState.STOPPED, "engine kept turning by the output: " + engine.engine().rpm());
+            helper.assertTrue(dyno.rpm() > 100, "output should freewheel on: " + dyno.rpm());
+            helper.assertTrue(gearbox.clutchState() == ClutchCoupling.State.OPEN, "clutch " + gearbox.clutchState());
             helper.succeed();
         });
     }
@@ -195,7 +247,7 @@ public class DrivetrainControlGameTests {
     @GameTest(template = "empty_5x5x9")
     public static void configuredRecipesAreLoaded(GameTestHelper helper) {
         var recipes = helper.getLevel().getRecipeManager();
-        for (String id : new String[]{"drivetrain_analyzer", "gearbox_casing", "mechanical_gearbox_controller", "advanced_gearbox_controller"}) {
+        for (String id : new String[]{"drivetrain_analyzer", "mechanical_gearbox_controller", "advanced_gearbox_controller"}) {
             helper.assertTrue(recipes.byKey(ResourceLocation.fromNamespaceAndPath(CreateAeronauticsImmersiveEngines.MOD_ID, id)).isPresent(),
                     "recipe missing (enabled by default): " + id);
         }

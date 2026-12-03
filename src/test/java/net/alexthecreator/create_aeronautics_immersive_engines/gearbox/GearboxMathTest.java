@@ -115,7 +115,7 @@ class GearboxMathTest {
         for (int t = 0; t < 400; t++) {
             cvt.tick(1000, 10_000);
         }
-        assertEquals(GearboxMath.CVT_MAX_RATIO, cvt.ratio(), 1e-12);
+        assertEquals(GearboxMath.CVT_MAX_RATIO, cvt.ratio(), GearboxMath.CVT_MAX_RATIO * GearboxMath.CVT_DEADBAND);
         double held = cvt.ratio();
         for (int t = 0; t < 50; t++) {
             assertFalse(cvt.tick(10, 100), "input below minimum: hold");
@@ -157,35 +157,123 @@ class GearboxMathTest {
         @Override public void onFrozen(HighSpeedNetwork.Status reason) { }
     }
 
-    /** Gearbox hub as the block entity builds it: input speed, spin loss of its meshing stages. */
-    private static RotatingMember hub(int meshes) {
-        return new Member(0.05, 0, 0) {
-            @Override public double resistTorqueNm(double r) { return GearboxMath.lossTorqueNm(meshes, r); }
-        };
+    /** Two separate groups (input: motor + gearbox hub, output: clutch drum + load) joined by the clutch, as in game. */
+    private static final class Rig {
+        final ClutchCoupling clutch = new ClutchCoupling();
+        final Member motor;
+        final Member load;
+        final double ratio;
+        final Member hub;
+        final Member drum;
+        final List<DrivetrainSolver.Entry> input;
+        final List<DrivetrainSolver.Entry> output;
+
+        Rig(double motorNm, double loadViscous, double loadInertia, double ratio) {
+            this.ratio = ratio;
+            motor = new Member(0.3, motorNm, 0);
+            load = new Member(loadInertia, 0, loadViscous);
+            hub = new Member(0.05, 0, 0) {
+                @Override public double resistTorqueNm(double r) {
+                    return r > 0 ? GearboxMath.lossTorqueNm(1, r) + clutch.torqueInNm() : 0;
+                }
+            };
+            drum = new Member(0.02, 0, 0) {
+                @Override public double driveTorqueNm(double r) { return clutch.torqueOutNm(); }
+            };
+            input = List.of(new DrivetrainSolver.Entry(motor, 1), new DrivetrainSolver.Entry(hub, 1));
+            output = List.of(new DrivetrainSolver.Entry(drum, 1), new DrivetrainSolver.Entry(load, 1));
+        }
+
+        /** Input side (motor and gearbox hub) already turning together. */
+        void startInput(double rpm) {
+            motor.rpm = rpm;
+            hub.rpm = rpm;
+        }
+
+        void run(int ticks) {
+            for (int i = 0; i < ticks; i++) {
+                clutch.update(ratio, motor.rpm, load.rpm, 0.35, 0.02 + load.inertia, 0.05, Double.POSITIVE_INFINITY);
+                DrivetrainSolver.step(input, false);
+                DrivetrainSolver.step(output, false);
+            }
+        }
     }
 
     @Test
-    void steadyStatePowerBalanceThroughTheRatio() {
-        double ratio = 2.0;
-        double c = 0.01; // brake N·m per output RPM
-        Member motor = new Member(0.1, 100, 0);
-        Member brake = new Member(0.05, 0, c);
-        List<DrivetrainSolver.Entry> entries = List.of(new DrivetrainSolver.Entry(motor, 1),
-                new DrivetrainSolver.Entry(hub(1), 1), new DrivetrainSolver.Entry(brake, ratio));
-        for (int i = 0; i < 4000; i++) {
-            DrivetrainSolver.step(entries, false);
+    void clutchCapacityCurve() {
+        assertEquals(0, GearboxMath.clutchCapacityNm(800), "idle: open");
+        assertEquals(0, GearboxMath.clutchCapacityNm(GearboxMath.CLUTCH_ENGAGE_RPM));
+        assertEquals(GearboxMath.CLUTCH_RATED_NM / 2, GearboxMath.clutchCapacityNm(1750), 1e-9);
+        assertEquals(GearboxMath.CLUTCH_RATED_NM, GearboxMath.clutchCapacityNm(6000), 1e-9);
+    }
+
+    @Test
+    void couplingNeverDrivesAnOverrunningOutput() {
+        assertEquals(0, GearboxMath.couplingTorqueOutNm(1.0, 3000, 3100, 0.35, 0.8, 100, 0, 0.05, Double.POSITIVE_INFINITY), "freewheel");
+        assertEquals(0, GearboxMath.couplingTorqueOutNm(0.5, 3000, 1600, 0.35, 0.8, 100, 0, 0.05, Double.POSITIVE_INFINITY), "freewheel after downshift");
+        assertEquals(0, GearboxMath.couplingTorqueOutNm(1.0, 900, 0, 0.35, 0.8, 100, 0, 0.05, Double.POSITIVE_INFINITY), "below engagement");
+        double capOut = GearboxMath.clutchCapacityNm(3000) / 2.0;
+        assertEquals(capOut, GearboxMath.couplingTorqueOutNm(2.0, 3000, 0, 0.35, 0.8, 100, 0, 0.05, Double.POSITIVE_INFINITY), 1e-9,
+                "large slip: limited to capacity / ratio");
+    }
+
+    @Test
+    void overspeedGuardAndNeutral() {
+        assertEquals(0, GearboxMath.couplingTorqueOutNm(4.0, 3000, 1900, 0.35, 0.8, 100, 0, 0.05, GearboxMath.guardRpm(1500)),
+                "output above 1.2 × target: not driven");
+        assertTrue(GearboxMath.couplingTorqueOutNm(4.0, 3000, 1700, 0.35, 0.8, 100, 0, 0.05, GearboxMath.guardRpm(1500)) > 0);
+        assertEquals(0, GearboxMath.guardRpm(0), "target 0 = neutral");
+        assertEquals(0, GearboxMath.couplingTorqueOutNm(1.0, 3000, 0, 0.35, 0.8, 100, 0, 0.05, GearboxMath.guardRpm(0)));
+    }
+
+    @Test
+    void lockedSteadyStateKeepsTheRatioAndBalancesPower() {
+        Rig rig = new Rig(100, 0.01, 0.8, 2.0);
+        rig.startInput(2000); // already above engagement
+        rig.run(4000);
+        double nIn = rig.motor.rpm;
+        double nOut = rig.load.rpm;
+        assertEquals(ClutchCoupling.State.LOCKED, rig.clutch.state(nIn, nOut));
+        assertEquals(2.0 * nIn, nOut, 0.002 * nOut, "n_out = r · n_in when locked");
+        double toRad = Math.PI / 30.0;
+        double pIn = 100 * nIn * toRad;
+        double pOut = 0.01 * nOut * nOut * toRad;
+        double pLoss = GearboxMath.lossTorqueNm(1, nIn) * nIn * toRad + rig.clutch.slipLossW(nIn, nOut);
+        assertEquals(pIn, pOut + pLoss, pIn * 0.005, "P_in = P_out + losses");
+        assertTrue(rig.clutch.slipLossW(nIn, nOut) < 0.01 * pIn, "a locked clutch barely slips");
+    }
+
+    @Test
+    void heavyLoadIsTakenUpBySlipInsteadOfStoppingTheInput() {
+        // 2000 RPM motor meets a stopped 0.8 kg·m² load: a rigid join would drop it to ~550 RPM at once.
+        Rig rig = new Rig(60, 0.001, 0.8, 1.0);
+        rig.startInput(2000);
+        rig.run(1);
+        assertTrue(rig.motor.rpm > 1700, "input dropped too much in one tick: " + rig.motor.rpm);
+        rig.run(400);
+        assertTrue(rig.load.rpm > 1000, "load not brought up to speed: " + rig.load.rpm);
+    }
+
+    @Test
+    void outputFreewheelsWhenTheInputStops() {
+        Rig rig = new Rig(80, 0.002, 0.8, 1.0);
+        rig.startInput(2000);
+        rig.run(1000);
+        double before = rig.load.rpm;
+        assertTrue(before > 2000);
+        Rig coast = new Rig(0, 0.002, 0.8, 1.0);
+        coast.startInput(rig.motor.rpm);
+        coast.load.rpm = rig.load.rpm;
+        Member friction = new Member(0, 0, 0.5); // engine off: only its friction
+        List<DrivetrainSolver.Entry> input = List.of(new DrivetrainSolver.Entry(coast.motor, 1),
+                new DrivetrainSolver.Entry(coast.hub, 1), new DrivetrainSolver.Entry(friction, 1));
+        for (int i = 0; i < 100; i++) {
+            coast.clutch.update(1.0, coast.motor.rpm, coast.load.rpm, 0.35, 0.82, 0.05, Double.POSITIVE_INFINITY);
+            DrivetrainSolver.step(input, false);
+            DrivetrainSolver.step(coast.output, false);
         }
-        double nIn = motor.rpm;
-        double nOut = brake.rpm;
-        assertEquals(ratio * nIn, nOut, 1e-9, "speed: n_out = r · n_in");
-        double wIn = EngineUnits.rpmToRadPerSec(nIn);
-        double wOut = EngineUnits.rpmToRadPerSec(nOut);
-        double pIn = 100 * wIn;
-        double pLoss = GearboxMath.lossTorqueNm(1, nIn) * wIn;
-        double pOut = c * nOut * wOut;
-        assertTrue(pLoss > 0);
-        assertEquals(pIn, pOut + pLoss, pIn * 1e-6, "power: P_in = P_out + P_loss at steady state");
-        double tauOut = c * nOut;
-        assertEquals((100 - GearboxMath.lossTorqueNm(1, nIn)) / ratio, tauOut, 1e-3, "torque: τ_out = (τ_in − τ_loss) / r");
+        assertTrue(coast.motor.rpm < 1, "input kept turning by the output: " + coast.motor.rpm);
+        assertTrue(coast.load.rpm > 0.5 * before, "output should coast on its own: " + coast.load.rpm);
+        assertEquals(0, coast.clutch.torqueOutNm());
     }
 }

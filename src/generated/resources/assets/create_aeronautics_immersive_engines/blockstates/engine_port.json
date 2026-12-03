@@ -1,56 +1,20 @@
 {
   "variants": {
-    "formed=east,mode=energy_input": {
+    "formed=east": {
       "model": "create_aeronautics_immersive_engines:block/formed/i4/side_port",
       "y": 90
     },
-    "formed=east,mode=fuel_input": {
-      "model": "create_aeronautics_immersive_engines:block/formed/i4/side_port",
-      "y": 90
-    },
-    "formed=east,mode=power_output": {
-      "model": "create_aeronautics_immersive_engines:block/formed/i4/side_port",
-      "y": 90
-    },
-    "formed=none,mode=energy_input": {
+    "formed=none": {
       "model": "create_aeronautics_immersive_engines:block/engine_port"
     },
-    "formed=none,mode=fuel_input": {
-      "model": "create_aeronautics_immersive_engines:block/engine_port"
-    },
-    "formed=none,mode=power_output": {
-      "model": "create_aeronautics_immersive_engines:block/engine_port"
-    },
-    "formed=north,mode=energy_input": {
+    "formed=north": {
       "model": "create_aeronautics_immersive_engines:block/formed/i4/side_port"
     },
-    "formed=north,mode=fuel_input": {
-      "model": "create_aeronautics_immersive_engines:block/formed/i4/side_port"
-    },
-    "formed=north,mode=power_output": {
-      "model": "create_aeronautics_immersive_engines:block/formed/i4/side_port"
-    },
-    "formed=south,mode=energy_input": {
+    "formed=south": {
       "model": "create_aeronautics_immersive_engines:block/formed/i4/side_port",
       "y": 180
     },
-    "formed=south,mode=fuel_input": {
-      "model": "create_aeronautics_immersive_engines:block/formed/i4/side_port",
-      "y": 180
-    },
-    "formed=south,mode=power_output": {
-      "model": "create_aeronautics_immersive_engines:block/formed/i4/side_port",
-      "y": 180
-    },
-    "formed=west,mode=energy_input": {
-      "model": "create_aeronautics_immersive_engines:block/formed/i4/side_port",
-      "y": 270
-    },
-    "formed=west,mode=fuel_input": {
-      "model": "create_aeronautics_immersive_engines:block/formed/i4/side_port",
-      "y": 270
-    },
-    "formed=west,mode=power_output": {
+    "formed=west": {
       "model": "create_aeronautics_immersive_engines:block/formed/i4/side_port",
       "y": 270
     }

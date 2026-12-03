@@ -1,5 +1,7 @@
 package net.alexthecreator.create_aeronautics_immersive_engines.network;
 
+import net.alexthecreator.create_aeronautics_immersive_engines.block.custom.GearboxCasingBlock;
+import net.alexthecreator.create_aeronautics_immersive_engines.block.entity.GearboxControllerBlockEntity;
 import net.alexthecreator.create_aeronautics_immersive_engines.block.custom.EnginePortBlock;
 import net.alexthecreator.create_aeronautics_immersive_engines.block.custom.EnginePortMode;
 import net.alexthecreator.create_aeronautics_immersive_engines.block.entity.EngineControllerBlockEntity;
@@ -46,6 +48,12 @@ final class LevelTopologyView implements NetworkTopology.View {
         if (MultiblockFormation.isFormed(state) && level.getBlockEntity(pos) instanceof EngineControllerBlockEntity engine) {
             return engineHub(engine);
         }
+        if (state.getBlock() instanceof GearboxCasingBlock) {
+            return gearboxConnection(pos, state);
+        }
+        if (MultiblockFormation.isFormed(state) && level.getBlockEntity(pos) instanceof GearboxControllerBlockEntity gearbox) {
+            return gearboxHub(gearbox);
+        }
         return null;
     }
 
@@ -79,6 +87,42 @@ final class LevelTopologyView implements NetworkTopology.View {
             }
         }
         return null;
+    }
+
+    /**
+     * Gearbox controller: member node (input speed, gear inertia and loss), rigidly linked to the input and output
+     * connections. No faces of its own.
+     */
+    private NetworkTopology.Component gearboxHub(GearboxControllerBlockEntity gearbox) {
+        List<NetworkTopology.NodeKey> links = new ArrayList<>(2);
+        for (BlockPos io : List.of(gearbox.inputPos(), gearbox.outputPos())) {
+            if (level.isLoaded(io) && GearboxCasingBlock.isFormedShaftPiece(level.getBlockState(io))) {
+                links.add(new NetworkTopology.NodeKey(io, 0));
+            }
+        }
+        return new NetworkTopology.Component(List.of(), GearboxControllerBlockEntity.SAFE_RPM, gearbox.getBlockPos(), links);
+    }
+
+    /**
+     * Centre of a gearbox end face: one port on its outer face, linked to the hub. The output port's speed factor is
+     * the gear ratio (face speed = ratio × input speed); the input port is 1:1. Other casings are not connectable.
+     */
+    private @Nullable NetworkTopology.Component gearboxConnection(BlockPos pos, BlockState state) {
+        if (!GearboxCasingBlock.isFormedShaftPiece(state)) {
+            return null;
+        }
+        GearboxControllerBlockEntity gearbox = GearboxCasingBlock.owner(level, pos, state);
+        if (gearbox == null) {
+            return null;
+        }
+        boolean input = state.getValue(MultiblockFormation.PIECE) == GearboxCasingBlock.PIECE_INPUT;
+        if (!pos.equals(input ? gearbox.inputPos() : gearbox.outputPos())) {
+            return null;
+        }
+        NetworkTopology.Port port = new NetworkTopology.Port(input ? gearbox.inputSide() : gearbox.outputSide(), 0,
+                input ? 1.0 : gearbox.ratio());
+        return new NetworkTopology.Component(List.of(port), GearboxControllerBlockEntity.SAFE_RPM, null,
+                List.of(new NetworkTopology.NodeKey(gearbox.getBlockPos(), 0)));
     }
 
     private static boolean isFormedOutputPort(BlockState state) {

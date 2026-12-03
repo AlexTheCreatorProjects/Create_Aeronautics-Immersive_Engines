@@ -24,6 +24,7 @@ public final class ModClientEvents {
     public static void registerScreens(RegisterMenuScreensEvent event) {
         event.register(IEMenuTypes.ENGINE_CONTROLLER.get(), EngineControllerScreen::new);
         event.register(IEMenuTypes.AUTOMATIC_CLUTCH.get(), AutomaticClutchScreen::new);
+        event.register(IEMenuTypes.GEARBOX.get(), GearboxScreen::new);
     }
 
     @SubscribeEvent

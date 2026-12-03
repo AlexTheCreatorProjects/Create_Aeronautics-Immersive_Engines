@@ -3,6 +3,8 @@ package net.alexthecreator.create_aeronautics_immersive_engines.datagen;
 import net.alexthecreator.create_aeronautics_immersive_engines.CreateAeronauticsImmersiveEngines;
 import net.alexthecreator.create_aeronautics_immersive_engines.block.IEBlocks;
 import net.alexthecreator.create_aeronautics_immersive_engines.block.custom.EngineCasingBlock;
+import net.alexthecreator.create_aeronautics_immersive_engines.block.custom.EnginePortBlock;
+import net.alexthecreator.create_aeronautics_immersive_engines.block.custom.GearboxCasingBlock;
 import net.alexthecreator.create_aeronautics_immersive_engines.multiblock.FormedState;
 import net.alexthecreator.create_aeronautics_immersive_engines.multiblock.MultiblockFormation;
 import net.minecraft.core.Direction;
@@ -11,9 +13,12 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.RotatedPillarBlock;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.level.block.state.properties.Property;
 import net.neoforged.neoforge.client.model.generators.*;
 import net.neoforged.neoforge.common.data.ExistingFileHelper;
 import net.neoforged.neoforge.registries.DeferredBlock;
+
+import java.util.List;
 
 /**
  * Blockstates, block models and block-item models.
@@ -34,13 +39,17 @@ public class ModBlockStateProvider extends BlockStateProvider {
                 models().orientable(name(IEBlocks.SIMPLE_4_STROKE_I4_GASOLINE_ENGINE_CONTROLLER), casingTex,
                         tex("simple_4_stroke_i4_gasoline_engine_controller_front"), casingTex), true, i4.frontCover());
         engineCasing(cubeAll(IEBlocks.ENGINE_CASING.get()), i4.sideCasing(), i4.lowerCasing());
-        formedPart(IEBlocks.ENGINE_PORT, cubeAll(IEBlocks.ENGINE_PORT.get()), false, i4.sidePort());
+        // mode and redstone output level do not change the look
+        formedPart(IEBlocks.ENGINE_PORT, cubeAll(IEBlocks.ENGINE_PORT.get()), false, i4.sidePort(),
+                EnginePortBlock.MODE, EnginePortBlock.POWER);
         formedPart(IEBlocks.ENGINE_CYLINDER, cubeAll(IEBlocks.ENGINE_CYLINDER.get()), false, i4.cylinder());
         formedPart(IEBlocks.ENGINE_CYLINDER_HEAD, cubeAll(IEBlocks.ENGINE_CYLINDER_HEAD.get()), false, i4.cylinderHead());
         formedPart(IEBlocks.ENGINE_MAINTENANCE_HATCH,
                 models().orientable(name(IEBlocks.ENGINE_MAINTENANCE_HATCH), casingTex, tex("engine_maintenance_hatch_front"), casingTex),
                 true, i4.rearCover());
         formedPart(IEBlocks.ENGINE_FUEL_TANK, cubeAll(IEBlocks.ENGINE_FUEL_TANK.get()), false, i4.fuelTank());
+
+        gearboxes();
 
         // High-speed drivetrain
         shaft(IEBlocks.HIGH_SPEED_SHAFT);
@@ -156,6 +165,36 @@ public class ModBlockStateProvider extends BlockStateProvider {
         simpleBlockItem(IEBlocks.HIGH_SPEED_CONVERTER.get(), model);
     }
 
+    /**
+     * Gearboxes. TEMPORARY placeholder looks: controllers are orientable cubes (also when formed); Gearbox Casing is a
+     * cube; formed, the input/output end-face centres show a shaft end on their connection face. Formed pieces are
+     * authored for a controller facing north: input = east face, output = west face (controller's left/right).
+     */
+    private void gearboxes() {
+        ResourceLocation casing = tex("gearbox_casing");
+        ResourceLocation shaftEnd = tex("high_speed_clutch_end");
+        for (DeferredBlock<? extends Block> controller : List.of(IEBlocks.MECHANICAL_GEARBOX_CONTROLLER, IEBlocks.ADVANCED_GEARBOX_CONTROLLER)) {
+            ModelFile model = models().orientable(name(controller), casing, tex(name(controller) + "_front"), casing);
+            formedPart(controller, model, true, model);
+        }
+        ModelFile unformed = cubeAll(IEBlocks.GEARBOX_CASING.get());
+        ModelFile body = models().cubeAll("block/formed/gearbox/body", casing);
+        ModelFile input = models().cube("block/formed/gearbox/input", casing, casing, casing, casing, shaftEnd, casing)
+                .texture("particle", casing);
+        ModelFile output = models().cube("block/formed/gearbox/output", casing, casing, casing, casing, casing, shaftEnd)
+                .texture("particle", casing);
+        getVariantBuilder(IEBlocks.GEARBOX_CASING.get()).forAllStates(state -> {
+            FormedState formed = state.getValue(MultiblockFormation.FORMED);
+            if (!formed.isFormed()) {
+                return ConfiguredModel.builder().modelFile(unformed).build();
+            }
+            int piece = state.getValue(MultiblockFormation.PIECE);
+            ModelFile model = piece == GearboxCasingBlock.PIECE_INPUT ? input : piece == GearboxCasingBlock.PIECE_OUTPUT ? output : body;
+            return ConfiguredModel.builder().modelFile(model).rotationY(yRotation(formed.facing())).build();
+        });
+        simpleBlockItem(IEBlocks.GEARBOX_CASING.get(), unformed);
+    }
+
     /** Engine Casing: unformed cube; formed look chosen by its PIECE (side skirt or lower block), rotated to the engine. */
     private void engineCasing(ModelFile unformed, ModelFile side, ModelFile lower) {
         getVariantBuilder(IEBlocks.ENGINE_CASING.get()).forAllStates(state -> {
@@ -173,8 +212,9 @@ public class ModBlockStateProvider extends BlockStateProvider {
      * Blockstates for a multiblock member: {@code formed=none} uses the normal model (rotated by its own FACING if
      * {@code horizontal}); {@code formed=<dir>} uses the formed piece rotated to the engine facing.
      */
-    private void formedPart(DeferredBlock<? extends Block> block, ModelFile unformed, boolean horizontal, ModelFile piece) {
-        getVariantBuilder(block.get()).forAllStates(state -> {
+    private void formedPart(DeferredBlock<? extends Block> block, ModelFile unformed, boolean horizontal, ModelFile piece,
+                            Property<?>... ignored) {
+        getVariantBuilder(block.get()).forAllStatesExcept(state -> {
             FormedState formed = state.getValue(MultiblockFormation.FORMED);
             if (formed.isFormed()) {
                 return ConfiguredModel.builder().modelFile(piece).rotationY(yRotation(formed.facing())).build();
@@ -184,7 +224,7 @@ public class ModBlockStateProvider extends BlockStateProvider {
                 builder.rotationY(yRotation(state.getValue(BlockStateProperties.HORIZONTAL_FACING)));
             }
             return builder.build();
-        });
+        }, ignored);
         simpleBlockItem(block.get(), unformed);
     }
 

@@ -2,6 +2,7 @@ package net.alexthecreator.create_aeronautics_immersive_engines.block;
 
 import net.alexthecreator.create_aeronautics_immersive_engines.CreateAeronauticsImmersiveEngines;
 import net.alexthecreator.create_aeronautics_immersive_engines.block.custom.*;
+import net.alexthecreator.create_aeronautics_immersive_engines.gearbox.GearboxKind;
 import net.alexthecreator.create_aeronautics_immersive_engines.compat.create.HighSpeedConverterBlock;
 import net.alexthecreator.create_aeronautics_immersive_engines.compat.sable.HighSpeedLargePropellerBlock;
 import net.alexthecreator.create_aeronautics_immersive_engines.fluid.IEFluids;
@@ -43,6 +44,14 @@ public class IEBlocks {
             registerBlock("engine_maintenance_hatch", () -> new HorizontalMultiblockPartBlock(metal()));
     public static final DeferredBlock<FuelTankBlock> ENGINE_FUEL_TANK =
             registerBlock("engine_fuel_tank", () -> new FuelTankBlock(metal()));
+
+    // --- Gearbox multiblocks (Stage 7) ---
+    public static final DeferredBlock<GearboxControllerBlock> MECHANICAL_GEARBOX_CONTROLLER =
+            registerBlock("mechanical_gearbox_controller", () -> new GearboxControllerBlock(metal(), GearboxKind.MECHANICAL));
+    public static final DeferredBlock<GearboxControllerBlock> ADVANCED_GEARBOX_CONTROLLER =
+            registerBlock("advanced_gearbox_controller", () -> new GearboxControllerBlock(metal(), GearboxKind.ADVANCED));
+    public static final DeferredBlock<GearboxCasingBlock> GEARBOX_CASING =
+            registerBlock("gearbox_casing", () -> new GearboxCasingBlock(metal()));
 
     // --- High-speed (IE-RPM) drivetrain ---
     public static final DeferredBlock<HighSpeedShaftBlock> HIGH_SPEED_SHAFT =

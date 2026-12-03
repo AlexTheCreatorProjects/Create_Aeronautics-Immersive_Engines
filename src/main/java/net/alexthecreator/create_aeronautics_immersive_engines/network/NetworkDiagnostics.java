@@ -75,14 +75,31 @@ public final class NetworkDiagnostics {
                 player.displayClientMessage(Component.translatable(SIDE, capitalize(side.getSerializedName()))
                         .withStyle(ChatFormatting.WHITE, ChatFormatting.UNDERLINE), false);
             }
-            describe(manager, new NetworkTopology.NodeKey(pos, group), player);
+            describe(manager, new NetworkTopology.NodeKey(pos, group), faceFactor(component, group), player);
         }
     }
 
-    private static void describe(HighSpeedNetworkManager manager, NetworkTopology.NodeKey node, Player player) {
+    /**
+     * Face speed / node speed of a group when all its ports share one factor (a gearbox output face turns at
+     * ratio × input speed), else 1. The readout then shows the speed at the shaft face.
+     */
+    private static double faceFactor(NetworkTopology.Component component, int group) {
+        double factor = Double.NaN;
+        for (NetworkTopology.Port port : component.ports()) {
+            if (port.group() == group) {
+                if (!Double.isNaN(factor) && factor != port.speedFactor()) {
+                    return 1.0;
+                }
+                factor = port.speedFactor();
+            }
+        }
+        return Double.isNaN(factor) ? 1.0 : factor;
+    }
+
+    private static void describe(HighSpeedNetworkManager manager, NetworkTopology.NodeKey node, double faceFactor, Player player) {
         HighSpeedNetwork network = manager.networkFor(node);
         if (network != null) {
-            double speed = network.speedAt(node);
+            double speed = network.speedAt(node) * faceFactor;
             double safe = network.safeRpmAt(node);
             boolean over = speed > safe;
             MutableComponent speedLine = label(SPEED, value(fmt(speed), over ? ChatFormatting.RED : ChatFormatting.AQUA),

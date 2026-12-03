@@ -94,9 +94,7 @@ Do not add one block type per decorative detail. Reuse block states, block-entit
 
 ## 6. First engine: I4 gasoline
 
-**Display name:** `Simple 4 Stroke I4 gasoline Engine`
-
-**Registry ID:** `simple_4_stroke_i4_gasoline_engine`
+**Structure id (multiblock definition, not an item):** `simple_4_stroke_i4_gasoline_engine`. The standalone engine item was **removed in Stage 7**; the in-game guide is the Create Ponder scene on the controller (user-authored).
 
 **Controller display name:** `Simple 4 Stroke I4 gasoline Engine Controller`
 
@@ -141,7 +139,15 @@ The network needs a graph/connection model that supports propagation of rotation
 - Display name: `High-Speed Gearbox`
 - Registry ID: `high_speed_gearbox`
 - Routes/takes connections on all six sides.
-- Like Create's gearbox: pure power routing, **1:1 on every face, no speed change** (user decision 2026-11-30). A ratio gearbox may be added later as a separate decision.
+- Like Create's gearbox: pure power routing, **1:1 on every face, no speed change** (user decision 2026-11-30). Speed changes are done by the separate ratio gearboxes (7.2a).
+
+### 7.2a Mechanical and Advanced Gearbox (ratio gearboxes, Stage 7)
+
+- Blocks: `mechanical_gearbox_controller`, `advanced_gearbox_controller`, shared `gearbox_casing`.
+- Mechanical: 3×3×5 multiblock (5 long). Advanced (CVT): 3×3×3. The controller sits in the middle of a long side face; input = centre of the end face on the controller's left, output = centre of the end face on its right. Internal gears are never rendered.
+- The player types a target output RPM (0..10000). Mechanical: two compound stages from 16:48 … direct … 48:16 (ratio 1/9..9), best ratio in log space with 4 % hysteresis and a 1 s shift dwell. Advanced: continuous 0.25..4, follows in small steps. The advanced gearbox's only penalty is its crafting cost.
+- Convention: ratio = output speed / input speed; τ_out = (τ_in − τ_loss) / r; loss = per meshing stage 0.5 N·m + 0.15 N·m per 1000 input RPM (load-independent; see `GearboxMath`).
+- A gearbox never disconnects (target 0 = lowest ratio). Unreachable targets saturate at the end of the range.
 
 ### 7.3 High-Speed Clutch
 
@@ -205,9 +211,11 @@ Use these exact initial display names and registry IDs unless the user changes t
 
 | Display name | Registry ID |
 |---|---|
-| Simple 4 Stroke I4 gasoline Engine | `simple_4_stroke_i4_gasoline_engine` |
 | High-Speed Shaft | `high_speed_shaft` |
 | High-Speed Gearbox | `high_speed_gearbox` |
+| Mechanical Gearbox Controller | `mechanical_gearbox_controller` |
+| Advanced Gearbox Controller | `advanced_gearbox_controller` |
+| Gearbox Casing | `gearbox_casing` |
 | High-Speed Automatic Clutch | `high_speed_automatic_clutch` |
 | High-Speed Clutch | `high_speed_clutch` |
 | High-Speed Converter | `high_speed_converter` |

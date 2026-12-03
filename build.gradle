@@ -38,6 +38,11 @@ repositories {
         forRepository { maven { url = "https://api.modrinth.com/maven" } }
         filter { includeGroup "maven.modrinth" }
     }
+    // CC: Tweaked (optional ComputerCraft integration)
+    exclusiveContent {
+        forRepository { maven { url = "https://maven.squiddev.cc" } }
+        filter { includeGroup "cc.tweaked" }
+    }
 }
 
 base {
@@ -151,6 +156,13 @@ dependencies {
     compileOnly("dev.ryanhcode.sable-companion:sable-companion-common-${minecraft_version}:${sable_companion_version}") { transitive = false }
     localRuntime("maven.modrinth:sable:${sable_modrinth_version}")
     localRuntime("maven.modrinth:create-aeronautics:${aeronautics_modrinth_version}")
+    // Optional: CC: Tweaked. API at compile time only; the adapter (compat/computercraft) is loaded only when the mod is
+    // present. Dev runtime includes CC unless -Pie_cc_runtime=false (used to verify the mod loads without it).
+    compileOnly("cc.tweaked:cc-tweaked-${minecraft_version}-core-api:${cc_tweaked_version}")
+    compileOnly("cc.tweaked:cc-tweaked-${minecraft_version}-forge-api:${cc_tweaked_version}")
+    if (project.findProperty("ie_cc_runtime") != "false") {
+        localRuntime("cc.tweaked:cc-tweaked-${minecraft_version}-forge:${cc_tweaked_version}")
+    }
 
     // Example optional mod dependency with JEI
     // The JEI API is declared for compile time use, while the full JEI artifact is used at runtime

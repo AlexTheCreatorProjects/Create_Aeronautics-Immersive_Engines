@@ -35,15 +35,16 @@ Git: branch `main`, remote `origin` (GitHub; never pushed by Claude). See `git l
 | 4. IE-RPM network | **Implemented incl. 4.1/4.2 feedback rounds; 56 unit tests + 27 GameTests pass** | Not seen in-game by Claude. Adds testing block Creative Dynamometer. |
 | 5. Create integration | **Implemented incl. 5.1 feedback; 64 unit tests + 31 GameTests pass; client launched with Create** | Converter is one-way (high-speed → Create). Engine guide via Create **Ponder** still open (see decisions). |
 | 6. Aeronautics/Sable propeller (`prompts/new/06`) | **Implemented; 71 unit tests + 36 GameTests pass (incl. real Sable assembly + thrust); client launched with Sable + Aeronautics** | Not tested by a player on an Aeronautics-assembled ship yet. |
-| 7–12 (`prompts/new/07`…`12`) | Not started | Old `prompts/old/06–08` are superseded; do not use. |
+| 7. Drivetrain and ports (`prompts/new/07`) | **Implemented; 85 unit tests + 45 GameTests pass (with and without CC)** | Not seen in-game. Ponder part done by the user. |
+| 8–12 (`prompts/new/08`…`12`) | Not started | Old `prompts/old/06–08` are superseded; do not use. |
 
 ## User decisions
 
 - Create target version **6.0.10**.
-- `simple_4_stroke_i4_gasoline_engine` item = **engine guide implemented with Create's Ponder system** (needs the Create dependency; verify the Ponder API in 6.0.10 when added). Currently a plain item with no behavior.
+- Engine guide = **Create Ponder** scenes (user-authored); the standalone `simple_4_stroke_i4_gasoline_engine` item was removed in Stage 7.
 - **Lang: hand-written** (user decision 2026-12-01). `src/main/resources/assets/create_aeronautics_immersive_engines/lang/en_us.json` is edited by hand; `ModLanguageProvider` was removed (datagen no longer writes lang). Add a key there whenever code adds a translatable text.
 - Tooltips: user-written with `appendHoverText` (Kaupenjoe style, see `DrivetrainAnalyzerItem`); the `ModTooltips` system from 5.2 was removed.
-- Gearbox = 1:1 router (no ratio for now); **no rotation direction, ever**; I4 3 wide with 8 optional Engine Port slots; stopped-but-driven engine stays a big load, shows "stopped"; Drivetrain Analyzer for diagnostics; automatic clutch configured by typed values (all 2026-11-30).
+- High-Speed Gearbox = 1:1 router (ratio gearboxes are separate multiblocks since Stage 7); **no rotation direction, ever**; I4 3 wide with 8 optional Engine Port slots; stopped-but-driven engine stays a big load, shows "stopped"; Drivetrain Analyzer for diagnostics; automatic clutch configured by typed values (all 2026-11-30).
 - **Animations are authored by the user** (animated textures and moving parts). Claude provides the infrastructure (synced state/RPM, client crank angle, moving-part table + renderer); see Stage 3 summary.
 
 ## Stage 0 summary (repository foundation)
@@ -317,6 +318,50 @@ Sub-level blocks live in reserved plot chunks of the **same** ServerLevel. Assem
 
 Known limitations: thrust acts at the block centre (single point, no disk area); no propeller visuals/animation (user-authored later); value box icons are Create's up/down "priority" arrows; GameTest physics run at random coordinates ~10⁷ (ship from the ground just tips, so the test lifts it into free air first).
 
+## Stage 7 summary (drivetrain control and ports, `prompts/new/07`) — 2026-12-03
+
+Ponder (task 12) was done by the user: entry points are `client/CreateAeronauticsImmersiveEnginesClient` (`@Mod(dist = CLIENT)`, `PonderIndex.addPlugin(new IEPonderPlugin())` in client setup), `ponder/IEPonderPlugin`, `IEPonderScenes` (scene on the I4 controller), `IEPonderTags` (tag `create_aeronautics_immersive_engines:engine`), `ponder/scenes/EngineScenes`; structure NBTs in `assets/<modid>/ponder/`. Claude authored no scenes.
+
+### Gearboxes (`gearbox/` pure + unit-tested, `block/entity/GearboxControllerBlockEntity`)
+- **Mechanical** 3×3×5, **Advanced (CVT)** 3×3×3; shared `gearbox_casing`. The controller is in the middle of a long side face; input = centre of the end face on the controller's left, output = on its right (`IEMultiblocks.gearboxInput/Output`). Uses the same multiblock framework; casings get `PIECE` body/input/output.
+- **Drivetrain integration:** the controller is a hub node linked 1:1 to the input/output casing nodes; the **ratio is the output port's speed factor** (`LevelTopologyView.gearboxConnection`). The hub is a `RotatingMember` at input speed (0.05 kg·m², spin loss). A ratio change calls `invalidate(controller)`; the rebuilt network starts at the momentum-conserving common speed (synchroniser-like: a shift can cost kinetic energy, never creates it). CVT changes are rate-limited (every 5 ticks, deadband 0.5 %) to bound rebuilds.
+- **Convention:** r = n_out / n_in; τ_out = (τ_in − τ_loss)/r; P_out = P_in − P_loss. Loss = per meshing stage 0.5 N·m + 0.15 N·m/1000 RPM on the input (≈ 1.2 % of the I4 at full load). It is **load-independent** (the rigid-group solver does not know which members are downstream), documented in `GearboxMath`.
+- **Compound selection:** 2 stages × {16:48, 20:40, 24:36, 28:35, direct, 35:28, 36:24, 40:20, 48:16} → distinct products 1/9..9. The best ratio is chosen in log space, with ties going to fewer meshes (1:1 = both stages locked, lossless). Hysteresis 0.04 (log) and 20-tick dwell. Below 50 input RPM nothing shifts. Target 0 → lowest ratio (never disconnects). Unreachable target → saturates and the GUI/analyzer shows "out of range".
+- **CVT:** 0.25..4, steps ≤ 0.08 (log) every 5 ticks; one meshing stage of loss (same as mechanical's single stage); its only penalty is the recipe.
+- GUI (`GearboxMenu`/`GearboxScreen`): target field + Apply/Enter (button id = value, server clamps), ratio, stages, input/output RPM, loss. Analyzer lines. Face speed shown by the analyzer now includes the port's speed factor.
+
+### Engine telemetry and redstone
+- Engine controller GUI has two pages (Control / Telemetry): running time, successful starts, gasoline burnt, specific fuel use, drivetrain status/size, port counts, redstone signals, structure state. Persisted in NBT `Telemetry`. No manager item.
+- **Port modes** (right-click = next group, sneak + right-click = sub-mode): power, fuel, energy, **redstone control** (start/stop, throttle), **redstone output** (running, RPM, load, temperature, fuel). Saved blockstate names unchanged for old modes.
+- Start/stop: **edge-triggered** on the strongest start/stop signal (rising = start, falling = stop; steady = nothing, so no retry spam). The baseline is saved, so reloading does not fire. Throttle: **level-based** signal/15; while a throttle port is formed, GUI/computer throttle commands are refused (GUI buttons greyed).
+- Outputs: recomputed every 4 ticks, written only on change. A `POWER`-only change skips network invalidation and structure re-checks (`EnginePortBlock.isStructuralChange`), so there is no notification loop. Mappings: see `EnginePortMode`/`EngineRedstone`.
+
+### Config (`config/IEConfig`, COMMON, `config/create_aeronautics_immersive_engines-common.toml`)
+- `recipes.*`: `drivetrainAnalyzer`, `gearboxCasing`, `mechanicalGearbox`, `advancedGearbox` (default true). Applied via the recipe condition `create_aeronautics_immersive_engines:recipe_enabled` at datapack (re)load (`/reload` after changing).
+- `validation.periodicNetworkValidation` (true) / `networkValidationIntervalTicks` (100); `periodicStructureValidation` (true) / `structureValidationIntervalTicks` (20). Disabling only removes the periodic backstop. Event-driven invalidation and recovery retries of frozen/unavailable networks and structures always stay active.
+
+### Other
+- **Recipes** (first time the mod has any; FIRST-PASS balance, Create ingredients): analyzer, gearbox casing ×4, mechanical gearbox (cogwheels + Create gearbox), advanced gearbox (precision mechanisms + electron tubes + brass casing).
+- **Gasoline tag:** fuel acceptance already checks the tag `IETags.Fluids.GASOLINE`. A second tagged fluid (flowing gasoline) is GameTested.
+- **I4 item removed** (`simple_4_stroke_i4_gasoline_engine` item, its model and texture). Migration: old stacks of that item in existing worlds become air on load (vanilla behaviour for missing item IDs); no blocks are affected. The multiblock id of the same name is unchanged.
+- **Registration classes renamed** to `IEBlocks`, `IEItems`, `IEBlockEntities`, … (commit `d7db260`); registry IDs unchanged.
+- **ComputerCraft (optional):** CC: Tweaked **1.122.0** (`cc.tweaked:cc-tweaked-1.21.1-core-api`/`-forge-api` compileOnly from `maven.squiddev.cc`; full mod as dev `localRuntime`, disable with `-Pie_cc_runtime=false`). `compat/computercraft/` only, registered via `PeripheralCapability.get()` only if `ModList.isLoaded("computercraft")`; `computercraft` is an `optional` dependency in mods.toml. Peripherals: `ie_engine` (isFormed, getState, getNotice, getRpm, get/setThrottle, start → true or false + reason, stop, getTemperature, getFuel, getFuelCapacity, getEnergy, getLoad, getPower) and `ie_gearbox` (getKind, isFormed, get/setTargetRpm, getRatio, getInputRpm, getOutputRpm, getLoss). All `mainThread = true`.
+- Placeholder art (TEMPORARY): gearbox textures are copies (`gearbox_casing` ← high_speed_gearbox, controller fronts ← I4 controller / converter front); formed gearbox = plain cubes with a shaft-end face at input/output.
+
+### Results (2026-12-03)
+
+| Check | Result |
+|---|---|
+| `compileJava --offline` | passed (CC API downloaded once with user approval) |
+| `runData --offline` | passed: 4 recipes (+ advancements) with the config condition, gearbox blockstates/models/loot, stale I4 item model removed |
+| `test --offline` / `build --offline` | **85/85**, build passed (new: `GearboxMathTest` 10 incl. solver power balance, `EngineRedstoneTest` 3, topology ratio-port test) |
+| `runGameTestServer --offline` (CC loaded) | **45/45** (new `DrivetrainControlGameTests` 9: mechanical reduction to target with output = ratio × input and loss > 0; CVT within 3 % of target; casing break unforms; redstone start edge / no restart on steady signal; redstone throttle owns throttle; running output = 15 then 0, engine stays formed; recipes loaded; flowing gasoline accepted; `ie_engine` peripheral present) |
+| `runGameTestServer --offline -Pie_cc_runtime=false` | **45/45**, CC not in the mod list → mod loads without CC |
+| Client launched | **No** (not run this stage) |
+| In-game | **Not verified** by Claude: GUIs, port cycling, gearbox models, recipes in JEI/crafting, CC on a real computer |
+
+Not tested automatically: disabling the periodic validation toggles (logic in `StructureCheckSchedule`/`HighSpeedNetworkManager.isDue`; event-driven paths covered by existing tests).
+
 ## Verified results (2026-11-29, Stage 2)
 
 | Check | Result |
@@ -348,4 +393,4 @@ Known limitations: thrust acts at the block centre (single point, no disk area);
 
 ## Next action
 
-User verified Stage 6 in-game (2026-12-02: "seems to work"). User is now authoring Ponder scenes and will touch Stage 7 themselves — **do not start Stage 7** until asked. Ponder 1.0.82 (incl. Catnip) is on the compile and runtime classpath; no Ponder plugin is registered yet (user writes it).
+Stage 7 is implemented and committed. Wait for the user's in-game feedback on Stage 7, then the next prompt (`prompts/new/08`). Suggested first action when resuming: read the user's feedback, then `git log -3` and this file.

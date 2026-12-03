@@ -1,5 +1,6 @@
 package net.alexthecreator.create_aeronautics_immersive_engines.network;
 
+import net.alexthecreator.create_aeronautics_immersive_engines.config.IEConfig;
 import com.mojang.logging.LogUtils;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -28,7 +29,7 @@ import java.util.*;
  *       engines call it when their structure forms or breaks. Networks touching that position or a neighbour are
  *       dropped and rediscovered on the next tick that needs them.</li>
  *   <li>Chunk unload drops every network with a node in that chunk ({@link #onChunkUnload}).</li>
- *   <li>Backstop for changes that bypass block callbacks: OK networks are rediscovered every
+ *   <li>Backstop for changes that bypass block callbacks (configurable, {@link IEConfig}): OK networks are rediscovered every
  *       {@link #REVALIDATE_INTERVAL_TICKS}, frozen/jammed ones every {@link #RETRY_INTERVAL_TICKS}.</li>
  * </ul>
  * There is never a world scan: discovery is a bounded walk from a member over connected ports only.
@@ -174,10 +175,17 @@ public final class HighSpeedNetworkManager {
 
     // ------------------------------------------------------------------ internals
 
+    /**
+     * Whether a cached network must be rediscovered now. Healthy networks: every
+     * {@link IEConfig#networkValidationInterval()} ticks ({@link #REVALIDATE_INTERVAL_TICKS} by default), never when
+     * that periodic check is disabled (block changes still invalidate them at once). Frozen/jammed/incomplete networks
+     * are always retried every {@link #RETRY_INTERVAL_TICKS}: that is recovery (e.g. a chunk loaded again, which does
+     * not fire a block change), not validation.
+     */
     private static boolean isDue(HighSpeedNetwork network, long now) {
-        int interval = network.status() == HighSpeedNetwork.Status.OK && !network.wasFrozen()
-                ? REVALIDATE_INTERVAL_TICKS : RETRY_INTERVAL_TICKS;
-        return now - network.builtAtTick() >= interval;
+        boolean healthy = network.status() == HighSpeedNetwork.Status.OK && !network.wasFrozen();
+        int interval = healthy ? IEConfig.networkValidationInterval() : RETRY_INTERVAL_TICKS;
+        return interval > 0 && now - network.builtAtTick() >= interval;
     }
 
     /** @param memberPos the member that requested the build (it is always included), or null for an on-demand build */

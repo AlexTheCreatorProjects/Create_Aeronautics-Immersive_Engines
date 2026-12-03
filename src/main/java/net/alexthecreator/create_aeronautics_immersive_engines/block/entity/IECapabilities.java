@@ -1,5 +1,7 @@
 package net.alexthecreator.create_aeronautics_immersive_engines.block.entity;
 
+import net.alexthecreator.create_aeronautics_immersive_engines.compat.computercraft.ComputerCraftCompat;
+import net.neoforged.fml.ModList;
 import net.alexthecreator.create_aeronautics_immersive_engines.CreateAeronauticsImmersiveEngines;
 import net.alexthecreator.create_aeronautics_immersive_engines.block.IEBlocks;
 import net.alexthecreator.create_aeronautics_immersive_engines.block.custom.EnginePortBlock;
@@ -27,6 +29,10 @@ public final class IECapabilities {
 
     @SubscribeEvent
     public static void register(RegisterCapabilitiesEvent event) {
+        // Optional ComputerCraft peripherals: CC classes are only loaded when CC is present.
+        if (ModList.get().isLoaded(ComputerCraftCompat.MOD_ID)) {
+            ComputerCraftCompat.registerCapabilities(event);
+        }
         event.registerBlockEntity(Capabilities.EnergyStorage.BLOCK, IEBlockEntities.ENGINE_CONTROLLER.get(),
                 (controller, side) -> controller.energyStorage());
         event.registerBlockEntity(Capabilities.FluidHandler.BLOCK, IEBlockEntities.FUEL_TANK.get(),

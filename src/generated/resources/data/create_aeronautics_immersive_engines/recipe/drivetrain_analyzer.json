@@ -1,0 +1,30 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "create_aeronautics_immersive_engines:recipe_enabled",
+      "key": "drivetrain_analyzer"
+    }
+  ],
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "R": {
+      "item": "minecraft:redstone"
+    },
+    "S": {
+      "item": "create:iron_sheet"
+    },
+    "T": {
+      "item": "create:electron_tube"
+    }
+  },
+  "pattern": [
+    " T ",
+    "SRS",
+    " S "
+  ],
+  "result": {
+    "count": 1,
+    "id": "create_aeronautics_immersive_engines:drivetrain_analyzer"
+  }
+}

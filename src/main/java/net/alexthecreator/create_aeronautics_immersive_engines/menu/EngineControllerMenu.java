@@ -36,9 +36,28 @@ public class EngineControllerMenu extends AbstractContainerMenu {
     public static final int DATA_ENERGY_CAPACITY_FE = 10;
     public static final int DATA_LOAD_DECI_NM = 11;
     public static final int DATA_FUEL_RATE_CENTI_MB_S = 12;
-    /** bit 0: formed, bit 1: structure available (complete and loaded) */
+    /** bit 0: formed, bit 1: structure available (complete and loaded), bit 2: throttle controlled by redstone */
     public static final int DATA_FLAGS = 13;
-    public static final int DATA_COUNT = 14;
+    // Telemetry page (diagnostics only)
+    /** lifetime running time, whole minutes */
+    public static final int DATA_RUN_MINUTES = 14;
+    /** lifetime successful starts (state reached RUNNING) */
+    public static final int DATA_STARTS = 15;
+    /** lifetime fuel burnt, whole litres (1 L = 1000 mB) */
+    public static final int DATA_FUEL_USED_L = 16;
+    /** 0 = no drivetrain network cached, else HighSpeedNetwork.Status ordinal + 1 */
+    public static final int DATA_NET_STATUS = 17;
+    public static final int DATA_NET_NODES = 18;
+    public static final int DATA_NET_MEMBERS = 19;
+    /** formed Engine Ports in power-output mode */
+    public static final int DATA_POWER_PORTS = 20;
+    /** strongest start/stop signal, −1 = no such port */
+    public static final int DATA_RS_START_SIGNAL = 21;
+    /** strongest throttle signal, −1 = no such port */
+    public static final int DATA_RS_THROTTLE_SIGNAL = 22;
+    /** formed redstone-output ports */
+    public static final int DATA_RS_OUTPUT_PORTS = 23;
+    public static final int DATA_COUNT = 24;
 
     private static final double MAX_USE_DISTANCE_SQ = 8.0 * 8.0;
 
@@ -143,5 +162,14 @@ public class EngineControllerMenu extends AbstractContainerMenu {
 
     public boolean isStructureAvailable() {
         return (data.get(DATA_FLAGS) & 2) != 0;
+    }
+
+    public boolean isThrottleRedstoneControlled() {
+        return (data.get(DATA_FLAGS) & 4) != 0;
+    }
+
+    /** Raw synced value (telemetry page). */
+    public int value(int index) {
+        return data.get(index);
     }
 }

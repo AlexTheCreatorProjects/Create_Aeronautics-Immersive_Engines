@@ -3,6 +3,8 @@ package net.alexthecreator.create_aeronautics_immersive_engines.multiblock;
 import net.alexthecreator.create_aeronautics_immersive_engines.CreateAeronauticsImmersiveEngines;
 import net.alexthecreator.create_aeronautics_immersive_engines.block.IEBlocks;
 import net.alexthecreator.create_aeronautics_immersive_engines.block.custom.EngineCasingBlock;
+import net.alexthecreator.create_aeronautics_immersive_engines.block.custom.GearboxCasingBlock;
+import net.alexthecreator.create_aeronautics_immersive_engines.gearbox.GearboxKind;
 import net.minecraft.core.Vec3i;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.block.Block;
@@ -76,7 +78,54 @@ public final class IEMultiblocks {
             IEBlocks.SIMPLE_4_STROKE_I4_GASOLINE_ENGINE_CONTROLLER,
             I4_LAYOUT.members);
 
-    private static final List<MultiblockDefinition> ALL = List.of(SIMPLE_4_STROKE_I4_GASOLINE_ENGINE);
+    /**
+     * Mechanical Gearbox, 5 long × 3 high × 3 deep (45 blocks). Advanced Gearbox, 3 × 3 × 3 (27 blocks). Controller in
+     * the middle of a long side face (local (0,0,0)), box behind it: right −h..h, up −1..1, back 0..2. Everything else
+     * is Gearbox Casing; the centres of the two end faces are the shaft connections:
+     * <pre>
+     *   Top view of the middle layer (up=0), controller front at the bottom, h = 2 (mechanical):
+     *   back=2   G G G G G
+     *   back=1   I G G G O     I = input (connects through its left face), O = output (right face)
+     *   back=0   G G K G G     K = controller
+     *   right=  -2 . 0 . 2
+     * </pre>
+     */
+    public static final MultiblockDefinition MECHANICAL_GEARBOX = gearbox("mechanical_gearbox",
+            IEBlocks.MECHANICAL_GEARBOX_CONTROLLER, GearboxKind.MECHANICAL);
+    public static final MultiblockDefinition ADVANCED_GEARBOX = gearbox("advanced_gearbox",
+            IEBlocks.ADVANCED_GEARBOX_CONTROLLER, GearboxKind.ADVANCED);
+
+    private static final List<MultiblockDefinition> ALL = List.of(SIMPLE_4_STROKE_I4_GASOLINE_ENGINE, MECHANICAL_GEARBOX, ADVANCED_GEARBOX);
+
+    private static MultiblockDefinition gearbox(String id, Supplier<? extends Block> controller, GearboxKind kind) {
+        int h = kind.halfLength();
+        List<MultiblockMember> members = new ArrayList<>();
+        for (int right = -h; right <= h; right++) {
+            for (int up = -1; up <= 1; up++) {
+                for (int back = 0; back <= 2; back++) {
+                    if (right == 0 && up == 0 && back == 0) {
+                        continue; // controller
+                    }
+                    Vec3i offset = new Vec3i(right, up, back);
+                    int piece = offset.equals(gearboxInput(kind)) ? GearboxCasingBlock.PIECE_INPUT
+                            : offset.equals(gearboxOutput(kind)) ? GearboxCasingBlock.PIECE_OUTPUT : GearboxCasingBlock.PIECE_BODY;
+                    members.add(new MultiblockMember(right, up, back, IEBlocks.GEARBOX_CASING).withPiece(piece));
+                }
+            }
+        }
+        return new MultiblockDefinition(ResourceLocation.fromNamespaceAndPath(CreateAeronauticsImmersiveEngines.MOD_ID, id),
+                controller, members);
+    }
+
+    /** Controller-local offset of a gearbox's input connection (centre of the left end face). */
+    public static Vec3i gearboxInput(GearboxKind kind) {
+        return new Vec3i(-kind.halfLength(), 0, 1);
+    }
+
+    /** Controller-local offset of a gearbox's output connection (centre of the right end face). */
+    public static Vec3i gearboxOutput(GearboxKind kind) {
+        return new Vec3i(kind.halfLength(), 0, 1);
+    }
 
     /**
      * A position where an Engine Port may replace the default Engine Casing. {@code outward} is the port's connection

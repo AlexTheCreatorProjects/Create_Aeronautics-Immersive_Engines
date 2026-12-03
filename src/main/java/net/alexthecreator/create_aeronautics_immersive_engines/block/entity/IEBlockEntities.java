@@ -22,6 +22,12 @@ public class IEBlockEntities {
                     IEBlocks.SIMPLE_4_STROKE_I4_GASOLINE_ENGINE_CONTROLLER.get()
             ).build(null));
 
+    /** Shared by both gearbox controllers (the block decides the kind). */
+    public static final Supplier<BlockEntityType<GearboxControllerBlockEntity>> GEARBOX_CONTROLLER =
+            BLOCK_ENTITY_TYPES.register("gearbox_controller", () -> BlockEntityType.Builder.of(
+                    GearboxControllerBlockEntity::new,
+                    IEBlocks.MECHANICAL_GEARBOX_CONTROLLER.get(), IEBlocks.ADVANCED_GEARBOX_CONTROLLER.get()).build(null));
+
     public static final Supplier<BlockEntityType<AutomaticClutchBlockEntity>> AUTOMATIC_CLUTCH =
             BLOCK_ENTITY_TYPES.register("automatic_clutch", () -> BlockEntityType.Builder.of(
                     AutomaticClutchBlockEntity::new, IEBlocks.HIGH_SPEED_AUTOMATIC_CLUTCH.get()).build(null));

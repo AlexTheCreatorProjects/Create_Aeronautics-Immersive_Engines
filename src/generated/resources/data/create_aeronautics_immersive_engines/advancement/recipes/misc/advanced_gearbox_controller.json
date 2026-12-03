@@ -1,0 +1,38 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "create_aeronautics_immersive_engines:recipe_enabled",
+      "key": "advanced_gearbox"
+    }
+  ],
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_gearbox_casing": {
+      "conditions": {
+        "items": [
+          {
+            "items": "create_aeronautics_immersive_engines:gearbox_casing"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_the_recipe": {
+      "conditions": {
+        "recipe": "create_aeronautics_immersive_engines:advanced_gearbox_controller"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_gearbox_casing"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "create_aeronautics_immersive_engines:advanced_gearbox_controller"
+    ]
+  }
+}

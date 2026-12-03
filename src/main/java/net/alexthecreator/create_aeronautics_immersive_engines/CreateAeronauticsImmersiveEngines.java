@@ -3,6 +3,8 @@ package net.alexthecreator.create_aeronautics_immersive_engines;
 import com.mojang.logging.LogUtils;
 import net.alexthecreator.create_aeronautics_immersive_engines.block.IEBlocks;
 import net.alexthecreator.create_aeronautics_immersive_engines.block.entity.IEBlockEntities;
+import net.alexthecreator.create_aeronautics_immersive_engines.config.IEConfig;
+import net.alexthecreator.create_aeronautics_immersive_engines.config.RecipeEnabledCondition;
 import net.alexthecreator.create_aeronautics_immersive_engines.fluid.IEFluidTypes;
 import net.alexthecreator.create_aeronautics_immersive_engines.fluid.IEFluids;
 import net.alexthecreator.create_aeronautics_immersive_engines.item.IECreativeModeTabs;
@@ -14,6 +16,7 @@ import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.fml.common.Mod;
+import net.neoforged.fml.config.ModConfig;
 import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
 import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
 import org.slf4j.Logger;
@@ -34,6 +37,8 @@ public class CreateAeronauticsImmersiveEngines {
         IEFluidTypes.register(modEventBus);
         IEFluids.register(modEventBus);
         IEMenuTypes.register(modEventBus);
+        RecipeEnabledCondition.register(modEventBus);
+        modContainer.registerConfig(ModConfig.Type.COMMON, IEConfig.SPEC);
     }
 
     private void commonSetup(final FMLCommonSetupEvent event) {

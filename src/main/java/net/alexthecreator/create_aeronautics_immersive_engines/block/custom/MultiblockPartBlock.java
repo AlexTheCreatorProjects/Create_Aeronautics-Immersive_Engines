@@ -47,8 +47,19 @@ public class MultiblockPartBlock extends Block {
 
     @Override
     protected void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean movedByPiston) {
-        MultiblockParts.onRemove(state, level, pos, newState);
+        if (isStructuralChange(state, newState)) {
+            MultiblockParts.onRemove(state, level, pos, newState);
+        }
         super.onRemove(state, level, pos, newState, movedByPiston);
+    }
+
+    /**
+     * Whether a state change at a formed part must make its controller re-check the structure. Subclasses return false
+     * for changes of purely functional properties that cannot affect validity (e.g. an Engine Port's mode or redstone
+     * output level), so frequent updates do not trigger structure validation.
+     */
+    protected boolean isStructuralChange(BlockState oldState, BlockState newState) {
+        return true;
     }
 
     @Override

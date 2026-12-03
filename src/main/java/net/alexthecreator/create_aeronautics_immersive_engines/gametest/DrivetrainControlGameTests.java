@@ -1,0 +1,225 @@
+package net.alexthecreator.create_aeronautics_immersive_engines.gametest;
+
+import net.alexthecreator.create_aeronautics_immersive_engines.CreateAeronauticsImmersiveEngines;
+import net.alexthecreator.create_aeronautics_immersive_engines.block.IEBlocks;
+import net.alexthecreator.create_aeronautics_immersive_engines.block.custom.EnginePortBlock;
+import net.alexthecreator.create_aeronautics_immersive_engines.block.custom.EnginePortMode;
+import net.alexthecreator.create_aeronautics_immersive_engines.block.custom.GearboxCasingBlock;
+import net.alexthecreator.create_aeronautics_immersive_engines.block.entity.CreativeDynamometerBlockEntity;
+import net.alexthecreator.create_aeronautics_immersive_engines.block.entity.EngineControllerBlockEntity;
+import net.alexthecreator.create_aeronautics_immersive_engines.block.entity.GearboxControllerBlockEntity;
+import net.alexthecreator.create_aeronautics_immersive_engines.compat.computercraft.ComputerCraftCompat;
+import net.alexthecreator.create_aeronautics_immersive_engines.engine.EngineNotice;
+import net.alexthecreator.create_aeronautics_immersive_engines.engine.EngineState;
+import net.alexthecreator.create_aeronautics_immersive_engines.fluid.IEFluids;
+import net.alexthecreator.create_aeronautics_immersive_engines.gearbox.GearboxKind;
+import net.alexthecreator.create_aeronautics_immersive_engines.multiblock.MultiblockFormation;
+import net.alexthecreator.create_aeronautics_immersive_engines.multiblock.MultiblockMember;
+import net.alexthecreator.create_aeronautics_immersive_engines.multiblock.StructureOrientation;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.gametest.framework.GameTest;
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.RotatedPillarBlock;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.neoforged.fml.ModList;
+import net.neoforged.neoforge.fluids.FluidStack;
+import net.neoforged.neoforge.gametest.GameTestHolder;
+import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
+
+/**
+ * Stage 7 in-world tests: gearboxes in a drivetrain, redstone control/output ports, recipe conditions, fuel tag and
+ * the optional ComputerCraft peripheral. Engine as in {@link EngineGameTests} (controller (2,1,1) facing north; its
+ * left port slot (3,1,2) faces east, its right port slot (1,1,2) faces west).
+ */
+@GameTestHolder(CreateAeronauticsImmersiveEngines.MOD_ID)
+@PrefixGameTestTemplate(false)
+public class DrivetrainControlGameTests {
+    private static final String WIDE = "empty_11x5x9";
+    private static final BlockPos RIGHT_PORT = new BlockPos(1, 1, 2);
+    private static final BlockPos LEFT_PORT = new BlockPos(3, 1, 2);
+    private static final BlockPos OUTSIDE_RIGHT_PORT = new BlockPos(0, 1, 2);
+    private static final BlockPos OUTSIDE_LEFT_PORT = new BlockPos(4, 1, 2);
+    private static final Direction GEARBOX_FACING = Direction.SOUTH;
+
+    private static BlockState port(EnginePortMode mode) {
+        return IEBlocks.ENGINE_PORT.get().defaultBlockState().setValue(EnginePortBlock.MODE, mode);
+    }
+
+    private static EngineControllerBlockEntity fueledEngine(GameTestHelper helper, java.util.function.Consumer<GameTestHelper> ports) {
+        EngineControllerBlockEntity controller = EngineGameTests.buildAndForm(helper, ports);
+        EngineGameTests.fillFuel(helper, new FluidStack(IEFluids.GASOLINE.get(), 4000));
+        EngineGameTests.charge(helper, 20_000);
+        return controller;
+    }
+
+    /** Builds and forms a gearbox whose controller is at {@code controller} facing south (input west, output east). */
+    private static GearboxControllerBlockEntity buildGearbox(GameTestHelper helper, BlockPos controller, GearboxKind kind) {
+        var block = kind == GearboxKind.MECHANICAL ? IEBlocks.MECHANICAL_GEARBOX_CONTROLLER : IEBlocks.ADVANCED_GEARBOX_CONTROLLER;
+        var definition = kind == GearboxKind.MECHANICAL
+                ? net.alexthecreator.create_aeronautics_immersive_engines.multiblock.IEMultiblocks.MECHANICAL_GEARBOX
+                : net.alexthecreator.create_aeronautics_immersive_engines.multiblock.IEMultiblocks.ADVANCED_GEARBOX;
+        helper.setBlock(controller, block.get().defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING, GEARBOX_FACING));
+        for (MultiblockMember member : definition.members()) {
+            helper.setBlock(StructureOrientation.toWorld(controller, GEARBOX_FACING, member.offset()), member.block().get().defaultBlockState());
+        }
+        MultiblockFormation.tryForm(helper.getLevel(), helper.absolutePos(controller), definition);
+        return helper.getBlockEntity(controller);
+    }
+
+    private static CreativeDynamometerBlockEntity dyno(GameTestHelper helper, BlockPos pos) {
+        helper.setBlock(pos, IEBlocks.CREATIVE_DYNAMOMETER.get());
+        return helper.getBlockEntity(pos);
+    }
+
+    /** Engine → left port → shaft (4,1,2) → gearbox input (5,1,2) … output → dynamometer. */
+    private static EngineControllerBlockEntity engineIntoGearbox(GameTestHelper helper) {
+        EngineControllerBlockEntity engine = fueledEngine(helper, h -> h.setBlock(LEFT_PORT, port(EnginePortMode.POWER_OUTPUT)));
+        helper.setBlock(OUTSIDE_LEFT_PORT, IEBlocks.HIGH_SPEED_SHAFT.get().defaultBlockState()
+                .setValue(RotatedPillarBlock.AXIS, Direction.Axis.X));
+        return engine;
+    }
+
+    @GameTest(template = WIDE, timeoutTicks = 500)
+    public static void mechanicalGearboxReducesToTheTargetAndConservesTheRelation(GameTestHelper helper) {
+        EngineControllerBlockEntity engine = engineIntoGearbox(helper);
+        GearboxControllerBlockEntity gearbox = buildGearbox(helper, new BlockPos(7, 1, 3), GearboxKind.MECHANICAL);
+        helper.assertTrue(gearbox.isFormed(), "gearbox did not form");
+        helper.assertTrue(gearbox.inputPos().equals(helper.absolutePos(new BlockPos(5, 1, 2))), "input at " + gearbox.inputPos());
+        helper.assertTrue(helper.getBlockState(new BlockPos(9, 1, 2)).getValue(MultiblockFormation.PIECE) == GearboxCasingBlock.PIECE_OUTPUT,
+                "output piece not at (9,1,2)");
+        CreativeDynamometerBlockEntity dyno = dyno(helper, new BlockPos(10, 1, 2));
+        gearbox.setTargetRpm(1000);
+        helper.runAfterDelay(2, () -> {
+            helper.assertTrue(engine.start() == EngineNotice.NONE, "start refused: " + engine.engine().notice());
+            engine.engine().setThrottle(0.4);
+        });
+        helper.runAfterDelay(350, () -> {
+            helper.assertTrue(engine.engine().state() == EngineState.RUNNING, "state " + engine.engine().state());
+            double ratio = gearbox.ratio();
+            helper.assertTrue(ratio < 1.0, "expected a reduction, ratio " + ratio);
+            helper.assertTrue(Math.abs(gearbox.inputRpm() - engine.engine().rpm()) < 1e-6, "input not at engine speed");
+            helper.assertTrue(Math.abs(dyno.rpm() - ratio * engine.engine().rpm()) < 1e-3,
+                    "output " + dyno.rpm() + " != ratio × engine " + ratio * engine.engine().rpm());
+            helper.assertTrue(Math.abs(dyno.rpm() - 1000) < 150, "output far from the 1000 RPM target: " + dyno.rpm());
+            helper.assertTrue(gearbox.lossW() > 0, "a meshing gearbox must lose some power");
+            helper.succeed();
+        });
+    }
+
+    @GameTest(template = WIDE, timeoutTicks = 500)
+    public static void advancedGearboxTracksTheTargetClosely(GameTestHelper helper) {
+        EngineControllerBlockEntity engine = engineIntoGearbox(helper);
+        GearboxControllerBlockEntity gearbox = buildGearbox(helper, new BlockPos(6, 1, 3), GearboxKind.ADVANCED);
+        helper.assertTrue(gearbox.isFormed(), "CVT did not form");
+        CreativeDynamometerBlockEntity dyno = dyno(helper, new BlockPos(8, 1, 2));
+        gearbox.setTargetRpm(1500);
+        helper.runAfterDelay(2, () -> {
+            helper.assertTrue(engine.start() == EngineNotice.NONE, "start refused: " + engine.engine().notice());
+            engine.engine().setThrottle(0.4);
+        });
+        helper.runAfterDelay(400, () -> {
+            helper.assertTrue(Math.abs(dyno.rpm() - gearbox.ratio() * engine.engine().rpm()) < 1e-3, "output != ratio × input");
+            helper.assertTrue(Math.abs(dyno.rpm() - 1500) < 1500 * 0.03, "CVT output not within 3 % of 1500: " + dyno.rpm());
+            helper.succeed();
+        });
+    }
+
+    @GameTest(template = WIDE, timeoutTicks = 200)
+    public static void breakingAGearboxCasingUnformsAndDisconnects(GameTestHelper helper) {
+        engineIntoGearbox(helper);
+        GearboxControllerBlockEntity gearbox = buildGearbox(helper, new BlockPos(7, 1, 3), GearboxKind.MECHANICAL);
+        helper.runAfterDelay(5, () -> helper.destroyBlock(new BlockPos(7, 2, 2)));
+        helper.runAfterDelay(10, () -> {
+            helper.assertFalse(gearbox.isFormed(), "gearbox still formed after losing a casing");
+            helper.assertFalse(MultiblockFormation.isFormed(helper.getBlockState(new BlockPos(9, 1, 2))), "output casing still formed");
+            helper.succeed();
+        });
+    }
+
+    @GameTest(timeoutTicks = 300, template = "empty_5x5x9")
+    public static void redstoneStartStopIsEdgeTriggered(GameTestHelper helper) {
+        EngineControllerBlockEntity engine = fueledEngine(helper, h -> h.setBlock(RIGHT_PORT, port(EnginePortMode.REDSTONE_START_STOP)));
+        helper.runAfterDelay(5, () -> {
+            helper.assertTrue(engine.engine().state() == EngineState.STOPPED, "started without a signal");
+            helper.setBlock(OUTSIDE_RIGHT_PORT, Blocks.REDSTONE_BLOCK);
+        });
+        helper.runAfterDelay(100, () -> {
+            helper.assertTrue(engine.engine().state() == EngineState.RUNNING, "rising edge did not start: " + engine.engine().state());
+            engine.engine().requestStop(); // a steady signal must not restart it
+        });
+        helper.runAfterDelay(160, () -> {
+            helper.assertTrue(engine.engine().state() != EngineState.RUNNING && engine.engine().state() != EngineState.CRANKING,
+                    "steady signal restarted the engine: " + engine.engine().state());
+            helper.succeed();
+        });
+    }
+
+    @GameTest(timeoutTicks = 100, template = "empty_5x5x9")
+    public static void redstoneThrottleOwnsTheThrottle(GameTestHelper helper) {
+        EngineControllerBlockEntity engine = fueledEngine(helper, h -> h.setBlock(LEFT_PORT, port(EnginePortMode.REDSTONE_THROTTLE)));
+        helper.setBlock(OUTSIDE_LEFT_PORT, Blocks.REDSTONE_BLOCK);
+        helper.runAfterDelay(3, () -> {
+            helper.assertTrue(engine.engine().throttle() == 1.0, "throttle " + engine.engine().throttle());
+            helper.assertTrue(engine.isThrottleRedstoneControlled(), "not redstone controlled");
+            helper.assertFalse(engine.setThrottleCommand(0.2), "GUI/computer throttle accepted while redstone owns it");
+            helper.setBlock(OUTSIDE_LEFT_PORT, Blocks.AIR);
+        });
+        helper.runAfterDelay(6, () -> {
+            helper.assertTrue(engine.engine().throttle() == 0.0, "throttle did not follow signal 0");
+            helper.succeed();
+        });
+    }
+
+    @GameTest(timeoutTicks = 300, template = "empty_5x5x9")
+    public static void redstoneOutputReportsRunning(GameTestHelper helper) {
+        EngineControllerBlockEntity engine = fueledEngine(helper, h -> h.setBlock(RIGHT_PORT, port(EnginePortMode.REDSTONE_OUTPUT_RUNNING)));
+        helper.runAfterDelay(2, () -> helper.assertTrue(engine.start() == EngineNotice.NONE, "start refused"));
+        helper.runAfterDelay(100, () -> {
+            helper.assertTrue(engine.engine().state() == EngineState.RUNNING, "not running");
+            helper.assertTrue(helper.getBlockState(RIGHT_PORT).getValue(EnginePortBlock.POWER) == 15, "port not powered");
+            helper.assertTrue(helper.getLevel().getSignal(helper.absolutePos(RIGHT_PORT), Direction.WEST) == 15,
+                    "neighbour west of the port does not see 15");
+            helper.assertTrue(engine.isFormed(), "a POWER change must not unform the engine");
+            engine.engine().requestStop();
+        });
+        helper.runAfterDelay(250, () -> {
+            helper.assertTrue(helper.getBlockState(RIGHT_PORT).getValue(EnginePortBlock.POWER) == 0, "still powered after stopping");
+            helper.succeed();
+        });
+    }
+
+    @GameTest(template = "empty_5x5x9")
+    public static void configuredRecipesAreLoaded(GameTestHelper helper) {
+        var recipes = helper.getLevel().getRecipeManager();
+        for (String id : new String[]{"drivetrain_analyzer", "gearbox_casing", "mechanical_gearbox_controller", "advanced_gearbox_controller"}) {
+            helper.assertTrue(recipes.byKey(ResourceLocation.fromNamespaceAndPath(CreateAeronauticsImmersiveEngines.MOD_ID, id)).isPresent(),
+                    "recipe missing (enabled by default): " + id);
+        }
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty_5x5x9")
+    public static void anyGasolineTaggedFluidIsAccepted(GameTestHelper helper) {
+        EngineGameTests.buildAndForm(helper);
+        // FLOWING_GASOLINE is a second fluid in the gasoline tag: accepted because the tank checks the tag, not one fluid
+        helper.assertTrue(EngineGameTests.fillFuel(helper, new FluidStack(IEFluids.FLOWING_GASOLINE.get(), 300)) == 300,
+                "second tagged fluid rejected");
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty_5x5x9")
+    public static void computerCraftPeripheralsWhenPresent(GameTestHelper helper) {
+        if (!ModList.get().isLoaded(ComputerCraftCompat.MOD_ID)) {
+            helper.succeed(); // optional integration absent: nothing to test, the mod must simply load
+            return;
+        }
+        EngineGameTests.buildAndForm(helper);
+        String type = ComputerCraftCompat.peripheralType(helper.getLevel(), helper.absolutePos(EngineGameTests.CONTROLLER));
+        helper.assertTrue("ie_engine".equals(type), "engine peripheral: " + type);
+        helper.succeed();
+    }
+}

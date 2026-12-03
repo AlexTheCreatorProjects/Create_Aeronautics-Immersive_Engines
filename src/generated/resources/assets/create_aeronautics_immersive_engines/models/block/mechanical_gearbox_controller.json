@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/orientable",
+  "textures": {
+    "front": "create_aeronautics_immersive_engines:block/mechanical_gearbox_controller_front",
+    "side": "create_aeronautics_immersive_engines:block/gearbox_casing",
+    "top": "create_aeronautics_immersive_engines:block/gearbox_casing"
+  }
+}

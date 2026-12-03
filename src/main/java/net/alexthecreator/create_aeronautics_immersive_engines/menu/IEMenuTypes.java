@@ -15,6 +15,9 @@ public class IEMenuTypes {
     public static final Supplier<MenuType<EngineControllerMenu>> ENGINE_CONTROLLER =
             MENUS.register("engine_controller", () -> IMenuTypeExtension.create(EngineControllerMenu::new));
 
+    public static final Supplier<MenuType<GearboxMenu>> GEARBOX =
+            MENUS.register("gearbox", () -> IMenuTypeExtension.create(GearboxMenu::new));
+
     public static final Supplier<MenuType<AutomaticClutchMenu>> AUTOMATIC_CLUTCH =
             MENUS.register("automatic_clutch", () -> IMenuTypeExtension.create(AutomaticClutchMenu::new));
 

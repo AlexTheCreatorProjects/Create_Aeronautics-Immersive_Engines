@@ -137,6 +137,27 @@ class NetworkTopologyTest {
     }
 
     @Test
+    void gearboxOutputPortScalesDownstreamSpeed() {
+        // Like LevelTopologyView: hub (controller) linked to an input connection (factor 1) and an output connection
+        // whose port speed factor is the ratio. Members beyond the output turn at ratio × input speed.
+        BlockPos hub = new BlockPos(5, 3, 0);
+        NetworkTopology.NodeKey hubNode = new NetworkTopology.NodeKey(hub, 0);
+        FakeView view = new FakeView();
+        view.blocks.put(hub, new NetworkTopology.Component(List.of(), 10_000, hub, List.of(node(4, 0, 0, 0), node(6, 0, 0, 0))));
+        view.blocks.put(new BlockPos(4, 0, 0), new NetworkTopology.Component(
+                List.of(new NetworkTopology.Port(Direction.WEST, 0, 1.0)), 10_000, null, List.of(hubNode)));
+        view.blocks.put(new BlockPos(6, 0, 0), new NetworkTopology.Component(
+                List.of(new NetworkTopology.Port(Direction.EAST, 0, 2.5)), 10_000, null, List.of(hubNode)));
+        view.member(3, 0, 0).shaft(7, 0, 0, Direction.Axis.X).member(8, 0, 0);
+        NetworkTopology.Result r = discover(view, 3, 0, 0);
+        assertEquals(HighSpeedNetwork.Status.OK, r.status());
+        assertEquals(1.0, r.members().get(hub), 1e-12, "hub turns at input speed");
+        assertEquals(2.5, r.members().get(new BlockPos(8, 0, 0)), 1e-12);
+        NetworkTopology.Result fromOutput = discover(view, 8, 0, 0);
+        assertEquals(0.4, fromOutput.members().get(new BlockPos(3, 0, 0)), 1e-12, "same relation from the other end");
+    }
+
+    @Test
     void oneSidedLinkIsIgnored() {
         BlockPos hub = new BlockPos(0, 5, 0);
         FakeView view = new FakeView();

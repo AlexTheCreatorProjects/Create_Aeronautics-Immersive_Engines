@@ -1,6 +1,8 @@
 package net.alexthecreator.create_aeronautics_immersive_engines.block.entity;
 
 import net.alexthecreator.create_aeronautics_immersive_engines.CreateAeronauticsImmersiveEngines;
+import net.alexthecreator.create_aeronautics_immersive_engines.block.custom.EnginePortBlock;
+import net.alexthecreator.create_aeronautics_immersive_engines.block.custom.EnginePortMode;
 import net.alexthecreator.create_aeronautics_immersive_engines.block.custom.FuelTankBlock;
 import net.alexthecreator.create_aeronautics_immersive_engines.engine.*;
 import net.alexthecreator.create_aeronautics_immersive_engines.menu.EngineControllerMenu;
@@ -59,8 +61,6 @@ public class EngineControllerBlockEntity extends BlockEntity implements Multiblo
     public static final String MSG_RELATIVE = MSG + "relative.";
     public static final String GUI_TITLE = "container." + CreateAeronauticsImmersiveEngines.MOD_ID + ".engine_controller";
 
-    /** Periodic integrity re-check while formed: a backstop for any change that bypassed {@code onRemove}. */
-    private static final int CHECK_INTERVAL_TICKS = 20;
     private static final double BROKEN_MESSAGE_RANGE = 16.0;
 
     /** Starter energy buffer. Values stay below 32767 so they fit the GUI's 16-bit data slots. */
@@ -79,8 +79,8 @@ public class EngineControllerBlockEntity extends BlockEntity implements Multiblo
     private final EngineEnergyStorage energy = new EngineEnergyStorage(ENERGY_CAPACITY_FE, ENERGY_MAX_INPUT_FE_PER_TICK, this::setChanged);
     private final Environment environment = new Environment();
 
-    /** 0 = check on the first server tick after load/placement. */
-    private int checkCooldown = 0;
+    /** Own re-validation (first tick after load, recovery while unavailable, optional periodic backstop). */
+    private final StructureCheckSchedule checks = new StructureCheckSchedule();
     /** True when the structure is formed AND every member chunk is loaded. Not persisted. */
     private boolean structureAvailable = false;
 
@@ -88,6 +88,21 @@ public class EngineControllerBlockEntity extends BlockEntity implements Multiblo
     private EngineState lastSyncedState = EngineState.STOPPED;
     private double lastSyncedRpm;
     private int ticksSinceSync;
+
+    // Redstone ports (see EngineRedstone)
+    private final EngineRedstone.StartStopEdge startStopEdge = new EngineRedstone.StartStopEdge();
+    private int redstoneOutputCooldown;
+    /** Telemetry: strongest control signals (−1 = no such port), output/power port counts. Not persisted. */
+    private int startStopSignal = -1;
+    private int throttleSignal = -1;
+    private int redstoneOutputPorts;
+    private int powerOutputPorts;
+
+    // Lifetime telemetry (persisted)
+    private long runningTicks;
+    private int successfulStarts;
+    private long fuelUsedMb;
+    private EngineState lastObservedState = EngineState.STOPPED;
 
     // Client-side animation state (see getCrankAngle)
     private EngineState clientState = EngineState.STOPPED;
@@ -134,8 +149,7 @@ public class EngineControllerBlockEntity extends BlockEntity implements Multiblo
             structureAvailable = false;
             return;
         }
-        if (checkCooldown-- <= 0) {
-            checkCooldown = CHECK_INTERVAL_TICKS;
+        if (checks.tick(structureAvailable)) {
             recheck();
             if (!isFormed()) {
                 return; // invalidated by the check
@@ -149,6 +163,7 @@ public class EngineControllerBlockEntity extends BlockEntity implements Multiblo
             return;
         }
         engine.clearNotice(EngineNotice.STRUCTURE_UNAVAILABLE);
+        tickRedstonePorts();
         // The engine itself is stepped by the drivetrain solver after all block entities ticked (alone when nothing
         // is connected to its output port); see afterDrivetrainStep.
         if (level instanceof ServerLevel serverLevel) {
@@ -161,6 +176,129 @@ public class EngineControllerBlockEntity extends BlockEntity implements Multiblo
         if (level instanceof ServerLevel serverLevel) {
             HighSpeedNetworkManager.get(serverLevel).invalidate(worldPosition);
         }
+    }
+
+    // ---------------------------------------------------------------- redstone ports
+
+    /**
+     * Polls the formed Engine Ports of this structure (port slots only, ≤ 8 positions): control ports read the signal
+     * arriving at their outer face; output ports get their level written into their blockstate when it changed, at
+     * most every {@link EngineRedstone#OUTPUT_INTERVAL_TICKS}. Runs only while the structure is formed and available.
+     */
+    private void tickRedstonePorts() {
+        if (level == null) {
+            return;
+        }
+        boolean writeOutputs = --redstoneOutputCooldown <= 0;
+        if (writeOutputs) {
+            redstoneOutputCooldown = EngineRedstone.OUTPUT_INTERVAL_TICKS;
+        }
+        int startStop = -1;
+        int throttle = -1;
+        int outputs = 0;
+        int powerPorts = 0;
+        Direction facing = facing();
+        for (IEMultiblocks.PortSlot slot : IEMultiblocks.portSlots(definition())) {
+            BlockPos portPos = StructureOrientation.toWorld(worldPosition, facing, slot.offset());
+            if (!level.isLoaded(portPos)) {
+                continue;
+            }
+            BlockState port = level.getBlockState(portPos);
+            if (!(port.getBlock() instanceof EnginePortBlock) || !MultiblockFormation.isFormed(port)) {
+                continue;
+            }
+            EnginePortMode mode = port.getValue(EnginePortBlock.MODE);
+            switch (mode.group()) {
+                case POWER -> powerPorts++;
+                case REDSTONE_CONTROL -> {
+                    Direction outward = slot.outward().resolve(facing);
+                    BlockPos source = portPos.relative(outward);
+                    int signal = level.isLoaded(source) ? level.getSignal(source, outward) : 0;
+                    if (mode == EnginePortMode.REDSTONE_START_STOP) {
+                        startStop = Math.max(startStop, signal);
+                    } else {
+                        throttle = Math.max(throttle, signal);
+                    }
+                }
+                case REDSTONE_OUTPUT -> {
+                    outputs++;
+                    if (writeOutputs) {
+                        int value = EngineRedstone.outputLevel(mode, engine.state(), engine.rpm(), engine.shaftTorqueNm(),
+                                engine.temperatureC(), fuelAmountMb(), fuelCapacityMb(), engine.definition());
+                        if (value != port.getValue(EnginePortBlock.POWER)) {
+                            level.setBlock(portPos, port.setValue(EnginePortBlock.POWER, value), Block.UPDATE_ALL);
+                        }
+                    }
+                }
+                default -> {
+                }
+            }
+        }
+        startStopSignal = startStop;
+        throttleSignal = throttle;
+        redstoneOutputPorts = outputs;
+        powerOutputPorts = powerPorts;
+
+        switch (startStopEdge.update(startStop)) {
+            case START -> start();
+            case STOP -> engine.requestStop();
+            case NONE -> {
+            }
+        }
+        if (throttle >= 0) {
+            double target = EngineRedstone.throttleFor(throttle);
+            if (engine.throttle() != target) {
+                engine.setThrottle(target);
+                setChanged();
+            }
+        }
+    }
+
+    /** Whether a formed throttle port currently owns the throttle (GUI/computer throttle commands are refused). */
+    public boolean isThrottleRedstoneControlled() {
+        return throttleSignal >= 0;
+    }
+
+    /** Sets the throttle (0..1) from the GUI or a computer; refused while redstone controls it. */
+    public boolean setThrottleCommand(double throttle) {
+        if (isThrottleRedstoneControlled()) {
+            return false;
+        }
+        engine.setThrottle(Math.max(0, Math.min(1, throttle)));
+        setChanged();
+        forceSync();
+        return true;
+    }
+
+    // ---------------------------------------------------------------- telemetry (GUI page 2, computers)
+
+    public long runningTicks() {
+        return runningTicks;
+    }
+
+    public int successfulStarts() {
+        return successfulStarts;
+    }
+
+    public long fuelUsedMb() {
+        return fuelUsedMb;
+    }
+
+    public int fuelMb() {
+        return fuelAmountMb();
+    }
+
+    public int fuelCapacity() {
+        return fuelCapacityMb();
+    }
+
+    /** The drivetrain network the engine's hub node is in, or null. */
+    private @Nullable HighSpeedNetwork network() {
+        if (!(level instanceof ServerLevel serverLevel)) {
+            return null;
+        }
+        List<HighSpeedNetwork> networks = HighSpeedNetworkManager.get(serverLevel).networksAt(worldPosition);
+        return networks.isEmpty() ? null : networks.get(0);
     }
 
     // ---------------------------------------------------------------- drivetrain member
@@ -223,6 +361,14 @@ public class EngineControllerBlockEntity extends BlockEntity implements Multiblo
     @Override
     public void afterDrivetrainStep() {
         engine.clearNotice(EngineNotice.DRIVETRAIN_UNAVAILABLE);
+        EngineState state = engine.state();
+        if (state == EngineState.RUNNING) {
+            runningTicks++;
+            if (lastObservedState != EngineState.RUNNING) {
+                successfulStarts++;
+            }
+        }
+        lastObservedState = state;
         setChanged();
     }
 
@@ -257,7 +403,10 @@ public class EngineControllerBlockEntity extends BlockEntity implements Multiblo
     @Override
     public void onUnformed() {
         structureAvailable = false;
-        checkCooldown = 0;
+        startStopEdge.reset();
+        startStopSignal = -1;
+        throttleSignal = -1;
+        checks.requestNow();
         engine.onStructureLost();
         invalidateDrivetrain();
         setChanged();
@@ -276,6 +425,9 @@ public class EngineControllerBlockEntity extends BlockEntity implements Multiblo
                 if (drained >= amountMb) {
                     break;
                 }
+            }
+            if (!simulate) {
+                fuelUsedMb += drained;
             }
             return drained;
         }
@@ -335,8 +487,12 @@ public class EngineControllerBlockEntity extends BlockEntity implements Multiblo
         switch (buttonId) {
             case BUTTON_START -> start();
             case BUTTON_STOP -> engine.requestStop();
-            case BUTTON_THROTTLE_DOWN -> engine.setThrottle(Math.round((engine.throttle() - THROTTLE_STEP) * 10) / 10.0);
-            case BUTTON_THROTTLE_UP -> engine.setThrottle(Math.round((engine.throttle() + THROTTLE_STEP) * 10) / 10.0);
+            case BUTTON_THROTTLE_DOWN -> {
+                return setThrottleCommand(Math.round((engine.throttle() - THROTTLE_STEP) * 10) / 10.0);
+            }
+            case BUTTON_THROTTLE_UP -> {
+                return setThrottleCommand(Math.round((engine.throttle() + THROTTLE_STEP) * 10) / 10.0);
+            }
             default -> {
                 return false;
             }
@@ -368,7 +524,7 @@ public class EngineControllerBlockEntity extends BlockEntity implements Multiblo
         MultiblockFormation.FormResult result = MultiblockFormation.tryForm(level, worldPosition, definition());
         Component message = switch (result) {
             case MultiblockFormation.FormResult.Formed formed -> {
-                checkCooldown = 0;
+                checks.requestNow();
                 structureAvailable = true;
                 invalidateDrivetrain(); // the output port now exists
                 yield Component.translatable(MSG_FORMED);
@@ -425,7 +581,27 @@ public class EngineControllerBlockEntity extends BlockEntity implements Multiblo
                 case EngineControllerMenu.DATA_ENERGY_CAPACITY_FE -> toShort(energy.getMaxEnergyStored());
                 case EngineControllerMenu.DATA_LOAD_DECI_NM -> toShort(engine.shaftTorqueNm() * 10);
                 case EngineControllerMenu.DATA_FUEL_RATE_CENTI_MB_S -> toShort(engine.fuelRateMlPerSec() * 100);
-                case EngineControllerMenu.DATA_FLAGS -> (isFormed() ? 1 : 0) | (structureAvailable ? 2 : 0);
+                case EngineControllerMenu.DATA_FLAGS -> (isFormed() ? 1 : 0) | (structureAvailable ? 2 : 0)
+                        | (isThrottleRedstoneControlled() ? 4 : 0);
+                case EngineControllerMenu.DATA_RUN_MINUTES -> toShort(runningTicks / 1200.0 - 0.5);
+                case EngineControllerMenu.DATA_STARTS -> toShort(successfulStarts);
+                case EngineControllerMenu.DATA_FUEL_USED_L -> toShort(fuelUsedMb / 1000.0 - 0.5);
+                case EngineControllerMenu.DATA_NET_STATUS -> {
+                    HighSpeedNetwork network = network();
+                    yield network == null ? 0 : network.status().ordinal() + 1;
+                }
+                case EngineControllerMenu.DATA_NET_NODES -> {
+                    HighSpeedNetwork network = network();
+                    yield network == null ? 0 : toShort(network.nodeCount());
+                }
+                case EngineControllerMenu.DATA_NET_MEMBERS -> {
+                    HighSpeedNetwork network = network();
+                    yield network == null ? 0 : toShort(network.members().size());
+                }
+                case EngineControllerMenu.DATA_POWER_PORTS -> powerOutputPorts;
+                case EngineControllerMenu.DATA_RS_START_SIGNAL -> startStopSignal;
+                case EngineControllerMenu.DATA_RS_THROTTLE_SIGNAL -> throttleSignal;
+                case EngineControllerMenu.DATA_RS_OUTPUT_PORTS -> redstoneOutputPorts;
                 default -> 0;
             };
         }
@@ -462,6 +638,12 @@ public class EngineControllerBlockEntity extends BlockEntity implements Multiblo
         e.putDouble("FuelDebtMl", s.fuelDebtMl());
         e.putBoolean("FuelStarved", s.fuelStarved());
         tag.put("Engine", e);
+        CompoundTag t = new CompoundTag();
+        t.putLong("RunningTicks", runningTicks);
+        t.putInt("Starts", successfulStarts);
+        t.putLong("FuelUsedMb", fuelUsedMb);
+        t.putInt("StartStopSignal", startStopEdge.last());
+        tag.put("Telemetry", t);
     }
 
     @Override
@@ -482,6 +664,14 @@ public class EngineControllerBlockEntity extends BlockEntity implements Multiblo
                     e.getDouble("FuelDebtMl"),
                     e.getBoolean("FuelStarved")));
         }
+        if (tag.contains("Telemetry")) {
+            CompoundTag t = tag.getCompound("Telemetry");
+            runningTicks = t.getLong("RunningTicks");
+            successfulStarts = t.getInt("Starts");
+            fuelUsedMb = t.getLong("FuelUsedMb");
+            startStopEdge.restore(t.contains("StartStopSignal") ? t.getInt("StartStopSignal") : -1);
+        }
+        lastObservedState = engine.state();
         readSyncData(tag); // client: animation data from update packets
     }
 

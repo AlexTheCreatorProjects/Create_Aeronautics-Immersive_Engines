@@ -14,14 +14,6 @@ import net.neoforged.neoforge.registries.DeferredRegister;
 public class IEItems {
     public static final DeferredRegister.Items ITEMS = DeferredRegister.createItems(CreateAeronauticsImmersiveEngines.MOD_ID);
 
-    /**
-     * Identity item for the I4 engine as a whole. The engine itself is a multiblock (controller + structural parts),
-     * not a single placeable block. Planned role (user decision): engine guide using Create's Ponder system, once Create
-     * is a dependency. No behavior yet.
-     */
-    public static final DeferredItem<Item> SIMPLE_4_STROKE_I4_GASOLINE_ENGINE =
-            ITEMS.registerSimpleItem("simple_4_stroke_i4_gasoline_engine", new Item.Properties().stacksTo(1));
-
     public static final DeferredItem<DrivetrainAnalyzerItem> DRIVETRAIN_ANALYZER = ITEMS.register("drivetrain_analyzer",
             () -> new DrivetrainAnalyzerItem(new Item.Properties().stacksTo(1)));
 

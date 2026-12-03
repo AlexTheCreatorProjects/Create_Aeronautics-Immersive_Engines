@@ -1,0 +1,33 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "create_aeronautics_immersive_engines:recipe_enabled",
+      "key": "mechanical_gearbox"
+    }
+  ],
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "B": {
+      "item": "create:gearbox"
+    },
+    "C": {
+      "item": "create:cogwheel"
+    },
+    "G": {
+      "item": "create_aeronautics_immersive_engines:gearbox_casing"
+    },
+    "L": {
+      "item": "create:large_cogwheel"
+    }
+  },
+  "pattern": [
+    "LCL",
+    "GBG",
+    "LCL"
+  ],
+  "result": {
+    "count": 1,
+    "id": "create_aeronautics_immersive_engines:mechanical_gearbox_controller"
+  }
+}

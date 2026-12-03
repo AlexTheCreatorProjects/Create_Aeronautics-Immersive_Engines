@@ -56,7 +56,7 @@ public class EngineControllerMenu extends AbstractContainerMenu {
     }
 
     private EngineControllerMenu(int containerId, Inventory playerInventory, BlockPos pos, ContainerData data) {
-        super(ModMenuTypes.ENGINE_CONTROLLER.get(), containerId);
+        super(IEMenuTypes.ENGINE_CONTROLLER.get(), containerId);
         checkContainerDataCount(data, DATA_COUNT);
         this.access = ContainerLevelAccess.create(playerInventory.player.level(), pos);
         this.data = data;

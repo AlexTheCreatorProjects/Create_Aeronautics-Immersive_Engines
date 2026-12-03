@@ -2,7 +2,7 @@ package net.alexthecreator.create_aeronautics_immersive_engines.block.custom;
 
 import com.mojang.serialization.MapCodec;
 import net.alexthecreator.create_aeronautics_immersive_engines.block.entity.CreativeDynamometerBlockEntity;
-import net.alexthecreator.create_aeronautics_immersive_engines.block.entity.ModBlockEntities;
+import net.alexthecreator.create_aeronautics_immersive_engines.block.entity.IEBlockEntities;
 import net.alexthecreator.create_aeronautics_immersive_engines.network.DrivetrainBlock;
 import net.alexthecreator.create_aeronautics_immersive_engines.network.HighSpeedNetworkManager;
 import net.alexthecreator.create_aeronautics_immersive_engines.network.NetworkTopology;
@@ -49,7 +49,7 @@ public class CreativeDynamometerBlock extends Block implements EntityBlock, Driv
 
     @Override
     public <T extends BlockEntity> @Nullable BlockEntityTicker<T> getTicker(Level level, BlockState state, BlockEntityType<T> type) {
-        if (level.isClientSide || type != ModBlockEntities.CREATIVE_DYNAMOMETER.get()) {
+        if (level.isClientSide || type != IEBlockEntities.CREATIVE_DYNAMOMETER.get()) {
             return null;
         }
         return (lvl, pos, st, be) -> ((CreativeDynamometerBlockEntity) be).serverTick();

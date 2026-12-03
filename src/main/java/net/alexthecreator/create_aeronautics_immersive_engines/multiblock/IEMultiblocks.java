@@ -1,7 +1,7 @@
 package net.alexthecreator.create_aeronautics_immersive_engines.multiblock;
 
 import net.alexthecreator.create_aeronautics_immersive_engines.CreateAeronauticsImmersiveEngines;
-import net.alexthecreator.create_aeronautics_immersive_engines.block.ModBlocks;
+import net.alexthecreator.create_aeronautics_immersive_engines.block.IEBlocks;
 import net.alexthecreator.create_aeronautics_immersive_engines.block.custom.EngineCasingBlock;
 import net.minecraft.core.Vec3i;
 import net.minecraft.resources.ResourceLocation;
@@ -14,8 +14,8 @@ import java.util.Optional;
 import java.util.function.Supplier;
 
 /** All multiblock layouts of the mod. */
-public final class ModMultiblocks {
-    private ModMultiblocks() {
+public final class IEMultiblocks {
+    private IEMultiblocks() {
     }
 
     /**
@@ -50,21 +50,21 @@ public final class ModMultiblocks {
      * the drivetrain is derived from this.
      */
     private static final Layout I4_LAYOUT = new Layout()
-            .block(0, 1, 0, ModBlocks.ENGINE_FUEL_TANK)
+            .block(0, 1, 0, IEBlocks.ENGINE_FUEL_TANK)
             // lower engine block under the cylinders: Engine Casing, no ports
             .casing(0, 0, 1, EngineCasingBlock.PIECE_LOWER)
             .casing(0, 0, 2, EngineCasingBlock.PIECE_LOWER)
             .casing(0, 0, 3, EngineCasingBlock.PIECE_LOWER)
             .casing(0, 0, 4, EngineCasingBlock.PIECE_LOWER)
-            .block(0, 1, 1, ModBlocks.ENGINE_CYLINDER)
-            .block(0, 1, 2, ModBlocks.ENGINE_CYLINDER)
-            .block(0, 1, 3, ModBlocks.ENGINE_CYLINDER)
-            .block(0, 1, 4, ModBlocks.ENGINE_CYLINDER)
-            .block(0, 2, 1, ModBlocks.ENGINE_CYLINDER_HEAD)
-            .block(0, 2, 2, ModBlocks.ENGINE_CYLINDER_HEAD)
-            .block(0, 2, 3, ModBlocks.ENGINE_CYLINDER_HEAD)
-            .block(0, 2, 4, ModBlocks.ENGINE_CYLINDER_HEAD)
-            .member(new MultiblockMember(0, 0, 5, ModBlocks.ENGINE_MAINTENANCE_HATCH, MultiblockMember.RelativeFacing.BACK))
+            .block(0, 1, 1, IEBlocks.ENGINE_CYLINDER)
+            .block(0, 1, 2, IEBlocks.ENGINE_CYLINDER)
+            .block(0, 1, 3, IEBlocks.ENGINE_CYLINDER)
+            .block(0, 1, 4, IEBlocks.ENGINE_CYLINDER)
+            .block(0, 2, 1, IEBlocks.ENGINE_CYLINDER_HEAD)
+            .block(0, 2, 2, IEBlocks.ENGINE_CYLINDER_HEAD)
+            .block(0, 2, 3, IEBlocks.ENGINE_CYLINDER_HEAD)
+            .block(0, 2, 4, IEBlocks.ENGINE_CYLINDER_HEAD)
+            .member(new MultiblockMember(0, 0, 5, IEBlocks.ENGINE_MAINTENANCE_HATCH, MultiblockMember.RelativeFacing.BACK))
             // side skirt beside the cylinders: Engine Casing by default, an Engine Port may replace it
             .portSlot(-1, 0, 1, MultiblockMember.RelativeFacing.LEFT).portSlot(1, 0, 1, MultiblockMember.RelativeFacing.RIGHT)
             .portSlot(-1, 0, 2, MultiblockMember.RelativeFacing.LEFT).portSlot(1, 0, 2, MultiblockMember.RelativeFacing.RIGHT)
@@ -73,7 +73,7 @@ public final class ModMultiblocks {
 
     public static final MultiblockDefinition SIMPLE_4_STROKE_I4_GASOLINE_ENGINE = new MultiblockDefinition(
             ResourceLocation.fromNamespaceAndPath(CreateAeronauticsImmersiveEngines.MOD_ID, "simple_4_stroke_i4_gasoline_engine"),
-            ModBlocks.SIMPLE_4_STROKE_I4_GASOLINE_ENGINE_CONTROLLER,
+            IEBlocks.SIMPLE_4_STROKE_I4_GASOLINE_ENGINE_CONTROLLER,
             I4_LAYOUT.members);
 
     private static final List<MultiblockDefinition> ALL = List.of(SIMPLE_4_STROKE_I4_GASOLINE_ENGINE);
@@ -104,13 +104,13 @@ public final class ModMultiblocks {
 
         /** Engine Casing that does NOT accept a port, with the given formed look. */
         Layout casing(int right, int up, int back, int piece) {
-            return member(new MultiblockMember(right, up, back, ModBlocks.ENGINE_CASING).withPiece(piece));
+            return member(new MultiblockMember(right, up, back, IEBlocks.ENGINE_CASING).withPiece(piece));
         }
 
         /** Engine Casing (side look) that may be replaced by an Engine Port connecting through {@code outward}. */
         Layout portSlot(int right, int up, int back, MultiblockMember.RelativeFacing outward) {
             portSlots.add(new PortSlot(new Vec3i(right, up, back), outward));
-            return member(MultiblockMember.oneOf(right, up, back, ModBlocks.ENGINE_CASING, ModBlocks.ENGINE_PORT)
+            return member(MultiblockMember.oneOf(right, up, back, IEBlocks.ENGINE_CASING, IEBlocks.ENGINE_PORT)
                     .withPiece(EngineCasingBlock.PIECE_SIDE));
         }
     }

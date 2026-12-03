@@ -1,7 +1,7 @@
 package net.alexthecreator.create_aeronautics_immersive_engines.client;
 
 import net.alexthecreator.create_aeronautics_immersive_engines.CreateAeronauticsImmersiveEngines;
-import net.alexthecreator.create_aeronautics_immersive_engines.multiblock.ModMultiblocks;
+import net.alexthecreator.create_aeronautics_immersive_engines.multiblock.IEMultiblocks;
 import net.minecraft.client.resources.model.ModelResourceLocation;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Vec3i;
@@ -47,7 +47,7 @@ public final class EngineMovingParts {
     }
 
     private static final Map<ResourceLocation, List<MovingPart>> PARTS = Map.of(
-            ModMultiblocks.SIMPLE_4_STROKE_I4_GASOLINE_ENGINE.id(), List.of(
+            IEMultiblocks.SIMPLE_4_STROKE_I4_GASOLINE_ENGINE.id(), List.of(
                     // TEMPORARY example: the crank pulley on the front cover turns with the crankshaft.
                     new MovingPart(new Vec3i(0, 0, 0), model("block/formed/i4/moving/crank_pulley"),
                             new Vector3f(8, 4, 3), Direction.Axis.Z, 1.0F, 0.1F)));

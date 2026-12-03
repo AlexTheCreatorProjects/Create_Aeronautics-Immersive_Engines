@@ -3,7 +3,7 @@ package net.alexthecreator.create_aeronautics_immersive_engines.network;
 import net.alexthecreator.create_aeronautics_immersive_engines.block.custom.EnginePortBlock;
 import net.alexthecreator.create_aeronautics_immersive_engines.block.custom.EnginePortMode;
 import net.alexthecreator.create_aeronautics_immersive_engines.block.entity.EngineControllerBlockEntity;
-import net.alexthecreator.create_aeronautics_immersive_engines.multiblock.ModMultiblocks;
+import net.alexthecreator.create_aeronautics_immersive_engines.multiblock.IEMultiblocks;
 import net.alexthecreator.create_aeronautics_immersive_engines.multiblock.MultiblockFormation;
 import net.alexthecreator.create_aeronautics_immersive_engines.multiblock.StructureOrientation;
 import net.minecraft.core.BlockPos;
@@ -52,7 +52,7 @@ final class LevelTopologyView implements NetworkTopology.View {
     /** The controller: member node linked to its output ports. */
     private NetworkTopology.Component engineHub(EngineControllerBlockEntity engine) {
         List<NetworkTopology.NodeKey> links = new ArrayList<>();
-        for (ModMultiblocks.PortSlot slot : ModMultiblocks.portSlots(engine.definition())) {
+        for (IEMultiblocks.PortSlot slot : IEMultiblocks.portSlots(engine.definition())) {
             BlockPos portPos = StructureOrientation.toWorld(engine.getBlockPos(), engine.facing(), slot.offset());
             if (level.isLoaded(portPos) && isFormedOutputPort(level.getBlockState(portPos))) {
                 links.add(new NetworkTopology.NodeKey(portPos, 0));
@@ -70,7 +70,7 @@ final class LevelTopologyView implements NetworkTopology.View {
         if (engine == null) {
             return null;
         }
-        for (ModMultiblocks.PortSlot slot : ModMultiblocks.portSlots(engine.definition())) {
+        for (IEMultiblocks.PortSlot slot : IEMultiblocks.portSlots(engine.definition())) {
             if (StructureOrientation.toWorld(engine.getBlockPos(), engine.facing(), slot.offset()).equals(pos)) {
                 Direction side = slot.outward().resolve(engine.facing());
                 return new NetworkTopology.Component(List.of(new NetworkTopology.Port(side, 0, 1.0)),

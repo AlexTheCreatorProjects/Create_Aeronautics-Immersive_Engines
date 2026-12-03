@@ -2,7 +2,7 @@ package net.alexthecreator.create_aeronautics_immersive_engines.block.custom;
 
 import com.mojang.serialization.MapCodec;
 import net.alexthecreator.create_aeronautics_immersive_engines.block.entity.AutomaticClutchBlockEntity;
-import net.alexthecreator.create_aeronautics_immersive_engines.block.entity.ModBlockEntities;
+import net.alexthecreator.create_aeronautics_immersive_engines.block.entity.IEBlockEntities;
 import net.alexthecreator.create_aeronautics_immersive_engines.network.NetworkTopology;
 import net.alexthecreator.create_aeronautics_immersive_engines.network.PortLayouts;
 import net.minecraft.core.BlockPos;
@@ -58,7 +58,7 @@ public class HighSpeedAutomaticClutchBlock extends HighSpeedAxisBlock implements
 
     @Override
     public <T extends BlockEntity> @Nullable BlockEntityTicker<T> getTicker(Level level, BlockState state, BlockEntityType<T> type) {
-        if (level.isClientSide || type != ModBlockEntities.AUTOMATIC_CLUTCH.get()) {
+        if (level.isClientSide || type != IEBlockEntities.AUTOMATIC_CLUTCH.get()) {
             return null;
         }
         return (lvl, pos, st, be) -> ((AutomaticClutchBlockEntity) be).serverTick();

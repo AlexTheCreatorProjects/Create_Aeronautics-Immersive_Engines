@@ -8,7 +8,7 @@ import dev.ryanhcode.sable.companion.math.BoundingBox3i;
 import dev.ryanhcode.sable.sublevel.ServerSubLevel;
 import dev.ryanhcode.sable.sublevel.storage.SubLevelRemovalReason;
 import net.alexthecreator.create_aeronautics_immersive_engines.CreateAeronauticsImmersiveEngines;
-import net.alexthecreator.create_aeronautics_immersive_engines.block.ModBlocks;
+import net.alexthecreator.create_aeronautics_immersive_engines.block.IEBlocks;
 import net.alexthecreator.create_aeronautics_immersive_engines.block.custom.EnginePortBlock;
 import net.alexthecreator.create_aeronautics_immersive_engines.block.custom.EnginePortMode;
 import net.alexthecreator.create_aeronautics_immersive_engines.block.custom.FacingBlock;
@@ -17,9 +17,9 @@ import net.alexthecreator.create_aeronautics_immersive_engines.compat.sable.High
 import net.alexthecreator.create_aeronautics_immersive_engines.compat.sable.HighSpeedLargePropellerBlockEntity.ThrustDirection;
 import net.alexthecreator.create_aeronautics_immersive_engines.engine.EngineNotice;
 import net.alexthecreator.create_aeronautics_immersive_engines.engine.EngineState;
-import net.alexthecreator.create_aeronautics_immersive_engines.fluid.ModFluids;
+import net.alexthecreator.create_aeronautics_immersive_engines.fluid.IEFluids;
 import net.alexthecreator.create_aeronautics_immersive_engines.multiblock.FormedState;
-import net.alexthecreator.create_aeronautics_immersive_engines.multiblock.ModMultiblocks;
+import net.alexthecreator.create_aeronautics_immersive_engines.multiblock.IEMultiblocks;
 import net.alexthecreator.create_aeronautics_immersive_engines.multiblock.MultiblockFormation;
 import net.alexthecreator.create_aeronautics_immersive_engines.multiblock.StructureValidator;
 import net.alexthecreator.create_aeronautics_immersive_engines.network.HighSpeedNetworkManager;
@@ -57,11 +57,11 @@ public class PropellerGameTests {
 
     private static EngineControllerBlockEntity buildEngineWithPropeller(GameTestHelper helper, ThrustDirection direction) {
         EngineControllerBlockEntity engine = EngineGameTests.buildAndForm(helper, h -> h.setBlock(PORT,
-                ModBlocks.ENGINE_PORT.get().defaultBlockState().setValue(EnginePortBlock.MODE, EnginePortMode.POWER_OUTPUT)));
-        EngineGameTests.fillFuel(helper, new FluidStack(ModFluids.GASOLINE.get(), 8000));
+                IEBlocks.ENGINE_PORT.get().defaultBlockState().setValue(EnginePortBlock.MODE, EnginePortMode.POWER_OUTPUT)));
+        EngineGameTests.fillFuel(helper, new FluidStack(IEFluids.GASOLINE.get(), 8000));
         EngineGameTests.charge(helper, 20_000);
-        helper.setBlock(GEARBOX, ModBlocks.HIGH_SPEED_GEARBOX.get());
-        helper.setBlock(PROPELLER, ModBlocks.HIGH_SPEED_LARGE_PROPELLER.get().defaultBlockState().setValue(FacingBlock.FACING, Direction.UP));
+        helper.setBlock(GEARBOX, IEBlocks.HIGH_SPEED_GEARBOX.get());
+        helper.setBlock(PROPELLER, IEBlocks.HIGH_SPEED_LARGE_PROPELLER.get().defaultBlockState().setValue(FacingBlock.FACING, Direction.UP));
         HighSpeedLargePropellerBlockEntity propeller = helper.getBlockEntity(PROPELLER);
         propeller.setThrustDirection(direction);
         return engine;
@@ -107,7 +107,7 @@ public class PropellerGameTests {
         });
         helper.runAfterDelay(43, () -> {
             BlockState state = helper.getBlockState(PROPELLER);
-            helper.assertTrue(state.is(ModBlocks.LARGE_PROPELLER_MOUNT.get()), "replaced by the mount: " + state);
+            helper.assertTrue(state.is(IEBlocks.LARGE_PROPELLER_MOUNT.get()), "replaced by the mount: " + state);
             helper.assertTrue(state.getValue(FacingBlock.FACING) == Direction.UP, "mount keeps the facing");
             AABB area = new AABB(helper.absolutePos(BlockPos.ZERO)).inflate(8);
             helper.assertTrue(helper.getLevel().getEntitiesOfClass(ItemEntity.class, area).isEmpty(), "no drops");
@@ -187,13 +187,13 @@ public class PropellerGameTests {
         BlockPos anchor = EngineGameTests.CONTROLLER;
         EngineControllerBlockEntity engine = EngineGameTests.buildAndForm(helper, h -> {
             for (BlockPos port : SHIP_PORTS) {
-                h.setBlock(port, ModBlocks.ENGINE_PORT.get().defaultBlockState().setValue(EnginePortBlock.MODE, EnginePortMode.POWER_OUTPUT));
+                h.setBlock(port, IEBlocks.ENGINE_PORT.get().defaultBlockState().setValue(EnginePortBlock.MODE, EnginePortMode.POWER_OUTPUT));
             }
         });
-        EngineGameTests.fillFuel(helper, new FluidStack(ModFluids.GASOLINE.get(), 8000));
+        EngineGameTests.fillFuel(helper, new FluidStack(IEFluids.GASOLINE.get(), 8000));
         EngineGameTests.charge(helper, 20_000);
         for (BlockPos port : SHIP_PORTS) {
-            helper.setBlock(outside(port).above(), ModBlocks.HIGH_SPEED_LARGE_PROPELLER.get().defaultBlockState()
+            helper.setBlock(outside(port).above(), IEBlocks.HIGH_SPEED_LARGE_PROPELLER.get().defaultBlockState()
                     .setValue(FacingBlock.FACING, Direction.UP));
             HighSpeedLargePropellerBlockEntity propeller = helper.getBlockEntity(outside(port).above());
             propeller.setThrustDirection(direction);
@@ -204,7 +204,7 @@ public class PropellerGameTests {
         helper.runAfterDelay(150, () -> {
             helper.assertTrue(engine.engine().state() == EngineState.RUNNING, "engine started: " + engine.engine().notice());
             for (BlockPos port : SHIP_PORTS) {
-                helper.setBlock(outside(port), ModBlocks.HIGH_SPEED_GEARBOX.get());
+                helper.setBlock(outside(port), IEBlocks.HIGH_SPEED_GEARBOX.get());
             }
         });
         ServerSubLevel[] ship = new ServerSubLevel[1];
@@ -271,7 +271,7 @@ public class PropellerGameTests {
     public static void formedEngineSurvivesARotatedDisassembly(GameTestHelper helper) {
         BlockPos anchor = EngineGameTests.CONTROLLER;
         EngineGameTests.buildAndForm(helper);
-        EngineGameTests.fillFuel(helper, new FluidStack(ModFluids.GASOLINE.get(), 3000));
+        EngineGameTests.fillFuel(helper, new FluidStack(IEFluids.GASOLINE.get(), 3000));
         ServerSubLevel[] ship = new ServerSubLevel[1];
         BlockPos goalRel = new BlockPos(anchor.getX(), anchor.getY(), 7);
         helper.runAfterDelay(2, () -> {
@@ -295,7 +295,7 @@ public class PropellerGameTests {
         });
         helper.runAfterDelay(30, () -> { // past the controller's 20-tick re-validation
             BlockState controller = helper.getBlockState(goalRel);
-            helper.assertTrue(controller.is(ModBlocks.SIMPLE_4_STROKE_I4_GASOLINE_ENGINE_CONTROLLER.get()), "controller at the goal: " + controller);
+            helper.assertTrue(controller.is(IEBlocks.SIMPLE_4_STROKE_I4_GASOLINE_ENGINE_CONTROLLER.get()), "controller at the goal: " + controller);
             Direction facing = controller.getValue(BlockStateProperties.HORIZONTAL_FACING);
             helper.assertTrue(facing == Direction.SOUTH, "controller rotated: " + facing);
             helper.assertTrue(controller.getValue(MultiblockFormation.FORMED) == FormedState.SOUTH, "controller FORMED rotated: " + controller);
@@ -303,7 +303,7 @@ public class PropellerGameTests {
             helper.assertTrue(helper.getBlockState(fuelTank).getValue(MultiblockFormation.FORMED) == FormedState.SOUTH,
                     "part FORMED rotated: " + helper.getBlockState(fuelTank));
             StructureValidator.Result result = MultiblockFormation.validate(helper.getLevel(), helper.absolutePos(goalRel), facing,
-                    ModMultiblocks.SIMPLE_4_STROKE_I4_GASOLINE_ENGINE);
+                    IEMultiblocks.SIMPLE_4_STROKE_I4_GASOLINE_ENGINE);
             helper.assertTrue(result.isValid(), "structure valid after disassembly: " + result);
             EngineControllerBlockEntity moved = helper.getBlockEntity(goalRel);
             helper.assertTrue(moved.isFormed(), "engine still formed after disassembly");

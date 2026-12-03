@@ -3,7 +3,7 @@ package net.alexthecreator.create_aeronautics_immersive_engines.compat.sable;
 import com.mojang.serialization.MapCodec;
 import com.simibubi.create.foundation.block.IBE;
 import net.alexthecreator.create_aeronautics_immersive_engines.block.custom.FacingBlock;
-import net.alexthecreator.create_aeronautics_immersive_engines.block.entity.ModBlockEntities;
+import net.alexthecreator.create_aeronautics_immersive_engines.block.entity.IEBlockEntities;
 import net.alexthecreator.create_aeronautics_immersive_engines.network.DrivetrainBlock;
 import net.alexthecreator.create_aeronautics_immersive_engines.network.HighSpeedNetworkManager;
 import net.alexthecreator.create_aeronautics_immersive_engines.network.NetworkTopology;
@@ -41,7 +41,7 @@ public class HighSpeedLargePropellerBlock extends FacingBlock implements IBE<Hig
 
     @Override
     public BlockEntityType<? extends HighSpeedLargePropellerBlockEntity> getBlockEntityType() {
-        return ModBlockEntities.HIGH_SPEED_LARGE_PROPELLER.get();
+        return IEBlockEntities.HIGH_SPEED_LARGE_PROPELLER.get();
     }
 
     @Override

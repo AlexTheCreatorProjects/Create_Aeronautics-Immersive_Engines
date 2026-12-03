@@ -1,7 +1,7 @@
 package net.alexthecreator.create_aeronautics_immersive_engines.block.entity;
 
 import net.alexthecreator.create_aeronautics_immersive_engines.CreateAeronauticsImmersiveEngines;
-import net.alexthecreator.create_aeronautics_immersive_engines.block.ModBlocks;
+import net.alexthecreator.create_aeronautics_immersive_engines.block.IEBlocks;
 import net.alexthecreator.create_aeronautics_immersive_engines.block.custom.EnginePortBlock;
 import net.alexthecreator.create_aeronautics_immersive_engines.block.custom.EnginePortMode;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -21,15 +21,15 @@ import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
  * </ul>
  */
 @EventBusSubscriber(modid = CreateAeronauticsImmersiveEngines.MOD_ID)
-public final class ModCapabilities {
-    private ModCapabilities() {
+public final class IECapabilities {
+    private IECapabilities() {
     }
 
     @SubscribeEvent
     public static void register(RegisterCapabilitiesEvent event) {
-        event.registerBlockEntity(Capabilities.EnergyStorage.BLOCK, ModBlockEntities.ENGINE_CONTROLLER.get(),
+        event.registerBlockEntity(Capabilities.EnergyStorage.BLOCK, IEBlockEntities.ENGINE_CONTROLLER.get(),
                 (controller, side) -> controller.energyStorage());
-        event.registerBlockEntity(Capabilities.FluidHandler.BLOCK, ModBlockEntities.FUEL_TANK.get(),
+        event.registerBlockEntity(Capabilities.FluidHandler.BLOCK, IEBlockEntities.FUEL_TANK.get(),
                 (tank, side) -> tank.fluidHandler());
         event.registerBlock(Capabilities.FluidHandler.BLOCK, (level, pos, state, be, side) -> {
             if (state.getValue(EnginePortBlock.MODE) != EnginePortMode.FUEL_INPUT) {
@@ -37,13 +37,13 @@ public final class ModCapabilities {
             }
             EngineControllerBlockEntity owner = EnginePortBlock.owner(level, pos, state);
             return owner == null ? null : owner.fuelInputHandler();
-        }, ModBlocks.ENGINE_PORT.get());
+        }, IEBlocks.ENGINE_PORT.get());
         event.registerBlock(Capabilities.EnergyStorage.BLOCK, (level, pos, state, be, side) -> {
             if (state.getValue(EnginePortBlock.MODE) != EnginePortMode.ENERGY_INPUT) {
                 return null;
             }
             EngineControllerBlockEntity owner = EnginePortBlock.owner(level, pos, state);
             return owner == null ? null : owner.energyStorage();
-        }, ModBlocks.ENGINE_PORT.get());
+        }, IEBlocks.ENGINE_PORT.get());
     }
 }

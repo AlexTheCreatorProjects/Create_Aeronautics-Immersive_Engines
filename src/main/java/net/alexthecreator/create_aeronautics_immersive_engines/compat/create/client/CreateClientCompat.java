@@ -4,7 +4,7 @@ import com.simibubi.create.AllPartialModels;
 import com.simibubi.create.content.kinetics.base.OrientedRotatingVisual;
 import dev.engine_room.flywheel.lib.visualization.SimpleBlockEntityVisualizer;
 import net.alexthecreator.create_aeronautics_immersive_engines.CreateAeronauticsImmersiveEngines;
-import net.alexthecreator.create_aeronautics_immersive_engines.block.entity.ModBlockEntities;
+import net.alexthecreator.create_aeronautics_immersive_engines.block.entity.IEBlockEntities;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
@@ -22,12 +22,12 @@ public final class CreateClientCompat {
 
     @SubscribeEvent
     public static void registerRenderers(EntityRenderersEvent.RegisterRenderers event) {
-        event.registerBlockEntityRenderer(ModBlockEntities.HIGH_SPEED_CONVERTER.get(), HighSpeedConverterRenderer::new);
+        event.registerBlockEntityRenderer(IEBlockEntities.HIGH_SPEED_CONVERTER.get(), HighSpeedConverterRenderer::new);
     }
 
     @SubscribeEvent
     public static void clientSetup(FMLClientSetupEvent event) {
-        event.enqueueWork(() -> SimpleBlockEntityVisualizer.builder(ModBlockEntities.HIGH_SPEED_CONVERTER.get())
+        event.enqueueWork(() -> SimpleBlockEntityVisualizer.builder(IEBlockEntities.HIGH_SPEED_CONVERTER.get())
                 .factory(OrientedRotatingVisual.of(AllPartialModels.SHAFT_HALF))
                 .skipVanillaRender(be -> true)
                 .apply());

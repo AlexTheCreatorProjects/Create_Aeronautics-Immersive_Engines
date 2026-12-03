@@ -35,7 +35,7 @@ public class AutomaticClutchBlockEntity extends BlockEntity implements MenuProvi
     private double lastSpeedRpm;
 
     public AutomaticClutchBlockEntity(BlockPos pos, BlockState state) {
-        super(ModBlockEntities.AUTOMATIC_CLUTCH.get(), pos, state);
+        super(IEBlockEntities.AUTOMATIC_CLUTCH.get(), pos, state);
     }
 
     public int thresholdRpm() {

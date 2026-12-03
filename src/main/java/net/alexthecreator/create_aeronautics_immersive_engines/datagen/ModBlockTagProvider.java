@@ -1,7 +1,7 @@
 package net.alexthecreator.create_aeronautics_immersive_engines.datagen;
 
 import net.alexthecreator.create_aeronautics_immersive_engines.CreateAeronauticsImmersiveEngines;
-import net.alexthecreator.create_aeronautics_immersive_engines.block.ModBlocks;
+import net.alexthecreator.create_aeronautics_immersive_engines.block.IEBlocks;
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.data.PackOutput;
@@ -23,7 +23,7 @@ public class ModBlockTagProvider extends BlockTagsProvider {
     protected void addTags(HolderLookup.Provider provider) {
         // All current blocks are machined metal parts with requiresCorrectToolForDrops():
         // mined with a pickaxe, iron tier or better.
-        Block[] metalParts = ModBlocks.BLOCKS.getEntries().stream().map(Holder::value)
+        Block[] metalParts = IEBlocks.BLOCKS.getEntries().stream().map(Holder::value)
                 .filter(block -> !(block instanceof LiquidBlock)).toArray(Block[]::new);
         tag(BlockTags.MINEABLE_WITH_PICKAXE).add(metalParts);
         tag(BlockTags.NEEDS_IRON_TOOL).add(metalParts);

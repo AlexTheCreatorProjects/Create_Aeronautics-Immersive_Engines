@@ -1,8 +1,8 @@
 package net.alexthecreator.create_aeronautics_immersive_engines.datagen;
 
 import net.alexthecreator.create_aeronautics_immersive_engines.CreateAeronauticsImmersiveEngines;
-import net.alexthecreator.create_aeronautics_immersive_engines.fluid.ModFluids;
-import net.alexthecreator.create_aeronautics_immersive_engines.item.ModItems;
+import net.alexthecreator.create_aeronautics_immersive_engines.fluid.IEFluids;
+import net.alexthecreator.create_aeronautics_immersive_engines.item.IEItems;
 import net.minecraft.data.PackOutput;
 import net.minecraft.resources.ResourceLocation;
 import net.neoforged.neoforge.client.model.generators.ItemModelProvider;
@@ -18,12 +18,12 @@ public class ModItemModelProvider extends ItemModelProvider {
 
     @Override
     protected void registerModels() {
-        basicItem(ModItems.SIMPLE_4_STROKE_I4_GASOLINE_ENGINE.get());
-        basicItem(ModItems.DRIVETRAIN_ANALYZER.get()); // TEMPORARY placeholder texture
+        basicItem(IEItems.SIMPLE_4_STROKE_I4_GASOLINE_ENGINE.get());
+        basicItem(IEItems.DRIVETRAIN_ANALYZER.get()); // TEMPORARY placeholder texture
         // Gasoline bucket: NeoForge dynamic bucket model, tinted by the fluid (no own texture needed).
-        getBuilder(ModItems.GASOLINE_BUCKET.getId().getPath())
+        getBuilder(IEItems.GASOLINE_BUCKET.getId().getPath())
                 .parent(new ModelFile.UncheckedModelFile(ResourceLocation.fromNamespaceAndPath("neoforge", "item/bucket")))
                 .customLoader(DynamicFluidContainerModelBuilder::begin)
-                .fluid(ModFluids.GASOLINE.get());
+                .fluid(IEFluids.GASOLINE.get());
     }
 }

@@ -202,7 +202,7 @@ public final class MultiblockFormation {
         Block partBlock = partState.getBlock();
         Direction formedFacing = partState.hasProperty(FORMED) ? partState.getValue(FORMED).facing() : null;
         boolean anyUnloaded = false;
-        for (MultiblockDefinition def : ModMultiblocks.all()) {
+        for (MultiblockDefinition def : IEMultiblocks.all()) {
             List<Integer> indices = def.memberIndicesFor(partBlock);
             if (indices.isEmpty()) {
                 continue;

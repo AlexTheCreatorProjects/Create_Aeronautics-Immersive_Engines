@@ -1,6 +1,6 @@
 package net.alexthecreator.create_aeronautics_immersive_engines.block.entity;
 
-import net.alexthecreator.create_aeronautics_immersive_engines.util.ModTags;
+import net.alexthecreator.create_aeronautics_immersive_engines.util.IETags;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
@@ -12,7 +12,7 @@ import net.neoforged.neoforge.fluids.capability.templates.FluidTank;
 
 /**
  * Engine Fuel Tank storage. Exposed as a NeoForge fluid handler capability (pipes, buckets) and drained by the engine
- * controller while its multiblock is formed. Accepts only fluids in {@link ModTags.Fluids#GASOLINE}.
+ * controller while its multiblock is formed. Accepts only fluids in {@link IETags.Fluids#GASOLINE}.
  * The fuel belongs to this block: it survives forming/unforming, but is lost if the tank block is broken.
  */
 public class FuelTankBlockEntity extends BlockEntity {
@@ -26,11 +26,11 @@ public class FuelTankBlockEntity extends BlockEntity {
     };
 
     public FuelTankBlockEntity(BlockPos pos, BlockState state) {
-        super(ModBlockEntities.FUEL_TANK.get(), pos, state);
+        super(IEBlockEntities.FUEL_TANK.get(), pos, state);
     }
 
     public static boolean isFuel(FluidStack stack) {
-        return stack.is(ModTags.Fluids.GASOLINE);
+        return stack.is(IETags.Fluids.GASOLINE);
     }
 
     public IFluidHandler fluidHandler() {

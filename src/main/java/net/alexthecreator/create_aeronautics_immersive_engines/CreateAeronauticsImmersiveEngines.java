@@ -1,13 +1,13 @@
 package net.alexthecreator.create_aeronautics_immersive_engines;
 
 import com.mojang.logging.LogUtils;
-import net.alexthecreator.create_aeronautics_immersive_engines.block.ModBlocks;
-import net.alexthecreator.create_aeronautics_immersive_engines.block.entity.ModBlockEntities;
-import net.alexthecreator.create_aeronautics_immersive_engines.fluid.ModFluidTypes;
-import net.alexthecreator.create_aeronautics_immersive_engines.fluid.ModFluids;
-import net.alexthecreator.create_aeronautics_immersive_engines.item.ModCreativeModeTabs;
-import net.alexthecreator.create_aeronautics_immersive_engines.item.ModItems;
-import net.alexthecreator.create_aeronautics_immersive_engines.menu.ModMenuTypes;
+import net.alexthecreator.create_aeronautics_immersive_engines.block.IEBlocks;
+import net.alexthecreator.create_aeronautics_immersive_engines.block.entity.IEBlockEntities;
+import net.alexthecreator.create_aeronautics_immersive_engines.fluid.IEFluidTypes;
+import net.alexthecreator.create_aeronautics_immersive_engines.fluid.IEFluids;
+import net.alexthecreator.create_aeronautics_immersive_engines.item.IECreativeModeTabs;
+import net.alexthecreator.create_aeronautics_immersive_engines.item.IEItems;
+import net.alexthecreator.create_aeronautics_immersive_engines.menu.IEMenuTypes;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -27,13 +27,13 @@ public class CreateAeronauticsImmersiveEngines {
     public CreateAeronauticsImmersiveEngines(IEventBus modEventBus, ModContainer modContainer) {
         modEventBus.addListener(this::commonSetup);
 
-        ModCreativeModeTabs.register(modEventBus);
-        ModItems.register(modEventBus);
-        ModBlocks.register(modEventBus);
-        ModBlockEntities.register(modEventBus);
-        ModFluidTypes.register(modEventBus);
-        ModFluids.register(modEventBus);
-        ModMenuTypes.register(modEventBus);
+        IECreativeModeTabs.register(modEventBus);
+        IEItems.register(modEventBus);
+        IEBlocks.register(modEventBus);
+        IEBlockEntities.register(modEventBus);
+        IEFluidTypes.register(modEventBus);
+        IEFluids.register(modEventBus);
+        IEMenuTypes.register(modEventBus);
     }
 
     private void commonSetup(final FMLCommonSetupEvent event) {

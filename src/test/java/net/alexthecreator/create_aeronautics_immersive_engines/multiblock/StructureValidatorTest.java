@@ -20,8 +20,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  */
 class StructureValidatorTest {
     /**
-     * A copy of the I4 layout (ModMultiblocks) as offsets + names. It cannot be read from ModMultiblocks directly:
-     * loading ModBlocks needs the game bootstrap, which does not run outside FML. Keep in sync manually.
+     * A copy of the I4 layout (IEMultiblocks) as offsets + names. It cannot be read from IEMultiblocks directly:
+     * loading IEBlocks needs the game bootstrap, which does not run outside FML. Keep in sync manually.
      */
     private static final List<Vec3i> OFFSETS = List.of(
             new Vec3i(0, 1, 0),

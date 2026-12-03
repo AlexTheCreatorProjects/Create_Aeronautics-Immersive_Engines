@@ -1,7 +1,7 @@
 package net.alexthecreator.create_aeronautics_immersive_engines.gametest;
 
 import net.alexthecreator.create_aeronautics_immersive_engines.CreateAeronauticsImmersiveEngines;
-import net.alexthecreator.create_aeronautics_immersive_engines.block.ModBlocks;
+import net.alexthecreator.create_aeronautics_immersive_engines.block.IEBlocks;
 import net.alexthecreator.create_aeronautics_immersive_engines.block.custom.EnginePortBlock;
 import net.alexthecreator.create_aeronautics_immersive_engines.block.custom.EnginePortMode;
 import net.alexthecreator.create_aeronautics_immersive_engines.block.custom.HighSpeedClutchBlock;
@@ -10,7 +10,7 @@ import net.alexthecreator.create_aeronautics_immersive_engines.block.entity.Crea
 import net.alexthecreator.create_aeronautics_immersive_engines.block.entity.EngineControllerBlockEntity;
 import net.alexthecreator.create_aeronautics_immersive_engines.engine.EngineNotice;
 import net.alexthecreator.create_aeronautics_immersive_engines.engine.EngineState;
-import net.alexthecreator.create_aeronautics_immersive_engines.fluid.ModFluids;
+import net.alexthecreator.create_aeronautics_immersive_engines.fluid.IEFluids;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTest;
@@ -43,12 +43,12 @@ public class NetworkGameTests {
     private static final BlockPos ALONG_2 = new BlockPos(0, 1, 4);
 
     private static BlockState port(EnginePortMode mode) {
-        return ModBlocks.ENGINE_PORT.get().defaultBlockState().setValue(EnginePortBlock.MODE, mode);
+        return IEBlocks.ENGINE_PORT.get().defaultBlockState().setValue(EnginePortBlock.MODE, mode);
     }
 
     private static EngineControllerBlockEntity engineWithPort(GameTestHelper helper, EnginePortMode mode) {
         EngineControllerBlockEntity controller = EngineGameTests.buildAndForm(helper, h -> h.setBlock(RIGHT_PORT, port(mode)));
-        EngineGameTests.fillFuel(helper, new FluidStack(ModFluids.GASOLINE.get(), 4000));
+        EngineGameTests.fillFuel(helper, new FluidStack(IEFluids.GASOLINE.get(), 4000));
         EngineGameTests.charge(helper, 20_000);
         return controller;
     }
@@ -59,7 +59,7 @@ public class NetworkGameTests {
     }
 
     private static CreativeDynamometerBlockEntity dyno(GameTestHelper helper, BlockPos pos) {
-        helper.setBlock(pos, ModBlocks.CREATIVE_DYNAMOMETER.get());
+        helper.setBlock(pos, IEBlocks.CREATIVE_DYNAMOMETER.get());
         return helper.getBlockEntity(pos);
     }
 
@@ -70,8 +70,8 @@ public class NetworkGameTests {
     @GameTest(template = TEMPLATE, timeoutTicks = 400)
     public static void outputPortDrivesThroughGearboxAndShaftAndBreakingTheShaftDisconnects(GameTestHelper helper) {
         EngineControllerBlockEntity controller = engineWithPort(helper, EnginePortMode.POWER_OUTPUT);
-        helper.setBlock(OUTSIDE_RIGHT_PORT, ModBlocks.HIGH_SPEED_GEARBOX.get());
-        helper.setBlock(ALONG_1, axis(ModBlocks.HIGH_SPEED_SHAFT.get(), Direction.Axis.Z));
+        helper.setBlock(OUTSIDE_RIGHT_PORT, IEBlocks.HIGH_SPEED_GEARBOX.get());
+        helper.setBlock(ALONG_1, axis(IEBlocks.HIGH_SPEED_SHAFT.get(), Direction.Axis.Z));
         CreativeDynamometerBlockEntity dyno = dyno(helper, ALONG_2);
         helper.runAfterDelay(2, () -> start(helper, controller, 1.0));
         helper.runAfterDelay(100, () -> dyno.setBrakeNm(60)); // after start-up: the starter cannot crank against a brake
@@ -92,8 +92,8 @@ public class NetworkGameTests {
     @GameTest(template = TEMPLATE, timeoutTicks = 300)
     public static void shaftDoesNotConnectThroughItsSide(GameTestHelper helper) {
         EngineControllerBlockEntity controller = engineWithPort(helper, EnginePortMode.POWER_OUTPUT);
-        helper.setBlock(OUTSIDE_RIGHT_PORT, ModBlocks.HIGH_SPEED_GEARBOX.get());
-        helper.setBlock(ALONG_1, axis(ModBlocks.HIGH_SPEED_SHAFT.get(), Direction.Axis.X)); // wrong axis
+        helper.setBlock(OUTSIDE_RIGHT_PORT, IEBlocks.HIGH_SPEED_GEARBOX.get());
+        helper.setBlock(ALONG_1, axis(IEBlocks.HIGH_SPEED_SHAFT.get(), Direction.Axis.X)); // wrong axis
         CreativeDynamometerBlockEntity dyno = dyno(helper, ALONG_2);
         helper.runAfterDelay(2, () -> start(helper, controller, 0.3));
         helper.runAfterDelay(150, () -> {
@@ -132,7 +132,7 @@ public class NetworkGameTests {
             h.setBlock(RIGHT_PORT, port(EnginePortMode.POWER_OUTPUT));
             h.setBlock(LEFT_PORT, port(EnginePortMode.POWER_OUTPUT));
         });
-        EngineGameTests.fillFuel(helper, new FluidStack(ModFluids.GASOLINE.get(), 4000));
+        EngineGameTests.fillFuel(helper, new FluidStack(IEFluids.GASOLINE.get(), 4000));
         EngineGameTests.charge(helper, 20_000);
         CreativeDynamometerBlockEntity right = dyno(helper, OUTSIDE_RIGHT_PORT);
         CreativeDynamometerBlockEntity left = dyno(helper, OUTSIDE_LEFT_PORT);
@@ -158,7 +158,7 @@ public class NetworkGameTests {
         });
         IFluidHandler fuel = helper.getLevel().getCapability(Capabilities.FluidHandler.BLOCK, helper.absolutePos(RIGHT_PORT), Direction.WEST);
         helper.assertTrue(fuel != null, "fuel port exposes no fluid handler");
-        helper.assertTrue(fuel.fill(new FluidStack(ModFluids.GASOLINE.get(), 500), IFluidHandler.FluidAction.EXECUTE) == 500, "fuel not accepted");
+        helper.assertTrue(fuel.fill(new FluidStack(IEFluids.GASOLINE.get(), 500), IFluidHandler.FluidAction.EXECUTE) == 500, "fuel not accepted");
         IEnergyStorage energy = helper.getLevel().getCapability(Capabilities.EnergyStorage.BLOCK, helper.absolutePos(LEFT_PORT), Direction.EAST);
         helper.assertTrue(energy != null, "energy port exposes no energy storage");
         helper.assertTrue(energy.receiveEnergy(800, false) == 800, "energy not accepted");
@@ -171,8 +171,8 @@ public class NetworkGameTests {
     @GameTest(template = TEMPLATE, timeoutTicks = 400)
     public static void manualClutchDisconnectsAndReconnects(GameTestHelper helper) {
         EngineControllerBlockEntity controller = engineWithPort(helper, EnginePortMode.POWER_OUTPUT);
-        helper.setBlock(OUTSIDE_RIGHT_PORT, ModBlocks.HIGH_SPEED_GEARBOX.get());
-        helper.setBlock(ALONG_1, axis(ModBlocks.HIGH_SPEED_CLUTCH.get(), Direction.Axis.Z));
+        helper.setBlock(OUTSIDE_RIGHT_PORT, IEBlocks.HIGH_SPEED_GEARBOX.get());
+        helper.setBlock(ALONG_1, axis(IEBlocks.HIGH_SPEED_CLUTCH.get(), Direction.Axis.Z));
         CreativeDynamometerBlockEntity dyno = dyno(helper, ALONG_2);
         helper.runAfterDelay(2, () -> start(helper, controller, 1.0));
         helper.runAfterDelay(100, () -> dyno.setBrakeNm(20));
@@ -207,16 +207,16 @@ public class NetworkGameTests {
             h.setBlock(new BlockPos(7, 1, 2), port(EnginePortMode.POWER_OUTPUT));
             h.setBlock(new BlockPos(9, 1, 2), port(EnginePortMode.POWER_OUTPUT));
         });
-        helper.setBlock(new BlockPos(4, 1, 2), axis(ModBlocks.HIGH_SPEED_SHAFT.get(), Direction.Axis.X));
-        helper.setBlock(new BlockPos(6, 1, 2), axis(ModBlocks.HIGH_SPEED_SHAFT.get(), Direction.Axis.X));
+        helper.setBlock(new BlockPos(4, 1, 2), axis(IEBlocks.HIGH_SPEED_SHAFT.get(), Direction.Axis.X));
+        helper.setBlock(new BlockPos(6, 1, 2), axis(IEBlocks.HIGH_SPEED_SHAFT.get(), Direction.Axis.X));
         CreativeDynamometerBlockEntity dyno = dyno(helper, new BlockPos(10, 1, 2));
-        EngineGameTests.fillFuel(helper, new FluidStack(ModFluids.GASOLINE.get(), 4000));
+        EngineGameTests.fillFuel(helper, new FluidStack(IEFluids.GASOLINE.get(), 4000));
         EngineGameTests.charge(helper, 20_000);
         helper.runAfterDelay(2, () -> {
             helper.assertTrue(a.isFormed() && b.isFormed(), "both engines must be formed");
             start(helper, a, 1.0); // gap at x=5: A starts alone (a starter cannot crank a second stopped engine)
         });
-        helper.runAfterDelay(150, () -> helper.setBlock(new BlockPos(5, 1, 2), axis(ModBlocks.HIGH_SPEED_SHAFT.get(), Direction.Axis.X)));
+        helper.runAfterDelay(150, () -> helper.setBlock(new BlockPos(5, 1, 2), axis(IEBlocks.HIGH_SPEED_SHAFT.get(), Direction.Axis.X)));
         helper.runAfterDelay(200, () -> dyno.setBrakeNm(40));
         helper.runAfterDelay(330, () -> {
             double rpm = a.engine().rpm();
@@ -233,12 +233,12 @@ public class NetworkGameTests {
         // Regression (user report): toggling the neighbouring clutch dropped the cached networks, the automatic clutch
         // read 0 RPM on both sides in that tick and briefly re-engaged, kicking the load to ~3000 RPM.
         EngineControllerBlockEntity controller = engineWithPort(helper, EnginePortMode.POWER_OUTPUT);
-        helper.setBlock(OUTSIDE_RIGHT_PORT, ModBlocks.HIGH_SPEED_GEARBOX.get());
-        helper.setBlock(ALONG_1, axis(ModBlocks.HIGH_SPEED_AUTOMATIC_CLUTCH.get(), Direction.Axis.Z));
+        helper.setBlock(OUTSIDE_RIGHT_PORT, IEBlocks.HIGH_SPEED_GEARBOX.get());
+        helper.setBlock(ALONG_1, axis(IEBlocks.HIGH_SPEED_AUTOMATIC_CLUTCH.get(), Direction.Axis.Z));
         AutomaticClutchBlockEntity auto = helper.getBlockEntity(ALONG_1);
         auto.setThresholdRpm(2000);
         auto.setReconnectRpm(1900);
-        helper.setBlock(ALONG_2, axis(ModBlocks.HIGH_SPEED_CLUTCH.get(), Direction.Axis.Z).setValue(HighSpeedClutchBlock.ENGAGED, false));
+        helper.setBlock(ALONG_2, axis(IEBlocks.HIGH_SPEED_CLUTCH.get(), Direction.Axis.Z).setValue(HighSpeedClutchBlock.ENGAGED, false));
         CreativeDynamometerBlockEntity dyno = dyno(helper, new BlockPos(0, 1, 5));
         helper.runAfterDelay(2, () -> start(helper, controller, 1.0));
         helper.runAfterDelay(250, () -> {
@@ -259,8 +259,8 @@ public class NetworkGameTests {
     @GameTest(template = TEMPLATE, timeoutTicks = 600)
     public static void automaticClutchTripsAboveThresholdAndReengagesBelowIt(GameTestHelper helper) {
         EngineControllerBlockEntity controller = engineWithPort(helper, EnginePortMode.POWER_OUTPUT);
-        helper.setBlock(OUTSIDE_RIGHT_PORT, ModBlocks.HIGH_SPEED_GEARBOX.get());
-        helper.setBlock(ALONG_1, axis(ModBlocks.HIGH_SPEED_AUTOMATIC_CLUTCH.get(), Direction.Axis.Z));
+        helper.setBlock(OUTSIDE_RIGHT_PORT, IEBlocks.HIGH_SPEED_GEARBOX.get());
+        helper.setBlock(ALONG_1, axis(IEBlocks.HIGH_SPEED_AUTOMATIC_CLUTCH.get(), Direction.Axis.Z));
         AutomaticClutchBlockEntity clutch = helper.getBlockEntity(ALONG_1);
         clutch.setThresholdRpm(3000);
         clutch.setReconnectRpm(2700);

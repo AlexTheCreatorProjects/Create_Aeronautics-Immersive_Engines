@@ -4,8 +4,8 @@ import net.alexthecreator.create_aeronautics_immersive_engines.CreateAeronautics
 import net.alexthecreator.create_aeronautics_immersive_engines.block.custom.*;
 import net.alexthecreator.create_aeronautics_immersive_engines.compat.create.HighSpeedConverterBlock;
 import net.alexthecreator.create_aeronautics_immersive_engines.compat.sable.HighSpeedLargePropellerBlock;
-import net.alexthecreator.create_aeronautics_immersive_engines.fluid.ModFluids;
-import net.alexthecreator.create_aeronautics_immersive_engines.item.ModItems;
+import net.alexthecreator.create_aeronautics_immersive_engines.fluid.IEFluids;
+import net.alexthecreator.create_aeronautics_immersive_engines.item.IEItems;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Block;
@@ -24,7 +24,7 @@ import java.util.function.Supplier;
  * Block registrations. Engine parts carry the multiblock FORMED state (Stage 2).
  * Drivetrain blocks implement the high-speed network (Stage 4). No thrust behavior yet.
  */
-public class ModBlocks {
+public class IEBlocks {
     public static final DeferredRegister.Blocks BLOCKS =
             DeferredRegister.createBlocks(CreateAeronauticsImmersiveEngines.MOD_ID);
 
@@ -68,9 +68,9 @@ public class ModBlocks {
     public static final DeferredBlock<CreativeDynamometerBlock> CREATIVE_DYNAMOMETER =
             registerBlock("creative_dynamometer", () -> new CreativeDynamometerBlock(metal()));
 
-    // --- Fluids (no block item; the bucket is registered in ModItems) ---
+    // --- Fluids (no block item; the bucket is registered in IEItems) ---
     public static final DeferredBlock<LiquidBlock> GASOLINE = BLOCKS.register("gasoline",
-            () -> new LiquidBlock(ModFluids.GASOLINE.get(), BlockBehaviour.Properties.ofFullCopy(Blocks.WATER).mapColor(MapColor.COLOR_YELLOW)));
+            () -> new LiquidBlock(IEFluids.GASOLINE.get(), BlockBehaviour.Properties.ofFullCopy(Blocks.WATER).mapColor(MapColor.COLOR_YELLOW)));
 
     /** Shared base properties for machined-metal parts. Returns a fresh instance per call. */
     private static BlockBehaviour.Properties metal() {
@@ -88,7 +88,7 @@ public class ModBlocks {
     }
 
     private static <T extends Block> void registerBlockItem(String name, DeferredBlock<T> block) {
-        ModItems.ITEMS.register(name, () -> new BlockItem(block.get(), new Item.Properties()));
+        IEItems.ITEMS.register(name, () -> new BlockItem(block.get(), new Item.Properties()));
     }
 
     public static void register(IEventBus eventBus) {

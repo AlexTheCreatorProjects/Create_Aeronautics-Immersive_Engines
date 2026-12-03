@@ -96,13 +96,13 @@ public class EngineControllerBlockEntity extends BlockEntity implements Multiblo
     private double previousCrankAngle;
 
     public EngineControllerBlockEntity(BlockPos pos, BlockState state) {
-        super(ModBlockEntities.ENGINE_CONTROLLER.get(), pos, state);
-        this.engine = ModEngineTypes.create(state.getBlock())
+        super(IEBlockEntities.ENGINE_CONTROLLER.get(), pos, state);
+        this.engine = IEEngineTypes.create(state.getBlock())
                 .orElseThrow(() -> new IllegalStateException("No engine type for " + state.getBlock()));
     }
 
     public MultiblockDefinition definition() {
-        return ModMultiblocks.forController(getBlockState().getBlock())
+        return IEMultiblocks.forController(getBlockState().getBlock())
                 .orElseThrow(() -> new IllegalStateException("No multiblock definition for " + getBlockState().getBlock()));
     }
 

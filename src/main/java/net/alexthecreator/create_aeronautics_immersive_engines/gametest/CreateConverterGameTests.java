@@ -6,14 +6,14 @@ import com.simibubi.create.content.kinetics.base.KineticBlockEntity;
 import com.simibubi.create.content.kinetics.base.RotatedPillarKineticBlock;
 import com.simibubi.create.infrastructure.config.AllConfigs;
 import net.alexthecreator.create_aeronautics_immersive_engines.CreateAeronauticsImmersiveEngines;
-import net.alexthecreator.create_aeronautics_immersive_engines.block.ModBlocks;
+import net.alexthecreator.create_aeronautics_immersive_engines.block.IEBlocks;
 import net.alexthecreator.create_aeronautics_immersive_engines.block.custom.EnginePortBlock;
 import net.alexthecreator.create_aeronautics_immersive_engines.block.custom.EnginePortMode;
 import net.alexthecreator.create_aeronautics_immersive_engines.block.entity.EngineControllerBlockEntity;
 import net.alexthecreator.create_aeronautics_immersive_engines.compat.create.ConverterMath;
 import net.alexthecreator.create_aeronautics_immersive_engines.compat.create.HighSpeedConverterBlockEntity;
 import net.alexthecreator.create_aeronautics_immersive_engines.engine.EngineNotice;
-import net.alexthecreator.create_aeronautics_immersive_engines.fluid.ModFluids;
+import net.alexthecreator.create_aeronautics_immersive_engines.fluid.IEFluids;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTest;
@@ -39,11 +39,11 @@ public class CreateConverterGameTests {
     @GameTest(template = TEMPLATE, timeoutTicks = 500)
     public static void converterDrivesCreateWithinItsLimitsAndCreateLoadsTheEngine(GameTestHelper helper) {
         EngineControllerBlockEntity engine = EngineGameTests.buildAndForm(helper, h -> h.setBlock(PORT,
-                ModBlocks.ENGINE_PORT.get().defaultBlockState().setValue(EnginePortBlock.MODE, EnginePortMode.POWER_OUTPUT)));
-        EngineGameTests.fillFuel(helper, new FluidStack(ModFluids.GASOLINE.get(), 4000));
+                IEBlocks.ENGINE_PORT.get().defaultBlockState().setValue(EnginePortBlock.MODE, EnginePortMode.POWER_OUTPUT)));
+        EngineGameTests.fillFuel(helper, new FluidStack(IEFluids.GASOLINE.get(), 4000));
         EngineGameTests.charge(helper, 20_000);
-        helper.setBlock(GEARBOX, ModBlocks.HIGH_SPEED_GEARBOX.get());
-        helper.setBlock(CONVERTER, ModBlocks.HIGH_SPEED_CONVERTER.get().defaultBlockState()
+        helper.setBlock(GEARBOX, IEBlocks.HIGH_SPEED_GEARBOX.get());
+        helper.setBlock(CONVERTER, IEBlocks.HIGH_SPEED_CONVERTER.get().defaultBlockState()
                 .setValue(DirectionalKineticBlock.FACING, Direction.SOUTH));
         helper.setBlock(SHAFT, AllBlocks.SHAFT.getDefaultState().setValue(RotatedPillarKineticBlock.AXIS, Direction.Axis.Z));
         helper.setBlock(FAN, AllBlocks.ENCASED_FAN.getDefaultState().setValue(DirectionalKineticBlock.FACING, Direction.SOUTH));
@@ -76,7 +76,7 @@ public class CreateConverterGameTests {
             helper.assertTrue(converter.ieRpm() == 0 && converter.createRpm() == 0, "converter coasts: " + converter.ieRpm());
             helper.assertTrue(shaft.getSpeed() == 0, "Create shaft still turning without drive: " + shaft.getSpeed());
             helper.assertTrue(Math.abs(engine.engine().shaftTorqueNm()) < 1e-6, "engine still loaded: " + engine.engine().shaftTorqueNm());
-            helper.setBlock(GEARBOX, ModBlocks.HIGH_SPEED_GEARBOX.get());
+            helper.setBlock(GEARBOX, IEBlocks.HIGH_SPEED_GEARBOX.get());
         });
         helper.runAfterDelay(345, () -> {
             KineticBlockEntity shaft = helper.getBlockEntity(SHAFT);
@@ -93,7 +93,7 @@ public class CreateConverterGameTests {
 
     @GameTest(template = TEMPLATE, timeoutTicks = 200)
     public static void stoppedHighSpeedSideLeavesCreateStill(GameTestHelper helper) {
-        helper.setBlock(CONVERTER, ModBlocks.HIGH_SPEED_CONVERTER.get().defaultBlockState()
+        helper.setBlock(CONVERTER, IEBlocks.HIGH_SPEED_CONVERTER.get().defaultBlockState()
                 .setValue(DirectionalKineticBlock.FACING, Direction.SOUTH));
         helper.setBlock(SHAFT, AllBlocks.SHAFT.getDefaultState().setValue(RotatedPillarKineticBlock.AXIS, Direction.Axis.Z));
         helper.runAfterDelay(40, () -> {

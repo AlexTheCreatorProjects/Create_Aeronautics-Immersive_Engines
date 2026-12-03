@@ -2,9 +2,9 @@ package net.alexthecreator.create_aeronautics_immersive_engines.block.custom;
 
 import com.mojang.serialization.MapCodec;
 import net.alexthecreator.create_aeronautics_immersive_engines.block.entity.EngineControllerBlockEntity;
-import net.alexthecreator.create_aeronautics_immersive_engines.block.entity.ModBlockEntities;
+import net.alexthecreator.create_aeronautics_immersive_engines.block.entity.IEBlockEntities;
 import net.alexthecreator.create_aeronautics_immersive_engines.multiblock.FormedState;
-import net.alexthecreator.create_aeronautics_immersive_engines.multiblock.ModMultiblocks;
+import net.alexthecreator.create_aeronautics_immersive_engines.multiblock.IEMultiblocks;
 import net.alexthecreator.create_aeronautics_immersive_engines.multiblock.MultiblockFormation;
 import net.alexthecreator.create_aeronautics_immersive_engines.multiblock.MultiblockParts;
 import net.minecraft.core.BlockPos;
@@ -54,7 +54,7 @@ public class EngineControllerBlock extends HorizontalFacingBlock implements Enti
 
     @Override
     public <T extends BlockEntity> @Nullable BlockEntityTicker<T> getTicker(Level level, BlockState state, BlockEntityType<T> type) {
-        if (type != ModBlockEntities.ENGINE_CONTROLLER.get()) {
+        if (type != IEBlockEntities.ENGINE_CONTROLLER.get()) {
             return null;
         }
         if (level.isClientSide) {
@@ -87,7 +87,7 @@ public class EngineControllerBlock extends HorizontalFacingBlock implements Enti
                     controller.onUnformed();
                 }
                 // Use the OLD facing: that is the orientation the structure was formed with.
-                ModMultiblocks.forController(this).ifPresent(def ->
+                IEMultiblocks.forController(this).ifPresent(def ->
                         MultiblockFormation.release(level, pos, state.getValue(FACING), def));
             }
         }

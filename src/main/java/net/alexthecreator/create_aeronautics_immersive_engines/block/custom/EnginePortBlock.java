@@ -20,7 +20,7 @@ import org.jetbrains.annotations.Nullable;
 
 /**
  * Engine Port: an optional replacement for an Engine Casing in a port slot of an engine (see
- * {@link net.alexthecreator.create_aeronautics_immersive_engines.multiblock.ModMultiblocks#portSlots}).
+ * {@link net.alexthecreator.create_aeronautics_immersive_engines.multiblock.IEMultiblocks#portSlots}).
  * Right-click cycles its {@link EnginePortMode}. Its function only works while the engine is formed; the drivetrain
  * connection uses the port's outer face (away from the engine).
  */

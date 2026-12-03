@@ -1,13 +1,13 @@
 package net.alexthecreator.create_aeronautics_immersive_engines.gametest;
 
 import net.alexthecreator.create_aeronautics_immersive_engines.CreateAeronauticsImmersiveEngines;
-import net.alexthecreator.create_aeronautics_immersive_engines.block.ModBlocks;
+import net.alexthecreator.create_aeronautics_immersive_engines.block.IEBlocks;
 import net.alexthecreator.create_aeronautics_immersive_engines.block.entity.EngineControllerBlockEntity;
 import net.alexthecreator.create_aeronautics_immersive_engines.block.entity.FuelTankBlockEntity;
 import net.alexthecreator.create_aeronautics_immersive_engines.engine.EngineNotice;
 import net.alexthecreator.create_aeronautics_immersive_engines.engine.EngineState;
-import net.alexthecreator.create_aeronautics_immersive_engines.fluid.ModFluids;
-import net.alexthecreator.create_aeronautics_immersive_engines.multiblock.ModMultiblocks;
+import net.alexthecreator.create_aeronautics_immersive_engines.fluid.IEFluids;
+import net.alexthecreator.create_aeronautics_immersive_engines.multiblock.IEMultiblocks;
 import net.alexthecreator.create_aeronautics_immersive_engines.multiblock.MultiblockFormation;
 import net.alexthecreator.create_aeronautics_immersive_engines.multiblock.MultiblockMember;
 import net.alexthecreator.create_aeronautics_immersive_engines.multiblock.StructureOrientation;
@@ -37,8 +37,8 @@ public class EngineGameTests {
     static final Direction FACING = Direction.NORTH;
 
     private static BlockPos fuelTankPos() {
-        for (MultiblockMember member : ModMultiblocks.SIMPLE_4_STROKE_I4_GASOLINE_ENGINE.members()) {
-            if (member.block().get() == ModBlocks.ENGINE_FUEL_TANK.get()) {
+        for (MultiblockMember member : IEMultiblocks.SIMPLE_4_STROKE_I4_GASOLINE_ENGINE.members()) {
+            if (member.block().get() == IEBlocks.ENGINE_FUEL_TANK.get()) {
                 return StructureOrientation.toWorld(CONTROLLER, FACING, member.offset());
             }
         }
@@ -57,9 +57,9 @@ public class EngineGameTests {
 
     /** As above with the controller at {@code controller} (facing {@link #FACING}). */
     static EngineControllerBlockEntity buildAndForm(GameTestHelper helper, BlockPos controller, java.util.function.Consumer<GameTestHelper> beforeForm) {
-        helper.setBlock(controller, ModBlocks.SIMPLE_4_STROKE_I4_GASOLINE_ENGINE_CONTROLLER.get().defaultBlockState()
+        helper.setBlock(controller, IEBlocks.SIMPLE_4_STROKE_I4_GASOLINE_ENGINE_CONTROLLER.get().defaultBlockState()
                 .setValue(BlockStateProperties.HORIZONTAL_FACING, FACING));
-        for (MultiblockMember member : ModMultiblocks.SIMPLE_4_STROKE_I4_GASOLINE_ENGINE.members()) {
+        for (MultiblockMember member : IEMultiblocks.SIMPLE_4_STROKE_I4_GASOLINE_ENGINE.members()) {
             BlockState state = member.block().get().defaultBlockState();
             if (state.hasProperty(BlockStateProperties.HORIZONTAL_FACING)) {
                 state = state.setValue(BlockStateProperties.HORIZONTAL_FACING, FACING.getOpposite());
@@ -67,7 +67,7 @@ public class EngineGameTests {
             helper.setBlock(StructureOrientation.toWorld(controller, FACING, member.offset()), state);
         }
         beforeForm.accept(helper);
-        MultiblockFormation.tryForm(helper.getLevel(), helper.absolutePos(controller), ModMultiblocks.SIMPLE_4_STROKE_I4_GASOLINE_ENGINE);
+        MultiblockFormation.tryForm(helper.getLevel(), helper.absolutePos(controller), IEMultiblocks.SIMPLE_4_STROKE_I4_GASOLINE_ENGINE);
         return helper.getBlockEntity(controller);
     }
 
@@ -96,7 +96,7 @@ public class EngineGameTests {
     @GameTest(template = TEMPLATE, timeoutTicks = 200)
     public static void startsRunsAndStopsWhenAPartBreaks(GameTestHelper helper) {
         EngineControllerBlockEntity controller = buildAndForm(helper);
-        helper.assertTrue(fillFuel(helper, new FluidStack(ModFluids.GASOLINE.get(), 1000)) == 1000, "fuel not accepted");
+        helper.assertTrue(fillFuel(helper, new FluidStack(IEFluids.GASOLINE.get(), 1000)) == 1000, "fuel not accepted");
         helper.assertTrue(charge(helper, 10_000) == 10_000, "energy not accepted");
 
         helper.runAfterDelay(2, () -> {
@@ -108,7 +108,7 @@ public class EngineGameTests {
             helper.assertTrue(controller.engine().rpm() > 600, "rpm " + controller.engine().rpm());
             helper.assertTrue(controller.energyStorage().getEnergyStored() < 10_000, "starter used no energy");
 
-            helper.destroyBlock(StructureOrientation.toWorld(CONTROLLER, FACING, ModMultiblocks.SIMPLE_4_STROKE_I4_GASOLINE_ENGINE.members().get(6).offset()));
+            helper.destroyBlock(StructureOrientation.toWorld(CONTROLLER, FACING, IEMultiblocks.SIMPLE_4_STROKE_I4_GASOLINE_ENGINE.members().get(6).offset()));
             helper.assertTrue(controller.engine().state() == EngineState.STOPPED, "engine kept running after structure broke");
             helper.assertTrue(controller.engine().outputRpm() == 0 && controller.engine().availablePowerW() == 0, "output not zero");
             helper.assertTrue(controller.start() == EngineNotice.NOT_FORMED, "unformed engine must not start");
@@ -131,7 +131,7 @@ public class EngineGameTests {
     @GameTest(template = TEMPLATE)
     public static void startIsRefusedWithoutEnergy(GameTestHelper helper) {
         EngineControllerBlockEntity controller = buildAndForm(helper);
-        fillFuel(helper, new FluidStack(ModFluids.GASOLINE.get(), 1000));
+        fillFuel(helper, new FluidStack(IEFluids.GASOLINE.get(), 1000));
         helper.runAfterDelay(2, () -> {
             helper.assertTrue(controller.start() == EngineNotice.NO_ENERGY, "expected NO_ENERGY");
             helper.assertTrue(controller.engine().state() == EngineState.STOPPED, "should still be stopped");
@@ -142,7 +142,7 @@ public class EngineGameTests {
     @GameTest(template = TEMPLATE)
     public static void creativeEnergySourceChargesAdjacentController(GameTestHelper helper) {
         EngineControllerBlockEntity controller = buildAndForm(helper);
-        helper.setBlock(CONTROLLER.relative(FACING.getClockWise()), ModBlocks.CREATIVE_ENERGY_SOURCE.get());
+        helper.setBlock(CONTROLLER.relative(FACING.getClockWise()), IEBlocks.CREATIVE_ENERGY_SOURCE.get());
         helper.runAfterDelay(10, () -> {
             helper.assertTrue(controller.energyStorage().getEnergyStored() > 0, "controller was not charged");
             helper.succeed();

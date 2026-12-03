@@ -44,7 +44,7 @@ public class AutomaticClutchMenu extends AbstractContainerMenu {
     }
 
     private AutomaticClutchMenu(int containerId, Inventory playerInventory, BlockPos pos, ContainerData data) {
-        super(ModMenuTypes.AUTOMATIC_CLUTCH.get(), containerId);
+        super(IEMenuTypes.AUTOMATIC_CLUTCH.get(), containerId);
         checkContainerDataCount(data, DATA_COUNT);
         this.access = ContainerLevelAccess.create(playerInventory.player.level(), pos);
         this.data = data;

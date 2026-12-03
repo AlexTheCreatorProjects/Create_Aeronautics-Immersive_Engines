@@ -4,7 +4,7 @@ import com.simibubi.create.AllShapes;
 import com.simibubi.create.content.kinetics.base.DirectionalKineticBlock;
 import com.simibubi.create.foundation.block.IBE;
 import net.alexthecreator.create_aeronautics_immersive_engines.block.custom.HighSpeedAxisBlock;
-import net.alexthecreator.create_aeronautics_immersive_engines.block.entity.ModBlockEntities;
+import net.alexthecreator.create_aeronautics_immersive_engines.block.entity.IEBlockEntities;
 import net.alexthecreator.create_aeronautics_immersive_engines.network.DrivetrainBlock;
 import net.alexthecreator.create_aeronautics_immersive_engines.network.HighSpeedNetworkManager;
 import net.alexthecreator.create_aeronautics_immersive_engines.network.NetworkTopology;
@@ -50,7 +50,7 @@ public class HighSpeedConverterBlock extends DirectionalKineticBlock implements 
 
     @Override
     public BlockEntityType<? extends HighSpeedConverterBlockEntity> getBlockEntityType() {
-        return ModBlockEntities.HIGH_SPEED_CONVERTER.get();
+        return IEBlockEntities.HIGH_SPEED_CONVERTER.get();
     }
 
     /** Same 12 px body as the model (open toward the Create side), like Create's motor; a full-cube shape made the

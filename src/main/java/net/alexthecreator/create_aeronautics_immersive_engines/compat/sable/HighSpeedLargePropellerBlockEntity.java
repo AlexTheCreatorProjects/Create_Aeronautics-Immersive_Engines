@@ -10,7 +10,7 @@ import dev.ryanhcode.sable.Sable;
 import dev.ryanhcode.sable.api.block.propeller.BlockEntityPropeller;
 import dev.ryanhcode.sable.api.block.propeller.BlockEntitySubLevelPropellerActor;
 import net.alexthecreator.create_aeronautics_immersive_engines.CreateAeronauticsImmersiveEngines;
-import net.alexthecreator.create_aeronautics_immersive_engines.block.ModBlocks;
+import net.alexthecreator.create_aeronautics_immersive_engines.block.IEBlocks;
 import net.alexthecreator.create_aeronautics_immersive_engines.block.custom.FacingBlock;
 import net.alexthecreator.create_aeronautics_immersive_engines.engine.EngineUnits;
 import net.alexthecreator.create_aeronautics_immersive_engines.network.*;
@@ -164,7 +164,7 @@ public class HighSpeedLargePropellerBlockEntity extends SmartBlockEntity
         }
         replaced = true;
         Direction facing = getBlockState().getValue(FacingBlock.FACING);
-        BlockState mount = ModBlocks.LARGE_PROPELLER_MOUNT.get().defaultBlockState().setValue(FacingBlock.FACING, facing);
+        BlockState mount = IEBlocks.LARGE_PROPELLER_MOUNT.get().defaultBlockState().setValue(FacingBlock.FACING, facing);
         serverLevel.setBlock(worldPosition, mount, Block.UPDATE_ALL);
         serverLevel.playSound(null, worldPosition, SoundEvents.ITEM_BREAK, SoundSource.BLOCKS, 1.5F, 0.6F);
     }

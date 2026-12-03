@@ -29,7 +29,7 @@ public class CreativeDynamometerBlockEntity extends BlockEntity implements Drive
     private double rpm;
 
     public CreativeDynamometerBlockEntity(BlockPos pos, BlockState state) {
-        super(ModBlockEntities.CREATIVE_DYNAMOMETER.get(), pos, state);
+        super(IEBlockEntities.CREATIVE_DYNAMOMETER.get(), pos, state);
     }
 
     public void serverTick() {

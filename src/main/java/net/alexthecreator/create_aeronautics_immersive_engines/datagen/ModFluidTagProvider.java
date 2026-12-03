@@ -1,8 +1,8 @@
 package net.alexthecreator.create_aeronautics_immersive_engines.datagen;
 
 import net.alexthecreator.create_aeronautics_immersive_engines.CreateAeronauticsImmersiveEngines;
-import net.alexthecreator.create_aeronautics_immersive_engines.fluid.ModFluids;
-import net.alexthecreator.create_aeronautics_immersive_engines.util.ModTags;
+import net.alexthecreator.create_aeronautics_immersive_engines.fluid.IEFluids;
+import net.alexthecreator.create_aeronautics_immersive_engines.util.IETags;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.data.PackOutput;
 import net.minecraft.data.tags.FluidTagsProvider;
@@ -19,6 +19,6 @@ public class ModFluidTagProvider extends FluidTagsProvider {
     @Override
     protected void addTags(HolderLookup.Provider provider) {
         // Engines burn anything in this tag. Modpacks can add other mods' gasoline via a data pack.
-        tag(ModTags.Fluids.GASOLINE).add(ModFluids.GASOLINE.get(), ModFluids.FLOWING_GASOLINE.get());
+        tag(IETags.Fluids.GASOLINE).add(IEFluids.GASOLINE.get(), IEFluids.FLOWING_GASOLINE.get());
     }
 }

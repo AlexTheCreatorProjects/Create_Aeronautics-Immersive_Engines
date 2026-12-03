@@ -9,7 +9,7 @@ import net.neoforged.neoforge.registries.DeferredRegister;
 
 import java.util.function.Supplier;
 
-public class ModMenuTypes {
+public class IEMenuTypes {
     public static final DeferredRegister<MenuType<?>> MENUS = DeferredRegister.create(Registries.MENU, CreateAeronauticsImmersiveEngines.MOD_ID);
 
     public static final Supplier<MenuType<EngineControllerMenu>> ENGINE_CONTROLLER =

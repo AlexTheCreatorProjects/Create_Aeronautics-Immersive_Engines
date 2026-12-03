@@ -1,9 +1,9 @@
 package net.alexthecreator.create_aeronautics_immersive_engines.client;
 
 import net.alexthecreator.create_aeronautics_immersive_engines.CreateAeronauticsImmersiveEngines;
-import net.alexthecreator.create_aeronautics_immersive_engines.block.entity.ModBlockEntities;
-import net.alexthecreator.create_aeronautics_immersive_engines.fluid.ModFluidTypes;
-import net.alexthecreator.create_aeronautics_immersive_engines.menu.ModMenuTypes;
+import net.alexthecreator.create_aeronautics_immersive_engines.block.entity.IEBlockEntities;
+import net.alexthecreator.create_aeronautics_immersive_engines.fluid.IEFluidTypes;
+import net.alexthecreator.create_aeronautics_immersive_engines.menu.IEMenuTypes;
 import net.minecraft.resources.ResourceLocation;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -22,13 +22,13 @@ public final class ModClientEvents {
 
     @SubscribeEvent
     public static void registerScreens(RegisterMenuScreensEvent event) {
-        event.register(ModMenuTypes.ENGINE_CONTROLLER.get(), EngineControllerScreen::new);
-        event.register(ModMenuTypes.AUTOMATIC_CLUTCH.get(), AutomaticClutchScreen::new);
+        event.register(IEMenuTypes.ENGINE_CONTROLLER.get(), EngineControllerScreen::new);
+        event.register(IEMenuTypes.AUTOMATIC_CLUTCH.get(), AutomaticClutchScreen::new);
     }
 
     @SubscribeEvent
     public static void registerRenderers(EntityRenderersEvent.RegisterRenderers event) {
-        event.registerBlockEntityRenderer(ModBlockEntities.ENGINE_CONTROLLER.get(), EngineAnimationRenderer::new);
+        event.registerBlockEntityRenderer(IEBlockEntities.ENGINE_CONTROLLER.get(), EngineAnimationRenderer::new);
     }
 
     @SubscribeEvent
@@ -54,6 +54,6 @@ public final class ModClientEvents {
             public int getTintColor() {
                 return 0xD0E0B040;
             }
-        }, ModFluidTypes.GASOLINE.get());
+        }, IEFluidTypes.GASOLINE.get());
     }
 }

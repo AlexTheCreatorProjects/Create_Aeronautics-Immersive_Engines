@@ -1,22 +1,10 @@
 package net.alexthecreator.create_aeronautics_immersive_engines.block;
 
 import net.alexthecreator.create_aeronautics_immersive_engines.CreateAeronauticsImmersiveEngines;
-import net.alexthecreator.create_aeronautics_immersive_engines.block.custom.FacingBlock;
+import net.alexthecreator.create_aeronautics_immersive_engines.block.custom.*;
 import net.alexthecreator.create_aeronautics_immersive_engines.compat.create.HighSpeedConverterBlock;
 import net.alexthecreator.create_aeronautics_immersive_engines.compat.sable.HighSpeedLargePropellerBlock;
-import net.alexthecreator.create_aeronautics_immersive_engines.block.custom.FuelTankBlock;
 import net.alexthecreator.create_aeronautics_immersive_engines.fluid.ModFluids;
-import net.alexthecreator.create_aeronautics_immersive_engines.block.custom.HighSpeedShaftBlock;
-import net.alexthecreator.create_aeronautics_immersive_engines.block.custom.HighSpeedGearboxBlock;
-import net.alexthecreator.create_aeronautics_immersive_engines.block.custom.HighSpeedClutchBlock;
-import net.alexthecreator.create_aeronautics_immersive_engines.block.custom.HighSpeedAutomaticClutchBlock;
-import net.alexthecreator.create_aeronautics_immersive_engines.block.custom.CreativeDynamometerBlock;
-import net.alexthecreator.create_aeronautics_immersive_engines.block.custom.CreativeEnergySourceBlock;
-import net.alexthecreator.create_aeronautics_immersive_engines.block.custom.EngineControllerBlock;
-import net.alexthecreator.create_aeronautics_immersive_engines.block.custom.HorizontalMultiblockPartBlock;
-import net.alexthecreator.create_aeronautics_immersive_engines.block.custom.MultiblockPartBlock;
-import net.alexthecreator.create_aeronautics_immersive_engines.block.custom.EnginePortBlock;
-import net.alexthecreator.create_aeronautics_immersive_engines.block.custom.EngineCasingBlock;
 import net.alexthecreator.create_aeronautics_immersive_engines.item.ModItems;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;

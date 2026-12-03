@@ -10,8 +10,8 @@ import net.alexthecreator.create_aeronautics_immersive_engines.network.HighSpeed
 import net.alexthecreator.create_aeronautics_immersive_engines.network.NetworkTopology;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.world.level.Level;
 import net.minecraft.world.level.BlockGetter;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;

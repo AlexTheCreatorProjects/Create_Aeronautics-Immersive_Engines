@@ -9,11 +9,7 @@ import com.simibubi.create.foundation.blockEntity.behaviour.scrollValue.ScrollOp
 import com.simibubi.create.foundation.utility.CreateLang;
 import com.simibubi.create.infrastructure.config.AllConfigs;
 import net.alexthecreator.create_aeronautics_immersive_engines.CreateAeronauticsImmersiveEngines;
-import net.alexthecreator.create_aeronautics_immersive_engines.network.AnalyzerInfoProvider;
-import net.alexthecreator.create_aeronautics_immersive_engines.network.DrivetrainMemberHost;
-import net.alexthecreator.create_aeronautics_immersive_engines.network.HighSpeedNetworkManager;
-import net.alexthecreator.create_aeronautics_immersive_engines.network.NetworkTopology;
-import net.alexthecreator.create_aeronautics_immersive_engines.network.RotatingMember;
+import net.alexthecreator.create_aeronautics_immersive_engines.network.*;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;

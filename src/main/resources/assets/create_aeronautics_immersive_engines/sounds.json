@@ -1,4 +1,8 @@
 {
+  "engine_live": {
+    "subtitle": "subtitles.create_aeronautics_immersive_engines.engine_low",
+    "sounds": [{"name": "create_aeronautics_immersive_engines:engine/live", "stream": true}]
+  },
   "engine_starter": {
     "sounds": [{"name": "create_aeronautics_immersive_engines:engine/starter", "attenuation_distance": 48}]
   },
@@ -29,11 +33,11 @@
   },
   "engine_overheat": {
     "subtitle": "subtitles.create_aeronautics_immersive_engines.engine_overheat",
-    "sounds": [{"name": "create_aeronautics_immersive_engines:engine/overheat", "attenuation_distance": 32}]
+    "sounds": [{"name": "create_aeronautics_immersive_engines:engine/overheat", "attenuation_distance": 24}]
   },
   "engine_seize": {
     "subtitle": "subtitles.create_aeronautics_immersive_engines.engine_seize",
-    "sounds": [{"name": "create_aeronautics_immersive_engines:engine/seize", "attenuation_distance": 48}]
+    "sounds": [{"name": "create_aeronautics_immersive_engines:engine/seize", "attenuation_distance": 32}]
   },
   "service_oil": {
     "subtitle": "subtitles.create_aeronautics_immersive_engines.service_oil",

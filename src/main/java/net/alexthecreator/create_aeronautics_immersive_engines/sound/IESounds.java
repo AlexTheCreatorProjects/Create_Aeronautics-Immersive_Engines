@@ -26,6 +26,8 @@ public final class IESounds {
     public static final double HIGH_BASE_RPM = 4800;
     public static final double COAST_BASE_RPM = 2400;
 
+    /** Live synthesized engine sound (streamed; its sounds.json file is only a silent stand-in). */
+    public static final DeferredHolder<SoundEvent, SoundEvent> ENGINE_LIVE = register("engine_live");
     public static final DeferredHolder<SoundEvent, SoundEvent> ENGINE_STARTER = register("engine_starter");
     public static final DeferredHolder<SoundEvent, SoundEvent> ENGINE_LOW = register("engine_low");
     public static final DeferredHolder<SoundEvent, SoundEvent> ENGINE_MID = register("engine_mid");

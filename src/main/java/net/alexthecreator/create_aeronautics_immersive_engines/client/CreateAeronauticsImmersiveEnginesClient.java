@@ -11,7 +11,8 @@ import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
 @Mod(value = CreateAeronauticsImmersiveEngines.MOD_ID, dist = Dist.CLIENT)
 public class CreateAeronauticsImmersiveEnginesClient {
 
-    public CreateAeronauticsImmersiveEnginesClient(IEventBus modEventBus) {
+    public CreateAeronauticsImmersiveEnginesClient(IEventBus modEventBus, net.neoforged.fml.ModContainer modContainer) {
+        modContainer.registerConfig(net.neoforged.fml.config.ModConfig.Type.CLIENT, net.alexthecreator.create_aeronautics_immersive_engines.config.IEClientConfig.SPEC);
         modEventBus.addListener(this::onClientSetup);
         CasingConnectedTextures.registerModels();
     }

@@ -418,9 +418,6 @@ public class EngineControllerBlockEntity extends BlockEntity implements Multiblo
         startStopSignal = -1;
         throttleSignal = -1;
         checks.requestNow();
-        if (engine.state().isActive() && level != null && !level.isClientSide) {
-            level.playSound(null, worldPosition, IESounds.ENGINE_STALL.get(), SoundSource.BLOCKS, 1.0F, 1.0F);
-        }
         engine.onStructureLost();
         lastObservedState = EngineState.STOPPED;
         invalidateDrivetrain();
@@ -598,20 +595,20 @@ public class EngineControllerBlockEntity extends BlockEntity implements Multiblo
 
     // ---------------------------------------------------------------- one-shot sounds (server → all nearby players)
 
-    /** Plays the one-shot for a state change; loops are client-side (see client.EngineSoundSet). */
+    /**
+     * Fault one-shots (overheat, seize) for all nearby players. Engine noise, including catch, shutdown and stall, is
+     * made on the client from the synced state (see client.EngineSounds).
+     */
     private void playTransitionSound(EngineState from, EngineState to) {
         if (level == null || from == to) {
             return;
         }
         var sound = switch (to) {
-            case RUNNING -> from == EngineState.CRANKING ? IESounds.ENGINE_CATCH : null;
-            case STOPPING -> IESounds.ENGINE_SHUTDOWN;
-            case STALLED -> IESounds.ENGINE_STALL;
             case FAULTED -> engine.notice() == EngineNotice.SEIZED ? IESounds.ENGINE_SEIZE : IESounds.ENGINE_OVERHEAT;
             default -> null;
         };
         if (sound != null) {
-            level.playSound(null, worldPosition, sound.get(), SoundSource.BLOCKS, 1.0F, 1.0F);
+            level.playSound(null, worldPosition, sound.get(), SoundSource.BLOCKS, 0.7F, 1.0F);
         }
     }
 

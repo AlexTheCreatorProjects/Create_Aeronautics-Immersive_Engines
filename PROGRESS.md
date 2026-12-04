@@ -36,7 +36,7 @@ Git: branch `main`, remote `origin` (GitHub; never pushed by Claude). See `git l
 | 5. Create integration | **Implemented incl. 5.1 feedback; 64 unit tests + 31 GameTests pass; client launched with Create** | Converter is one-way (high-speed → Create). Engine guide via Create **Ponder** still open (see decisions). |
 | 6. Aeronautics/Sable propeller (`prompts/new/06`) | **Implemented; 71 unit tests + 36 GameTests pass (incl. real Sable assembly + thrust); client launched with Sable + Aeronautics** | Not tested by a player on an Aeronautics-assembled ship yet. |
 | 7. Drivetrain and ports (`prompts/new/07`) | **Implemented incl. 7.1–7.3 feedback (clutch/freewheel + speed governor, hidden Gearbox Casing with connected textures, port mode rules/models, sorted lang); 91 unit tests + 49 GameTests pass (with and without CC)** | 7.3 not seen in-game. Ponder part done by the user. |
-| 8. Immersion and failures (`prompts/new/08`) | **Implemented; 104 unit tests + 53 GameTests pass (with and without CC); client reached resource load** | Sounds synthesized and encoded to OGG. Not seen in-game. |
+| 8. Immersion and failures (`prompts/new/08`) | **Implemented incl. 8.1 (live synthesized engine audio); 108 unit tests + 53 GameTests pass (with and without CC); client reached resource load** | Sounds synthesized and encoded to OGG. Not seen in-game. |
 | 9–12 (`prompts/new/09`…`12`) | Not started | Old `prompts/old/06–08` are superseded; do not use. |
 
 ## User decisions
@@ -427,6 +427,21 @@ Already present: the temperature model (C·dT/dt = k_heat·P − k_cool·ΔT), o
 8. **Clutches / propeller:** overspeeding a propeller still damages only the propeller. An automatic clutch trip causes no engine damage. Gearboxes unchanged.
 9. **Save/reload:** wear an engine (condition/oil < 100 %), reload the world → same values.
 
+## Stage 8.1 (user feedback round, 2026-12-04)
+
+User report: "High-speed network built" log spam with nothing placed. The starter was too loud and unrealistic, all engine sounds should be quieter, the distance fade was too abrupt (full volume right inside the radius), and the failed-start "bonk" was too loud. Reference: realenginesimulator.com (firing-event synthesis, no recordings). The user chose live synthesis and asked to keep the sample infrastructure for now.
+
+- **Live engine audio (default):** `sound/synth/InlineFourSynth` (pure Java, unit-tested), the client stream `client/EngineSynthStream` (`AudioStream`, 44.1 kHz mono, 75 ms chunks → ≈ 0.2–0.3 s latency), and `client/EngineSynthSound` (streamed tickable sound with `getStream` overridden; sounds.json `engine_live` uses `"stream": true` and a silent stand-in file `engine/live.ogg`).
+  - The model: crank angle with compression-stroke speed dips (strong while cranking), I4 firing order 1-3-4-2, load-scaled blowdown pulses lasting 120° of crank with turbulence noise, weak compression puffs without combustion, per-cylinder spread and cycle jitter, and header/tail-pipe comb resonators. Then a muffler low-pass, a chamber resonance, DC removal, intake hiss, quiet valve ticks and the starter motor (hum, pinion mesh, brushes), finished with tanh saturation.
+  - Offline levels: cranking ≈ −27 dBFS, idle ≈ −26, cruise 3000 ≈ −17, full 5500 ≈ −11, peak ≤ −6 dBFS. The dev render is `build/synth-drive-cycle.wav` (not committed).
+  - A starved stream (game stall > ≈ 0.3 s) is restarted after a 10-tick grace.
+- **Client config** `config/create_aeronautics_immersive_engines-client.toml` (`IEClientConfig`, CLIENT): `audio.engineAudio` = `LIVE` | `SAMPLES` (the old loops are kept and work as before), `audio.engineVolume` 0–1 (default 0.7).
+- **Distance fade:** both modes use attenuation `NONE` plus our own gain: 1 up to 3 blocks, then (1 − u)^2.5 to 0 at 48 blocks (≈ −15 dB at half range). OpenAL still pans.
+- **One-shots:** the server now plays only overheat/seize (volume 0.7, ranges 24/32) and service. Catch / shutdown / stall are client-side and played only in SAMPLES mode (the live synth makes them itself). Running → stalled stalls; **a failed start (cranking → stalled) makes no sound**. The stall sound on structure loss was removed. The sample starter volume went from 0.55 to 0.3.
+- **Log spam:** `HighSpeedNetworkManager.build` logs at DEBUG only when a network really changed. Periodic re-checks (every 100 ticks per network by default; retries of frozen networks every few ticks) that find the same nodes, members and status, and lookups of positions that are not drivetrain parts, now log at TRACE.
+
+Results: `build --offline` incl. **108/108** unit tests (new `InlineFourSynthTest` 4: silence at rest, loudness order with starter ≤ 1.5× idle and headroom, determinism, decay after shutdown). `runGameTestServer --offline` **53/53** with CC and **53/53** without (the dedicated server does not load the client sound classes). `runClient --offline`: loaded resources with no warnings from this mod and created the client config. **Not heard by Claude**; in-game sound is unverified.
+
 ## Verified results (2026-11-29, Stage 2)
 
 | Check | Result |
@@ -458,4 +473,4 @@ Already present: the temperature model (C·dT/dt = k_heat·P − k_cool·ΔT), o
 
 ## Next action
 
-Stage 8 is implemented and committed, including the OGG sound files. Next: the user's in-game feedback on Stage 8. Do **not** start `prompts/new/09` until asked. Suggested first action when resuming: `git log -3`, this file.
+Stage 8.1 is implemented and committed (live engine audio, quieter sounds, steeper distance fade, no failed-start bang, quieter network logs). Next: the user's listening feedback on the live synth (tuning constants live in `InlineFourSynth`). Decide later whether to delete the SAMPLES mode and its OGGs. Do **not** start `prompts/new/09` until asked. Suggested first action when resuming: `git log -3`, this file.

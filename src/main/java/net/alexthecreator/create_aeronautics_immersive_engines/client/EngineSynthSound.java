@@ -1,0 +1,83 @@
+package net.alexthecreator.create_aeronautics_immersive_engines.client;
+
+import net.alexthecreator.create_aeronautics_immersive_engines.block.entity.EngineControllerBlockEntity;
+import net.alexthecreator.create_aeronautics_immersive_engines.config.IEClientConfig;
+import net.alexthecreator.create_aeronautics_immersive_engines.engine.EngineState;
+import net.alexthecreator.create_aeronautics_immersive_engines.sound.IESounds;
+import net.alexthecreator.create_aeronautics_immersive_engines.sound.synth.InlineFourSynth;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.resources.sounds.AbstractTickableSoundInstance;
+import net.minecraft.client.resources.sounds.Sound;
+import net.minecraft.client.resources.sounds.SoundInstance;
+import net.minecraft.client.sounds.AudioStream;
+import net.minecraft.client.sounds.SoundBufferLibrary;
+import net.minecraft.sounds.SoundSource;
+
+import java.util.concurrent.CompletableFuture;
+
+/**
+ * One live engine voice: a streamed sound whose audio comes from an {@link InlineFourSynth} instead of a file. Every
+ * client tick it passes the synced RPM, load and state to the synth and sets the distance gain (attenuation is done here,
+ * see {@link EngineSounds#distanceGain}, so OpenAL only pans).
+ */
+final class EngineSynthSound extends AbstractTickableSoundInstance {
+    private final EngineControllerBlockEntity engine;
+    private final InlineFourSynth synth;
+    private int silentTicks;
+
+    EngineSynthSound(EngineControllerBlockEntity engine) {
+        super(IESounds.ENGINE_LIVE.get(), SoundSource.BLOCKS, SoundInstance.createUnseededRandom());
+        this.engine = engine;
+        this.synth = new InlineFourSynth(engine.getBlockPos().asLong());
+        this.looping = false; // the stream never ends on its own
+        this.delay = 0;
+        this.attenuation = Attenuation.NONE;
+        this.x = engine.getBlockPos().getX() + 0.5;
+        this.y = engine.getBlockPos().getY() + 0.5;
+        this.z = engine.getBlockPos().getZ() + 0.5;
+        pushState();
+        this.volume = targetVolume();
+    }
+
+    @Override
+    public CompletableFuture<AudioStream> getStream(SoundBufferLibrary soundBuffers, Sound sound, boolean looping) {
+        return CompletableFuture.completedFuture(new EngineSynthStream(synth));
+    }
+
+    @Override
+    public boolean canStartSilent() {
+        return true;
+    }
+
+    @Override
+    public void tick() {
+        if (engine.isRemoved() || engine.getLevel() != Minecraft.getInstance().level) {
+            stop();
+            return;
+        }
+        pushState();
+        volume = targetVolume();
+        if (synth.isSilent() && !EngineSounds.isAudible(engine)) {
+            if (++silentTicks > EngineSounds.SILENT_TICKS_BEFORE_STOP) {
+                stop();
+            }
+        } else {
+            silentTicks = 0;
+        }
+    }
+
+    private void pushState() {
+        EngineState state = engine.getClientState();
+        boolean cranking = state == EngineState.CRANKING;
+        boolean firing = EngineSounds.isFiring(engine, engine.engine().definition());
+        synth.setTarget(engine.getClientRpm(), engine.getClientLoad(), firing, cranking);
+    }
+
+    private float targetVolume() {
+        return (float) (EngineSounds.distanceGain(engine) * IEClientConfig.engineVolume());
+    }
+
+    void release() {
+        stop();
+    }
+}

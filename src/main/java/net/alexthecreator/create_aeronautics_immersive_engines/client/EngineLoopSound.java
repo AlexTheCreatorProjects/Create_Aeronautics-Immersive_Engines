@@ -29,6 +29,7 @@ public class EngineLoopSound extends AbstractTickableSoundInstance {
     private final EngineControllerBlockEntity engine;
     private final Mix mix;
     private int silentTicks;
+    private float mixVolume;
 
     public EngineLoopSound(SoundEvent event, EngineControllerBlockEntity engine, Mix mix) {
         super(event, SoundSource.BLOCKS, SoundInstance.createUnseededRandom());
@@ -36,13 +37,14 @@ public class EngineLoopSound extends AbstractTickableSoundInstance {
         this.mix = mix;
         this.looping = true;
         this.delay = 0;
-        this.attenuation = Attenuation.LINEAR;
+        this.attenuation = Attenuation.NONE; // distance gain applied in tick (EngineSounds.distanceGain)
         this.x = engine.getBlockPos().getX() + 0.5;
         this.y = engine.getBlockPos().getY() + 0.5;
         this.z = engine.getBlockPos().getZ() + 0.5;
         Target start = mix.target(engine);
-        this.volume = start.volume();
+        this.volume = start.volume() * outputGain();
         this.pitch = start.pitch();
+        this.mixVolume = start.volume();
     }
 
     @Override
@@ -57,9 +59,11 @@ public class EngineLoopSound extends AbstractTickableSoundInstance {
             return;
         }
         Target target = mix.target(engine);
-        volume += (target.volume() - volume) * SMOOTHING;
+        mixVolume += (target.volume() - mixVolume) * SMOOTHING;
+        volume = mixVolume * outputGain();
         pitch += (target.pitch() - pitch) * SMOOTHING;
-        if (volume < 0.003F && target.volume() == 0F) {
+        if (mixVolume < 0.003F && target.volume() == 0F) {
+            mixVolume = 0F;
             volume = 0F;
             if (++silentTicks > EngineSounds.SILENT_TICKS_BEFORE_STOP && !EngineSounds.isAudible(engine)) {
                 stop();
@@ -67,6 +71,10 @@ public class EngineLoopSound extends AbstractTickableSoundInstance {
         } else {
             silentTicks = 0;
         }
+    }
+
+    private float outputGain() {
+        return (float) (EngineSounds.distanceGain(engine) * net.alexthecreator.create_aeronautics_immersive_engines.config.IEClientConfig.engineVolume());
     }
 
     /** Stops the loop now (engine removed or unloaded). */

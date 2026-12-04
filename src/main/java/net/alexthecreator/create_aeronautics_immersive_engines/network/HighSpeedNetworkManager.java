@@ -117,11 +117,13 @@ public final class HighSpeedNetworkManager {
      */
     public @Nullable HighSpeedNetwork networkFor(NetworkTopology.NodeKey node) {
         long now = level.getGameTime();
+        HighSpeedNetwork previous = null;
         for (HighSpeedNetwork network : networksAt(node.pos())) {
             if (network.speedFactors().containsKey(node)) {
                 if (!isDue(network, now)) {
                     return network;
                 }
+                previous = network;
                 drop(network);
                 break;
             }
@@ -129,7 +131,7 @@ public final class HighSpeedNetworkManager {
         if (!level.isLoaded(node.pos())) {
             return null;
         }
-        HighSpeedNetwork built = build(node, null, now);
+        HighSpeedNetwork built = build(node, null, now, previous);
         return built.speedFactors().containsKey(node) ? built : null;
     }
 
@@ -178,12 +180,14 @@ public final class HighSpeedNetworkManager {
         Set<HighSpeedNetwork> toStep = new LinkedHashSet<>();
         for (Map.Entry<BlockPos, NetworkTopology.NodeKey> e : touched.entrySet()) {
             HighSpeedNetwork network = networksByMember.get(e.getKey());
+            HighSpeedNetwork previous = null;
             if (network != null && isDue(network, now)) {
+                previous = network;
                 drop(network);
                 network = null;
             }
             if (network == null) {
-                network = build(e.getValue(), e.getKey(), now);
+                network = build(e.getValue(), e.getKey(), now, previous);
             }
             toStep.add(network);
         }
@@ -208,8 +212,11 @@ public final class HighSpeedNetworkManager {
         return interval > 0 && now - network.builtAtTick() >= interval;
     }
 
-    /** @param memberPos the member that requested the build (it is always included), or null for an on-demand build */
-    private HighSpeedNetwork build(NetworkTopology.NodeKey start, @Nullable BlockPos memberPos, long now) {
+    /**
+     * @param memberPos the member that requested the build (it is always included), or null for an on-demand build
+     * @param previous  the network this one replaces after a periodic re-check, or null
+     */
+    private HighSpeedNetwork build(NetworkTopology.NodeKey start, @Nullable BlockPos memberPos, long now, @Nullable HighSpeedNetwork previous) {
         NetworkTopology.Result result = NetworkTopology.discover(view, start);
         if (memberPos != null && !result.members().containsKey(memberPos)) {
             // The member's port could not be resolved (e.g. structure just changed): simulate it alone.
@@ -218,9 +225,20 @@ public final class HighSpeedNetworkManager {
         HighSpeedNetwork network = new HighSpeedNetwork(result, now);
         network.setReferenceRpm(initialReferenceRpm(network));
         register(network);
-        if (LOGGER.isDebugEnabled()) {
-            LOGGER.debug("High-speed network built from {}: {} nodes, {} members, status {}",
-                    start.pos(), network.nodeCount(), network.members().size(), network.status());
+        // Debug log only for real changes: periodic re-checks that find the same network, and on-demand lookups of a
+        // position that is not part of any drivetrain, are logged at trace level (they happen constantly).
+        boolean unchanged = previous != null && previous.status() == network.status()
+                && previous.speedFactors().keySet().equals(network.speedFactors().keySet())
+                && previous.members().keySet().equals(network.members().keySet());
+        boolean empty = !network.speedFactors().containsKey(start);
+        if (unchanged || empty ? LOGGER.isTraceEnabled() : LOGGER.isDebugEnabled()) {
+            String message = "High-speed network {} from {}: {} nodes, {} members, status {}";
+            Object[] args = {unchanged ? "re-checked" : "built", start.pos(), network.nodeCount(), network.members().size(), network.status()};
+            if (unchanged || empty) {
+                LOGGER.trace(message, args);
+            } else {
+                LOGGER.debug(message, args);
+            }
         }
         return network;
     }

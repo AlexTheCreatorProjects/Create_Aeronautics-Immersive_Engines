@@ -36,7 +36,7 @@ Git: branch `main`, remote `origin` (GitHub; never pushed by Claude). See `git l
 | 5. Create integration | **Implemented incl. 5.1 feedback; 64 unit tests + 31 GameTests pass; client launched with Create** | Converter is one-way (high-speed → Create). Engine guide via Create **Ponder** still open (see decisions). |
 | 6. Aeronautics/Sable propeller (`prompts/new/06`) | **Implemented; 71 unit tests + 36 GameTests pass (incl. real Sable assembly + thrust); client launched with Sable + Aeronautics** | Not tested by a player on an Aeronautics-assembled ship yet. |
 | 7. Drivetrain and ports (`prompts/new/07`) | **Implemented incl. 7.1–7.3 feedback (clutch/freewheel + speed governor, hidden Gearbox Casing with connected textures, port mode rules/models, sorted lang); 91 unit tests + 49 GameTests pass (with and without CC)** | 7.3 not seen in-game. Ponder part done by the user. |
-| 8. Immersion and failures (`prompts/new/08`) | **Implemented; 104 unit tests + 53 GameTests pass (with and without CC); client reached resource load** | Sound files synthesized as WAV; **OGG encoding blocked** (no encoder). Not seen in-game. |
+| 8. Immersion and failures (`prompts/new/08`) | **Implemented; 104 unit tests + 53 GameTests pass (with and without CC); client reached resource load** | Sounds synthesized and encoded to OGG. Not seen in-game. |
 | 9–12 (`prompts/new/09`…`12`) | Not started | Old `prompts/old/06–08` are superseded; do not use. |
 
 ## User decisions
@@ -403,7 +403,7 @@ Already present: the temperature model (C·dT/dt = k_heat·P − k_cool·ΔT), o
 - **Server:** one-shots on state transitions in `afterDrivetrainStep`: cranking → running = catch, → stopping = shutdown, → stalled = stall, → faulted = overheat or seize. Also a stall when the structure breaks while running, and service sounds. Played once per transition, never every tick.
 - **Client:** one set of 5 looping `AbstractTickableSoundInstance` layers per engine, created when the engine becomes audible and reused while it runs (no per-tick restarts). The layers are starter; low / mid / high firing layers recorded at 800 / 2400 / 4800 RPM, crossfaded equal-power in log RPM (1150–1550 and 3400–4600), pitch = rpm/base clamped 0.5–2, volume from the synced load; and a coast layer. Load is synced in the BE update tag (`SyncLoad`, 0.08 steps). Loops stop after 40 silent ticks, on BE removal or unload (`setRemoved`), on a level change, or beyond 56 blocks.
 - **Sound files are synthesized** by `tools/sounds/SoundSynth.java` (dev tool, not in the jar). It models I4 firing pulses in order 1-3-4-2, exhaust pipe resonances, a muffler, valve ticks and intake noise. Loops are rendered periodically, so the seams are click-free (checked). Run `java tools/sounds/SoundSynth.java <outdir>`: deterministic, 48 kHz mono WAV.
-- **BLOCKER: no OGG files yet.** Minecraft needs Ogg Vorbis, and no encoder is installed. Downloading oggenc2 was blocked by the permission system, waiting for the user's decision. `sounds.json` already points at `sounds/engine/{starter,low,mid,high,coast,catch,shutdown,stall,overheat,seize}.ogg` and `sounds/service/{oil,repair}.ogg`. Until those files exist, the client logs "does not exist" warnings and the engine is silent. Nothing crashes.
+- **OGG files (2026-12-04):** encoded with OggEnc 2.88 (libvorbis 1.3.7, `-q 6`, user-supplied `oggenc2.exe`, not part of the repo) into `assets/<modid>/sounds/engine/*.ogg` and `sounds/service/*.ogg` (12 files, ≈ 340 KB). Client relaunched: no missing-sound warnings, sound engine started. Minecraft decodes sounds when they first play, so playback itself is **not verified**. To change a sound: edit SoundSynth, run `java tools/sounds/SoundSynth.java build/sounds-wav`, then `oggenc2 -q 6` each WAV into the same paths.
 
 ### Results (2026-12-04)
 
@@ -458,4 +458,4 @@ Already present: the temperature model (C·dT/dt = k_heat·P − k_cool·ΔT), o
 
 ## Next action
 
-Stage 8 is implemented and committed (sound OGG files still missing, see Stage 8 blocker). Next: user decision on OGG encoding, then the user's in-game feedback on Stage 8. Do **not** start `prompts/new/09` until asked. Suggested first action when resuming: check whether `src/main/resources/assets/create_aeronautics_immersive_engines/sounds/engine/*.ogg` exist, `git log -3`, this file.
+Stage 8 is implemented and committed, including the OGG sound files. Next: the user's in-game feedback on Stage 8. Do **not** start `prompts/new/09` until asked. Suggested first action when resuming: `git log -3`, this file.

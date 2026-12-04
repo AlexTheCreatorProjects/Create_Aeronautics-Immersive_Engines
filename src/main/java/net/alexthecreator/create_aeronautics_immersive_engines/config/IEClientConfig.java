@@ -21,7 +21,7 @@ public final class IEClientConfig {
         ENGINE_AUDIO = b.comment("Engine sound: LIVE = synthesized in real time, SAMPLES = pre-rendered loops.")
                 .defineEnum("engineAudio", EngineAudio.LIVE);
         ENGINE_VOLUME = b.comment("Volume of running engines (multiplies the Blocks volume slider).")
-                .defineInRange("engineVolume", 0.7, 0.0, 1.0);
+                .defineInRange("engineVolume", 0.8, 0.0, 1.0);
         b.pop();
         SPEC = b.build();
     }

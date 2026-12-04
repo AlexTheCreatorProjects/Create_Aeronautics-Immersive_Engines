@@ -40,8 +40,8 @@ public class IEBlocks {
             registerBlock("engine_cylinder", () -> new MultiblockPartBlock(metal()));
     public static final DeferredBlock<MultiblockPartBlock> ENGINE_CYLINDER_HEAD =
             registerBlock("engine_cylinder_head", () -> new MultiblockPartBlock(metal()));
-    public static final DeferredBlock<HorizontalMultiblockPartBlock> ENGINE_MAINTENANCE_HATCH =
-            registerBlock("engine_maintenance_hatch", () -> new HorizontalMultiblockPartBlock(metal()));
+    public static final DeferredBlock<MaintenanceHatchBlock> ENGINE_MAINTENANCE_HATCH =
+            registerBlock("engine_maintenance_hatch", () -> new MaintenanceHatchBlock(metal()));
     public static final DeferredBlock<FuelTankBlock> ENGINE_FUEL_TANK =
             registerBlock("engine_fuel_tank", () -> new FuelTankBlock(metal()));
 

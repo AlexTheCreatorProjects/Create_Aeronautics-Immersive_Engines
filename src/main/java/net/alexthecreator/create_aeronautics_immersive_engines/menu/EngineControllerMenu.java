@@ -57,7 +57,11 @@ public class EngineControllerMenu extends AbstractContainerMenu {
     public static final int DATA_RS_THROTTLE_SIGNAL = 22;
     /** formed redstone-output ports */
     public static final int DATA_RS_OUTPUT_PORTS = 23;
-    public static final int DATA_COUNT = 24;
+    /** Engine condition, 0..1000 (‰). */
+    public static final int DATA_CONDITION_PERMILLE = 24;
+    /** Oil life, 0..1000 (‰). */
+    public static final int DATA_OIL_PERMILLE = 25;
+    public static final int DATA_COUNT = 26;
 
     private static final double MAX_USE_DISTANCE_SQ = 8.0 * 8.0;
 

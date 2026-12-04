@@ -1,0 +1,28 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "create_aeronautics_immersive_engines:recipe_enabled",
+      "key": "engine_oil"
+    }
+  ],
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "minecraft:glass_bottle"
+    },
+    {
+      "item": "minecraft:dried_kelp"
+    },
+    {
+      "item": "minecraft:dried_kelp"
+    },
+    {
+      "tag": "minecraft:coals"
+    }
+  ],
+  "result": {
+    "count": 1,
+    "id": "create_aeronautics_immersive_engines:engine_oil"
+  }
+}

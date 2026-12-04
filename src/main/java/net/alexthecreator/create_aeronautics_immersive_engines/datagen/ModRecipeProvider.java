@@ -11,6 +11,9 @@ import net.minecraft.data.recipes.RecipeCategory;
 import net.minecraft.data.recipes.RecipeOutput;
 import net.minecraft.data.recipes.RecipeProvider;
 import net.minecraft.data.recipes.ShapedRecipeBuilder;
+import net.minecraft.data.recipes.ShapelessRecipeBuilder;
+import net.minecraft.tags.ItemTags;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.item.Items;
 import net.neoforged.neoforge.common.conditions.IConditionBuilder;
 
@@ -61,5 +64,24 @@ public class ModRecipeProvider extends RecipeProvider implements IConditionBuild
                 .define('B', AllBlocks.BRASS_CASING.get())
                 .unlockedBy("has_andesite_casing", has(AllBlocks.ANDESITE_CASING.get()))
                 .save(recipeOutput.withConditions(new RecipeEnabledCondition("advanced_gearbox")));
+
+        // Engine Oil: a bottle of oil pressed from dried kelp, thickened with coal. Used at the Maintenance Hatch.
+        ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, IEItems.ENGINE_OIL.get())
+                .requires(Items.GLASS_BOTTLE)
+                .requires(Items.DRIED_KELP, 2)
+                .requires(ItemTags.COALS)
+                .unlockedBy("has_engine_controller", has(IEBlocks.SIMPLE_4_STROKE_I4_GASOLINE_ENGINE_CONTROLLER.get()))
+                .save(recipeOutput.withConditions(new RecipeEnabledCondition("engine_oil")));
+
+        // Engine Repair Kit: replacement parts (sheets, alloy, a cogwheel); restores 25 % condition.
+        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, IEItems.ENGINE_REPAIR_KIT.get())
+                .pattern("SNS")
+                .pattern("ACA")
+                .define('S', AllItems.IRON_SHEET.get())
+                .define('N', Items.IRON_NUGGET)
+                .define('A', AllItems.ANDESITE_ALLOY.get())
+                .define('C', AllBlocks.COGWHEEL.get())
+                .unlockedBy("has_engine_controller", has(IEBlocks.SIMPLE_4_STROKE_I4_GASOLINE_ENGINE_CONTROLLER.get()))
+                .save(recipeOutput.withConditions(new RecipeEnabledCondition("engine_repair_kit")));
     }
 }

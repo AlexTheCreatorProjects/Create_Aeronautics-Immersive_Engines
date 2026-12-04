@@ -36,7 +36,8 @@ Git: branch `main`, remote `origin` (GitHub; never pushed by Claude). See `git l
 | 5. Create integration | **Implemented incl. 5.1 feedback; 64 unit tests + 31 GameTests pass; client launched with Create** | Converter is one-way (high-speed → Create). Engine guide via Create **Ponder** still open (see decisions). |
 | 6. Aeronautics/Sable propeller (`prompts/new/06`) | **Implemented; 71 unit tests + 36 GameTests pass (incl. real Sable assembly + thrust); client launched with Sable + Aeronautics** | Not tested by a player on an Aeronautics-assembled ship yet. |
 | 7. Drivetrain and ports (`prompts/new/07`) | **Implemented incl. 7.1–7.3 feedback (clutch/freewheel + speed governor, hidden Gearbox Casing with connected textures, port mode rules/models, sorted lang); 91 unit tests + 49 GameTests pass (with and without CC)** | 7.3 not seen in-game. Ponder part done by the user. |
-| 8–12 (`prompts/new/08`…`12`) | Not started | Old `prompts/old/06–08` are superseded; do not use. |
+| 8. Immersion and failures (`prompts/new/08`) | **Implemented; 104 unit tests + 53 GameTests pass (with and without CC); client reached resource load** | Sound files synthesized as WAV; **OGG encoding blocked** (no encoder). Not seen in-game. |
+| 9–12 (`prompts/new/09`…`12`) | Not started | Old `prompts/old/06–08` are superseded; do not use. |
 
 ## User decisions
 
@@ -382,6 +383,50 @@ Causes found and changes:
 
 Results (2026-12-03): `build --offline` incl. **90/90** unit tests (new `GearboxMathTest` clutch tests: capacity, freewheel, guard/neutral, locked power balance in two coupled groups, slip take-up instead of momentum drop, freewheel coast); `runData --offline` passed; `runGameTestServer --offline` **47/47** with CC and **47/47** with `-Pie_cc_runtime=false` (new/changed: clutch open at idle + freewheel after engine stop; CVT does not overshoot on full throttle; andesite casing break unforms via periodic check; propeller tests use the new friction). Client **not launched**; not seen in-game.
 
+## Stage 8 summary (immersion and failures, `prompts/new/08`) — 2026-12-04
+
+### Audit (before changes)
+Already present: the temperature model (C·dT/dt = k_heat·P − k_cool·ΔT), overheat FAULTED at 120 °C with restart below 90 °C, stall, out of fuel, start failure / no energy. Overspeed: the propeller owns its fatigue (SAFE_RPM 6000). The automatic clutch only trips; gearbox and axis SAFE_RPM are diagnostics only. **No duplicate damage**, and the new engine overspeed wear belongs to the engine alone.
+
+### Maintenance (`engine/EngineMaintenance`, pure, unit-tested; formulas in its Javadoc and SPEC §9.1)
+- Condition and oil life, both 0..1, saved in the BE NBT (`Condition`, `OilLife`; old saves load as 1.0) and in `EngineController.Snapshot` (an 8-arg compatibility constructor was kept).
+- Wear and oil use only while the crank turns. Full load ≈ 2.5 %/h condition (≈ 40 h of life) and ≈ 25 %/h oil (≈ 4 h per fill). Wear is up to 6× with oil < 20 % and +20 %/K above 110 °C; overspeed costs 1 %/s per 10 % over the redline; an overheat shutdown costs 5 % once. **FIRST-PASS balance.**
+- Effects: torque × (0.75 … 1), full down to 50 %. Friction × up to 2 (× 1.3 more with empty oil) heats the engine and slows cranking, which can make the start fail. 0 % = **SEIZED** (new `EngineNotice.SEIZED`): faulted, crank friction × 15, no start below 10 %.
+- Cooling at rest is 60 % of the running rate (`STOPPED_COOLING_FRACTION`). Ambient stays a fixed 20 °C (no biome lookup, because sub-level positions are unreliable).
+
+### Service
+- `MaintenanceHatchBlock` (new class, **same block id**): when it is formed into an engine, right-click with **Engine Oil** (oil = 100 %, returns a glass bottle) or an **Engine Repair Kit** (+25 % condition). Both need the engine stopped; a repair also needs ≤ 60 °C. Refused actions keep the item and show the reason. An empty hand shows a report (condition, oil, temperature, hours, advice). A loose hatch says "Assemble the engine first".
+- Items `engine_oil`, `engine_repair_kit` (`item/custom/EngineServiceItem`, shift tooltip). **Textures are TEMPORARY** (generated placeholders). Recipes (FIRST-PASS): oil = glass bottle + 2 dried kelp + coal/charcoal (shapeless); kit = `SNS/ACA` (S Create iron sheet, N iron nugget, A andesite alloy, C cogwheel). Config toggles `recipes.engineOil` / `recipes.engineRepairKit`.
+- GUI: telemetry rows "Engine condition" and "Oil life". The control page shows a worn / oil-due warning when there is no notice. CC peripheral (optional): `getCondition()`, `getOilLife()` in percent.
+
+### Sound (`sound/IESounds`, `client/EngineSounds`, `client/EngineLoopSound`, `assets/<modid>/sounds.json`)
+- **Server:** one-shots on state transitions in `afterDrivetrainStep`: cranking → running = catch, → stopping = shutdown, → stalled = stall, → faulted = overheat or seize. Also a stall when the structure breaks while running, and service sounds. Played once per transition, never every tick.
+- **Client:** one set of 5 looping `AbstractTickableSoundInstance` layers per engine, created when the engine becomes audible and reused while it runs (no per-tick restarts). The layers are starter; low / mid / high firing layers recorded at 800 / 2400 / 4800 RPM, crossfaded equal-power in log RPM (1150–1550 and 3400–4600), pitch = rpm/base clamped 0.5–2, volume from the synced load; and a coast layer. Load is synced in the BE update tag (`SyncLoad`, 0.08 steps). Loops stop after 40 silent ticks, on BE removal or unload (`setRemoved`), on a level change, or beyond 56 blocks.
+- **Sound files are synthesized** by `tools/sounds/SoundSynth.java` (dev tool, not in the jar). It models I4 firing pulses in order 1-3-4-2, exhaust pipe resonances, a muffler, valve ticks and intake noise. Loops are rendered periodically, so the seams are click-free (checked). Run `java tools/sounds/SoundSynth.java <outdir>`: deterministic, 48 kHz mono WAV.
+- **BLOCKER: no OGG files yet.** Minecraft needs Ogg Vorbis, and no encoder is installed. Downloading oggenc2 was blocked by the permission system, waiting for the user's decision. `sounds.json` already points at `sounds/engine/{starter,low,mid,high,coast,catch,shutdown,stall,overheat,seize}.ogg` and `sounds/service/{oil,repair}.ogg`. Until those files exist, the client logs "does not exist" warnings and the engine is silent. Nothing crashes.
+
+### Results (2026-12-04)
+
+| Check | Result |
+|---|---|
+| `runData --offline` | passed: item models and recipes (+ advancements) for oil and repair kit |
+| `test --offline` / `build --offline` | **104/104**, build passed (new `EngineMaintenanceTest` 13: rates, oil and heat factors, overspeed, condition effects, clamping, seize → repair → start, service rules, one-time overheat damage, worn engine weaker and hotter, cooling at rest, snapshot persistence) |
+| `runGameTestServer --offline` (CC) | **53/53** (new `MaintenanceGameTests` 4: kit + oil through the real hatch with consumption and bottle return, refused while running, loose hatch does nothing, NBT save/load of condition/oil). The dedicated server loads without client classes. |
+| `runGameTestServer --offline -Pie_cc_runtime=false` | **53/53** |
+| `runClient --offline` | First launch **crashed during mod loading** (Create/Registrate "unused register callbacks" → `neoforge:swim_speed` unbound). The same crash is in two crash reports from 2026-12-03, before Stage 8, and most launches succeed, so it is an intermittent race in Create's parallel registration, not this stage. **Second launch reached "Sound engine started" and texture atlas creation**; the only mod warnings were the expected missing `.ogg` files. Title screen and world **not** checked by Claude. |
+| In-game | **Not verified**: service, GUI rows, audio (needs the OGGs), seize behaviour. |
+
+### Manual test checklist (Stage 8)
+1. **Start:** fuel + energy, start → a starter whine, then the "catch" one-shot, then idle loop (needs OGGs). Telemetry shows Engine condition 100 %, Oil life 100 %.
+2. **Load:** full throttle into a propeller/dynamometer → the sound rises smoothly through the layers with no audible restarts. Oil life drops slowly (≈ 0.4 %/min at full load).
+3. **Overheat:** hold full load until 120 °C → overheat sound, FAULTED, condition −5 %. Restart refused until < 90 °C.
+4. **Service:** right-click the hatch with Oil while running → "Stop the engine first", item kept. Stop it and use Oil → oil 100 %, bottle returned. Use a Repair Kit hot (> 60 °C) → "Too hot". Cool and use it → +25 %. Empty hand → report.
+5. **Seize:** (e.g. via CC/NBT set condition low) drive over the redline → seize sound, notice "Seized", the crank stops hard, start refused. Repair → starts again.
+6. **Stall / shutdown:** stop → shutdown one-shot, the coast layer fades. Overload at idle → stall sound. Break a block while running → stall sound, the loops end.
+7. **Audio cleanup:** walk > 56 blocks away, change dimension, unload the chunk, or break the controller → no lingering loops. Two engines run independently.
+8. **Clutches / propeller:** overspeeding a propeller still damages only the propeller. An automatic clutch trip causes no engine damage. Gearboxes unchanged.
+9. **Save/reload:** wear an engine (condition/oil < 100 %), reload the world → same values.
+
 ## Verified results (2026-11-29, Stage 2)
 
 | Check | Result |
@@ -413,4 +458,4 @@ Results (2026-12-03): `build --offline` incl. **90/90** unit tests (new `Gearbox
 
 ## Next action
 
-Stage 7.3 is implemented and committed. Wait for the user's in-game feedback on 7.3 (CVT governor at low targets, gearbox port look); do **not** start `prompts/new/08` until asked. Suggested first action when resuming: read the feedback, `git log -3`, this file.
+Stage 8 is implemented and committed (sound OGG files still missing, see Stage 8 blocker). Next: user decision on OGG encoding, then the user's in-game feedback on Stage 8. Do **not** start `prompts/new/09` until asked. Suggested first action when resuming: check whether `src/main/resources/assets/create_aeronautics_immersive_engines/sounds/engine/*.ogg` exist, `git log -3`, this file.

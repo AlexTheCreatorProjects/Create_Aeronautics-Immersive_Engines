@@ -1,5 +1,6 @@
 package net.alexthecreator.create_aeronautics_immersive_engines.client;
 
+import net.alexthecreator.create_aeronautics_immersive_engines.engine.EngineMaintenance;
 import net.alexthecreator.create_aeronautics_immersive_engines.CreateAeronauticsImmersiveEngines;
 import net.alexthecreator.create_aeronautics_immersive_engines.block.entity.EngineControllerBlockEntity;
 import net.alexthecreator.create_aeronautics_immersive_engines.engine.EngineNotice;
@@ -131,6 +132,10 @@ public class EngineControllerScreen extends AbstractContainerScreen<EngineContro
         EngineNotice notice = menu.notice();
         if (notice != EngineNotice.NONE) {
             graphics.drawString(font, Component.translatable(KEY + "notice." + lower(notice)), 8, 30, WARN, false);
+        } else if (menu.value(EngineControllerMenu.DATA_CONDITION_PERMILLE) < EngineMaintenance.WORN * 1000) {
+            graphics.drawString(font, Component.translatable(KEY + "warning.worn"), 8, 30, WARN, false);
+        } else if (menu.value(EngineControllerMenu.DATA_OIL_PERMILLE) < EngineMaintenance.OIL_LOW * 1000) {
+            graphics.drawString(font, Component.translatable(KEY + "warning.oil"), 8, 30, WARN, false);
         }
 
         line(graphics, 2, Component.translatable(KEY + "rpm"), Component.literal(Integer.toString(menu.rpm())), TEXT);
@@ -168,6 +173,13 @@ public class EngineControllerScreen extends AbstractContainerScreen<EngineContro
                 : Component.literal("-");
         telemetryLine(graphics, 3, Component.translatable(t + "sfc"), sfc, TEXT);
 
+        double condition = menu.value(EngineControllerMenu.DATA_CONDITION_PERMILLE) / 10.0;
+        double oil = menu.value(EngineControllerMenu.DATA_OIL_PERMILLE) / 10.0;
+        telemetryLine(graphics, 4, Component.translatable(t + "condition"), Component.literal(fmt(condition) + " %"),
+                condition <= 0 ? BAD : condition < EngineMaintenance.WORN * 100 ? WARN : TEXT);
+        telemetryLine(graphics, 5, Component.translatable(t + "oil"), Component.literal(fmt(oil) + " %"),
+                oil <= 0 ? BAD : oil < EngineMaintenance.OIL_LOW * 100 ? WARN : TEXT);
+
         int status = menu.value(EngineControllerMenu.DATA_NET_STATUS);
         HighSpeedNetwork.Status[] statuses = HighSpeedNetwork.Status.values();
         Component network = status <= 0 || status > statuses.length
@@ -175,19 +187,19 @@ public class EngineControllerScreen extends AbstractContainerScreen<EngineContro
                 : Component.translatable(t + "network.value",
                 Component.translatable(NetworkDiagnostics.STATUS + lower(statuses[status - 1])),
                 menu.value(EngineControllerMenu.DATA_NET_NODES), menu.value(EngineControllerMenu.DATA_NET_MEMBERS));
-        telemetryLine(graphics, 5, Component.translatable(t + "network"), network,
+        telemetryLine(graphics, 7, Component.translatable(t + "network"), network,
                 status == HighSpeedNetwork.Status.OK.ordinal() + 1 ? GOOD : status == 0 ? DIM : WARN);
-        telemetryLine(graphics, 6, Component.translatable(t + "power_ports"),
+        telemetryLine(graphics, 8, Component.translatable(t + "power_ports"),
                 Component.literal(Integer.toString(menu.value(EngineControllerMenu.DATA_POWER_PORTS))), TEXT);
 
-        telemetryLine(graphics, 8, Component.translatable(t + "rs_start"), signal(menu.value(EngineControllerMenu.DATA_RS_START_SIGNAL)), TEXT);
-        telemetryLine(graphics, 9, Component.translatable(t + "rs_throttle"), signal(menu.value(EngineControllerMenu.DATA_RS_THROTTLE_SIGNAL)), TEXT);
-        telemetryLine(graphics, 10, Component.translatable(t + "rs_outputs"),
+        telemetryLine(graphics, 10, Component.translatable(t + "rs_start"), signal(menu.value(EngineControllerMenu.DATA_RS_START_SIGNAL)), TEXT);
+        telemetryLine(graphics, 11, Component.translatable(t + "rs_throttle"), signal(menu.value(EngineControllerMenu.DATA_RS_THROTTLE_SIGNAL)), TEXT);
+        telemetryLine(graphics, 12, Component.translatable(t + "rs_outputs"),
                 Component.literal(Integer.toString(menu.value(EngineControllerMenu.DATA_RS_OUTPUT_PORTS))), TEXT);
 
         boolean formed = menu.isFormed();
         boolean available = menu.isStructureAvailable();
-        telemetryLine(graphics, 12, Component.translatable(t + "structure"),
+        telemetryLine(graphics, 14, Component.translatable(t + "structure"),
                 Component.translatable(t + (!formed ? "structure.not_formed" : available ? "structure.ok" : "structure.unavailable")),
                 !formed ? BAD : available ? GOOD : WARN);
     }

@@ -3,6 +3,7 @@ package net.alexthecreator.create_aeronautics_immersive_engines.item;
 import net.alexthecreator.create_aeronautics_immersive_engines.CreateAeronauticsImmersiveEngines;
 import net.alexthecreator.create_aeronautics_immersive_engines.fluid.IEFluids;
 import net.alexthecreator.create_aeronautics_immersive_engines.item.custom.DrivetrainAnalyzerItem;
+import net.alexthecreator.create_aeronautics_immersive_engines.item.custom.EngineServiceItem;
 import net.minecraft.world.item.BucketItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
@@ -19,6 +20,16 @@ public class IEItems {
 
     public static final DeferredItem<BucketItem> GASOLINE_BUCKET = ITEMS.register("gasoline_bucket",
             () -> new BucketItem(IEFluids.GASOLINE.get(), new Item.Properties().craftRemainder(Items.BUCKET).stacksTo(1)));
+
+    /** Oil change at the Maintenance Hatch; leaves the glass bottle. */
+    public static final DeferredItem<EngineServiceItem> ENGINE_OIL = ITEMS.register("engine_oil",
+            () -> new EngineServiceItem(new Item.Properties().stacksTo(16).craftRemainder(Items.GLASS_BOTTLE),
+                    "tooltip.create_aeronautics_immersive_engines.engine_oil"));
+
+    /** Restores engine condition at the Maintenance Hatch. */
+    public static final DeferredItem<EngineServiceItem> ENGINE_REPAIR_KIT = ITEMS.register("engine_repair_kit",
+            () -> new EngineServiceItem(new Item.Properties().stacksTo(16),
+                    "tooltip.create_aeronautics_immersive_engines.engine_repair_kit"));
 
     public static void register(IEventBus eventBus) {
         ITEMS.register(eventBus);

@@ -206,6 +206,15 @@ Long-term features include:
 
 Avoid a single global sound loop or client-only simulation that disagrees with server state. Audio should reflect server-synchronized engine state and be stopped/updated on unload, shutdown, and invalidation.
 
+### 9.1 Implemented model (Stage 8)
+
+- **Condition** (1 = new … 0 = seized) and **oil life** (1 = fresh … 0) per engine, in `engine/EngineMaintenance` (formulas in its Javadoc). They wear only while the crank turns. Wear scales with duty = (0.25 + 0.75·load)·clamp(rpm/peak-torque rpm, 0.2, 1.6). Full load costs ≈ 2.5 %/h condition and ≈ 25 %/h oil. Wear is up to 6× faster with oil below 20 %, +20 %/K above 110 °C, and 1 %/s per 10 % over the redline. An overheat shutdown costs 5 % once.
+- **Effects:** torque falls to 75 % at 0 % condition, but stays full down to 50 % condition. Friction rises up to 2× (×1.3 with empty oil), and the extra friction work heats the engine. A worn engine cranks slower and may fail to start. At 0 % the engine **seizes**: it faults, the crank brakes hard, and it needs a repair to ≥ 10 % before it will start.
+- **Cooling:** at rest the engine cools at 60 % of the running rate (no pump or fan flow). The ambient temperature is a fixed 20 °C; biome temperature is not used, because sub-level positions make biome lookups unreliable.
+- **Service** at the formed engine's **Maintenance Hatch** (right-click), only with the engine stopped. The engine must also be at or below 60 °C for a repair. **Engine Oil** resets oil life and returns the glass bottle. An **Engine Repair Kit** restores 25 % condition. An empty hand shows a service report. Refused actions do not consume the item. Both recipes can be toggled in the config (`recipes.engineOil`, `recipes.engineRepairKit`).
+- **Overspeed ownership:** engine overspeed wear belongs to the engine. Propeller overspeed fatigue belongs to the propeller. The automatic clutch only trips; gearbox and shaft safe-RPM limits are diagnostics only. Nothing double-counts.
+- **Audio:** the server plays one-shots on state transitions (catch, shutdown, stall, overheat, seize, service). The client keeps one set of looping layers per engine, built from synced RPM, state and load: starter, low/mid/high firing layers crossfaded by RPM and pitched by RPM/base, plus a coast layer. The loops stop when the engine is silent, removed, out of range or the level changes. Sounds are synthesized by `tools/sounds/SoundSynth.java` (no samples).
+
 ## 10. Content catalogue and exact names
 
 Use these exact initial display names and registry IDs unless the user changes them:

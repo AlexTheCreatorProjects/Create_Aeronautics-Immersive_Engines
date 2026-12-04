@@ -14,7 +14,9 @@ public enum EngineNotice {
     TOO_HOT_TO_START,
     NOT_FORMED,
     DRIVETRAIN_UNAVAILABLE,
-    DRIVEN_WHILE_OFF;
+    DRIVEN_WHILE_OFF,
+    /** Worn out (condition 0): seized; needs repair before it can start. */
+    SEIZED;
 
     public static EngineNotice byOrdinal(int ordinal) {
         EngineNotice[] values = values();

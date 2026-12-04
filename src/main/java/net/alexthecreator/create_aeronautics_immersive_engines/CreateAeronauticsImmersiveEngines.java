@@ -1,5 +1,6 @@
 package net.alexthecreator.create_aeronautics_immersive_engines;
 
+import net.alexthecreator.create_aeronautics_immersive_engines.sound.IESounds;
 import com.mojang.logging.LogUtils;
 import net.alexthecreator.create_aeronautics_immersive_engines.block.IEBlocks;
 import net.alexthecreator.create_aeronautics_immersive_engines.block.entity.IEBlockEntities;
@@ -37,6 +38,7 @@ public class CreateAeronauticsImmersiveEngines {
         IEFluidTypes.register(modEventBus);
         IEFluids.register(modEventBus);
         IEMenuTypes.register(modEventBus);
+        IESounds.register(modEventBus);
         RecipeEnabledCondition.register(modEventBus);
         modContainer.registerConfig(ModConfig.Type.COMMON, IEConfig.SPEC);
     }

@@ -1,0 +1,32 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "create_aeronautics_immersive_engines:recipe_enabled",
+      "key": "engine_repair_kit"
+    }
+  ],
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "A": {
+      "item": "create:andesite_alloy"
+    },
+    "C": {
+      "item": "create:cogwheel"
+    },
+    "N": {
+      "item": "minecraft:iron_nugget"
+    },
+    "S": {
+      "item": "create:iron_sheet"
+    }
+  },
+  "pattern": [
+    "SNS",
+    "ACA"
+  ],
+  "result": {
+    "count": 1,
+    "id": "create_aeronautics_immersive_engines:engine_repair_kit"
+  }
+}

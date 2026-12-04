@@ -1,0 +1,46 @@
+{
+  "engine_starter": {
+    "sounds": [{"name": "create_aeronautics_immersive_engines:engine/starter", "attenuation_distance": 48}]
+  },
+  "engine_low": {
+    "subtitle": "subtitles.create_aeronautics_immersive_engines.engine_low",
+    "sounds": [{"name": "create_aeronautics_immersive_engines:engine/low", "attenuation_distance": 48}]
+  },
+  "engine_mid": {
+    "sounds": [{"name": "create_aeronautics_immersive_engines:engine/mid", "attenuation_distance": 48}]
+  },
+  "engine_high": {
+    "sounds": [{"name": "create_aeronautics_immersive_engines:engine/high", "attenuation_distance": 48}]
+  },
+  "engine_coast": {
+    "sounds": [{"name": "create_aeronautics_immersive_engines:engine/coast", "attenuation_distance": 40}]
+  },
+  "engine_catch": {
+    "subtitle": "subtitles.create_aeronautics_immersive_engines.engine_catch",
+    "sounds": [{"name": "create_aeronautics_immersive_engines:engine/catch", "attenuation_distance": 48}]
+  },
+  "engine_shutdown": {
+    "subtitle": "subtitles.create_aeronautics_immersive_engines.engine_shutdown",
+    "sounds": [{"name": "create_aeronautics_immersive_engines:engine/shutdown", "attenuation_distance": 40}]
+  },
+  "engine_stall": {
+    "subtitle": "subtitles.create_aeronautics_immersive_engines.engine_stall",
+    "sounds": [{"name": "create_aeronautics_immersive_engines:engine/stall", "attenuation_distance": 40}]
+  },
+  "engine_overheat": {
+    "subtitle": "subtitles.create_aeronautics_immersive_engines.engine_overheat",
+    "sounds": [{"name": "create_aeronautics_immersive_engines:engine/overheat", "attenuation_distance": 32}]
+  },
+  "engine_seize": {
+    "subtitle": "subtitles.create_aeronautics_immersive_engines.engine_seize",
+    "sounds": [{"name": "create_aeronautics_immersive_engines:engine/seize", "attenuation_distance": 48}]
+  },
+  "service_oil": {
+    "subtitle": "subtitles.create_aeronautics_immersive_engines.service_oil",
+    "sounds": [{"name": "create_aeronautics_immersive_engines:service/oil", "attenuation_distance": 16}]
+  },
+  "service_repair": {
+    "subtitle": "subtitles.create_aeronautics_immersive_engines.service_repair",
+    "sounds": [{"name": "create_aeronautics_immersive_engines:service/repair", "attenuation_distance": 16}]
+  }
+}

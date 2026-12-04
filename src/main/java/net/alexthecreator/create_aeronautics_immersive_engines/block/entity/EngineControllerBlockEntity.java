@@ -17,7 +17,13 @@ import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientGamePacketListener;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.MenuProvider;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.sounds.SoundSource;
+import net.alexthecreator.create_aeronautics_immersive_engines.item.IEItems;
+import net.alexthecreator.create_aeronautics_immersive_engines.sound.IESounds;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
@@ -74,6 +80,8 @@ public class EngineControllerBlockEntity extends BlockEntity implements Multiblo
     private static final double SYNC_RPM_FRACTION = 0.02;
     private static final double SYNC_RPM_ABSOLUTE = 10.0;
     private static final int SYNC_MIN_INTERVAL_TICKS = 4;
+    /** Client sync: send when the load fraction (for engine sound) changed by more than this. */
+    private static final double SYNC_LOAD_STEP = 0.08;
 
     private final EngineController engine;
     private final EngineEnergyStorage energy = new EngineEnergyStorage(ENERGY_CAPACITY_FE, ENERGY_MAX_INPUT_FE_PER_TICK, this::setChanged);
@@ -87,6 +95,7 @@ public class EngineControllerBlockEntity extends BlockEntity implements Multiblo
     // Server → client sync bookkeeping
     private EngineState lastSyncedState = EngineState.STOPPED;
     private double lastSyncedRpm;
+    private double lastSyncedLoad;
     private int ticksSinceSync;
 
     // Redstone ports (see EngineRedstone)
@@ -107,6 +116,7 @@ public class EngineControllerBlockEntity extends BlockEntity implements Multiblo
     // Client-side animation state (see getCrankAngle)
     private EngineState clientState = EngineState.STOPPED;
     private double clientRpm;
+    private double clientLoad;
     private double crankAngle;
     private double previousCrankAngle;
 
@@ -362,6 +372,7 @@ public class EngineControllerBlockEntity extends BlockEntity implements Multiblo
     public void afterDrivetrainStep() {
         engine.clearNotice(EngineNotice.DRIVETRAIN_UNAVAILABLE);
         EngineState state = engine.state();
+        playTransitionSound(lastObservedState, state);
         if (state == EngineState.RUNNING) {
             runningTicks++;
             if (lastObservedState != EngineState.RUNNING) {
@@ -407,7 +418,11 @@ public class EngineControllerBlockEntity extends BlockEntity implements Multiblo
         startStopSignal = -1;
         throttleSignal = -1;
         checks.requestNow();
+        if (engine.state().isActive() && level != null && !level.isClientSide) {
+            level.playSound(null, worldPosition, IESounds.ENGINE_STALL.get(), SoundSource.BLOCKS, 1.0F, 1.0F);
+        }
         engine.onStructureLost();
+        lastObservedState = EngineState.STOPPED;
         invalidateDrivetrain();
         setChanged();
         forceSync();
@@ -518,6 +533,88 @@ public class EngineControllerBlockEntity extends BlockEntity implements Multiblo
         return engine.requestStart(environment);
     }
 
+    // ---------------------------------------------------------------- service (Maintenance Hatch, server only)
+
+    private static final String MSG_SERVICE = "message." + CreateAeronauticsImmersiveEngines.MOD_ID + ".service.";
+
+    /**
+     * Uses a service item from the Maintenance Hatch. Consumes it (and returns the oil's bottle) only on success.
+     * Always tells the player the outcome in the action bar.
+     */
+    public void service(Player player, InteractionHand hand, ItemStack stack) {
+        boolean oil = stack.is(IEItems.ENGINE_OIL.get());
+        EngineController.ServiceResult result = oil
+                ? engine.changeOil()
+                : engine.repair(EngineMaintenance.REPAIR_KIT_AMOUNT);
+        Component message = switch (result) {
+            case DONE -> oil
+                    ? Component.translatable(MSG_SERVICE + "oil_changed")
+                    : Component.translatable(MSG_SERVICE + "repaired", percent(engine.maintenance().condition()));
+            case ENGINE_RUNNING -> Component.translatable(MSG_SERVICE + "engine_running");
+            case TOO_HOT -> Component.translatable(MSG_SERVICE + "too_hot",
+                    Math.round(engine.temperatureC()), Math.round(EngineMaintenance.SERVICE_MAX_C));
+            case NOT_NEEDED -> Component.translatable(MSG_SERVICE + (oil ? "oil_fresh" : "not_worn"));
+        };
+        player.displayClientMessage(message, true);
+        if (result != EngineController.ServiceResult.DONE || level == null) {
+            return;
+        }
+        if (!player.getAbilities().instabuild) {
+            stack.shrink(1);
+            if (oil) {
+                ItemStack bottle = new ItemStack(Items.GLASS_BOTTLE);
+                if (stack.isEmpty()) {
+                    player.setItemInHand(hand, bottle);
+                } else if (!player.getInventory().add(bottle)) {
+                    player.drop(bottle, false);
+                }
+            }
+        }
+        level.playSound(null, worldPosition, (oil ? IESounds.SERVICE_OIL : IESounds.SERVICE_REPAIR).get(), SoundSource.BLOCKS, 1.0F, 1.0F);
+        setChanged();
+    }
+
+    /** One-line service report for the action bar (empty-hand use of the Maintenance Hatch). */
+    public Component serviceReport() {
+        EngineMaintenance m = engine.maintenance();
+        Component report = Component.translatable(MSG_SERVICE + "report",
+                percent(m.condition()), percent(m.oilLife()), Math.round(engine.temperatureC()),
+                String.format(Locale.ROOT, "%.1f", runningTicks / 72_000.0));
+        if (m.isSeized()) {
+            return report.copy().append(Component.translatable(MSG_SERVICE + "advice.seized"));
+        }
+        if (m.condition() < EngineMaintenance.WORN) {
+            return report.copy().append(Component.translatable(MSG_SERVICE + "advice.repair"));
+        }
+        if (m.oilLife() < EngineMaintenance.OIL_LOW) {
+            return report.copy().append(Component.translatable(MSG_SERVICE + "advice.oil"));
+        }
+        return report;
+    }
+
+    private static long percent(double fraction) {
+        return Math.round(fraction * 100);
+    }
+
+    // ---------------------------------------------------------------- one-shot sounds (server → all nearby players)
+
+    /** Plays the one-shot for a state change; loops are client-side (see client.EngineSoundSet). */
+    private void playTransitionSound(EngineState from, EngineState to) {
+        if (level == null || from == to) {
+            return;
+        }
+        var sound = switch (to) {
+            case RUNNING -> from == EngineState.CRANKING ? IESounds.ENGINE_CATCH : null;
+            case STOPPING -> IESounds.ENGINE_SHUTDOWN;
+            case STALLED -> IESounds.ENGINE_STALL;
+            case FAULTED -> engine.notice() == EngineNotice.SEIZED ? IESounds.ENGINE_SEIZE : IESounds.ENGINE_OVERHEAT;
+            default -> null;
+        };
+        if (sound != null) {
+            level.playSound(null, worldPosition, sound.get(), SoundSource.BLOCKS, 1.0F, 1.0F);
+        }
+    }
+
     // ---------------------------------------------------------------- forming interaction (server only)
 
     public void onUse(Player player) {
@@ -602,6 +699,8 @@ public class EngineControllerBlockEntity extends BlockEntity implements Multiblo
                 case EngineControllerMenu.DATA_RS_START_SIGNAL -> startStopSignal;
                 case EngineControllerMenu.DATA_RS_THROTTLE_SIGNAL -> throttleSignal;
                 case EngineControllerMenu.DATA_RS_OUTPUT_PORTS -> redstoneOutputPorts;
+                case EngineControllerMenu.DATA_CONDITION_PERMILLE -> toShort(engine.maintenance().condition() * 1000);
+                case EngineControllerMenu.DATA_OIL_PERMILLE -> toShort(engine.maintenance().oilLife() * 1000);
                 default -> 0;
             };
         }
@@ -637,6 +736,8 @@ public class EngineControllerBlockEntity extends BlockEntity implements Multiblo
         e.putInt("CrankTicks", s.crankTicks());
         e.putDouble("FuelDebtMl", s.fuelDebtMl());
         e.putBoolean("FuelStarved", s.fuelStarved());
+        e.putDouble("Condition", s.condition());
+        e.putDouble("OilLife", s.oilLife());
         tag.put("Engine", e);
         CompoundTag t = new CompoundTag();
         t.putLong("RunningTicks", runningTicks);
@@ -662,7 +763,9 @@ public class EngineControllerBlockEntity extends BlockEntity implements Multiblo
                     e.getDouble("Throttle"),
                     e.getInt("CrankTicks"),
                     e.getDouble("FuelDebtMl"),
-                    e.getBoolean("FuelStarved")));
+                    e.getBoolean("FuelStarved"),
+                    e.contains("Condition") ? e.getDouble("Condition") : 1.0,
+                    e.contains("OilLife") ? e.getDouble("OilLife") : 1.0));
         }
         if (tag.contains("Telemetry")) {
             CompoundTag t = tag.getCompound("Telemetry");
@@ -685,13 +788,19 @@ public class EngineControllerBlockEntity extends BlockEntity implements Multiblo
 
     // ---------------------------------------------------------------- client sync (state + RPM for animations)
 
+    /** Combustion torque / peak torque in [0, 1]: how hard the engine works (drives the engine sound). */
+    private double loadFraction() {
+        return Math.max(0, Math.min(1, engine.combustionTorqueNm() / engine.definition().peakTorqueNm()));
+    }
+
     private void syncToClientsIfNeeded() {
         ticksSinceSync++;
         double rpm = engine.rpm();
         boolean stateChanged = engine.state() != lastSyncedState;
         double threshold = Math.max(SYNC_RPM_ABSOLUTE, lastSyncedRpm * SYNC_RPM_FRACTION);
         boolean rpmChanged = Math.abs(rpm - lastSyncedRpm) > threshold || (rpm == 0 && lastSyncedRpm != 0);
-        if (stateChanged || (rpmChanged && ticksSinceSync >= SYNC_MIN_INTERVAL_TICKS)) {
+        boolean loadChanged = Math.abs(loadFraction() - lastSyncedLoad) > SYNC_LOAD_STEP;
+        if (stateChanged || ((rpmChanged || loadChanged) && ticksSinceSync >= SYNC_MIN_INTERVAL_TICKS)) {
             forceSync();
         }
     }
@@ -700,6 +809,7 @@ public class EngineControllerBlockEntity extends BlockEntity implements Multiblo
         if (level != null && !level.isClientSide) {
             lastSyncedState = engine.state();
             lastSyncedRpm = engine.rpm();
+            lastSyncedLoad = loadFraction();
             ticksSinceSync = 0;
             level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), Block.UPDATE_CLIENTS);
         }
@@ -711,6 +821,7 @@ public class EngineControllerBlockEntity extends BlockEntity implements Multiblo
         CompoundTag tag = new CompoundTag();
         tag.putInt("SyncState", engine.state().ordinal());
         tag.putFloat("SyncRpm", (float) engine.rpm());
+        tag.putFloat("SyncLoad", (float) loadFraction());
         return tag;
     }
 
@@ -725,6 +836,15 @@ public class EngineControllerBlockEntity extends BlockEntity implements Multiblo
             int ordinal = tag.getInt("SyncState");
             clientState = ordinal >= 0 && ordinal < states.length ? states[ordinal] : EngineState.STOPPED;
             clientRpm = tag.getFloat("SyncRpm");
+            clientLoad = tag.getFloat("SyncLoad");
+        }
+    }
+
+    @Override
+    public void setRemoved() {
+        super.setRemoved();
+        if (level != null && level.isClientSide) {
+            net.alexthecreator.create_aeronautics_immersive_engines.client.EngineSounds.stop(this); // broken or unloaded
         }
     }
 
@@ -732,6 +852,7 @@ public class EngineControllerBlockEntity extends BlockEntity implements Multiblo
 
     /** Client tick: advances the crank angle from the last synced RPM (no simulation on the client). */
     public void clientTick() {
+        net.alexthecreator.create_aeronautics_immersive_engines.client.EngineSounds.tick(this);
         previousCrankAngle = crankAngle;
         crankAngle += EngineUnits.rpmToRadPerSec(clientRpm) * EngineUnits.SECONDS_PER_TICK;
         if (crankAngle > Math.PI * 2_000) { // keep precision; both values shift together so interpolation is intact
@@ -748,6 +869,11 @@ public class EngineControllerBlockEntity extends BlockEntity implements Multiblo
     /** Client: last synced engine state (for state-dependent animations/effects). */
     public EngineState getClientState() {
         return clientState;
+    }
+
+    /** Client: last synced load fraction (combustion torque / peak), 0..1. */
+    public double getClientLoad() {
+        return clientLoad;
     }
 
     /** Client: last synced crankshaft speed in RPM. */

@@ -94,6 +94,18 @@ public final class EnginePeripheral implements IPeripheral {
         return engine.engine().temperatureC();
     }
 
+    /** Engine condition in percent (100 = new, 0 = seized). */
+    @LuaFunction(mainThread = true)
+    public final double getCondition() {
+        return engine.engine().maintenance().condition() * 100;
+    }
+
+    /** Oil life in percent (100 = fresh oil). */
+    @LuaFunction(mainThread = true)
+    public final double getOilLife() {
+        return engine.engine().maintenance().oilLife() * 100;
+    }
+
     @LuaFunction(mainThread = true)
     public final int getFuel() {
         return engine.fuelMb();

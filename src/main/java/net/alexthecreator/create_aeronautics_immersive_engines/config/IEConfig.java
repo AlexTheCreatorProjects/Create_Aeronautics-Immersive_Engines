@@ -26,6 +26,8 @@ public final class IEConfig {
     public static final ModConfigSpec.BooleanValue RECIPE_DRIVETRAIN_ANALYZER;
     public static final ModConfigSpec.BooleanValue RECIPE_MECHANICAL_GEARBOX;
     public static final ModConfigSpec.BooleanValue RECIPE_ADVANCED_GEARBOX;
+    public static final ModConfigSpec.BooleanValue RECIPE_ENGINE_OIL;
+    public static final ModConfigSpec.BooleanValue RECIPE_ENGINE_REPAIR_KIT;
 
     public static final ModConfigSpec.BooleanValue PERIODIC_NETWORK_VALIDATION;
     public static final ModConfigSpec.IntValue NETWORK_VALIDATION_INTERVAL_TICKS;
@@ -44,6 +46,8 @@ public final class IEConfig {
         RECIPE_DRIVETRAIN_ANALYZER = b.define("drivetrainAnalyzer", true);
         RECIPE_MECHANICAL_GEARBOX = b.define("mechanicalGearbox", true);
         RECIPE_ADVANCED_GEARBOX = b.define("advancedGearbox", true);
+        RECIPE_ENGINE_OIL = b.define("engineOil", true);
+        RECIPE_ENGINE_REPAIR_KIT = b.define("engineRepairKit", true);
         b.pop();
 
         b.comment("Periodic backstop checks. Block/connection changes are always handled immediately, whatever is set here.")
@@ -66,7 +70,9 @@ public final class IEConfig {
         RECIPES = Map.of(
                 "drivetrain_analyzer", RECIPE_DRIVETRAIN_ANALYZER,
                 "mechanical_gearbox", RECIPE_MECHANICAL_GEARBOX,
-                "advanced_gearbox", RECIPE_ADVANCED_GEARBOX);
+                "advanced_gearbox", RECIPE_ADVANCED_GEARBOX,
+                "engine_oil", RECIPE_ENGINE_OIL,
+                "engine_repair_kit", RECIPE_ENGINE_REPAIR_KIT);
     }
 
     private IEConfig() {

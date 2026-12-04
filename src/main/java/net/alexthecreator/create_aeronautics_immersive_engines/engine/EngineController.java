@@ -17,7 +17,10 @@ package net.alexthecreator.create_aeronautics_immersive_engines.engine;
  *       ignition is possible. throttle_eff = max(player throttle, idle governor) × soft limiter factor
  *       (fades to 0 over the last limiterBandRpm below redline, so the engine settles instead of bouncing).</li>
  *   <li>Fuel: BSFC × combustion work / density, accumulated fractionally and drained as whole mB.</li>
- *   <li>Temperature: C·dT/dt = k_heat · P_combustion − k_cool · (T − T_ambient).</li>
+ *   <li>Temperature: C·dT/dt = k_heat · P_combustion + P_wear_friction − k_cool · f_flow(rpm) · (T − T_ambient), where
+ *       f_flow = {@value #STOPPED_COOLING_FRACTION} at rest rising to 1 at idle speed (the crank-driven pump and fan move
+ *       coolant and air only while turning) and P_wear_friction is the extra friction work of a worn engine.</li>
+ *   <li>Wear and oil: {@link EngineMaintenance} (condition and oil life; torque/friction effects; seizure).</li>
  *   <li>The electric starter draws a fixed FE/tick and only produces torque in a tick where the full amount was
  *       available.</li>
  * </ul>
@@ -30,8 +33,11 @@ public abstract class EngineController {
     private static final double THERMAL_REST_K = 0.05;
     /** An engine that is off counts as driven by the drivetrain when it receives more than this torque, N·m. */
     private static final double DRIVEN_TORQUE_NM = 1.0;
+    /** Cooling flow factor with the crank at rest (natural convection only). */
+    public static final double STOPPED_COOLING_FRACTION = 0.6;
 
     protected final EngineDefinition definition;
+    private final EngineMaintenance maintenance = new EngineMaintenance();
 
     private EngineState state = EngineState.STOPPED;
     private EngineNotice notice = EngineNotice.NONE;
@@ -59,6 +65,8 @@ public abstract class EngineController {
     private int stepSubsteps;
     private double subCombustionNm;
     private double subPumpingNm;
+    private double subWearFrictionNm;
+    private double stepWearFrictionJ;
     private double lastFuelRateMlPerSec;
 
     protected EngineController(EngineDefinition definition) {
@@ -77,6 +85,9 @@ public abstract class EngineController {
         ensureTemperature(env);
         if (state == EngineState.CRANKING || state == EngineState.RUNNING) {
             return EngineNotice.NONE;
+        }
+        if (!maintenance.canStart()) {
+            return setNotice(EngineNotice.SEIZED);
         }
         if (state == EngineState.FAULTED && temperatureC >= definition.restartBelowC()) {
             return setNotice(EngineNotice.TOO_HOT_TO_START);
@@ -120,6 +131,48 @@ public abstract class EngineController {
         lastShaftTorqueNm = 0;
         lastFuelRateMlPerSec = 0;
         setNotice(EngineNotice.STRUCTURE_LOST);
+    }
+
+    // ------------------------------------------------------------------ service (Maintenance Hatch)
+
+    /** Outcome of a service action; anything but DONE leaves the engine unchanged. */
+    public enum ServiceResult { DONE, ENGINE_RUNNING, TOO_HOT, NOT_NEEDED }
+
+    /** Fresh oil. Only with the engine shut off (not cranking, running or stopping). */
+    public ServiceResult changeOil() {
+        if (state.isActive()) {
+            return ServiceResult.ENGINE_RUNNING;
+        }
+        if (maintenance.oilLife() >= 0.999) {
+            return ServiceResult.NOT_NEEDED;
+        }
+        maintenance.changeOil();
+        return ServiceResult.DONE;
+    }
+
+    /**
+     * Repairs worn parts by {@code amount} of condition. Only with the engine shut off and cooled to
+     * {@link EngineMaintenance#SERVICE_MAX_C}. Clears the seized notice once the engine can be started again.
+     */
+    public ServiceResult repair(double amount) {
+        if (state.isActive()) {
+            return ServiceResult.ENGINE_RUNNING;
+        }
+        if (temperatureC() > EngineMaintenance.SERVICE_MAX_C) {
+            return ServiceResult.TOO_HOT;
+        }
+        if (maintenance.condition() >= 0.999) {
+            return ServiceResult.NOT_NEEDED;
+        }
+        maintenance.repair(amount);
+        if (notice == EngineNotice.SEIZED && maintenance.canStart()) {
+            setNotice(EngineNotice.NONE);
+        }
+        return ServiceResult.DONE;
+    }
+
+    public EngineMaintenance maintenance() {
+        return maintenance;
     }
 
     // ------------------------------------------------------------------ simulation
@@ -181,6 +234,7 @@ public abstract class EngineController {
         stepCombustionSum = 0;
         stepPumpingSum = 0;
         stepShaftSum = 0;
+        stepWearFrictionJ = 0;
         stepSubsteps = 0;
     }
 
@@ -194,12 +248,15 @@ public abstract class EngineController {
     /** Internal resisting torque at this speed: friction + pumping (not the drivetrain load), N·m. */
     public double stepResistTorque(double currentRpm) {
         subPumpingNm = pumpingTorque(currentRpm);
-        return definition.frictionTorque(currentRpm) + subPumpingNm;
+        double baseFriction = definition.frictionTorque(currentRpm);
+        subWearFrictionNm = baseFriction * (maintenance.frictionFactor() - 1.0);
+        return baseFriction + subWearFrictionNm + subPumpingNm;
     }
 
     /** End of a sub-step: accounts combustion work at the new speed and the torque delivered to the shaft. */
     public void stepAfterSubstep(double rpmAfter, double dtSeconds, double shaftTorqueNm) {
         stepCombustionWorkJ += subCombustionNm * EngineUnits.rpmToRadPerSec(rpmAfter) * dtSeconds;
+        stepWearFrictionJ += subWearFrictionNm * EngineUnits.rpmToRadPerSec(rpmAfter) * dtSeconds;
         stepCombustionSum += subCombustionNm;
         stepPumpingSum += subPumpingNm;
         stepShaftSum += shaftTorqueNm;
@@ -223,7 +280,9 @@ public abstract class EngineController {
         lastShaftTorqueNm = stepShaftSum / n;
 
         consumeFuel(env, stepCombustionWorkJ);
-        updateTemperature(env.ambientTemperatureC(), stepCombustionWorkJ / EngineUnits.SECONDS_PER_TICK);
+        updateTemperature(env.ambientTemperatureC(), (stepCombustionWorkJ / EngineUnits.SECONDS_PER_TICK),
+                stepWearFrictionJ / EngineUnits.SECONDS_PER_TICK);
+        maintenance.update(EngineUnits.SECONDS_PER_TICK, rpm, lastCombustionTorqueNm / definition.peakTorqueNm(), temperatureC, definition);
         updateState(stepStarterPowered, stepFueled);
     }
 
@@ -233,7 +292,7 @@ public abstract class EngineController {
             return 0;
         }
         double throttleEff = definition.cylinderFill(throttleOpening(currentRpm), currentRpm) * definition.limiterFactor(currentRpm);
-        return throttleEff * definition.peakTorqueNm() * definition.torqueCurve(currentRpm);
+        return throttleEff * definition.peakTorqueNm() * definition.torqueCurve(currentRpm) * maintenance.torqueFactor();
     }
 
     /**
@@ -275,13 +334,24 @@ public abstract class EngineController {
         }
     }
 
-    private void updateTemperature(double ambient, double combustionPowerW) {
-        double heatIn = definition.heatToCoolantFraction() * combustionPowerW;
-        double heatOut = definition.coolingWattsPerKelvin() * (temperatureC - ambient);
+    private void updateTemperature(double ambient, double combustionPowerW, double wearFrictionPowerW) {
+        double heatIn = definition.heatToCoolantFraction() * combustionPowerW + wearFrictionPowerW;
+        double heatOut = definition.coolingWattsPerKelvin() * coolingFlowFactor(rpm) * (temperatureC - ambient);
         temperatureC += (heatIn - heatOut) / definition.heatCapacityJoulesPerKelvin() * EngineUnits.SECONDS_PER_TICK;
     }
 
+    /** Coolant/air flow factor: {@link #STOPPED_COOLING_FRACTION} at rest, 1 from idle speed up. */
+    public double coolingFlowFactor(double currentRpm) {
+        double turning = Math.min(1.0, Math.max(0.0, currentRpm / definition.idleRpm()));
+        return STOPPED_COOLING_FRACTION + (1.0 - STOPPED_COOLING_FRACTION) * turning;
+    }
+
     private void updateState(boolean starterPowered, boolean fueled) {
+        if (maintenance.isSeized() && state.isActive()) {
+            state = EngineState.FAULTED; // worn out: seized (friction now brakes the drivetrain)
+            setNotice(EngineNotice.SEIZED);
+            return;
+        }
         switch (state) {
             case CRANKING -> {
                 crankTicks++;
@@ -297,6 +367,7 @@ public abstract class EngineController {
                 if (temperatureC >= definition.overheatC()) {
                     state = EngineState.FAULTED;
                     setNotice(EngineNotice.OVERHEATED);
+                    maintenance.onOverheat();
                 } else if (rpm < definition.stallRpm()) {
                     state = EngineState.STALLED;
                     setNotice(fuelStarved || !fueled ? EngineNotice.OUT_OF_FUEL : EngineNotice.STALLED);
@@ -425,11 +496,17 @@ public abstract class EngineController {
 
     /** Persistent runtime state. Per-tick inputs (load, external cranking torque) are intentionally not saved. */
     public record Snapshot(EngineState state, EngineNotice notice, double rpm, double temperatureC, double throttle,
-                           int crankTicks, double fuelDebtMl, boolean fuelStarved) {
+                           int crankTicks, double fuelDebtMl, boolean fuelStarved, double condition, double oilLife) {
+        /** Without maintenance values (new engine, fresh oil). */
+        public Snapshot(EngineState state, EngineNotice notice, double rpm, double temperatureC, double throttle,
+                        int crankTicks, double fuelDebtMl, boolean fuelStarved) {
+            this(state, notice, rpm, temperatureC, throttle, crankTicks, fuelDebtMl, fuelStarved, 1.0, 1.0);
+        }
     }
 
     public Snapshot snapshot() {
-        return new Snapshot(state, notice, rpm, temperatureC, throttle, crankTicks, fuelDebtMl, fuelStarved);
+        return new Snapshot(state, notice, rpm, temperatureC, throttle, crankTicks, fuelDebtMl, fuelStarved,
+                maintenance.condition(), maintenance.oilLife());
     }
 
     public void restore(Snapshot s) {
@@ -441,5 +518,6 @@ public abstract class EngineController {
         crankTicks = Math.max(0, s.crankTicks());
         fuelDebtMl = s.fuelDebtMl();
         fuelStarved = s.fuelStarved();
+        maintenance.restore(s.condition(), s.oilLife());
     }
 }

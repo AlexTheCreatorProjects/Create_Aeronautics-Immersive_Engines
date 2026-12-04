@@ -55,6 +55,7 @@
   "gui.create_aeronautics_immersive_engines.engine.notice.not_formed": "Engine structure not formed",
   "gui.create_aeronautics_immersive_engines.engine.notice.out_of_fuel": "Out of gasoline",
   "gui.create_aeronautics_immersive_engines.engine.notice.overheated": "Overheated - let it cool down",
+  "gui.create_aeronautics_immersive_engines.engine.notice.seized": "Seized - worn out, repair at the Maintenance Hatch",
   "gui.create_aeronautics_immersive_engines.engine.notice.stalled": "Stalled (too much load)",
   "gui.create_aeronautics_immersive_engines.engine.notice.start_failed": "Failed to start",
   "gui.create_aeronautics_immersive_engines.engine.notice.structure_lost": "Structure broken - engine stopped",
@@ -71,11 +72,13 @@
   "gui.create_aeronautics_immersive_engines.engine.state.stalled": "Stalled",
   "gui.create_aeronautics_immersive_engines.engine.state.stopped": "Stopped",
   "gui.create_aeronautics_immersive_engines.engine.state.stopping": "Stopping",
+  "gui.create_aeronautics_immersive_engines.engine.telemetry.condition": "Engine condition",
   "gui.create_aeronautics_immersive_engines.engine.telemetry.fuel_used": "Gasoline burnt",
   "gui.create_aeronautics_immersive_engines.engine.telemetry.network": "Drivetrain",
   "gui.create_aeronautics_immersive_engines.engine.telemetry.network.none": "not connected",
   "gui.create_aeronautics_immersive_engines.engine.telemetry.network.value": "%1$s, %2$s parts, %3$s members",
   "gui.create_aeronautics_immersive_engines.engine.telemetry.no_port": "no port",
+  "gui.create_aeronautics_immersive_engines.engine.telemetry.oil": "Oil life",
   "gui.create_aeronautics_immersive_engines.engine.telemetry.power_ports": "Power output ports",
   "gui.create_aeronautics_immersive_engines.engine.telemetry.rs_outputs": "Redstone output ports",
   "gui.create_aeronautics_immersive_engines.engine.telemetry.rs_start": "Redstone start/stop",
@@ -93,6 +96,8 @@
   "gui.create_aeronautics_immersive_engines.engine.throttle_label": "Throttle",
   "gui.create_aeronautics_immersive_engines.engine.throttle_redstone": "Throttle: redstone",
   "gui.create_aeronautics_immersive_engines.engine.torque": "Combustion torque",
+  "gui.create_aeronautics_immersive_engines.engine.warning.oil": "Oil change due (Maintenance Hatch)",
+  "gui.create_aeronautics_immersive_engines.engine.warning.worn": "Engine worn - repair at the Maintenance Hatch",
 
   "gui.create_aeronautics_immersive_engines.gearbox.apply": "Apply",
   "gui.create_aeronautics_immersive_engines.gearbox.clutch": "Clutch",
@@ -110,6 +115,8 @@
   "gui.create_aeronautics_immersive_engines.gearbox.unavailable": "Gearbox structure incomplete or unloaded",
 
   "item.create_aeronautics_immersive_engines.drivetrain_analyzer": "Drivetrain Analyzer",
+  "item.create_aeronautics_immersive_engines.engine_oil": "Engine Oil",
+  "item.create_aeronautics_immersive_engines.engine_repair_kit": "Engine Repair Kit",
   "item.create_aeronautics_immersive_engines.gasoline_bucket": "Gasoline Bucket",
 
   "message.create_aeronautics_immersive_engines.analyzer.network": "Network: %1$s parts, %2$s engines/consumers",
@@ -190,7 +197,32 @@
   "message.create_aeronautics_immersive_engines.propeller.not_on_ship": "Not on a ship: no thrust is applied",
   "message.create_aeronautics_immersive_engines.propeller.thrust": "Thrust: %1$s pN, %2$s",
 
+  "message.create_aeronautics_immersive_engines.service.advice.oil": " | Oil change due",
+  "message.create_aeronautics_immersive_engines.service.advice.repair": " | Worn: repair soon",
+  "message.create_aeronautics_immersive_engines.service.advice.seized": " | Seized: repair it before starting",
+  "message.create_aeronautics_immersive_engines.service.engine_running": "Stop the engine first",
+  "message.create_aeronautics_immersive_engines.service.not_assembled": "Assemble the engine first",
+  "message.create_aeronautics_immersive_engines.service.not_worn": "The engine is in perfect condition",
+  "message.create_aeronautics_immersive_engines.service.oil_changed": "Oil changed",
+  "message.create_aeronautics_immersive_engines.service.oil_fresh": "The oil is still fresh",
+  "message.create_aeronautics_immersive_engines.service.repaired": "Engine repaired - condition %s %%",
+  "message.create_aeronautics_immersive_engines.service.report": "Condition %s %% | Oil %s %% | %s °C | %s h run",
+  "message.create_aeronautics_immersive_engines.service.too_hot": "Too hot to work on (%s °C) - let it cool below %s °C",
+
+  "subtitles.create_aeronautics_immersive_engines.engine_catch": "Engine fires up",
+  "subtitles.create_aeronautics_immersive_engines.engine_low": "Engine runs",
+  "subtitles.create_aeronautics_immersive_engines.engine_overheat": "Engine overheats",
+  "subtitles.create_aeronautics_immersive_engines.engine_seize": "Engine seizes",
+  "subtitles.create_aeronautics_immersive_engines.engine_shutdown": "Engine shuts off",
+  "subtitles.create_aeronautics_immersive_engines.engine_stall": "Engine stalls",
+  "subtitles.create_aeronautics_immersive_engines.service_oil": "Oil pours",
+  "subtitles.create_aeronautics_immersive_engines.service_repair": "Wrench clicks",
+
   "tooltip.create_aeronautics_immersive_engines.drivetrain_analyzer": "Provides valuable Information about a High-Speed Part on Right Click",
+
+  "tooltip.create_aeronautics_immersive_engines.engine_oil": "Use on an engine's Maintenance Hatch with the engine off to change its oil. Old oil makes the engine wear out much faster.",
+
+  "tooltip.create_aeronautics_immersive_engines.engine_repair_kit": "Use on an engine's Maintenance Hatch with the engine off and cooled below 60 °C. Restores 25 % engine condition.",
 
   "tooltip.create_aeronautics_immersive_engines.hold_shift": "§7Hold §6[Shift]§7 for more§r",
 

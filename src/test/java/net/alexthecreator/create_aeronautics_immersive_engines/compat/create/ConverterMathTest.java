@@ -1,6 +1,6 @@
 package net.alexthecreator.create_aeronautics_immersive_engines.compat.create;
 
-import net.alexthecreator.create_aeronautics_immersive_engines.engine.EngineUnits;
+import net.alexthecreator.create_aeronautics_immersive_engines.simulation.engine.EngineUnits;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;

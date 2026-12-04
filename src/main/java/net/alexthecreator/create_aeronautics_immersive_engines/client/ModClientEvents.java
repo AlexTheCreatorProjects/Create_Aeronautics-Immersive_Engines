@@ -1,5 +1,10 @@
 package net.alexthecreator.create_aeronautics_immersive_engines.client;
 
+import net.alexthecreator.create_aeronautics_immersive_engines.client.screen.AutomaticClutchScreen;
+import net.alexthecreator.create_aeronautics_immersive_engines.client.render.EngineAnimationRenderer;
+import net.alexthecreator.create_aeronautics_immersive_engines.client.screen.EngineControllerScreen;
+import net.alexthecreator.create_aeronautics_immersive_engines.client.render.EngineMovingParts;
+import net.alexthecreator.create_aeronautics_immersive_engines.client.screen.GearboxScreen;
 import net.alexthecreator.create_aeronautics_immersive_engines.CreateAeronauticsImmersiveEngines;
 import net.alexthecreator.create_aeronautics_immersive_engines.block.entity.IEBlockEntities;
 import net.alexthecreator.create_aeronautics_immersive_engines.fluid.IEFluidTypes;

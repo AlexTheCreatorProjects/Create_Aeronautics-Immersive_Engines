@@ -1,8 +1,8 @@
 package net.alexthecreator.create_aeronautics_immersive_engines.menu;
 
 import net.alexthecreator.create_aeronautics_immersive_engines.block.entity.EngineControllerBlockEntity;
-import net.alexthecreator.create_aeronautics_immersive_engines.engine.EngineNotice;
-import net.alexthecreator.create_aeronautics_immersive_engines.engine.EngineState;
+import net.alexthecreator.create_aeronautics_immersive_engines.simulation.engine.EngineNotice;
+import net.alexthecreator.create_aeronautics_immersive_engines.simulation.engine.EngineState;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.world.entity.player.Inventory;

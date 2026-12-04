@@ -3,7 +3,7 @@ package net.alexthecreator.create_aeronautics_immersive_engines.block.custom;
 import com.mojang.serialization.MapCodec;
 import net.alexthecreator.create_aeronautics_immersive_engines.block.entity.GearboxControllerBlockEntity;
 import net.alexthecreator.create_aeronautics_immersive_engines.block.entity.IEBlockEntities;
-import net.alexthecreator.create_aeronautics_immersive_engines.gearbox.GearboxKind;
+import net.alexthecreator.create_aeronautics_immersive_engines.simulation.gearbox.GearboxKind;
 import net.alexthecreator.create_aeronautics_immersive_engines.multiblock.FormedState;
 import net.alexthecreator.create_aeronautics_immersive_engines.multiblock.IEMultiblocks;
 import net.alexthecreator.create_aeronautics_immersive_engines.multiblock.MultiblockFormation;

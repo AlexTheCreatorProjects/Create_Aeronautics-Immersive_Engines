@@ -2,7 +2,7 @@ package net.alexthecreator.create_aeronautics_immersive_engines.block;
 
 import net.alexthecreator.create_aeronautics_immersive_engines.CreateAeronauticsImmersiveEngines;
 import net.alexthecreator.create_aeronautics_immersive_engines.block.custom.*;
-import net.alexthecreator.create_aeronautics_immersive_engines.gearbox.GearboxKind;
+import net.alexthecreator.create_aeronautics_immersive_engines.simulation.gearbox.GearboxKind;
 import net.alexthecreator.create_aeronautics_immersive_engines.compat.create.HighSpeedConverterBlock;
 import net.alexthecreator.create_aeronautics_immersive_engines.compat.sable.HighSpeedLargePropellerBlock;
 import net.alexthecreator.create_aeronautics_immersive_engines.fluid.IEFluids;

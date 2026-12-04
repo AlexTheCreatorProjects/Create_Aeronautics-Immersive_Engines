@@ -1,7 +1,7 @@
 package net.alexthecreator.create_aeronautics_immersive_engines.gametest;
 
 import com.simibubi.create.AllBlocks;
-import net.alexthecreator.create_aeronautics_immersive_engines.gearbox.ClutchCoupling;
+import net.alexthecreator.create_aeronautics_immersive_engines.simulation.gearbox.ClutchCoupling;
 import net.alexthecreator.create_aeronautics_immersive_engines.CreateAeronauticsImmersiveEngines;
 import net.alexthecreator.create_aeronautics_immersive_engines.block.IEBlocks;
 import net.alexthecreator.create_aeronautics_immersive_engines.block.custom.EnginePortBlock;
@@ -10,11 +10,11 @@ import net.alexthecreator.create_aeronautics_immersive_engines.block.entity.Crea
 import net.alexthecreator.create_aeronautics_immersive_engines.block.entity.EngineControllerBlockEntity;
 import net.alexthecreator.create_aeronautics_immersive_engines.block.entity.GearboxControllerBlockEntity;
 import net.alexthecreator.create_aeronautics_immersive_engines.compat.computercraft.ComputerCraftCompat;
-import net.alexthecreator.create_aeronautics_immersive_engines.engine.EngineNotice;
-import net.alexthecreator.create_aeronautics_immersive_engines.engine.EngineState;
+import net.alexthecreator.create_aeronautics_immersive_engines.simulation.engine.EngineNotice;
+import net.alexthecreator.create_aeronautics_immersive_engines.simulation.engine.EngineState;
 import net.alexthecreator.create_aeronautics_immersive_engines.fluid.IEFluids;
-import net.alexthecreator.create_aeronautics_immersive_engines.gearbox.GearboxKind;
-import net.alexthecreator.create_aeronautics_immersive_engines.gearbox.GearboxMath;
+import net.alexthecreator.create_aeronautics_immersive_engines.simulation.gearbox.GearboxKind;
+import net.alexthecreator.create_aeronautics_immersive_engines.simulation.gearbox.GearboxMath;
 import net.alexthecreator.create_aeronautics_immersive_engines.multiblock.MultiblockFormation;
 import net.alexthecreator.create_aeronautics_immersive_engines.multiblock.MultiblockMember;
 import net.alexthecreator.create_aeronautics_immersive_engines.multiblock.StructureOrientation;

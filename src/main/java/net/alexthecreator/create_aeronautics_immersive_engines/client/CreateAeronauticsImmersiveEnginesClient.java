@@ -1,5 +1,6 @@
 package net.alexthecreator.create_aeronautics_immersive_engines.client;
 
+import net.alexthecreator.create_aeronautics_immersive_engines.client.render.CasingConnectedTextures;
 import net.alexthecreator.create_aeronautics_immersive_engines.CreateAeronauticsImmersiveEngines;
 import net.alexthecreator.create_aeronautics_immersive_engines.ponder.IEPonderPlugin;
 import net.createmod.ponder.foundation.PonderIndex;

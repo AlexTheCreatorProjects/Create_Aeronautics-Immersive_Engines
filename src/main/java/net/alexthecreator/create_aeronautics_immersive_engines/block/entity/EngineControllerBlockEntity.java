@@ -4,10 +4,10 @@ import net.alexthecreator.create_aeronautics_immersive_engines.CreateAeronautics
 import net.alexthecreator.create_aeronautics_immersive_engines.block.custom.EnginePortBlock;
 import net.alexthecreator.create_aeronautics_immersive_engines.block.custom.EnginePortMode;
 import net.alexthecreator.create_aeronautics_immersive_engines.block.custom.FuelTankBlock;
-import net.alexthecreator.create_aeronautics_immersive_engines.engine.*;
+import net.alexthecreator.create_aeronautics_immersive_engines.simulation.engine.*;
 import net.alexthecreator.create_aeronautics_immersive_engines.menu.EngineControllerMenu;
 import net.alexthecreator.create_aeronautics_immersive_engines.multiblock.*;
-import net.alexthecreator.create_aeronautics_immersive_engines.network.*;
+import net.alexthecreator.create_aeronautics_immersive_engines.simulation.drivetrain.*;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
@@ -567,7 +567,8 @@ public class EngineControllerBlockEntity extends BlockEntity implements Multiblo
                 }
             }
         }
-        level.playSound(null, worldPosition, (oil ? IESounds.SERVICE_OIL : IESounds.SERVICE_REPAIR).get(), SoundSource.BLOCKS, 1.0F, 1.0F);
+        level.playSound(null, worldPosition, (oil ? IESounds.SERVICE_OIL : IESounds.SERVICE_REPAIR).get(), SoundSource.BLOCKS,
+                oil ? 0.4F : 1.0F, 1.0F); // the oil pour is mastered ≈ 10 dB louder than the wrench
         setChanged();
     }
 
@@ -841,7 +842,7 @@ public class EngineControllerBlockEntity extends BlockEntity implements Multiblo
     public void setRemoved() {
         super.setRemoved();
         if (level != null && level.isClientSide) {
-            net.alexthecreator.create_aeronautics_immersive_engines.client.EngineSounds.stop(this); // broken or unloaded
+            net.alexthecreator.create_aeronautics_immersive_engines.client.sound.EngineSounds.stop(this); // broken or unloaded
         }
     }
 
@@ -849,7 +850,7 @@ public class EngineControllerBlockEntity extends BlockEntity implements Multiblo
 
     /** Client tick: advances the crank angle from the last synced RPM (no simulation on the client). */
     public void clientTick() {
-        net.alexthecreator.create_aeronautics_immersive_engines.client.EngineSounds.tick(this);
+        net.alexthecreator.create_aeronautics_immersive_engines.client.sound.EngineSounds.tick(this);
         previousCrankAngle = crankAngle;
         crankAngle += EngineUnits.rpmToRadPerSec(clientRpm) * EngineUnits.SECONDS_PER_TICK;
         if (crankAngle > Math.PI * 2_000) { // keep precision; both values shift together so interpolation is intact

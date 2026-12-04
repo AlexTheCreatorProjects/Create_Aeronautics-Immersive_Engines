@@ -5,7 +5,7 @@ import net.alexthecreator.create_aeronautics_immersive_engines.block.IEBlocks;
 import net.alexthecreator.create_aeronautics_immersive_engines.block.custom.EngineCasingBlock;
 import com.simibubi.create.AllBlocks;
 import net.alexthecreator.create_aeronautics_immersive_engines.block.custom.EnginePortBlock;
-import net.alexthecreator.create_aeronautics_immersive_engines.gearbox.GearboxKind;
+import net.alexthecreator.create_aeronautics_immersive_engines.simulation.gearbox.GearboxKind;
 import net.minecraft.core.Vec3i;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.block.Block;

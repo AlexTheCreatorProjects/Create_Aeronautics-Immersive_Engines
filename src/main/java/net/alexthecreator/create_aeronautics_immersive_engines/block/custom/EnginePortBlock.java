@@ -5,7 +5,7 @@ import com.mojang.serialization.MapCodec;
 import net.alexthecreator.create_aeronautics_immersive_engines.CreateAeronauticsImmersiveEngines;
 import net.alexthecreator.create_aeronautics_immersive_engines.block.entity.EngineControllerBlockEntity;
 import net.alexthecreator.create_aeronautics_immersive_engines.multiblock.MultiblockFormation;
-import net.alexthecreator.create_aeronautics_immersive_engines.network.HighSpeedNetworkManager;
+import net.alexthecreator.create_aeronautics_immersive_engines.simulation.drivetrain.HighSpeedNetworkManager;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;

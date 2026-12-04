@@ -24,6 +24,16 @@
 
 Git: branch `main`, remote `origin` (GitHub; never pushed by Claude). See `git log` for the latest stage commit.
 
+## Package layout (reorganized 2026-12-04, user choice "group by layer")
+
+Root `net.alexthecreator.create_aeronautics_immersive_engines`:
+- Minecraft-facing: `block/{custom,entity}`, `item/custom`, `fluid`, `menu`, `sound` (IESounds), `config` (IEConfig COMMON, IEClientConfig CLIENT), `multiblock`, `util`.
+- **`simulation/`**: the model code, mostly pure Java: `engine`, `gearbox`, `drivetrain` (**was `network/`**: solver, topology, manager, events), `propeller`, `audio` (**was `sound/synth`**: InlineFourSynth).
+- **`client/`**: `screen` (GUIs), `sound` (EngineSounds, loop/synth voices), `render` (animation renderer, moving parts, connected textures), plus the client entry point and `ModClientEvents`.
+- `compat/{computercraft,create,sable}`, `datagen`, `gametest`, `ponder`.
+
+The stage sections below were written before this change and still use the old paths (`engine/…` = `simulation/engine/…`, `network/…` = `simulation/drivetrain/…`, `gearbox/…` = `simulation/gearbox/…`, `propeller/…` = `simulation/propeller/…`, `client/X` = `client/{screen,sound,render}/X`). Registry IDs, NBT and assets did not change.
+
 ## Stage status
 
 | Stage | Status | Notes |
@@ -473,4 +483,4 @@ Results: `build --offline` incl. **108/108** unit tests (new `InlineFourSynthTes
 
 ## Next action
 
-Stage 8.1 is implemented and committed (live engine audio, quieter sounds, steeper distance fade, no failed-start bang, quieter network logs). Next: the user's listening feedback on the live synth (tuning constants live in `InlineFourSynth`). Decide later whether to delete the SAMPLES mode and its OGGs. Do **not** start `prompts/new/09` until asked. Suggested first action when resuming: `git log -3`, this file.
+Stage 8.1 is implemented and committed (live engine audio, quieter sounds, steeper distance fade, no failed-start bang, quieter network logs); the oil service sound plays at 0.4 volume; packages reorganized (see "Package layout"). Next: the user's listening feedback on the live synth (tuning constants live in `InlineFourSynth`). Decide later whether to delete the SAMPLES mode and its OGGs. Do **not** start `prompts/new/09` until asked. Suggested first action when resuming: `git log -3`, this file.

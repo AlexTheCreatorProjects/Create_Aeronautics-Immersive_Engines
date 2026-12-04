@@ -1,6 +1,6 @@
 package net.alexthecreator.create_aeronautics_immersive_engines.compat.create;
 
-import net.alexthecreator.create_aeronautics_immersive_engines.engine.EngineUnits;
+import net.alexthecreator.create_aeronautics_immersive_engines.simulation.engine.EngineUnits;
 
 /**
  * Conversion between the high-speed (IE-RPM) network and Create's kinetic network at the High-Speed Converter.

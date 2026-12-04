@@ -12,10 +12,10 @@ import dev.ryanhcode.sable.api.block.propeller.BlockEntitySubLevelPropellerActor
 import net.alexthecreator.create_aeronautics_immersive_engines.CreateAeronauticsImmersiveEngines;
 import net.alexthecreator.create_aeronautics_immersive_engines.block.IEBlocks;
 import net.alexthecreator.create_aeronautics_immersive_engines.block.custom.FacingBlock;
-import net.alexthecreator.create_aeronautics_immersive_engines.engine.EngineUnits;
-import net.alexthecreator.create_aeronautics_immersive_engines.network.*;
-import net.alexthecreator.create_aeronautics_immersive_engines.propeller.PropellerMath;
-import net.alexthecreator.create_aeronautics_immersive_engines.propeller.PropellerRotor;
+import net.alexthecreator.create_aeronautics_immersive_engines.simulation.engine.EngineUnits;
+import net.alexthecreator.create_aeronautics_immersive_engines.simulation.drivetrain.*;
+import net.alexthecreator.create_aeronautics_immersive_engines.simulation.propeller.PropellerMath;
+import net.alexthecreator.create_aeronautics_immersive_engines.simulation.propeller.PropellerRotor;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;

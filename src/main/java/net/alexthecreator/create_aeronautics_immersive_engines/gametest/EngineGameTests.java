@@ -4,8 +4,8 @@ import net.alexthecreator.create_aeronautics_immersive_engines.CreateAeronautics
 import net.alexthecreator.create_aeronautics_immersive_engines.block.IEBlocks;
 import net.alexthecreator.create_aeronautics_immersive_engines.block.entity.EngineControllerBlockEntity;
 import net.alexthecreator.create_aeronautics_immersive_engines.block.entity.FuelTankBlockEntity;
-import net.alexthecreator.create_aeronautics_immersive_engines.engine.EngineNotice;
-import net.alexthecreator.create_aeronautics_immersive_engines.engine.EngineState;
+import net.alexthecreator.create_aeronautics_immersive_engines.simulation.engine.EngineNotice;
+import net.alexthecreator.create_aeronautics_immersive_engines.simulation.engine.EngineState;
 import net.alexthecreator.create_aeronautics_immersive_engines.fluid.IEFluids;
 import net.alexthecreator.create_aeronautics_immersive_engines.multiblock.IEMultiblocks;
 import net.alexthecreator.create_aeronautics_immersive_engines.multiblock.MultiblockFormation;

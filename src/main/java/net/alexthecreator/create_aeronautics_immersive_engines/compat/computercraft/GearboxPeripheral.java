@@ -4,7 +4,7 @@ import dan200.computercraft.api.lua.LuaException;
 import dan200.computercraft.api.lua.LuaFunction;
 import dan200.computercraft.api.peripheral.IPeripheral;
 import net.alexthecreator.create_aeronautics_immersive_engines.block.entity.GearboxControllerBlockEntity;
-import net.alexthecreator.create_aeronautics_immersive_engines.gearbox.GearboxMath;
+import net.alexthecreator.create_aeronautics_immersive_engines.simulation.gearbox.GearboxMath;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.Locale;

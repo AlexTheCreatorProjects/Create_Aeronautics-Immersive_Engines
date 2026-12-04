@@ -1,11 +1,11 @@
 package net.alexthecreator.create_aeronautics_immersive_engines.block.entity;
 
 import net.alexthecreator.create_aeronautics_immersive_engines.CreateAeronauticsImmersiveEngines;
-import net.alexthecreator.create_aeronautics_immersive_engines.engine.EngineUnits;
-import net.alexthecreator.create_aeronautics_immersive_engines.network.DrivetrainMemberHost;
-import net.alexthecreator.create_aeronautics_immersive_engines.network.HighSpeedNetworkManager;
-import net.alexthecreator.create_aeronautics_immersive_engines.network.NetworkTopology;
-import net.alexthecreator.create_aeronautics_immersive_engines.network.RotatingMember;
+import net.alexthecreator.create_aeronautics_immersive_engines.simulation.engine.EngineUnits;
+import net.alexthecreator.create_aeronautics_immersive_engines.simulation.drivetrain.DrivetrainMemberHost;
+import net.alexthecreator.create_aeronautics_immersive_engines.simulation.drivetrain.HighSpeedNetworkManager;
+import net.alexthecreator.create_aeronautics_immersive_engines.simulation.drivetrain.NetworkTopology;
+import net.alexthecreator.create_aeronautics_immersive_engines.simulation.drivetrain.RotatingMember;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;

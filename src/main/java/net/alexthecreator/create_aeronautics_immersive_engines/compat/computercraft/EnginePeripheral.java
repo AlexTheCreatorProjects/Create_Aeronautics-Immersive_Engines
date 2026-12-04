@@ -4,7 +4,7 @@ import dan200.computercraft.api.lua.LuaException;
 import dan200.computercraft.api.lua.LuaFunction;
 import dan200.computercraft.api.peripheral.IPeripheral;
 import net.alexthecreator.create_aeronautics_immersive_engines.block.entity.EngineControllerBlockEntity;
-import net.alexthecreator.create_aeronautics_immersive_engines.engine.EngineNotice;
+import net.alexthecreator.create_aeronautics_immersive_engines.simulation.engine.EngineNotice;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.Locale;

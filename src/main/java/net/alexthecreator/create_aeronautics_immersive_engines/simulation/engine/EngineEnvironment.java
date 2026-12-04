@@ -1,0 +1,21 @@
+package net.alexthecreator.create_aeronautics_immersive_engines.simulation.engine;
+
+/**
+ * What the world provides to an engine for one tick. Implemented by the controller block entity (server side) and by
+ * fakes in unit tests. Keeps the simulation free of Minecraft types.
+ */
+public interface EngineEnvironment {
+    /**
+     * Drains up to {@code amountMb} of valid fuel.
+     *
+     * @param simulate if true, only report how much could be drained
+     * @return amount actually (or, when simulating, possibly) drained in mB
+     */
+    int drainFuel(int amountMb, boolean simulate);
+
+    /** Extracts up to {@code amountFe} for the electric starter; same contract as {@link #drainFuel}. */
+    int extractStarterEnergy(int amountFe, boolean simulate);
+
+    /** Ambient temperature for cooling. */
+    double ambientTemperatureC();
+}

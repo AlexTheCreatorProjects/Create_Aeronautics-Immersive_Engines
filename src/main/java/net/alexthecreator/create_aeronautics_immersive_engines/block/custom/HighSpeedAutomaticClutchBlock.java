@@ -3,8 +3,8 @@ package net.alexthecreator.create_aeronautics_immersive_engines.block.custom;
 import com.mojang.serialization.MapCodec;
 import net.alexthecreator.create_aeronautics_immersive_engines.block.entity.AutomaticClutchBlockEntity;
 import net.alexthecreator.create_aeronautics_immersive_engines.block.entity.IEBlockEntities;
-import net.alexthecreator.create_aeronautics_immersive_engines.network.NetworkTopology;
-import net.alexthecreator.create_aeronautics_immersive_engines.network.PortLayouts;
+import net.alexthecreator.create_aeronautics_immersive_engines.simulation.drivetrain.NetworkTopology;
+import net.alexthecreator.create_aeronautics_immersive_engines.simulation.drivetrain.PortLayouts;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
@@ -23,7 +23,7 @@ import org.jetbrains.annotations.Nullable;
 /**
  * High-Speed Automatic Clutch: like the manual clutch (ENGAGED = one rigid part, otherwise two), but its block entity
  * disengages it above a configurable IE-RPM threshold and re-engages with hysteresis (see
- * {@link net.alexthecreator.create_aeronautics_immersive_engines.network.AutomaticClutchLogic}).
+ * {@link net.alexthecreator.create_aeronautics_immersive_engines.simulation.drivetrain.AutomaticClutchLogic}).
  * Right-click opens a small GUI where both speeds can be typed in.
  */
 public class HighSpeedAutomaticClutchBlock extends HighSpeedAxisBlock implements EntityBlock {

@@ -2,10 +2,10 @@ package net.alexthecreator.create_aeronautics_immersive_engines.block.entity;
 
 import net.alexthecreator.create_aeronautics_immersive_engines.CreateAeronauticsImmersiveEngines;
 import net.alexthecreator.create_aeronautics_immersive_engines.block.custom.GearboxControllerBlock;
-import net.alexthecreator.create_aeronautics_immersive_engines.gearbox.*;
+import net.alexthecreator.create_aeronautics_immersive_engines.simulation.gearbox.*;
 import net.alexthecreator.create_aeronautics_immersive_engines.menu.GearboxMenu;
 import net.alexthecreator.create_aeronautics_immersive_engines.multiblock.*;
-import net.alexthecreator.create_aeronautics_immersive_engines.network.*;
+import net.alexthecreator.create_aeronautics_immersive_engines.simulation.drivetrain.*;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;

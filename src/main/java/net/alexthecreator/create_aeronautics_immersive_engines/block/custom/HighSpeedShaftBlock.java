@@ -1,8 +1,8 @@
 package net.alexthecreator.create_aeronautics_immersive_engines.block.custom;
 
 import com.mojang.serialization.MapCodec;
-import net.alexthecreator.create_aeronautics_immersive_engines.network.NetworkTopology;
-import net.alexthecreator.create_aeronautics_immersive_engines.network.PortLayouts;
+import net.alexthecreator.create_aeronautics_immersive_engines.simulation.drivetrain.NetworkTopology;
+import net.alexthecreator.create_aeronautics_immersive_engines.simulation.drivetrain.PortLayouts;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.block.Block;

@@ -1,7 +1,7 @@
 package net.alexthecreator.create_aeronautics_immersive_engines.block.custom;
 
-import net.alexthecreator.create_aeronautics_immersive_engines.network.DrivetrainBlock;
-import net.alexthecreator.create_aeronautics_immersive_engines.network.HighSpeedNetworkManager;
+import net.alexthecreator.create_aeronautics_immersive_engines.simulation.drivetrain.DrivetrainBlock;
+import net.alexthecreator.create_aeronautics_immersive_engines.simulation.drivetrain.HighSpeedNetworkManager;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.RotatedPillarBlock;

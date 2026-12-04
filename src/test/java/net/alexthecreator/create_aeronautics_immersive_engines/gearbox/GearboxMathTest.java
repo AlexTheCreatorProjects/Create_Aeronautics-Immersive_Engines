@@ -168,9 +168,16 @@ class GearboxMathTest {
         final List<DrivetrainSolver.Entry> input;
         final List<DrivetrainSolver.Entry> output;
 
+        double limitRpm = Double.POSITIVE_INFINITY;
+
         Rig(double motorNm, double loadViscous, double loadInertia, double ratio) {
+            this(motorNm, 0, loadViscous, loadInertia, ratio);
+        }
+
+        /** {@code motorViscous}: motor torque falls with speed (gives the motor a free-running speed, like an engine). */
+        Rig(double motorNm, double motorViscous, double loadViscous, double loadInertia, double ratio) {
             this.ratio = ratio;
-            motor = new Member(0.3, motorNm, 0);
+            motor = new Member(0.3, motorNm, motorViscous);
             load = new Member(loadInertia, 0, loadViscous);
             hub = new Member(0.05, 0, 0) {
                 @Override public double resistTorqueNm(double r) {
@@ -192,7 +199,7 @@ class GearboxMathTest {
 
         void run(int ticks) {
             for (int i = 0; i < ticks; i++) {
-                clutch.update(ratio, motor.rpm, load.rpm, 0.35, 0.02 + load.inertia, 0.05, Double.POSITIVE_INFINITY);
+                clutch.update(ratio, motor.rpm, load.rpm, 0.35, 0.02 + load.inertia, 0.05, limitRpm);
                 DrivetrainSolver.step(input, false);
                 DrivetrainSolver.step(output, false);
             }
@@ -220,10 +227,34 @@ class GearboxMathTest {
     @Test
     void overspeedGuardAndNeutral() {
         assertEquals(0, GearboxMath.couplingTorqueOutNm(4.0, 3000, 1900, 0.35, 0.8, 100, 0, 0.05, GearboxMath.guardRpm(1500)),
-                "output above 1.2 × target: not driven");
+                "mechanical: output above 1.2 × target: not driven");
         assertTrue(GearboxMath.couplingTorqueOutNm(4.0, 3000, 1700, 0.35, 0.8, 100, 0, 0.05, GearboxMath.guardRpm(1500)) > 0);
         assertEquals(0, GearboxMath.guardRpm(0), "target 0 = neutral");
         assertEquals(0, GearboxMath.couplingTorqueOutNm(1.0, 3000, 0, 0.35, 0.8, 100, 0, 0.05, GearboxMath.guardRpm(0)));
+    }
+
+    /** User report 7.2: CVT target 1000 with a fast engine (ratio stuck at 0.25 → 1250) swung 1100 ↔ 1300. */
+    @Test
+    void governorHoldsAnUnreachableTargetSmoothly() {
+        Rig rig = new Rig(100, 0.02, 0.01, 0.4, GearboxMath.CVT_MIN_RATIO); // motor runs free at 5000 RPM
+        rig.limitRpm = GearboxMath.guardRpm(GearboxKind.ADVANCED, 1000);
+        rig.startInput(4000);
+        double max = 0;
+        for (int t = 0; t < 600; t++) {
+            rig.run(1);
+            max = Math.max(max, rig.load.rpm);
+        }
+        assertTrue(rig.motor.rpm * GearboxMath.CVT_MIN_RATIO > 1100, "gears alone would overdrive: " + rig.motor.rpm);
+        assertTrue(max <= 1000 * 1.02, "overshoot: " + max);
+        double lo = Double.MAX_VALUE, hi = 0;
+        for (int t = 0; t < 400; t++) {
+            rig.run(1);
+            lo = Math.min(lo, rig.load.rpm);
+            hi = Math.max(hi, rig.load.rpm);
+        }
+        assertEquals(1000, lo, 10, "held at the target (min)");
+        assertEquals(1000, hi, 10, "held at the target (max)");
+        assertTrue(rig.clutch.slipLossW(rig.motor.rpm, rig.load.rpm) > 0, "the governor slips");
     }
 
     @Test

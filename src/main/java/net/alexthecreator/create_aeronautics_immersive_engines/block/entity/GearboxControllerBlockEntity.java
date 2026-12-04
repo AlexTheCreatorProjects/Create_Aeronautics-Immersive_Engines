@@ -201,7 +201,7 @@ public class GearboxControllerBlockEntity extends BlockEntity implements Multibl
     private void updateClutch(HighSpeedNetworkManager manager) {
         double jIn = manager.effectiveInertiaAt(worldPosition, INERTIA_KG_M2);
         double jOut = manager.effectiveInertiaAt(outputPos(), OUTPUT_INERTIA_KG_M2);
-        clutch.update(ratio(), inputRpm, outputRpm, jIn, jOut, TICK_SECONDS, GearboxMath.guardRpm(targetRpm));
+        clutch.update(ratio(), inputRpm, outputRpm, jIn, jOut, TICK_SECONDS, GearboxMath.guardRpm(kind, targetRpm));
     }
 
     // ---------------------------------------------------------------- drivetrain members

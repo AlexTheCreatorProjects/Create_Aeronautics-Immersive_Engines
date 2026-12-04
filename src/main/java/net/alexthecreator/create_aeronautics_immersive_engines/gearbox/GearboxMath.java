@@ -29,7 +29,9 @@ import java.util.List;
  *       {@value #CLUTCH_ENGAGE_RPM} input RPM, rising linearly to {@value #CLUTCH_RATED_NM} N·m at
  *       {@value #CLUTCH_FULL_RPM}. An idling engine is not stalled by a heavy load; while the clutch slips the engine
  *       speeds the load up gradually.</li>
- *   <li><b>Overspeed guard:</b> open while the output is above {@link #OVERSPEED_GUARD} × target (see edge cases).</li>
+ *   <li><b>Speed governor:</b> if r · n_in exceeds the limit ({@link #guardRpm}: target for the CVT,
+ *       {@link #OVERSPEED_GUARD} × target for the mechanical gearbox), the clutch slips just enough to hold the output
+ *       at the limit (load feed-forward + proportional correction) instead of switching off and on.</li>
  *   <li><b>Lock:</b> below capacity, the torque that keeps both sides at n_out = r · n_in ({@link #couplingTorqueOutNm}),
  *       from the other torques acting on each side (estimated from last tick) plus a correction of half the slip per tick.</li>
  * </ul>
@@ -58,11 +60,11 @@ import java.util.List;
  * <h2>Edge cases</h2>
  * <ul>
  *   <li>Target clamped to [0, {@link #MAX_TARGET_RPM}]. <b>Target 0 = neutral</b>: the clutch never drives (the
- *       overspeed guard is 0); the lowest ratio is selected.</li>
- *   <li>Overspeed guard: the clutch does not drive the output above {@link #OVERSPEED_GUARD} × target. In steady state
- *       the mechanical gearbox's closest ratio is well within that, so it only acts in transients (engine revving faster
- *       than the ratio follows) and protects e.g. propellers.</li>
- *   <li>Unreachable target: the closest end of the ratio range is used (saturation).</li>
+ *       limit is 0); the lowest ratio is selected.</li>
+ *   <li>Governor: the mechanical gearbox's closest ratio is well within its limit, so there it only acts in transients
+ *       (engine revving faster than the ratio follows) and protects e.g. propellers.</li>
+ *   <li>Unreachable target: the closest end of the ratio range is used (saturation). If that is still too fast (CVT
+ *       at 0.25 with a fast engine), the governor holds the target by slipping; the slip shows as clutch loss.</li>
  *   <li>Input below {@link #MIN_INPUT_RPM} (stopped/idle drivetrain): the current ratio is held, nothing shifts.</li>
  *   <li>Zero input: the clutch is open (below its engagement speed), the output freewheels.</li>
  * </ul>
@@ -92,7 +94,7 @@ public final class GearboxMath {
     public static final double CVT_MAX_STEP = 0.05;
     public static final double CVT_DEADBAND = 0.005;
     public static final int CVT_UPDATE_TICKS = 1;
-    /** The clutch stops driving the output above this multiple of the target (transient overspeed guard). */
+    /** Mechanical gearbox: the clutch holds the output at most at this multiple of the target (see {@link #guardRpm}). */
     public static final double OVERSPEED_GUARD = 1.2;
 
     private GearboxMath() {
@@ -241,9 +243,18 @@ public final class GearboxMath {
         return Math.max(CVT_MIN_RATIO, Math.min(CVT_MAX_RATIO, ratio));
     }
 
-    /** Output speed above which the clutch stops driving: {@link #OVERSPEED_GUARD} × target; 0 for target 0 (neutral). */
+    /** Mechanical limit: {@link #OVERSPEED_GUARD} × target; 0 for target 0 (neutral). */
     public static double guardRpm(int targetRpm) {
         return OVERSPEED_GUARD * clampTarget(targetRpm);
+    }
+
+    /**
+     * Output speed limit held by the clutch. CVT: the target itself (it only binds when the ratio range cannot reach
+     * the target, e.g. a low target with a fast engine). Mechanical: {@link #OVERSPEED_GUARD} × target, so the nearest
+     * fixed ratio is not fought by the clutch. 0 for target 0 (neutral).
+     */
+    public static double guardRpm(GearboxKind kind, int targetRpm) {
+        return kind == GearboxKind.ADVANCED ? clampTarget(targetRpm) : guardRpm(targetRpm);
     }
 
     /** Torque the centrifugal clutch can transmit, referred to the input shaft, N·m. */
@@ -262,19 +273,32 @@ public final class GearboxMath {
      * @param qInOther   net torque on the input side without the clutch (drive − resist), N·m
      * @param qOutOther  net torque on the output side without the clutch, N·m
      * @param dtSeconds  tick length
-     * @param maxOutputRpm the clutch opens while the output is at or above this speed ({@link #guardRpm})
+     * @param maxOutputRpm the clutch governs (slips to hold) the output at this speed if the gears would drive it faster
+     *                   ({@link #guardRpm}); 0 = neutral
      */
     public static double couplingTorqueOutNm(double ratio, double inputRpm, double outputRpm, double jIn, double jOut,
                                              double qInOther, double qOutOther, double dtSeconds, double maxOutputRpm) {
         double capacityOut = clutchCapacityNm(inputRpm) / ratio;
-        double slipRpm = ratio * inputRpm - outputRpm;
-        if (!(capacityOut > 0) || slipRpm < -FREEWHEEL_TOLERANCE_RPM || outputRpm >= maxOutputRpm || !(jIn > 0) || !(jOut > 0)) {
+        double driveRpm = ratio * inputRpm;
+        double slipRpm = driveRpm - outputRpm;
+        if (!(capacityOut > 0) || slipRpm < -FREEWHEEL_TOLERANCE_RPM || !(maxOutputRpm > 0) || !(jIn > 0) || !(jOut > 0)) {
             return 0;
+        }
+        if (driveRpm > maxOutputRpm) {
+            // Governor: the gears would drive the output past the limit (e.g. the CVT is at its lowest ratio and the
+            // engine runs fast). The clutch slips just enough to hold the output at the limit: it carries the output's
+            // load (feed-forward) plus a proportional correction. Smooth, instead of switching the drive off and on.
+            double errorRad = (maxOutputRpm - outputRpm) * Math.PI / 30.0;
+            double hold = jOut * LOCK_GAIN * errorRad / dtSeconds - qOutOther;
+            return Math.max(0, Math.min(capacityOut, hold));
         }
         double slipRad = Math.max(0, slipRpm) * Math.PI / 30.0;
         double lock = (ratio * qInOther / jIn - qOutOther / jOut + LOCK_GAIN * slipRad / dtSeconds)
                 / (ratio * ratio / jIn + 1.0 / jOut);
-        return Math.max(0, Math.min(capacityOut, lock));
+        // Never more than what brings the output exactly to the limit within this tick (no overshoot past the limit,
+        // e.g. when the clutch grabs hard while the engine is revving up).
+        double toLimit = jOut * (maxOutputRpm - outputRpm) * Math.PI / 30.0 / dtSeconds - qOutOther;
+        return Math.max(0, Math.min(capacityOut, Math.min(lock, toLimit)));
     }
 
     /** Spin loss on the input shaft, N·m (≥ 0). */

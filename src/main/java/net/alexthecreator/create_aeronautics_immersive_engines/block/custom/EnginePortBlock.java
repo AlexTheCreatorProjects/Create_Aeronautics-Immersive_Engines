@@ -1,6 +1,5 @@
 package net.alexthecreator.create_aeronautics_immersive_engines.block.custom;
 
-import net.alexthecreator.create_aeronautics_immersive_engines.multiblock.MultiblockMember;
 import net.alexthecreator.create_aeronautics_immersive_engines.block.entity.GearboxControllerBlockEntity;
 import com.mojang.serialization.MapCodec;
 import net.alexthecreator.create_aeronautics_immersive_engines.CreateAeronauticsImmersiveEngines;
@@ -52,16 +51,6 @@ public class EnginePortBlock extends MultiblockPartBlock {
     public static final int PIECE_GEARBOX_OUTPUT = 2;
     public static final String MSG_NOT_ASSEMBLED = "message." + CreateAeronauticsImmersiveEngines.MOD_ID + ".engine_port.not_assembled";
     public static final String MSG_GEARBOX = "message." + CreateAeronauticsImmersiveEngines.MOD_ID + ".engine_port.gearbox";
-
-    /** The connection face of a gearbox port (left of the gearbox for the input, right for the output), else null. */
-    public static @Nullable Direction gearboxConnectionFace(BlockState state) {
-        if (!isGearboxPiece(state)) {
-            return null;
-        }
-        Direction facing = state.getValue(MultiblockFormation.FORMED).facing();
-        return (state.getValue(MultiblockFormation.PIECE) == PIECE_GEARBOX_INPUT
-                ? MultiblockMember.RelativeFacing.LEFT : MultiblockMember.RelativeFacing.RIGHT).resolve(facing);
-    }
 
     public static boolean isGearboxPiece(BlockState state) {
         int piece = state.getValue(MultiblockFormation.PIECE);

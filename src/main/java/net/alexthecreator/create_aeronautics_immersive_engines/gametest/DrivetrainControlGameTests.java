@@ -103,7 +103,8 @@ public class DrivetrainControlGameTests {
             helper.assertTrue(engine.start() == EngineNotice.NONE, "start refused: " + engine.engine().notice());
             engine.engine().setThrottle(0.4);
         });
-        helper.runAfterDelay(350, () -> {
+        // From tick 350, at the first tick the output has caught up (right after a shift it trails the new ratio briefly).
+        helper.runAfterDelay(350, () -> helper.succeedWhen(() -> {
             helper.assertTrue(engine.engine().state() == EngineState.RUNNING, "state " + engine.engine().state());
             double ratio = gearbox.ratio();
             helper.assertTrue(ratio < 1.0, "expected a reduction, ratio " + ratio);
@@ -115,8 +116,7 @@ public class DrivetrainControlGameTests {
                     "output " + dyno.rpm() + " != ratio × engine " + ratio * engine.engine().rpm());
             helper.assertTrue(Math.abs(dyno.rpm() - 1000) < 150, "output far from the 1000 RPM target: " + dyno.rpm());
             helper.assertTrue(gearbox.lossW() > 0, "a meshing gearbox must lose some power");
-            helper.succeed();
-        });
+        }));
     }
 
     @GameTest(template = WIDE, timeoutTicks = 500)
@@ -154,6 +154,34 @@ public class DrivetrainControlGameTests {
         helper.runAfterDelay(450, () -> {
             helper.assertTrue(max[0] <= GearboxMath.OVERSPEED_GUARD * 2500 + 50, "output peaked at " + max[0]);
             helper.assertTrue(Math.abs(dyno.rpm() - 2500) < 2500 * 0.05, "settles near the target: " + dyno.rpm());
+            helper.succeed();
+        });
+    }
+
+    @GameTest(template = WIDE, timeoutTicks = 500)
+    public static void advancedGearboxHoldsATargetBelowItsRatioRange(GameTestHelper helper) {
+        // User report 7.2: target 1000 at full throttle is below the CVT range (≈ 5000+ RPM × 0.25), and the output swung
+        // between ≈ 1100 and 1300. The clutch now governs: it slips to hold the target.
+        EngineControllerBlockEntity engine = engineIntoGearbox(helper);
+        GearboxControllerBlockEntity gearbox = buildGearbox(helper, new BlockPos(6, 1, 3), GearboxKind.ADVANCED);
+        CreativeDynamometerBlockEntity dyno = dyno(helper, new BlockPos(8, 1, 2));
+        dyno.setBrakeNm(10);
+        gearbox.setTargetRpm(1000);
+        double[] range = {0, Double.MAX_VALUE, 0}; // overall max, settled min, settled max
+        helper.onEachTick(() -> {
+            range[0] = Math.max(range[0], dyno.rpm());
+            if (helper.getTick() >= 300) {
+                range[1] = Math.min(range[1], dyno.rpm());
+                range[2] = Math.max(range[2], dyno.rpm());
+            }
+        });
+        helper.runAfterDelay(2, () -> helper.assertTrue(engine.start() == EngineNotice.NONE, "start refused"));
+        helper.runAfterDelay(150, () -> engine.engine().setThrottle(1.0));
+        helper.runAfterDelay(450, () -> {
+            helper.assertTrue(engine.engine().rpm() * GearboxMath.CVT_MIN_RATIO > 1100,
+                    "test premise: the ratio range alone would overdrive (engine " + engine.engine().rpm() + ")");
+            helper.assertTrue(range[0] <= 1000 * 1.05, "output peaked at " + range[0]);
+            helper.assertTrue(range[1] >= 950 && range[2] <= 1050, "not held at 1000: " + range[1] + " .. " + range[2]);
             helper.succeed();
         });
     }

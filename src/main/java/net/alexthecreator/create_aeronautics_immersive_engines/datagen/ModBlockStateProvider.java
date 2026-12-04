@@ -185,9 +185,8 @@ public class ModBlockStateProvider extends BlockStateProvider {
      *   <li>Unformed: plain cube.</li>
      *   <li>Formed into an engine: the side-skirt piece (rotated to the engine) whose shaft stub texture shows the mode
      *       group, {@code engine_port_<group>} (TEMPORARY placeholder textures, meant to be replaced).</li>
-     *   <li>Formed into a gearbox: Andesite Casing on five faces (connected textures with the surrounding casings) and a
-     *       shaft end on its connection face — east for the input, west for the output, authored for a controller
-     *       facing north. The mode does not matter there.</li>
+     *   <li>Formed into a gearbox: {@link #gearboxPortModel} (Andesite Casing look with a shaft stub). The mode does not
+     *       matter there.</li>
      * </ul>
      * The redstone output level never changes the look.
      */
@@ -199,13 +198,8 @@ public class ModBlockStateProvider extends BlockStateProvider {
             engineByGroup.put(group, models().getBuilder("block/formed/i4/side_port_" + id).parent(enginePiece)
                     .texture("port", tex("engine_port_" + id)));
         }
-        ResourceLocation shaftEnd = tex("high_speed_clutch_end");
-        ModelFile gearboxInput = models().cube("block/formed/gearbox/port_input",
-                ANDESITE_CASING, ANDESITE_CASING, ANDESITE_CASING, ANDESITE_CASING, shaftEnd, ANDESITE_CASING)
-                .texture("particle", ANDESITE_CASING);
-        ModelFile gearboxOutput = models().cube("block/formed/gearbox/port_output",
-                ANDESITE_CASING, ANDESITE_CASING, ANDESITE_CASING, ANDESITE_CASING, ANDESITE_CASING, shaftEnd)
-                .texture("particle", ANDESITE_CASING);
+        ModelFile gearboxInput = gearboxPortModel("port_input", Direction.EAST);
+        ModelFile gearboxOutput = gearboxPortModel("port_output", Direction.WEST);
         getVariantBuilder(IEBlocks.ENGINE_PORT.get()).forAllStatesExcept(state -> {
             FormedState formed = state.getValue(MultiblockFormation.FORMED);
             if (!formed.isFormed()) {
@@ -218,6 +212,28 @@ public class ModBlockStateProvider extends BlockStateProvider {
             return ConfiguredModel.builder().modelFile(model).rotationY(yRotation(formed.facing())).build();
         }, EnginePortBlock.POWER);
         simpleBlockItem(IEBlocks.ENGINE_PORT.get(), plain);
+    }
+
+    /**
+     * Gearbox end-face port: a full Andesite Casing cube (connected textures join it with the surrounding casings,
+     * also on its outer face) plus a short shaft stub, 1 px proud of the connection face, marking where a shaft
+     * attaches. The stub is smaller than a High-Speed Shaft, so an attached shaft hides it. Authored for a controller
+     * facing north (input = east, output = west).
+     */
+    private ModelFile gearboxPortModel(String name, Direction face) {
+        BlockModelBuilder model = formedPiece("gearbox/" + name, ANDESITE_CASING)
+                .texture("shaft", tex("high_speed_shaft"))
+                .texture("end", tex("high_speed_clutch_end"));
+        model.element().from(0, 0, 0).to(16, 16, 16).allFaces((dir, f) -> f.texture("#casing").cullface(dir).uvs(0, 0, 16, 16));
+        boolean east = face == Direction.EAST;
+        model.element().from(east ? 16 : -1, 5.5f, 5.5f).to(east ? 17 : 0, 10.5f, 10.5f).allFaces((dir, f) -> {
+            if (dir.getAxis() == Direction.Axis.X) {
+                f.texture("#end").uvs(5.5f, 5.5f, 10.5f, 10.5f);
+            } else {
+                f.texture("#shaft").uvs(0, 5.5f, 1, 10.5f);
+            }
+        });
+        return model;
     }
 
     /** Engine Casing: unformed cube; formed look chosen by its PIECE (side skirt or lower block), rotated to the engine. */

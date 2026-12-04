@@ -14,7 +14,7 @@ import net.alexthecreator.create_aeronautics_immersive_engines.block.custom.Engi
  * {@code CreateClient.CASING_CONNECTIVITY} so the blocks connect with each other and with real Andesite Casings.
  * <ul>
  *   <li>Gearbox Casing: connects on every face.</li>
- *   <li>Engine Port: only while formed into a gearbox, and not on its connection face (the shaft end keeps a border).
+ *   <li>Engine Port: only while formed into a gearbox (all faces; its shaft stub is a separate, unchanged element).
  *       Its engine looks contain no Andesite Casing sprite, so the CT wrapper leaves them unchanged.</li>
  * </ul>
  */
@@ -34,6 +34,6 @@ public final class CasingConnectedTextures {
     public static void registerConnectivity() {
         CreateClient.CASING_CONNECTIVITY.makeCasing(IEBlocks.GEARBOX_CASING.get(), AllSpriteShifts.ANDESITE_CASING);
         CreateClient.CASING_CONNECTIVITY.make(IEBlocks.ENGINE_PORT.get(), AllSpriteShifts.ANDESITE_CASING,
-                (state, face) -> EnginePortBlock.isGearboxPiece(state) && face != EnginePortBlock.gearboxConnectionFace(state));
+                (state, face) -> EnginePortBlock.isGearboxPiece(state));
     }
 }

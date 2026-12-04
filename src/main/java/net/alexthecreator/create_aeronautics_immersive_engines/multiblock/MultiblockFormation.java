@@ -137,6 +137,9 @@ public final class MultiblockFormation {
 
         for (MultiblockMember member : def.members()) {
             BlockPos pos = StructureOrientation.toWorld(origin, facing, member.offset());
+            if (member.formedAs() != null && !level.getBlockState(pos).is(member.formedAs().get())) {
+                level.setBlock(pos, member.formedAs().get().defaultBlockState(), Block.UPDATE_ALL); // e.g. Andesite → Gearbox Casing
+            }
             setFormed(level, pos, FormedState.of(facing), member.piece());
         }
         setFormed(level, origin, FormedState.of(facing), 0);
@@ -152,14 +155,21 @@ public final class MultiblockFormation {
      * @param facing the facing the structure was formed with (pass the OLD facing if the controller is being removed)
      */
     public static void release(Level level, BlockPos origin, Direction facing, MultiblockDefinition def) {
-        for (MultiblockMember member : def.members()) {
-            BlockPos pos = StructureOrientation.toWorld(origin, facing, member.offset());
-            if (level.isLoaded(pos) && member.matchesBlock(level.getBlockState(pos))) {
-                setFormed(level, pos, FormedState.NONE, 0);
-            }
-        }
+        // Controller first: member changes below then find no formed owner, so they cannot trigger a re-check.
         if (level.getBlockState(origin).is(def.controller().get())) {
             setFormed(level, origin, FormedState.NONE, 0);
+        }
+        for (MultiblockMember member : def.members()) {
+            BlockPos pos = StructureOrientation.toWorld(origin, facing, member.offset());
+            if (!level.isLoaded(pos)) {
+                continue;
+            }
+            BlockState state = level.getBlockState(pos);
+            if (member.formedAs() != null && state.is(member.formedAs().get())) {
+                level.setBlock(pos, member.block().get().defaultBlockState(), Block.UPDATE_ALL); // swap back
+            } else if (member.matchesBlock(state)) {
+                setFormed(level, pos, FormedState.NONE, 0);
+            }
         }
     }
 

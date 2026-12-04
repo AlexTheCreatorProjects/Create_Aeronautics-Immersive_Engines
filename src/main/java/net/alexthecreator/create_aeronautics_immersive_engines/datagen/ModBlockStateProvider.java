@@ -4,6 +4,7 @@ import net.alexthecreator.create_aeronautics_immersive_engines.CreateAeronautics
 import net.alexthecreator.create_aeronautics_immersive_engines.block.IEBlocks;
 import net.alexthecreator.create_aeronautics_immersive_engines.block.custom.EngineCasingBlock;
 import net.alexthecreator.create_aeronautics_immersive_engines.block.custom.EnginePortBlock;
+import net.alexthecreator.create_aeronautics_immersive_engines.block.custom.EnginePortMode;
 import net.alexthecreator.create_aeronautics_immersive_engines.multiblock.FormedState;
 import net.alexthecreator.create_aeronautics_immersive_engines.multiblock.MultiblockFormation;
 import net.minecraft.core.Direction;
@@ -18,12 +19,16 @@ import net.neoforged.neoforge.common.data.ExistingFileHelper;
 import net.neoforged.neoforge.registries.DeferredBlock;
 
 import java.util.List;
+import java.util.EnumMap;
+import java.util.Map;
 
 /**
  * Blockstates, block models and block-item models.
  * All textures referenced here are TEMPORARY placeholders (see PROGRESS.md).
  */
 public class ModBlockStateProvider extends BlockStateProvider {
+    private static final ResourceLocation ANDESITE_CASING = ResourceLocation.fromNamespaceAndPath("create", "block/andesite_casing");
+
     public ModBlockStateProvider(PackOutput output, ExistingFileHelper exFileHelper) {
         super(output, CreateAeronauticsImmersiveEngines.MOD_ID, exFileHelper);
     }
@@ -162,29 +167,56 @@ public class ModBlockStateProvider extends BlockStateProvider {
         simpleBlockItem(IEBlocks.HIGH_SPEED_CONVERTER.get(), model);
     }
 
-    /** Gearbox controllers. TEMPORARY placeholder look: orientable cube, also when formed. */
+    /** Gearbox controllers and the hidden Gearbox Casing. TEMPORARY placeholder look for the controllers. */
     private void gearboxes() {
-        ResourceLocation casing = ResourceLocation.fromNamespaceAndPath("create", "block/andesite_casing");
+        ResourceLocation casing = ANDESITE_CASING;
         for (DeferredBlock<? extends Block> controller : List.of(IEBlocks.MECHANICAL_GEARBOX_CONTROLLER, IEBlocks.ADVANCED_GEARBOX_CONTROLLER)) {
             ModelFile model = models().orientable(name(controller), casing, tex(name(controller) + "_front"), casing);
             formedPart(controller, model, true, model);
         }
+        // Looks exactly like Create's Andesite Casing; the client wraps it in Create's connected-texture model.
+        // No item model: the block has no item.
+        simpleBlock(IEBlocks.GEARBOX_CASING.get(), models().cubeAll(name(IEBlocks.GEARBOX_CASING), casing));
     }
 
     /**
-     * Engine Port: plain cube when unformed and when formed into a gearbox ({@link EnginePortBlock#PIECE_GEARBOX});
-     * the engine side-skirt piece (rotated to the engine) when formed into an engine. Mode and redstone output level
-     * do not change the look.
+     * Engine Port.
+     * <ul>
+     *   <li>Unformed: plain cube.</li>
+     *   <li>Formed into an engine: the side-skirt piece (rotated to the engine) whose shaft stub texture shows the mode
+     *       group, {@code engine_port_<group>} (TEMPORARY placeholder textures, meant to be replaced).</li>
+     *   <li>Formed into a gearbox: Andesite Casing on five faces (connected textures with the surrounding casings) and a
+     *       shaft end on its connection face — east for the input, west for the output, authored for a controller
+     *       facing north. The mode does not matter there.</li>
+     * </ul>
+     * The redstone output level never changes the look.
      */
     private void enginePort(ModelFile enginePiece) {
         ModelFile plain = cubeAll(IEBlocks.ENGINE_PORT.get());
+        Map<EnginePortMode.Group, ModelFile> engineByGroup = new EnumMap<>(EnginePortMode.Group.class);
+        for (EnginePortMode.Group group : EnginePortMode.Group.values()) {
+            String id = group.name().toLowerCase(java.util.Locale.ROOT);
+            engineByGroup.put(group, models().getBuilder("block/formed/i4/side_port_" + id).parent(enginePiece)
+                    .texture("port", tex("engine_port_" + id)));
+        }
+        ResourceLocation shaftEnd = tex("high_speed_clutch_end");
+        ModelFile gearboxInput = models().cube("block/formed/gearbox/port_input",
+                ANDESITE_CASING, ANDESITE_CASING, ANDESITE_CASING, ANDESITE_CASING, shaftEnd, ANDESITE_CASING)
+                .texture("particle", ANDESITE_CASING);
+        ModelFile gearboxOutput = models().cube("block/formed/gearbox/port_output",
+                ANDESITE_CASING, ANDESITE_CASING, ANDESITE_CASING, ANDESITE_CASING, ANDESITE_CASING, shaftEnd)
+                .texture("particle", ANDESITE_CASING);
         getVariantBuilder(IEBlocks.ENGINE_PORT.get()).forAllStatesExcept(state -> {
             FormedState formed = state.getValue(MultiblockFormation.FORMED);
-            if (!formed.isFormed() || state.getValue(MultiblockFormation.PIECE) == EnginePortBlock.PIECE_GEARBOX) {
+            if (!formed.isFormed()) {
                 return ConfiguredModel.builder().modelFile(plain).build();
             }
-            return ConfiguredModel.builder().modelFile(enginePiece).rotationY(yRotation(formed.facing())).build();
-        }, EnginePortBlock.MODE, EnginePortBlock.POWER);
+            int piece = state.getValue(MultiblockFormation.PIECE);
+            ModelFile model = piece == EnginePortBlock.PIECE_GEARBOX_INPUT ? gearboxInput
+                    : piece == EnginePortBlock.PIECE_GEARBOX_OUTPUT ? gearboxOutput
+                    : engineByGroup.get(state.getValue(EnginePortBlock.MODE).group());
+            return ConfiguredModel.builder().modelFile(model).rotationY(yRotation(formed.facing())).build();
+        }, EnginePortBlock.POWER);
         simpleBlockItem(IEBlocks.ENGINE_PORT.get(), plain);
     }
 

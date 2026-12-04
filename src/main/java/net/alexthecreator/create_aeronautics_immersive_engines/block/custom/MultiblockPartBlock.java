@@ -72,27 +72,35 @@ public class MultiblockPartBlock extends Block {
         MultiblockParts.randomTick(state, level, pos);
     }
 
+    /**
+     * Whether a formed state switches to the IE-style formed appearance (no occlusion, no light blocking). Blocks that
+     * stay an ordinary full cube while formed (Gearbox Casing) return false.
+     */
+    protected boolean usesFormedAppearance() {
+        return true;
+    }
+
     // Formed appearance: the blockstate model is this block's piece of the formed engine (see MultiblockParts).
     @Override
     protected float getShadeBrightness(BlockState state, BlockGetter level, BlockPos pos) {
-        float value = MultiblockParts.shadeBrightnessOrNaN(state);
+        float value = usesFormedAppearance() ? MultiblockParts.shadeBrightnessOrNaN(state) : Float.NaN;
         return Float.isNaN(value) ? super.getShadeBrightness(state, level, pos) : value;
     }
 
     @Override
     protected VoxelShape getOcclusionShape(BlockState state, BlockGetter level, BlockPos pos) {
-        VoxelShape shape = MultiblockParts.occlusionShapeOrNull(state);
+        VoxelShape shape = usesFormedAppearance() ? MultiblockParts.occlusionShapeOrNull(state) : null;
         return shape != null ? shape : super.getOcclusionShape(state, level, pos);
     }
 
     @Override
     protected int getLightBlock(BlockState state, BlockGetter level, BlockPos pos) {
-        int value = MultiblockParts.lightBlockOrDefault(state);
+        int value = usesFormedAppearance() ? MultiblockParts.lightBlockOrDefault(state) : -1;
         return value >= 0 ? value : super.getLightBlock(state, level, pos);
     }
 
     @Override
     protected boolean propagatesSkylightDown(BlockState state, BlockGetter level, BlockPos pos) {
-        return MultiblockParts.isFormed(state) || super.propagatesSkylightDown(state, level, pos);
+        return (usesFormedAppearance() && MultiblockParts.isFormed(state)) || super.propagatesSkylightDown(state, level, pos);
     }
 }

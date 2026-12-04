@@ -1,0 +1,12 @@
+{
+  "parent": "minecraft:block/cube",
+  "textures": {
+    "down": "create:block/andesite_casing",
+    "east": "create:block/andesite_casing",
+    "north": "create:block/andesite_casing",
+    "particle": "create:block/andesite_casing",
+    "south": "create:block/andesite_casing",
+    "up": "create:block/andesite_casing",
+    "west": "create_aeronautics_immersive_engines:block/high_speed_clutch_end"
+  }
+}

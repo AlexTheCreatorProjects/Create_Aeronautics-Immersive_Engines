@@ -1,5 +1,6 @@
 package net.alexthecreator.create_aeronautics_immersive_engines.block.custom;
 
+import net.alexthecreator.create_aeronautics_immersive_engines.multiblock.MultiblockMember;
 import net.alexthecreator.create_aeronautics_immersive_engines.block.entity.GearboxControllerBlockEntity;
 import com.mojang.serialization.MapCodec;
 import net.alexthecreator.create_aeronautics_immersive_engines.CreateAeronauticsImmersiveEngines;
@@ -27,7 +28,8 @@ import org.jetbrains.annotations.Nullable;
  * Engine Port: an optional replacement for an Engine Casing in a port slot of an engine, and the input/output of a
  * gearbox (see
  * {@link net.alexthecreator.create_aeronautics_immersive_engines.multiblock.IEMultiblocks#portSlots}).
- * Right-click cycles its {@link EnginePortMode} group, sneak + right-click (empty hand) the redstone sub-mode. Its
+ * Right-click cycles its {@link EnginePortMode} group, sneak + right-click (empty hand) the redstone sub-mode — only
+ * while it is assembled into an engine (on a gearbox the mode is irrelevant: it always connects). Its
  * function only works while the engine is formed; the drivetrain and redstone-control connection is the port's outer
  * face (away from the engine).
  *
@@ -40,9 +42,31 @@ public class EnginePortBlock extends MultiblockPartBlock {
     public static final EnumProperty<EnginePortMode> MODE = EnumProperty.create("mode", EnginePortMode.class);
     /** Redstone output level of an output-mode port (written by the controller; 0 for other modes). */
     public static final IntegerProperty POWER = BlockStateProperties.POWER;
-    /** Formed look: {@link #PIECE_ENGINE} (engine side skirt) or {@link #PIECE_GEARBOX} (plain port on a gearbox end face). */
+    /**
+     * Formed look ({@link MultiblockFormation#PIECE}): {@link #PIECE_ENGINE} (engine side skirt), or a gearbox end-face
+     * port in Andesite Casing look connecting through the gearbox's left ({@link #PIECE_GEARBOX_INPUT}) or right
+     * ({@link #PIECE_GEARBOX_OUTPUT}) face.
+     */
     public static final int PIECE_ENGINE = 0;
-    public static final int PIECE_GEARBOX = 1;
+    public static final int PIECE_GEARBOX_INPUT = 1;
+    public static final int PIECE_GEARBOX_OUTPUT = 2;
+    public static final String MSG_NOT_ASSEMBLED = "message." + CreateAeronauticsImmersiveEngines.MOD_ID + ".engine_port.not_assembled";
+    public static final String MSG_GEARBOX = "message." + CreateAeronauticsImmersiveEngines.MOD_ID + ".engine_port.gearbox";
+
+    /** The connection face of a gearbox port (left of the gearbox for the input, right for the output), else null. */
+    public static @Nullable Direction gearboxConnectionFace(BlockState state) {
+        if (!isGearboxPiece(state)) {
+            return null;
+        }
+        Direction facing = state.getValue(MultiblockFormation.FORMED).facing();
+        return (state.getValue(MultiblockFormation.PIECE) == PIECE_GEARBOX_INPUT
+                ? MultiblockMember.RelativeFacing.LEFT : MultiblockMember.RelativeFacing.RIGHT).resolve(facing);
+    }
+
+    public static boolean isGearboxPiece(BlockState state) {
+        int piece = state.getValue(MultiblockFormation.PIECE);
+        return MultiblockFormation.isFormed(state) && (piece == PIECE_GEARBOX_INPUT || piece == PIECE_GEARBOX_OUTPUT);
+    }
     public static final String MSG_MODE = "message." + CreateAeronauticsImmersiveEngines.MOD_ID + ".engine_port.mode";
     public static final String MODE_KEY = "message." + CreateAeronauticsImmersiveEngines.MOD_ID + ".engine_port.mode.";
 
@@ -84,6 +108,15 @@ public class EnginePortBlock extends MultiblockPartBlock {
     @Override
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hitResult) {
         if (!level.isClientSide) {
+            // Modes only mean something on an assembled engine; a gearbox port always connects.
+            if (isGearboxPiece(state)) {
+                player.displayClientMessage(Component.translatable(MSG_GEARBOX), true);
+                return InteractionResult.SUCCESS;
+            }
+            if (owner(level, pos, state) == null) {
+                player.displayClientMessage(Component.translatable(MSG_NOT_ASSEMBLED), true);
+                return InteractionResult.SUCCESS;
+            }
             EnginePortMode current = state.getValue(MODE);
             EnginePortMode mode = player.isShiftKeyDown() ? current.nextInGroup() : current.next();
             if (mode != current) {

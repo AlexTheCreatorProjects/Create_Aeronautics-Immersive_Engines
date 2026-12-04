@@ -82,9 +82,8 @@ public final class IEMultiblocks {
     /**
      * Mechanical Gearbox, 5 long × 3 high × 3 deep (45 blocks). Advanced Gearbox, 3 × 3 × 3 (27 blocks). Controller in
      * the middle of a long side face (local (0,0,0)), box behind it: right −h..h, up −1..1, back 0..2. Everything else
-     * is Create's Andesite Casing (no new blocks); the centres of the two end faces are Engine Ports (power mode), the shaft
-     * connections. Andesite Casings carry no formed state: a removed casing is noticed by the controller's structure check
-     * (always periodic for gearboxes, see {@code GearboxControllerBlockEntity}), not by a block callback.
+     * is Create's Andesite Casing, swapped for the hidden Gearbox Casing while formed (so changes are noticed at once) and
+     * back on disassembly; the centres of the two end faces are Engine Ports (any mode), the shaft connections.
      * Built into every gearbox: a centrifugal clutch with freewheel between input and output (see {@code GearboxMath}).
      * All other members are Andesite Casing:
      * <pre>
@@ -117,10 +116,13 @@ public final class IEMultiblocks {
                         continue; // controller
                     }
                     Vec3i offset = new Vec3i(right, up, back);
-                    boolean shaft = offset.equals(gearboxInput(kind)) || offset.equals(gearboxOutput(kind));
-                    members.add(shaft
-                            ? new MultiblockMember(right, up, back, IEBlocks.ENGINE_PORT).withPiece(EnginePortBlock.PIECE_GEARBOX)
-                            : new MultiblockMember(right, up, back, IEMultiblocks::andesiteCasing));
+                    if (offset.equals(gearboxInput(kind))) {
+                        members.add(new MultiblockMember(right, up, back, IEBlocks.ENGINE_PORT).withPiece(EnginePortBlock.PIECE_GEARBOX_INPUT));
+                    } else if (offset.equals(gearboxOutput(kind))) {
+                        members.add(new MultiblockMember(right, up, back, IEBlocks.ENGINE_PORT).withPiece(EnginePortBlock.PIECE_GEARBOX_OUTPUT));
+                    } else {
+                        members.add(new MultiblockMember(right, up, back, IEMultiblocks::andesiteCasing).withFormedAs(IEBlocks.GEARBOX_CASING));
+                    }
                 }
             }
         }

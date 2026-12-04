@@ -13,9 +13,11 @@ public class CreateAeronauticsImmersiveEnginesClient {
 
     public CreateAeronauticsImmersiveEnginesClient(IEventBus modEventBus) {
         modEventBus.addListener(this::onClientSetup);
+        CasingConnectedTextures.registerModels();
     }
 
     private void onClientSetup(FMLClientSetupEvent event) {
         PonderIndex.addPlugin(new IEPonderPlugin());
+        event.enqueueWork(CasingConnectedTextures::registerConnectivity);
     }
 }

@@ -1,5 +1,6 @@
 package net.alexthecreator.create_aeronautics_immersive_engines.gametest;
 
+import com.simibubi.create.AllBlocks;
 import net.alexthecreator.create_aeronautics_immersive_engines.gearbox.ClutchCoupling;
 import net.alexthecreator.create_aeronautics_immersive_engines.CreateAeronauticsImmersiveEngines;
 import net.alexthecreator.create_aeronautics_immersive_engines.block.IEBlocks;
@@ -65,7 +66,10 @@ public class DrivetrainControlGameTests {
                 : net.alexthecreator.create_aeronautics_immersive_engines.multiblock.IEMultiblocks.ADVANCED_GEARBOX;
         helper.setBlock(controller, block.get().defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING, GEARBOX_FACING));
         for (MultiblockMember member : definition.members()) {
-            helper.setBlock(StructureOrientation.toWorld(controller, GEARBOX_FACING, member.offset()), member.block().get().defaultBlockState());
+            BlockState state = member.block().get() == IEBlocks.ENGINE_PORT.get()
+                    ? port(EnginePortMode.FUEL_INPUT) // gearbox ports connect in any mode
+                    : member.block().get().defaultBlockState();
+            helper.setBlock(StructureOrientation.toWorld(controller, GEARBOX_FACING, member.offset()), state);
         }
         MultiblockFormation.tryForm(helper.getLevel(), helper.absolutePos(controller), definition);
         return helper.getBlockEntity(controller);
@@ -155,15 +159,39 @@ public class DrivetrainControlGameTests {
     }
 
     @GameTest(template = WIDE, timeoutTicks = 200)
-    public static void breakingAnAndesiteCasingUnformsTheGearbox(GameTestHelper helper) {
+    public static void breakingAGearboxCasingUnformsTheGearboxAndRestoresAndesiteCasings(GameTestHelper helper) {
         engineIntoGearbox(helper);
         GearboxControllerBlockEntity gearbox = buildGearbox(helper, new BlockPos(7, 1, 3), GearboxKind.MECHANICAL);
+        helper.assertTrue(helper.getBlockState(new BlockPos(7, 2, 2)).is(IEBlocks.GEARBOX_CASING.get()), "casing not swapped on formation");
+        helper.assertTrue(MultiblockFormation.isFormed(helper.getBlockState(new BlockPos(7, 2, 2))), "gearbox casing not formed");
         helper.runAfterDelay(5, () -> helper.destroyBlock(new BlockPos(7, 2, 2)));
-        helper.runAfterDelay(35, () -> { // casings have no callback: the periodic structure check (20 ticks) notices
+        helper.runAfterDelay(8, () -> { // a Gearbox Casing reports its removal: no periodic check needed
             helper.assertFalse(gearbox.isFormed(), "gearbox still formed after losing a casing");
             helper.assertFalse(MultiblockFormation.isFormed(helper.getBlockState(new BlockPos(9, 1, 2))), "output port still formed");
+            helper.assertTrue(helper.getBlockState(new BlockPos(7, 0, 2)).is(AllBlocks.ANDESITE_CASING.get()),
+                    "released casing not turned back into Andesite Casing: " + helper.getBlockState(new BlockPos(7, 0, 2)));
             helper.succeed();
         });
+    }
+
+    @GameTest(template = WIDE, timeoutTicks = 100)
+    public static void portModeOnlySwitchesOnAnAssembledEngine(GameTestHelper helper) {
+        GearboxControllerBlockEntity gearbox = buildGearbox(helper, new BlockPos(7, 1, 3), GearboxKind.MECHANICAL);
+        helper.setBlock(new BlockPos(10, 1, 7), port(EnginePortMode.POWER_OUTPUT));
+        var player = helper.makeMockPlayer(net.minecraft.world.level.GameType.SURVIVAL);
+        helper.useBlock(new BlockPos(10, 1, 7), player);
+        helper.assertTrue(helper.getBlockState(new BlockPos(10, 1, 7)).getValue(EnginePortBlock.MODE) == EnginePortMode.POWER_OUTPUT,
+                "loose port changed mode");
+        helper.useBlock(new BlockPos(9, 1, 2), player);
+        helper.assertTrue(helper.getBlockState(new BlockPos(9, 1, 2)).getValue(EnginePortBlock.MODE) == EnginePortMode.FUEL_INPUT,
+                "gearbox port changed mode");
+        helper.assertTrue(gearbox.isFormed(), "gearbox unformed by the click");
+        EngineControllerBlockEntity engine = EngineGameTests.buildAndForm(helper, h -> h.setBlock(LEFT_PORT, port(EnginePortMode.POWER_OUTPUT)));
+        helper.assertTrue(engine.isFormed(), "engine did not form");
+        helper.useBlock(LEFT_PORT, player);
+        helper.assertTrue(helper.getBlockState(LEFT_PORT).getValue(EnginePortBlock.MODE) != EnginePortMode.POWER_OUTPUT,
+                "assembled engine port did not change mode");
+        helper.succeed();
     }
 
     @GameTest(template = WIDE, timeoutTicks = 900)

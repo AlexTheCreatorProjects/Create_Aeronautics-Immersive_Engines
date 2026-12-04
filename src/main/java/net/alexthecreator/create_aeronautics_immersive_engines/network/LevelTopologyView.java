@@ -67,12 +67,12 @@ final class LevelTopologyView implements NetworkTopology.View {
 
     /** A formed output port: its outer face, linked to its engine's hub. */
     private @Nullable NetworkTopology.Component enginePort(BlockPos pos, BlockState state) {
+        if (isGearboxPort(state)) { // gearbox ports connect in any mode
+            GearboxControllerBlockEntity gearbox = EnginePortBlock.gearboxOwner(level, pos, state);
+            return gearbox == null ? null : gearboxPort(pos, gearbox);
+        }
         if (!isFormedOutputPort(state)) {
             return null;
-        }
-        GearboxControllerBlockEntity gearbox = EnginePortBlock.gearboxOwner(level, pos, state);
-        if (gearbox != null) {
-            return gearboxPort(pos, gearbox);
         }
         EngineControllerBlockEntity engine = EnginePortBlock.owner(level, pos, state);
         if (engine == null) {
@@ -96,7 +96,7 @@ final class LevelTopologyView implements NetworkTopology.View {
      */
     private NetworkTopology.Component gearboxHub(GearboxControllerBlockEntity gearbox) {
         BlockPos input = gearbox.inputPos();
-        List<NetworkTopology.NodeKey> links = level.isLoaded(input) && isFormedOutputPort(level.getBlockState(input))
+        List<NetworkTopology.NodeKey> links = level.isLoaded(input) && isGearboxPort(level.getBlockState(input))
                 ? List.of(new NetworkTopology.NodeKey(input, 0)) : List.of();
         return new NetworkTopology.Component(List.of(), GearboxControllerBlockEntity.SAFE_RPM, gearbox.getBlockPos(), links);
     }
@@ -130,6 +130,10 @@ final class LevelTopologyView implements NetworkTopology.View {
             }
         }
         return null;
+    }
+
+    private static boolean isGearboxPort(BlockState state) {
+        return state.getBlock() instanceof EnginePortBlock && EnginePortBlock.isGearboxPiece(state);
     }
 
     private static boolean isFormedOutputPort(BlockState state) {

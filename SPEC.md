@@ -112,7 +112,7 @@ The initial engine should establish the reusable engine architecture. It should 
 - appropriate sound/state feedback;
 - safe shutdown when the multiblock becomes invalid.
 
-**Engine ports (user decision 2026-11-30):** engine multiblocks have optional port slots. A slot normally holds an Engine Casing (decorative engine part) and may instead hold an Engine Port, whose mode is cycled by right-click: power output to the drivetrain, fuel input, starter-energy input; redstone control is planned. The I4 is 3 wide: eight floor-level slots, four on each side of the crankcase row. Engine power output is only through ports in power-output mode.
+**Engine ports (user decision 2026-11-30):** engine multiblocks have optional port slots. A slot normally holds an Engine Casing (decorative engine part) and may instead hold an Engine Port, whose mode is cycled by right-click once the engine is assembled (user decision 2026-12-04; the formed look shows the mode group): power output to the drivetrain, fuel input, starter-energy input; redstone control is planned. The I4 is 3 wide: eight floor-level slots, four on each side of the crankcase row. Engine power output is only through ports in power-output mode.
 
 **Stopping (user decision 2026-11-30):** "Stop" cuts fuel. An engine that is off but still turned by the drivetrain shows "stopped" (not "stopping") and remains a large load (pumping/compression); damage from this is a Stage 7 topic.
 
@@ -143,7 +143,7 @@ The network needs a graph/connection model that supports propagation of rotation
 
 ### 7.2a Mechanical and Advanced Gearbox (ratio gearboxes, Stage 7)
 
-- Blocks: only the two controllers `mechanical_gearbox_controller`, `advanced_gearbox_controller` (user decision 2026-12-03: no new casing blocks). The body is Create's **Andesite Casing**; input and output are **Engine Ports** (power mode).
+- Blocks: only the two controllers `mechanical_gearbox_controller`, `advanced_gearbox_controller` (user decision 2026-12-03: no new craftable blocks). The body is built from Create's **Andesite Casing**, swapped on assembly for the hidden, item-less `gearbox_casing` (same look with connected textures, drops Andesite Casing) and swapped back on disassembly (user decision 2026-12-04). Input and output are **Engine Ports** in any mode; on a gearbox the mode is irrelevant and cannot be changed.
 - Mechanical: 3×3×5 multiblock (5 long). Advanced (CVT): 3×3×3. The controller sits in the middle of a long side face; input = centre of the end face on the controller's left, output = centre of the end face on its right. Internal gears are never rendered.
 - **Built-in centrifugal clutch with freewheel** (Stage 7.1): input and output are separate drivetrains. The clutch engages from 1000 input RPM (full 250 N·m at 2500), never drives an output that runs faster than r × input (the output coasts on its own and never keeps the engine turning), and never drives the output above 1.2 × target. Target 0 = neutral.
 - The player types a target output RPM (0..10000). Mechanical: two compound stages from 16:48 … direct … 48:16 (ratio 1/9..9), best ratio in log space with 4 % hysteresis and a 1 s shift dwell. Advanced: continuous 0.25..4, follows in small steps. The advanced gearbox's only penalty is its crafting cost.

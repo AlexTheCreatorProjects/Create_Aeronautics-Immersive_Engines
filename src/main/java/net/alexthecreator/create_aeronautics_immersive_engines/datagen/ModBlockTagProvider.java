@@ -24,7 +24,10 @@ public class ModBlockTagProvider extends BlockTagsProvider {
         // All current blocks are machined metal parts with requiresCorrectToolForDrops():
         // mined with a pickaxe, iron tier or better.
         Block[] metalParts = IEBlocks.BLOCKS.getEntries().stream().map(Holder::value)
-                .filter(block -> !(block instanceof LiquidBlock)).toArray(Block[]::new);
+                .filter(block -> !(block instanceof LiquidBlock) && block != IEBlocks.GEARBOX_CASING.get()).toArray(Block[]::new);
+        // Gearbox Casing behaves like Create's Andesite Casing: axe or pickaxe, any tier.
+        tag(BlockTags.MINEABLE_WITH_AXE).add(IEBlocks.GEARBOX_CASING.get());
+        tag(BlockTags.MINEABLE_WITH_PICKAXE).add(IEBlocks.GEARBOX_CASING.get());
         tag(BlockTags.MINEABLE_WITH_PICKAXE).add(metalParts);
         tag(BlockTags.NEEDS_IRON_TOOL).add(metalParts);
     }

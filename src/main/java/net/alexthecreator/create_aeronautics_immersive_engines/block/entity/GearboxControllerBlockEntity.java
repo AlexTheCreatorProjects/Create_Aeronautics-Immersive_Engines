@@ -29,8 +29,8 @@ import java.util.Locale;
 /**
  * Block entity of both gearbox controllers. Separate concerns:
  * <ul>
- *   <li>structure lifecycle ({@link MultiblockController}, same framework as engines; Andesite Casings cannot report
- *       changes, so the structure is re-checked periodically even when the config backstop is off);</li>
+ *   <li>structure lifecycle ({@link MultiblockController}, same framework as engines; Andesite Casings are swapped
+ *       for Gearbox Casings while formed);</li>
  *   <li>ratio choice ({@link RatioControl}: compound selector or CVT, chosen by {@link GearboxKind});</li>
  *   <li>drivetrain: input and output are <b>two separate networks</b>. The controller is the input-side member (gear
  *       inertia, spin loss and the clutch reaction r·τ); the output port is the output-side member (it receives τ).
@@ -70,7 +70,7 @@ public class GearboxControllerBlockEntity extends BlockEntity implements Multibl
     private double outputRpm;
     private final ClutchCoupling clutch = new ClutchCoupling();
     private boolean structureAvailable;
-    private final StructureCheckSchedule checks = StructureCheckSchedule.alwaysPeriodic();
+    private final StructureCheckSchedule checks = new StructureCheckSchedule();
 
     public GearboxControllerBlockEntity(BlockPos pos, BlockState state) {
         super(IEBlockEntities.GEARBOX_CONTROLLER.get(), pos, state);

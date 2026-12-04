@@ -63,6 +63,11 @@ public class IEBlocks {
     public static final DeferredBlock<HighSpeedConverterBlock> HIGH_SPEED_CONVERTER =
             registerBlock("high_speed_converter", () -> new HighSpeedConverterBlock(metal().noOcclusion()));
 
+    /** Hidden formed stand-in for Create's Andesite Casing in gearboxes: no item, drops an Andesite Casing. */
+    public static final DeferredBlock<GearboxCasingBlock> GEARBOX_CASING = BLOCKS.register("gearbox_casing",
+            () -> new GearboxCasingBlock(BlockBehaviour.Properties.ofFullCopy(Blocks.ANDESITE) // like Create's casing
+                    .mapColor(MapColor.PODZOL).sound(SoundType.WOOD)));
+
     // --- Propeller ---
     public static final DeferredBlock<HighSpeedLargePropellerBlock> HIGH_SPEED_LARGE_PROPELLER =
             registerBlock("high_speed_large_propeller", () -> new HighSpeedLargePropellerBlock(metal()));

@@ -35,7 +35,7 @@ Git: branch `main`, remote `origin` (GitHub; never pushed by Claude). See `git l
 | 4. IE-RPM network | **Implemented incl. 4.1/4.2 feedback rounds; 56 unit tests + 27 GameTests pass** | Not seen in-game by Claude. Adds testing block Creative Dynamometer. |
 | 5. Create integration | **Implemented incl. 5.1 feedback; 64 unit tests + 31 GameTests pass; client launched with Create** | Converter is one-way (high-speed → Create). Engine guide via Create **Ponder** still open (see decisions). |
 | 6. Aeronautics/Sable propeller (`prompts/new/06`) | **Implemented; 71 unit tests + 36 GameTests pass (incl. real Sable assembly + thrust); client launched with Sable + Aeronautics** | Not tested by a player on an Aeronautics-assembled ship yet. |
-| 7. Drivetrain and ports (`prompts/new/07`) | **Implemented incl. 7.1 feedback (gearbox clutch/freewheel, no new blocks, propeller coast-down); 90 unit tests + 47 GameTests pass (with and without CC)** | 7.1 not seen in-game. Ponder part done by the user. |
+| 7. Drivetrain and ports (`prompts/new/07`) | **Implemented incl. 7.1 + 7.2 feedback (clutch/freewheel, hidden Gearbox Casing with connected textures, port mode rules/models, sorted lang); unit tests + 48 GameTests pass (with and without CC)** | 7.1/7.2 not seen in-game. Ponder part done by the user. |
 | 8–12 (`prompts/new/08`…`12`) | Not started | Old `prompts/old/06–08` are superseded; do not use. |
 
 ## User decisions
@@ -413,4 +413,4 @@ Results (2026-12-03): `build --offline` incl. **90/90** unit tests (new `Gearbox
 
 ## Next action
 
-Stage 7.1 is implemented and committed. Wait for the user's in-game feedback on 7.1; do **not** start `prompts/new/08` until asked. Suggested first action when resuming: read the feedback, `git log -3`, this file.
+Stage 7.2 is implemented and committed. Wait for the user's in-game feedback on 7.2 (connected textures, port models, casing swap); do **not** start `prompts/new/08` until asked. Suggested first action when resuming: read the feedback, `git log -3`, this file.

@@ -19,9 +19,13 @@ import java.util.function.Supplier;
  * @param alternatives    other blocks also accepted at this position (e.g. an Engine Port instead of an Engine Casing)
  * @param piece           formed-model variant written to {@link MultiblockFormation#PIECE} on formation (for blocks that
  *                        have that property), so one block type can look different in different slots
+ * @param formedAs        if non-null, the block this position is <b>replaced with</b> while formed (and replaced back with
+ *                        {@code block} on release), for members that are blocks of another mod without a formed state —
+ *                        e.g. Create's Andesite Casing becomes a Gearbox Casing. Validation accepts either block.
  */
 public record MultiblockMember(Vec3i offset, Supplier<? extends Block> block, @Nullable RelativeFacing requiredFacing,
-                               List<Supplier<? extends Block>> alternatives, int piece) {
+                               List<Supplier<? extends Block>> alternatives, int piece,
+                               @Nullable Supplier<? extends Block> formedAs) {
 
     public MultiblockMember {
         alternatives = List.copyOf(alternatives);
@@ -32,7 +36,12 @@ public record MultiblockMember(Vec3i offset, Supplier<? extends Block> block, @N
 
     /** The same member with another formed-model variant. */
     public MultiblockMember withPiece(int newPiece) {
-        return new MultiblockMember(offset, block, requiredFacing, alternatives, newPiece);
+        return new MultiblockMember(offset, block, requiredFacing, alternatives, newPiece, formedAs);
+    }
+
+    /** The same member, swapped to {@code formedBlock} while formed (see {@link #formedAs}). */
+    public MultiblockMember withFormedAs(Supplier<? extends Block> formedBlock) {
+        return new MultiblockMember(offset, block, requiredFacing, alternatives, piece, formedBlock);
     }
 
     /** A horizontal direction expressed relative to the engine (the controller's front is FRONT). */
@@ -52,21 +61,21 @@ public record MultiblockMember(Vec3i offset, Supplier<? extends Block> block, @N
     }
 
     public MultiblockMember(int right, int up, int back, Supplier<? extends Block> block) {
-        this(new Vec3i(right, up, back), block, null, List.of(), 0);
+        this(new Vec3i(right, up, back), block, null, List.of(), 0, null);
     }
 
     public MultiblockMember(int right, int up, int back, Supplier<? extends Block> block, RelativeFacing requiredFacing) {
-        this(new Vec3i(right, up, back), block, requiredFacing, List.of(), 0);
+        this(new Vec3i(right, up, back), block, requiredFacing, List.of(), 0, null);
     }
 
     /** A position that accepts {@code block} or one of {@code alternatives}. */
     @SafeVarargs
     public static MultiblockMember oneOf(int right, int up, int back, Supplier<? extends Block> block, Supplier<? extends Block>... alternatives) {
-        return new MultiblockMember(new Vec3i(right, up, back), block, null, List.of(alternatives), 0);
+        return new MultiblockMember(new Vec3i(right, up, back), block, null, List.of(alternatives), 0, null);
     }
 
     public boolean accepts(Block candidate) {
-        if (block.get() == candidate) {
+        if (block.get() == candidate || (formedAs != null && formedAs.get() == candidate)) {
             return true;
         }
         for (Supplier<? extends Block> alternative : alternatives) {

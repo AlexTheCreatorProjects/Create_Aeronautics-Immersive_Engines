@@ -1,0 +1,6 @@
+{
+  "parent": "create_aeronautics_immersive_engines:block/formed/i4/side_port",
+  "textures": {
+    "port": "create_aeronautics_immersive_engines:block/engine_port_energy"
+  }
+}

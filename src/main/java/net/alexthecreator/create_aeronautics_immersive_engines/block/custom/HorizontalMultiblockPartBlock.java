@@ -4,6 +4,7 @@ import com.mojang.serialization.MapCodec;
 import net.alexthecreator.create_aeronautics_immersive_engines.multiblock.FormedState;
 import net.alexthecreator.create_aeronautics_immersive_engines.multiblock.MultiblockFormation;
 import net.alexthecreator.create_aeronautics_immersive_engines.multiblock.MultiblockParts;
+import net.alexthecreator.create_aeronautics_immersive_engines.multiblock.SlottedMultiblockPart;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
@@ -11,8 +12,6 @@ import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.HorizontalDirectionalBlock;
-import net.alexthecreator.create_aeronautics_immersive_engines.multiblock.FormedRenderHook;
-import net.minecraft.world.level.block.RenderShape;
 import net.alexthecreator.create_aeronautics_immersive_engines.multiblock.FormedShapes;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
@@ -40,6 +39,9 @@ public class HorizontalMultiblockPartBlock extends HorizontalFacingBlock {
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
         super.createBlockStateDefinition(builder);
         builder.add(MultiblockFormation.FORMED);
+        if (this instanceof SlottedMultiblockPart) {
+            builder.add(MultiblockFormation.SLOT);
+        }
     }
 
     @Override
@@ -80,12 +82,6 @@ public class HorizontalMultiblockPartBlock extends HorizontalFacingBlock {
     @Override
     protected boolean propagatesSkylightDown(BlockState state, BlockGetter level, BlockPos pos) {
         return MultiblockParts.isFormed(state) || super.propagatesSkylightDown(state, level, pos);
-    }
-
-    /** Stage 10 prototype: may hide the formed chunk geometry (see FormedRenderHook); default unchanged. */
-    @Override
-    protected RenderShape getRenderShape(BlockState state) {
-        return FormedRenderHook.renderShape(state, super.getRenderShape(state));
     }
 
     /** Formed hitbox (outline + collision) from data/<modid>/formed_shapes/<block>.json, see FormedShapes. */

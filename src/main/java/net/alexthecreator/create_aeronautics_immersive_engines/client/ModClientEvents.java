@@ -5,6 +5,7 @@ import net.alexthecreator.create_aeronautics_immersive_engines.client.render.Eng
 import net.alexthecreator.create_aeronautics_immersive_engines.client.screen.EngineControllerScreen;
 import net.alexthecreator.create_aeronautics_immersive_engines.client.render.EngineMovingParts;
 import net.alexthecreator.create_aeronautics_immersive_engines.client.render.EngineVisuals;
+import net.alexthecreator.create_aeronautics_immersive_engines.client.render.model.SplitCellGeometry;
 import net.alexthecreator.create_aeronautics_immersive_engines.client.screen.GearboxScreen;
 import net.alexthecreator.create_aeronautics_immersive_engines.CreateAeronauticsImmersiveEngines;
 import net.alexthecreator.create_aeronautics_immersive_engines.block.entity.IEBlockEntities;
@@ -43,6 +44,12 @@ public final class ModClientEvents {
     @SubscribeEvent
     public static void clientSetup(FMLClientSetupEvent event) {
         event.enqueueWork(EngineVisuals::register);
+    }
+
+    /** Split structure models (one cell of a whole-engine model per block). */
+    @SubscribeEvent
+    public static void registerGeometryLoaders(ModelEvent.RegisterGeometryLoaders event) {
+        event.register(SplitCellGeometry.LOADER_ID, SplitCellGeometry.Loader.INSTANCE);
     }
 
     @SubscribeEvent

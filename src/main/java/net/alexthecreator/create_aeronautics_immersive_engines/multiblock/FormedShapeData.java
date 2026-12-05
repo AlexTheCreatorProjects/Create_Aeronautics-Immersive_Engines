@@ -30,9 +30,10 @@ import java.util.function.Function;
  * <ul>
  *   <li>{@code default} applies to every formed state; {@code pieces} overrides it per value of the block's
  *       {@code piece} blockstate property. A state without a shape stays a full cube.</li>
- *   <li>A shape is either {@code "boxes"} — {@code [x1, y1, z1, x2, y2, z2]} in pixels — or {@code "model"} — the
- *       {@code from}/{@code to} of every element of that block model (following {@code parent}), so the hitbox
- *       follows the art. Element rotations are ignored (the box is taken unrotated).</li>
+ *   <li>A shape is {@code "boxes"} — {@code [x1, y1, z1, x2, y2, z2]} in pixels —, {@code "model"} — the
+ *       {@code from}/{@code to} of every element of that block model (following {@code parent}) —, or
+ *       {@code "split"} + {@code "multiblock"} — this block's cell of a whole-structure model, see {@link Split}.
+ *       The last two make the hitbox follow the art. Rotations of elements are ignored (boxes are axis-aligned).</li>
  *   <li>Coordinates are authored like the formed models: for an engine facing NORTH; they are rotated to the actual
  *       engine facing. Everything is clamped to the block (0–16): Minecraft's collision only reliably handles shapes
  *       inside their own block.</li>
@@ -92,10 +93,10 @@ public final class FormedShapeData {
      * @return piece value ({@link #DEFAULT} for "default") → clamped boxes; empty map when the block has no file
      * @throws IllegalArgumentException on a malformed file (message names the file)
      */
-    public static Map<Integer, List<Box>> load(Source source, String namespace, String blockPath) {
+    public static Map<Integer, Shape> load(Source source, String namespace, String blockPath) {
         String file = "data/" + namespace + "/formed_shapes/" + blockPath + ".json";
         String text = source.apply(file);
-        Map<Integer, List<Box>> result = new HashMap<>();
+        Map<Integer, Shape> result = new HashMap<>();
         if (text == null) {
             return result;
         }
@@ -115,7 +116,43 @@ public final class FormedShapeData {
         return result;
     }
 
-    private static List<Box> shape(Source source, JsonObject shape) {
+    /** A formed shape: either fixed boxes, or this block's cell of a whole-structure (split) model. */
+    public sealed interface Shape {
+    }
+
+    /** Boxes inside the block, pixels, authored for engine facing NORTH. */
+    public record Fixed(List<Box> boxes) implements Shape {
+    }
+
+    /**
+     * {@code "split": "<whole model>", "multiblock": "<definition id>"}: the parts of the whole-structure model
+     * (OBJ objects/groups, or JSON elements) inside this block's cell, using the same model space as the split model
+     * loader (controller cell 0..1, engine facing north, back = +Z, engine right = −X).
+     *
+     * @param wholeModelBoxes bounding boxes of the model's objects, model space, pixels (16 per block), unclamped
+     */
+    public record Split(String multiblock, List<Box> wholeModelBoxes) implements Shape {
+        /** Boxes of the cell whose min corner is {@code (cx, cy, cz)} (blocks), in block pixels; empty if none. */
+        public List<Box> cell(int cx, int cy, int cz) {
+            List<Box> boxes = new ArrayList<>();
+            for (Box b : wholeModelBoxes) {
+                add(boxes, new Box(b.x1 - cx * 16, b.y1 - cy * 16, b.z1 - cz * 16, b.x2 - cx * 16, b.y2 - cy * 16, b.z2 - cz * 16));
+            }
+            return boxes;
+        }
+    }
+
+    private static Shape shape(Source source, JsonObject shape) {
+        if (shape.has("split")) {
+            if (!shape.has("multiblock")) {
+                throw new IllegalArgumentException("a \"split\" shape also needs \"multiblock\": \"<definition id>\"");
+            }
+            List<Box> whole = wholeModelBoxes(source, shape.get("split").getAsString());
+            if (whole.isEmpty()) {
+                throw new IllegalArgumentException("the split model has no geometry");
+            }
+            return new Split(shape.get("multiblock").getAsString(), List.copyOf(whole));
+        }
         List<Box> boxes = new ArrayList<>();
         if (shape.has("boxes")) {
             for (JsonElement element : shape.getAsJsonArray("boxes")) {
@@ -127,24 +164,99 @@ public final class FormedShapeData {
                         a.get(3).getAsDouble(), a.get(4).getAsDouble(), a.get(5).getAsDouble()));
             }
         } else if (shape.has("model")) {
-            modelBoxes(source, shape.get("model").getAsString(), boxes, 0);
+            List<Box> raw = new ArrayList<>();
+            elementBoxes(source, shape.get("model").getAsString(), raw, 0);
+            raw.forEach(box -> add(boxes, box));
         } else {
-            throw new IllegalArgumentException("a shape needs \"boxes\" or \"model\"");
+            throw new IllegalArgumentException("a shape needs \"boxes\", \"model\" or \"split\"");
         }
         if (boxes.isEmpty()) {
             throw new IllegalArgumentException("the shape has no box inside the block (0-16)");
         }
-        return List.copyOf(boxes);
+        return new Fixed(List.copyOf(boxes));
     }
 
-    private static void modelBoxes(Source source, String modelId, List<Box> boxes, int depth) {
-        if (depth > 8) {
-            throw new IllegalArgumentException("model parent chain too deep at " + modelId);
-        }
+    private static String modelFile(String modelId, String folder, String extension) {
         int colon = modelId.indexOf(':');
         String namespace = colon < 0 ? "minecraft" : modelId.substring(0, colon);
         String path = colon < 0 ? modelId : modelId.substring(colon + 1);
-        String file = "assets/" + namespace + "/models/" + path + ".json";
+        return "assets/" + namespace + "/" + folder + path + extension;
+    }
+
+    /** Boxes of a whole model: its OBJ's objects if it uses {@code neoforge:obj}, otherwise its JSON elements. */
+    private static List<Box> wholeModelBoxes(Source source, String modelId) {
+        String file = modelFile(modelId, "models/", ".json");
+        String text = source.apply(file);
+        if (text == null) {
+            throw new IllegalArgumentException("model not found in the mod jar: " + file);
+        }
+        JsonObject model = JsonParser.parseString(text).getAsJsonObject();
+        if (model.has("loader") && "neoforge:obj".equals(model.get("loader").getAsString())) {
+            String objFile = modelFile(model.get("model").getAsString(), "", ""); // "ns:models/....obj"
+            String obj = source.apply(objFile);
+            if (obj == null) {
+                throw new IllegalArgumentException("OBJ not found in the mod jar: " + objFile);
+            }
+            return objObjectBoxes(obj);
+        }
+        List<Box> boxes = new ArrayList<>();
+        elementBoxes(source, modelId, boxes, 0);
+        return boxes;
+    }
+
+    /**
+     * One bounding box per OBJ object/group ({@code o}/{@code g}), from the vertices its faces use, converted from
+     * blocks to pixels. Blockbench exports one object per cube, so this matches the modelled cubes.
+     */
+    static List<Box> objObjectBoxes(String obj) {
+        List<float[]> positions = new ArrayList<>();
+        List<Box> boxes = new ArrayList<>();
+        double[] current = null;
+        for (String raw : obj.split("\\R")) {
+            String line = raw.strip();
+            if (line.isEmpty() || line.startsWith("#")) {
+                continue;
+            }
+            String[] t = line.split("\\s+");
+            switch (t[0]) {
+                case "v" -> positions.add(new float[]{Float.parseFloat(t[1]), Float.parseFloat(t[2]), Float.parseFloat(t[3])});
+                case "o", "g" -> {
+                    addObject(boxes, current);
+                    current = null;
+                }
+                case "f" -> {
+                    for (int i = 1; i < t.length; i++) {
+                        int index = Integer.parseInt(t[i].split("/")[0]);
+                        float[] p = positions.get(index < 0 ? positions.size() + index : index - 1);
+                        if (current == null) {
+                            current = new double[]{p[0], p[1], p[2], p[0], p[1], p[2]};
+                        }
+                        for (int a = 0; a < 3; a++) {
+                            current[a] = Math.min(current[a], p[a]);
+                            current[a + 3] = Math.max(current[a + 3], p[a]);
+                        }
+                    }
+                }
+                default -> {
+                }
+            }
+        }
+        addObject(boxes, current);
+        return boxes;
+    }
+
+    private static void addObject(List<Box> boxes, double[] b) {
+        if (b != null) {
+            boxes.add(new Box(b[0] * 16, b[1] * 16, b[2] * 16, b[3] * 16, b[4] * 16, b[5] * 16));
+        }
+    }
+
+    /** Raw (unclamped) element boxes of a JSON model, following parents inside the mod jar. */
+    private static void elementBoxes(Source source, String modelId, List<Box> boxes, int depth) {
+        if (depth > 8) {
+            throw new IllegalArgumentException("model parent chain too deep at " + modelId);
+        }
+        String file = modelFile(modelId, "models/", ".json");
         String text = source.apply(file);
         if (text == null) {
             if (depth > 0) {
@@ -157,11 +269,11 @@ public final class FormedShapeData {
             for (JsonElement element : model.getAsJsonArray("elements")) {
                 JsonArray from = element.getAsJsonObject().getAsJsonArray("from");
                 JsonArray to = element.getAsJsonObject().getAsJsonArray("to");
-                add(boxes, new Box(from.get(0).getAsDouble(), from.get(1).getAsDouble(), from.get(2).getAsDouble(),
+                boxes.add(new Box(from.get(0).getAsDouble(), from.get(1).getAsDouble(), from.get(2).getAsDouble(),
                         to.get(0).getAsDouble(), to.get(1).getAsDouble(), to.get(2).getAsDouble()));
             }
         } else if (model.has("parent")) {
-            modelBoxes(source, model.get("parent").getAsString(), boxes, depth + 1); // inherits the parent's elements
+            elementBoxes(source, model.get("parent").getAsString(), boxes, depth + 1); // inherits the parent's elements
         }
     }
 

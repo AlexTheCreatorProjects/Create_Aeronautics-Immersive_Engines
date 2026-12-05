@@ -1,5 +1,6 @@
 package net.alexthecreator.create_aeronautics_immersive_engines.block.custom;
 
+import net.alexthecreator.create_aeronautics_immersive_engines.multiblock.SlottedMultiblockPart;
 import com.mojang.serialization.MapCodec;
 import net.alexthecreator.create_aeronautics_immersive_engines.CreateAeronauticsImmersiveEngines;
 import net.alexthecreator.create_aeronautics_immersive_engines.block.entity.EngineControllerBlockEntity;
@@ -26,7 +27,7 @@ import org.jetbrains.annotations.Nullable;
  *       (engine off, cool enough) live in the engine model.</li>
  * </ul>
  */
-public class MaintenanceHatchBlock extends HorizontalMultiblockPartBlock {
+public class MaintenanceHatchBlock extends HorizontalMultiblockPartBlock implements SlottedMultiblockPart {
     public static final MapCodec<MaintenanceHatchBlock> CODEC = simpleCodec(MaintenanceHatchBlock::new);
     public static final String MSG_NOT_ASSEMBLED = "message." + CreateAeronauticsImmersiveEngines.MOD_ID + ".service.not_assembled";
 

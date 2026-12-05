@@ -18,8 +18,6 @@ import net.minecraft.world.level.block.HorizontalDirectionalBlock;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityTicker;
 import net.minecraft.world.level.block.entity.BlockEntityType;
-import net.alexthecreator.create_aeronautics_immersive_engines.multiblock.FormedRenderHook;
-import net.minecraft.world.level.block.RenderShape;
 import net.alexthecreator.create_aeronautics_immersive_engines.multiblock.FormedShapes;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
@@ -123,12 +121,6 @@ public class EngineControllerBlock extends HorizontalFacingBlock implements Enti
     @Override
     protected boolean propagatesSkylightDown(BlockState state, BlockGetter level, BlockPos pos) {
         return MultiblockParts.isFormed(state) || super.propagatesSkylightDown(state, level, pos);
-    }
-
-    /** Stage 10 prototype: may hide the formed chunk geometry (see FormedRenderHook); default unchanged. */
-    @Override
-    protected RenderShape getRenderShape(BlockState state) {
-        return FormedRenderHook.renderShape(state, super.getRenderShape(state));
     }
 
     /** Formed hitbox (outline + collision) from data/<modid>/formed_shapes/<block>.json, see FormedShapes. */

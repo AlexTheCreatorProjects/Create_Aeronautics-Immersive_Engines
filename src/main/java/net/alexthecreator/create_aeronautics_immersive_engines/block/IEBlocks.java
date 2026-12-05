@@ -36,10 +36,10 @@ public class IEBlocks {
             registerBlock("engine_casing", () -> new EngineCasingBlock(metal()));
     public static final DeferredBlock<EnginePortBlock> ENGINE_PORT =
             registerBlock("engine_port", () -> new EnginePortBlock(metal()));
-    public static final DeferredBlock<MultiblockPartBlock> ENGINE_CYLINDER =
-            registerBlock("engine_cylinder", () -> new MultiblockPartBlock(metal()));
-    public static final DeferredBlock<MultiblockPartBlock> ENGINE_CYLINDER_HEAD =
-            registerBlock("engine_cylinder_head", () -> new MultiblockPartBlock(metal()));
+    public static final DeferredBlock<EngineMemberBlock> ENGINE_CYLINDER =
+            registerBlock("engine_cylinder", () -> new EngineMemberBlock(metal()));
+    public static final DeferredBlock<EngineMemberBlock> ENGINE_CYLINDER_HEAD =
+            registerBlock("engine_cylinder_head", () -> new EngineMemberBlock(metal()));
     public static final DeferredBlock<MaintenanceHatchBlock> ENGINE_MAINTENANCE_HATCH =
             registerBlock("engine_maintenance_hatch", () -> new MaintenanceHatchBlock(metal()));
     public static final DeferredBlock<FuelTankBlock> ENGINE_FUEL_TANK =

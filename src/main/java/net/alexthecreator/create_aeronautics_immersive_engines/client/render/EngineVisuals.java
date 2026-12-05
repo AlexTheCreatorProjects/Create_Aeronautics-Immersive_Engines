@@ -26,6 +26,5 @@ public final class EngineVisuals {
                 .factory(EngineMovingPartsVisual::new)
                 .skipVanillaRender(be -> true)
                 .apply();
-        UnifiedEngineBody.installHook(); // Stage 10 prototype; hides nothing unless render.unifiedEnginePrototype = true
     }
 }

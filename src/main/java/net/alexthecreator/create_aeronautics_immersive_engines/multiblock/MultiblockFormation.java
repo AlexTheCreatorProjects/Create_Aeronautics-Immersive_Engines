@@ -34,6 +34,13 @@ public final class MultiblockFormation {
     public static final int MAX_PIECE = 3;
     /** Optional formed-model variant of a member block (see {@link MultiblockMember#piece}); 0 when not formed. */
     public static final IntegerProperty PIECE = IntegerProperty.create("piece", 0, MAX_PIECE);
+    /** Highest {@link #SLOT} value; a definition may hold at most MAX_SLOT + 1 members of one slotted block type. */
+    public static final int MAX_SLOT = 15;
+    /**
+     * Which of the structure's positions for its block type a formed {@link SlottedMultiblockPart} fills (see
+     * {@link MultiblockDefinition#slotOf}); selects its cell of a split engine model. 0 when not formed.
+     */
+    public static final IntegerProperty SLOT = IntegerProperty.create("slot", 0, MAX_SLOT);
 
     public static boolean isFormed(BlockState state) {
         return state.hasProperty(FORMED) && state.getValue(FORMED).isFormed();
@@ -135,14 +142,15 @@ public final class MultiblockFormation {
             }
         }
 
-        for (MultiblockMember member : def.members()) {
+        for (int i = 0; i < def.members().size(); i++) {
+            MultiblockMember member = def.members().get(i);
             BlockPos pos = StructureOrientation.toWorld(origin, facing, member.offset());
             if (member.formedAs() != null && !level.getBlockState(pos).is(member.formedAs().get())) {
                 level.setBlock(pos, member.formedAs().get().defaultBlockState(), Block.UPDATE_ALL); // e.g. Andesite → Gearbox Casing
             }
-            setFormed(level, pos, FormedState.of(facing), member.piece());
+            setFormed(level, pos, FormedState.of(facing), member.piece(), def.slotOf(i, level.getBlockState(pos).getBlock()));
         }
-        setFormed(level, origin, FormedState.of(facing), 0);
+        setFormed(level, origin, FormedState.of(facing), 0, 0);
         return new FormResult.Formed();
     }
 
@@ -157,7 +165,7 @@ public final class MultiblockFormation {
     public static void release(Level level, BlockPos origin, Direction facing, MultiblockDefinition def) {
         // Controller first: member changes below then find no formed owner, so they cannot trigger a re-check.
         if (level.getBlockState(origin).is(def.controller().get())) {
-            setFormed(level, origin, FormedState.NONE, 0);
+            setFormed(level, origin, FormedState.NONE, 0, 0);
         }
         for (MultiblockMember member : def.members()) {
             BlockPos pos = StructureOrientation.toWorld(origin, facing, member.offset());
@@ -168,12 +176,12 @@ public final class MultiblockFormation {
             if (member.formedAs() != null && state.is(member.formedAs().get())) {
                 level.setBlock(pos, member.block().get().defaultBlockState(), Block.UPDATE_ALL); // swap back
             } else if (member.matchesBlock(state)) {
-                setFormed(level, pos, FormedState.NONE, 0);
+                setFormed(level, pos, FormedState.NONE, 0, 0);
             }
         }
     }
 
-    private static void setFormed(Level level, BlockPos pos, FormedState formed, int piece) {
+    private static void setFormed(Level level, BlockPos pos, FormedState formed, int piece, int slot) {
         BlockState state = level.getBlockState(pos);
         if (!state.hasProperty(FORMED)) {
             return;
@@ -181,6 +189,12 @@ public final class MultiblockFormation {
         BlockState next = state.setValue(FORMED, formed);
         if (next.hasProperty(PIECE)) {
             next = next.setValue(PIECE, piece);
+        }
+        if (next.hasProperty(SLOT)) {
+            if (slot > MAX_SLOT) {
+                throw new IllegalStateException("Multiblock layout has more than " + (MAX_SLOT + 1) + " members of " + state.getBlock());
+            }
+            next = next.setValue(SLOT, slot);
         }
         if (next != state) {
             level.setBlock(pos, next, Block.UPDATE_ALL);

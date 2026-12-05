@@ -147,36 +147,37 @@ public class MultiblockGameTests {
     }
 
     /**
-     * Stage 10 prototype: with the formed chunk geometry hidden (FormedRenderHook), every component block must still be
-     * a real block: same identity, collision, outline, hardness, drops, and breaking it still unforms the engine.
-     * Own batch (batches run one after another) and fully synchronous, so the temporary global hook cannot leak into
-     * other tests; it is restored in {@code finally}.
+     * Slotted members get the slot that names their own layout position (the split engine model shows that cell);
+     * releasing resets the slot. Also checks a hitbox cut from the split model at a side cell (engine right = -X).
      */
-    @GameTest(template = TEMPLATE, batch = "unified_render_prototype")
-    public static void hiddenFormedBlocksStayRealBlocks(GameTestHelper helper) {
+    @GameTest(template = TEMPLATE)
+    public static void formationAssignsSlotsForTheSplitModel(GameTestHelper helper) {
         buildI4(helper);
         form(helper);
-        assertAllFormed(helper);
-        BlockPos cylinder = memberPos(IEBlocks.ENGINE_CYLINDER.get(), 0);
-        BlockPos casing = memberPos(IEBlocks.ENGINE_CASING.get(), 1);
-        FormedRenderHook.install(MultiblockFormation::isFormed);
-        try {
-            for (BlockPos pos : new BlockPos[]{CONTROLLER, cylinder, casing}) {
-                BlockState state = helper.getBlockState(pos);
-                BlockPos abs = helper.absolutePos(pos);
-                helper.assertTrue(state.getRenderShape() == RenderShape.INVISIBLE, "hook should hide the chunk model at " + pos);
-                helper.assertTrue(!state.getCollisionShape(helper.getLevel(), abs).isEmpty(), "collision kept at " + pos);
-                helper.assertTrue(!state.getShape(helper.getLevel(), abs).isEmpty(), "outline/selection kept at " + pos);
-                helper.assertTrue(state.getDestroySpeed(helper.getLevel(), abs) > 0, "still mineable at " + pos);
+        for (MultiblockMember member : I4.members()) {
+            BlockState state = helper.getBlockState(memberPos(member));
+            if (!state.hasProperty(MultiblockFormation.SLOT)) {
+                continue; // e.g. Engine Ports: no slot, own piece models
             }
-            helper.assertTrue(helper.getBlockState(cylinder).is(IEBlocks.ENGINE_CYLINDER.get()), "block identity kept (Jade, pick block)");
-            helper.getLevel().destroyBlock(helper.absolutePos(cylinder), true);
-            helper.assertItemEntityPresent(IEBlocks.ENGINE_CYLINDER.get().asItem(), cylinder, 2.0);
-            assertNothingFormed(helper);
-            helper.assertTrue(helper.getBlockState(casing).getRenderShape() == RenderShape.MODEL, "unformed blocks are never hidden");
-        } finally {
-            FormedRenderHook.install(state -> false);
+            int slot = state.getValue(MultiblockFormation.SLOT);
+            helper.assertTrue(I4.memberForSlot(state.getBlock(), slot) == member,
+                    "slot " + slot + " of " + state.getBlock() + " does not name its position " + member.offset());
         }
+        // A side casing (layout right = +1) shows the low skirt of the placeholder model: 0..16 x 0..9 x 0..16 px.
+        BlockPos side = null;
+        for (MultiblockMember member : I4.members()) {
+            if (member.offset().getX() == 1 && member.offset().getZ() == 2) {
+                side = memberPos(member);
+            }
+        }
+        helper.assertTrue(side != null && helper.getBlockState(side).is(IEBlocks.ENGINE_CASING.get()), "side casing expected");
+        net.minecraft.world.phys.AABB bounds = helper.getBlockState(side).getShape(helper.getLevel(), helper.absolutePos(side)).bounds();
+        net.minecraft.world.phys.AABB skirt = new net.minecraft.world.phys.AABB(0, 0, 0, 1, 9 / 16.0, 1);
+        helper.assertTrue(bounds.equals(skirt), "side cell hitbox " + bounds + " expected " + skirt);
+
+        BlockPos casing = memberPos(IEBlocks.ENGINE_CASING.get(), 3);
+        helper.destroyBlock(CONTROLLER);
+        helper.assertTrue(helper.getBlockState(casing).getValue(MultiblockFormation.SLOT) == 0, "released part should reset its slot");
         helper.succeed();
     }
 

@@ -1,5 +1,6 @@
 package net.alexthecreator.create_aeronautics_immersive_engines.block.custom;
 
+import net.alexthecreator.create_aeronautics_immersive_engines.multiblock.SlottedMultiblockPart;
 import com.mojang.serialization.MapCodec;
 import net.alexthecreator.create_aeronautics_immersive_engines.multiblock.MultiblockFormation;
 import net.minecraft.world.level.block.Block;
@@ -12,7 +13,7 @@ import net.minecraft.world.level.block.state.StateDefinition;
  * {@link #PIECE_LOWER} under the cylinders, which do not). The slot's look comes from {@link MultiblockFormation#PIECE},
  * set by the multiblock definition on formation.
  */
-public class EngineCasingBlock extends MultiblockPartBlock {
+public class EngineCasingBlock extends MultiblockPartBlock implements SlottedMultiblockPart {
     public static final MapCodec<EngineCasingBlock> CODEC = simpleCodec(EngineCasingBlock::new);
     /** Formed look: side skirt (port slots). */
     public static final int PIECE_SIDE = 0;

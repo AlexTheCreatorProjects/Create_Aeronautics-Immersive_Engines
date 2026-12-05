@@ -2,12 +2,15 @@ package net.alexthecreator.create_aeronautics_immersive_engines.datagen;
 
 import net.alexthecreator.create_aeronautics_immersive_engines.CreateAeronauticsImmersiveEngines;
 import net.alexthecreator.create_aeronautics_immersive_engines.block.IEBlocks;
-import net.alexthecreator.create_aeronautics_immersive_engines.block.custom.EngineCasingBlock;
 import net.alexthecreator.create_aeronautics_immersive_engines.block.custom.EnginePortBlock;
 import net.alexthecreator.create_aeronautics_immersive_engines.block.custom.EnginePortMode;
 import net.alexthecreator.create_aeronautics_immersive_engines.multiblock.FormedState;
+import net.alexthecreator.create_aeronautics_immersive_engines.multiblock.IEMultiblocks;
+import net.alexthecreator.create_aeronautics_immersive_engines.multiblock.MultiblockDefinition;
+import net.alexthecreator.create_aeronautics_immersive_engines.multiblock.MultiblockMember;
 import net.alexthecreator.create_aeronautics_immersive_engines.multiblock.MultiblockFormation;
 import net.minecraft.core.Direction;
+import net.minecraft.core.Vec3i;
 import net.minecraft.data.PackOutput;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.block.Block;
@@ -20,6 +23,7 @@ import net.neoforged.neoforge.registries.DeferredBlock;
 
 import java.util.List;
 import java.util.EnumMap;
+import java.util.HashMap;
 import java.util.Map;
 
 /**
@@ -37,19 +41,20 @@ public class ModBlockStateProvider extends BlockStateProvider {
     protected void registerStatesAndModels() {
         ResourceLocation casingTex = tex("engine_casing");
 
-        // Engine controller and structural parts. Unformed: their own block model. Formed: their piece of the engine.
-        I4Pieces i4 = formedI4Models();
-        formedPart(IEBlocks.SIMPLE_4_STROKE_I4_GASOLINE_ENGINE_CONTROLLER,
+        // Engine controller and structural parts. Unformed: their own block model. Formed: their cell of the whole
+        // engine model (split model, see splitPart). Engine Ports keep per-mode pieces (their look depends on the mode).
+        ModelFile sidePort = formedI4Models();
+        splitPart(IEBlocks.SIMPLE_4_STROKE_I4_GASOLINE_ENGINE_CONTROLLER,
                 models().orientable(name(IEBlocks.SIMPLE_4_STROKE_I4_GASOLINE_ENGINE_CONTROLLER), casingTex,
-                        tex("simple_4_stroke_i4_gasoline_engine_controller_front"), casingTex), true, i4.frontCover());
-        engineCasing(cubeAll(IEBlocks.ENGINE_CASING.get()), i4.sideCasing(), i4.lowerCasing());
-        enginePort(i4.sidePort());
-        formedPart(IEBlocks.ENGINE_CYLINDER, cubeAll(IEBlocks.ENGINE_CYLINDER.get()), false, i4.cylinder());
-        formedPart(IEBlocks.ENGINE_CYLINDER_HEAD, cubeAll(IEBlocks.ENGINE_CYLINDER_HEAD.get()), false, i4.cylinderHead());
-        formedPart(IEBlocks.ENGINE_MAINTENANCE_HATCH,
+                        tex("simple_4_stroke_i4_gasoline_engine_controller_front"), casingTex), true);
+        splitPart(IEBlocks.ENGINE_CASING, cubeAll(IEBlocks.ENGINE_CASING.get()), false);
+        enginePort(sidePort);
+        splitPart(IEBlocks.ENGINE_CYLINDER, cubeAll(IEBlocks.ENGINE_CYLINDER.get()), false);
+        splitPart(IEBlocks.ENGINE_CYLINDER_HEAD, cubeAll(IEBlocks.ENGINE_CYLINDER_HEAD.get()), false);
+        splitPart(IEBlocks.ENGINE_MAINTENANCE_HATCH,
                 models().orientable(name(IEBlocks.ENGINE_MAINTENANCE_HATCH), casingTex, tex("engine_maintenance_hatch_front"), casingTex),
-                true, i4.rearCover());
-        formedPart(IEBlocks.ENGINE_FUEL_TANK, cubeAll(IEBlocks.ENGINE_FUEL_TANK.get()), false, i4.fuelTank());
+                true);
+        splitPart(IEBlocks.ENGINE_FUEL_TANK, cubeAll(IEBlocks.ENGINE_FUEL_TANK.get()), false);
 
         gearboxes();
 
@@ -75,62 +80,21 @@ public class ModBlockStateProvider extends BlockStateProvider {
         simpleBlock(IEBlocks.GASOLINE.get(), models().getBuilder("gasoline").texture("particle", mcLoc("block/water_still")));
     }
 
-    private record I4Pieces(ModelFile frontCover, ModelFile fuelTank, ModelFile lowerCasing, ModelFile cylinder,
-                            ModelFile cylinderHead, ModelFile rearCover, ModelFile sideCasing, ModelFile sidePort) {
-    }
-
     /**
-     * Pieces of the formed (transformed) I4 engine. Each formed block shows its piece via its blockstate, rotated by
-     * the FORMED facing, so the engine is chunk-rendered (smooth lighting, AO, breaking cracks).
-     * Authored for a controller facing NORTH: north = engine front, the engine extends to +Z. Pieces may overhang
-     * their block (-16..32). TEMPORARY placeholder geometry; replace these models (same names) with real art later.
+     * Per-type models still used by the formed I4 (everything else is the split engine model, see {@link #splitPart}):
+     * the crank pulley (a moving part) and the Engine Port's side piece (its texture depends on the port mode).
+     * Authored for a controller facing NORTH. TEMPORARY placeholder geometry.
+     *
+     * @return the side-port piece
      */
-    private I4Pieces formedI4Models() {
+    private ModelFile formedI4Models() {
         ResourceLocation casing = tex("engine_casing");
-        ResourceLocation cylinder = tex("engine_cylinder");
-        ResourceLocation head = tex("engine_cylinder_head");
         ResourceLocation steel = tex("high_speed_shaft");
-
-        // Controller slot: timing cover with the controller panel on the front (upper part; the crank pulley,
-        // a separate moving part, sits below it).
-        BlockModelBuilder front = formedPiece("i4/front_cover", casing)
-                .texture("panel", tex("simple_4_stroke_i4_gasoline_engine_controller_front_formed"));
-        box(front, 1, 0, 4, 15, 16, 16, "#casing");
-        box(front, 3, 8, 3, 13, 15, 4, "#casing").face(Direction.NORTH).texture("#panel").end();
-
-        // Fuel tank slot (on top of the controller).
-        BlockModelBuilder tank = formedPiece("i4/fuel_tank", tex("engine_fuel_tank"));
-        box(tank, 3, 0, 3, 13, 9, 15, "#casing");
-        tank.texture("cap", head);
-        box(tank, 6, 9, 6, 10, 11, 10, "#cap");
-
-        // Lower casing (Engine Casing under the cylinders): continuous lower block, tiles seamlessly along the engine.
-        BlockModelBuilder crank = formedPiece("i4/lower_casing", casing);
-        box(crank, 1, 0, 0, 15, 14, 16, "#casing");
-
-        // Cylinder: separate barrels with a 2px gap between neighbours; reaches down into the lower casing.
-        BlockModelBuilder cyl = formedPiece("i4/cylinder", cylinder);
-        box(cyl, 3, -2, 1, 13, 16, 15, "#casing");
-
-        // Cylinder head: continuous valve cover plus one spark plug per cylinder.
-        BlockModelBuilder headPiece = formedPiece("i4/cylinder_head", head).texture("plug", steel);
-        box(headPiece, 2, 0, 0, 14, 5, 16, "#casing");
-        box(headPiece, 7, 5, 7, 9, 8, 9, "#plug");
-
-        // Rear (hatch slot): bell housing bolted to the lower casing, maintenance hatch on its rear face.
-        BlockModelBuilder rear = formedPiece("i4/rear_cover", casing)
-                .texture("hatch", tex("engine_maintenance_hatch_front"));
-        box(rear, 0, 0, 0, 16, 15, 6, "#casing").face(Direction.SOUTH).texture("#hatch").end();
 
         // Moving parts (drawn and animated by the client EngineAnimationRenderer, not by blockstates).
         // Crank pulley: disc in front of the cover, centred on (8, 4) — must match its pivot in EngineMovingParts.
         BlockModelBuilder pulley = formedPiece("i4/moving/crank_pulley", tex("high_speed_clutch_end"));
         box(pulley, 5, 1, 2, 11, 7, 4, "#casing");
-
-        // Side casing (floor-level port slot): low skirt beside the lower casing. Symmetric, because one model serves
-        // both the left and the right side.
-        BlockModelBuilder side = formedPiece("i4/side_casing", casing);
-        box(side, 0, 0, 0, 16, 9, 16, "#casing");
 
         // Side port: a slightly narrower skirt with a shaft stub straight through it at the height of a normal
         // High-Speed Shaft (6x6, y/z 5..11), exactly one block (16 px) long, so a shaft placed next to the port lines
@@ -147,7 +111,7 @@ public class ModBlockStateProvider extends BlockStateProvider {
             }
         });
 
-        return new I4Pieces(front, tank, crank, cyl, headPiece, rear, side, port);
+        return port;
     }
 
     /**
@@ -238,22 +202,53 @@ public class ModBlockStateProvider extends BlockStateProvider {
         return model;
     }
 
-    /** Engine Casing: unformed cube; formed look chosen by its PIECE (side skirt or lower block), rotated to the engine. */
-    private void engineCasing(ModelFile unformed, ModelFile side, ModelFile lower) {
-        getVariantBuilder(IEBlocks.ENGINE_CASING.get()).forAllStates(state -> {
+    /** Hand-written whole-engine model (src/main/resources/.../models/block/formed/i4/engine.json; OBJ). */
+    private static final String I4_ENGINE_MODEL = "block/formed/i4/engine";
+    private final Map<Vec3i, ModelFile> i4Cells = new HashMap<>();
+
+    /**
+     * Blockstates for an I4 member shown as its cell of the whole engine model: {@code formed=none} uses the normal
+     * model (rotated by its own FACING if {@code horizontal}); {@code formed=<dir>} uses the cell of the layout
+     * position its {@code slot} names (the controller: cell 0,0,0), rotated to the engine facing.
+     */
+    private void splitPart(DeferredBlock<? extends Block> block, ModelFile unformed, boolean horizontal) {
+        MultiblockDefinition i4 = IEMultiblocks.SIMPLE_4_STROKE_I4_GASOLINE_ENGINE;
+        getVariantBuilder(block.get()).forAllStates(state -> {
             FormedState formed = state.getValue(MultiblockFormation.FORMED);
-            if (!formed.isFormed()) {
-                return ConfiguredModel.builder().modelFile(unformed).build();
+            if (formed.isFormed()) {
+                Vec3i cell = Vec3i.ZERO;
+                if (!state.is(i4.controller().get())) {
+                    int slot = state.hasProperty(MultiblockFormation.SLOT) ? state.getValue(MultiblockFormation.SLOT) : 0;
+                    MultiblockMember member = i4.memberForSlot(state.getBlock(), slot);
+                    if (member == null) {
+                        member = i4.memberForSlot(state.getBlock(), 0); // slot unused by this layout: never formed so
+                    }
+                    cell = member.offset();
+                }
+                return ConfiguredModel.builder().modelFile(i4Cell(cell)).rotationY(yRotation(formed.facing())).build();
             }
-            boolean lowerPiece = state.getValue(MultiblockFormation.PIECE) == EngineCasingBlock.PIECE_LOWER;
-            return ConfiguredModel.builder().modelFile(lowerPiece ? lower : side).rotationY(yRotation(formed.facing())).build();
+            ConfiguredModel.Builder<?> builder = ConfiguredModel.builder().modelFile(unformed);
+            if (horizontal) {
+                builder.rotationY(yRotation(state.getValue(BlockStateProperties.HORIZONTAL_FACING)));
+            }
+            return builder.build();
         });
-        simpleBlockItem(IEBlocks.ENGINE_CASING.get(), unformed);
+        simpleBlockItem(block.get(), unformed);
+    }
+
+    private ModelFile i4Cell(Vec3i cell) {
+        return i4Cells.computeIfAbsent(cell, c -> models()
+                .getBuilder("block/formed/i4/cell/" + cellName(c.getX()) + "_" + cellName(c.getY()) + "_" + cellName(c.getZ()))
+                .customLoader(SplitCellLoaderBuilder::new).model(modLoc(I4_ENGINE_MODEL)).cell(c).end());
+    }
+
+    private static String cellName(int v) {
+        return v < 0 ? "m" + (-v) : Integer.toString(v);
     }
 
     /**
      * Blockstates for a multiblock member: {@code formed=none} uses the normal model (rotated by its own FACING if
-     * {@code horizontal}); {@code formed=<dir>} uses the formed piece rotated to the engine facing.
+     * {@code horizontal}); {@code formed=<dir>} uses the formed piece rotated to the structure facing.
      */
     private void formedPart(DeferredBlock<? extends Block> block, ModelFile unformed, boolean horizontal, ModelFile piece,
                             Property<?>... ignored) {
@@ -270,7 +265,6 @@ public class ModBlockStateProvider extends BlockStateProvider {
         }, ignored);
         simpleBlockItem(block.get(), unformed);
     }
-
     /** Blockstate y-rotation for a model authored facing north (same convention as {@code horizontalBlock}). */
     private static int yRotation(Direction facing) {
         return ((int) facing.toYRot() + 180) % 360;

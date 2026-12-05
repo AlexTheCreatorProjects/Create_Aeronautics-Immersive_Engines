@@ -1,0 +1,22 @@
+# TEMPORARY placeholder materials; #name = texture variable of models/block/formed/i4/engine.json
+newmtl casing
+map_Kd #casing
+
+newmtl panel
+map_Kd #panel
+
+newmtl tank
+map_Kd #tank
+
+newmtl head
+map_Kd #head
+
+newmtl cylinder
+map_Kd #cylinder
+
+newmtl plug
+map_Kd #plug
+
+newmtl hatch
+map_Kd #hatch
+

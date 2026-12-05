@@ -30,6 +30,21 @@ public record MultiblockDefinition(ResourceLocation id, Supplier<? extends Block
         return members.stream().map(MultiblockMember::offset).toList();
     }
 
+    /**
+     * Slot of member {@code memberIndex} when it holds {@code block}: its position in {@link #memberIndicesFor}
+     * (0 = first member, in declaration order, that accepts this block type). Stable as long as the layout's member
+     * order does not change.
+     */
+    public int slotOf(int memberIndex, Block block) {
+        return Math.max(0, memberIndicesFor(block).indexOf(memberIndex));
+    }
+
+    /** Inverse of {@link #slotOf}: the member a block of this type in {@code slot} fills, or null. */
+    public MultiblockMember memberForSlot(Block block, int slot) {
+        List<Integer> indices = memberIndicesFor(block);
+        return slot >= 0 && slot < indices.size() ? members.get(indices.get(slot)) : null;
+    }
+
     /** Indices of members that accept {@code block}. */
     public List<Integer> memberIndicesFor(Block block) {
         List<Integer> result = new ArrayList<>();

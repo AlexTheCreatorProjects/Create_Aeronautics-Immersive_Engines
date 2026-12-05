@@ -1,3 +1,6 @@
 {
-  "default": { "model": "create_aeronautics_immersive_engines:block/formed/i4/front_cover" }
+  "default": {
+    "split": "create_aeronautics_immersive_engines:block/formed/i4/engine",
+    "multiblock": "create_aeronautics_immersive_engines:simple_4_stroke_i4_gasoline_engine"
+  }
 }

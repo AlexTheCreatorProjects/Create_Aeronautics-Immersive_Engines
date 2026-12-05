@@ -12,6 +12,8 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Mirror;
 import net.minecraft.world.level.block.Rotation;
+import net.alexthecreator.create_aeronautics_immersive_engines.multiblock.FormedRenderHook;
+import net.minecraft.world.level.block.RenderShape;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.phys.shapes.VoxelShape;
@@ -102,5 +104,11 @@ public class MultiblockPartBlock extends Block {
     @Override
     protected boolean propagatesSkylightDown(BlockState state, BlockGetter level, BlockPos pos) {
         return (usesFormedAppearance() && MultiblockParts.isFormed(state)) || super.propagatesSkylightDown(state, level, pos);
+    }
+
+    /** Stage 10 prototype: may hide the formed chunk geometry (see FormedRenderHook); default unchanged. */
+    @Override
+    protected RenderShape getRenderShape(BlockState state) {
+        return FormedRenderHook.renderShape(state, super.getRenderShape(state));
     }
 }

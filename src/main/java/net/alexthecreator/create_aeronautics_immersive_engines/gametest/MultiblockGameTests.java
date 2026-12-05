@@ -125,6 +125,40 @@ public class MultiblockGameTests {
         helper.succeed();
     }
 
+    /**
+     * Stage 10 prototype: with the formed chunk geometry hidden (FormedRenderHook), every component block must still be
+     * a real block: same identity, collision, outline, hardness, drops, and breaking it still unforms the engine.
+     * Own batch (batches run one after another) and fully synchronous, so the temporary global hook cannot leak into
+     * other tests; it is restored in {@code finally}.
+     */
+    @GameTest(template = TEMPLATE, batch = "unified_render_prototype")
+    public static void hiddenFormedBlocksStayRealBlocks(GameTestHelper helper) {
+        buildI4(helper);
+        form(helper);
+        assertAllFormed(helper);
+        BlockPos cylinder = memberPos(IEBlocks.ENGINE_CYLINDER.get(), 0);
+        BlockPos casing = memberPos(IEBlocks.ENGINE_CASING.get(), 1);
+        FormedRenderHook.install(MultiblockFormation::isFormed);
+        try {
+            for (BlockPos pos : new BlockPos[]{CONTROLLER, cylinder, casing}) {
+                BlockState state = helper.getBlockState(pos);
+                BlockPos abs = helper.absolutePos(pos);
+                helper.assertTrue(state.getRenderShape() == RenderShape.INVISIBLE, "hook should hide the chunk model at " + pos);
+                helper.assertTrue(!state.getCollisionShape(helper.getLevel(), abs).isEmpty(), "collision kept at " + pos);
+                helper.assertTrue(!state.getShape(helper.getLevel(), abs).isEmpty(), "outline/selection kept at " + pos);
+                helper.assertTrue(state.getDestroySpeed(helper.getLevel(), abs) > 0, "still mineable at " + pos);
+            }
+            helper.assertTrue(helper.getBlockState(cylinder).is(IEBlocks.ENGINE_CYLINDER.get()), "block identity kept (Jade, pick block)");
+            helper.getLevel().destroyBlock(helper.absolutePos(cylinder), true);
+            helper.assertItemEntityPresent(IEBlocks.ENGINE_CYLINDER.get().asItem(), cylinder, 2.0);
+            assertNothingFormed(helper);
+            helper.assertTrue(helper.getBlockState(casing).getRenderShape() == RenderShape.MODEL, "unformed blocks are never hidden");
+        } finally {
+            FormedRenderHook.install(state -> false);
+        }
+        helper.succeed();
+    }
+
     @GameTest(template = TEMPLATE)
     public static void formedBlocksCarryEngineFacingAndDoNotBlockLight(GameTestHelper helper) {
         buildI4(helper);

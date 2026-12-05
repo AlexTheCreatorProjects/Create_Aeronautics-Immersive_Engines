@@ -48,7 +48,8 @@ The stage sections below were written before this change and still use the old p
 | 7. Drivetrain and ports (`prompts/new/07`) | **Implemented incl. 7.1–7.3 feedback (clutch/freewheel + speed governor, hidden Gearbox Casing with connected textures, port mode rules/models, sorted lang); 91 unit tests + 49 GameTests pass (with and without CC)** | 7.3 not seen in-game. Ponder part done by the user. |
 | 8. Immersion and failures (`prompts/new/08`) | **Implemented incl. 8.1 (live synthesized engine audio); 108 unit tests + 53 GameTests pass (with and without CC); client reached resource load** | Sounds synthesized and encoded to OGG. Not seen in-game. |
 | 9. Flywheel moving-part renderer (`prompts/new/09`) | **Implemented (prototype adopted, BER kept as fallback); 112 unit tests + 54 GameTests pass; client reached resource load** | Pulley via Flywheel not seen in-game by Claude. |
-| 10–12 (`prompts/new/10`…`12`) | Not started | Old `prompts/old/06–08` are superseded; do not use. |
+| 10. Block-independent multiblock rendering (`prompts/new/10`) | **Feasibility done: keep current chunk rendering; unified Flywheel body + vibration kept as an opt-in prototype (off by default); 114 unit tests + 55 GameTests pass; client reached resource load** | Prototype not seen in-game by Claude. |
+| 11–12 (`prompts/new/11`…`12`) | Not started | Old `prompts/old/06–08` are superseded; do not use. |
 
 ## User decisions
 
@@ -498,6 +499,56 @@ The engine body is chunk geometry (Stage 2.2), so it cannot be shaken cheaply; s
 ### Follow-up scope
 New moving parts (pistons, cams, belts) need only table entries (or a `MovingPart` extension for non-rotary motion, implemented once in `MovingPartTransform`). Remove the BER only if the fallback is ever judged unnecessary (not recommended: backend "off" exists).
 
+## Stage 10 summary (block-independent multiblock rendering feasibility, `prompts/new/10`) — 2026-12-05
+
+**Recommendation: keep the current per-component chunk rendering (no migration). The unified render stays an opt-in experiment (`render.unifiedEnginePrototype`, client, default false).** Migrate later only if the user values whole-body motion (vibration) more than breaking cracks and smooth lighting, and only after the crack gap is solved.
+
+### Mechanisms checked (exact versions)
+- **Current (Stage 2.2):** every member block's `formed=<facing>` blockstate selects its piece model → normal chunk geometry. No client code.
+- **Unified visual (prototype):** member blocks keep everything except `getRenderShape` → INVISIBLE (only while the prototype is active); the controller's Flywheel 1.0.6 visual (Stage 9) draws each member's own baked blockstate model (`BakedModelBuilder(BlockModelShaper#getBlockModel(state))`, cached per state with `RendererReloadCache`) at its slot, plus a shared vibration offset.
+- **Rejected without prototype:** a BER drawing the whole engine (tried in 2.1, replaced in 2.2: per-frame cost, no AO, no cracks, no fallback benefit); a single proxy block entity owning the structure (does not survive partial moves; the controller BE already plays this role and Stage 6 showed Sable moves BEs by save/load).
+- **Evidence:** `BlockRenderDispatcher#renderBreakingTexture` draws cracks only for `RenderShape.MODEL` (MC 1.21.1 sources); Flywheel collects crumbling instances only for the visual at the broken block entity's position; Flywheel's `BakedModelBufferer` also skips non-MODEL states (so `Models.block` cannot be used for hidden blocks); `BlockStateBase#getRenderShape` is not cached; `BackendManagerImpl` re-chooses the backend in `allChanged`, which also recompiles chunks. **Sable 2.0.6 (runtime jar, bytecode):** Flywheel compat mixins (`BlockEntityStorageMixin` with per-sub-level embeddings, `AbstractBlockEntityVisualMixin` redirecting `relight`'s light lookup, `tryAddFlywheelVisual` for sub-level BEs) → block-entity visuals are embedded in moving sub-levels. The prototype relights through the visual's own `relight(...)` so that redirect applies.
+
+### Comparison
+
+| Aspect | Current chunk pieces | Unified Flywheel body (prototype) |
+|---|---|---|
+| Rendering | Static chunk mesh, no per-frame work | Instanced; whole engine can move (vibration) |
+| Lighting | Vanilla smooth light + AO | Flat light per block (Flywheel per-instance light) — visibly worse |
+| Breaking cracks | All blocks | **Controller only** (regression; fix needs a custom crack overlay/mixin) |
+| Selection outline / collision | Real block shapes | Unchanged (GameTest) |
+| Jade / pick block / drops / hardness | Real blocks | Unchanged (GameTest; Jade not installed, identity checked) |
+| Break → unform | Yes | Unchanged (GameTest) |
+| Chunk unload | Each block renders itself | Controller chunk unloaded on the client while a member chunk is loaded → that member is **invisible** (render-distance edge). Unloaded members are skipped, never ghosted. |
+| Save / reload | Blockstate only | Unchanged; the prototype saves nothing |
+| Multiplayer | Synced blockstates | Same; purely client-side, per-client setting, no packets |
+| Sable sub-level | Verified (Stage 6 GameTests, client not seen) | Server side identical; client relies on Sable's Flywheel embedding — **not tested in a running client** |
+| Flywheel backend off | n/a | Hook disabled (`BackendManager.isBackendOn()`), chunk pieces come back after the backend switch's chunk rebuild |
+| Cost | None per frame | ~24 instance matrices per engine per frame (distance-limited), ≤ 24 block-state reads per engine per tick |
+| Art authoring | One model per piece (by block type) | Same models; a single unified model would be possible later |
+
+### Prototype (reversible, off by default)
+- `multiblock/FormedRenderHook` (common): `renderShape(state, normal)`; the predicate stays `false` unless client code installs one. Used by `MultiblockPartBlock`, `HorizontalMultiblockPartBlock`, `EngineControllerBlock#getRenderShape`. Dedicated server: never installed.
+- `client/render/UnifiedEngineBody`: hides only formed I4 blocks (controller + I4 members, not Engine Ports formed into a gearbox), only with the config on and a live backend; one instance per slot from the client block state each tick; deleted/swapped when a block changes or unloads.
+- `client/render/EngineVibration` (pure): idle 0.010 blocks, +0.020 at full load, 0.012 while cranking, 0 otherwise; body and moving parts shake together. Only active with the prototype (shaking only the pulley would look detached).
+- `EngineMovingPartsVisual` now also `SimpleTickableVisual`; light sections include the body slots.
+- Known prototype limitations: block-state reads happen in Flywheel's tick plan (may be off-thread; reads only); integrated server shares the static hook (render shape only, which no server logic here uses).
+
+### Results (2026-12-05)
+- `build --offline` passed, **114/114** unit tests (new `EngineVibrationTest` 2).
+- `runGameTestServer --offline` **55/55** (new `hiddenFormedBlocksStayRealBlocks`, own batch: render shape INVISIBLE while collision, outline, hardness, identity, drops and break-unform are unchanged; hook restored).
+- `runClient --offline`: reached resource load, no errors from this mod. **No world entered; the prototype was not seen by Claude** and not tested on a Sable sub-level in a client.
+
+### Manual test (user, optional)
+1. Client config `render.unifiedEnginePrototype = true`, restart. Form an I4: it looks the same (flatter light); start it: the whole engine shakes slightly, more under load.
+2. Mine a cylinder: compare cracks (none on non-controller parts — expected regression); it drops, the engine unforms and blocks show their normal models.
+3. Flywheel backend off: engine still visible (chunk pieces). Back on: drawn by the visual again.
+4. Optional: assemble it on an Aeronautics ship and look for missing/misplaced pieces.
+5. Set it back to `false` (default) afterwards if you dislike the regressions.
+
+### Follow-up scope if migrating later
+Crack overlay for hidden members (mixin or custom destruction-progress renderer, medium risk); smoother light (Flywheel `ShaderLightVisual`, medium); keeping members visible when only the controller chunk is unloaded (needs per-member fallback, hard). Estimate: a full stage, mostly client rendering with no automated proof.
+
 ## Verified results (2026-11-29, Stage 2)
 
 | Check | Result |
@@ -529,4 +580,4 @@ New moving parts (pistons, cams, belts) need only table entries (or a `MovingPar
 
 ## Next action
 
-Stage 9 is implemented and committed (Flywheel visual for engine moving parts, BER fallback, shared `MovingPartTransform`); Stage 8.2 added the Creative Energy Source model and the clutch redstone mode. Next: user in-game check of the Stage 9 manual test and the clutch redstone mode; decide on engine vibration (see Stage 9). Then `prompts/new/10` only when asked. Suggested first action when resuming: `git log -3`, this file.
+Stage 10 is implemented and committed (recommendation: keep chunk rendering; opt-in unified-body prototype with vibration, `render.unifiedEnginePrototype`). Stage 9 (Flywheel moving parts) and 8.2 (Creative Energy Source model, clutch redstone mode) are committed too. Next: user in-game checks for Stages 9 and 10 (see their manual tests) and a decision whether to keep, extend or delete the unified-body prototype. Then `prompts/new/11` only when asked. Suggested first action when resuming: `git log -3`, this file.

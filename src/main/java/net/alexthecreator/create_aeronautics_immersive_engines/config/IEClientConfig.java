@@ -15,6 +15,7 @@ public final class IEClientConfig {
     public static final ModConfigSpec.EnumValue<EngineAudio> ENGINE_AUDIO;
     public static final ModConfigSpec.DoubleValue ENGINE_VOLUME;
     public static final ModConfigSpec.BooleanValue FLYWHEEL_MOVING_PARTS;
+    public static final ModConfigSpec.BooleanValue UNIFIED_ENGINE_PROTOTYPE;
 
     static {
         ModConfigSpec.Builder b = new ModConfigSpec.Builder();
@@ -28,6 +29,10 @@ public final class IEClientConfig {
         FLYWHEEL_MOVING_PARTS = b.comment("Draw engine moving parts with Flywheel (instanced, from Create) when its backend is on.",
                         "false = always use the plain block-entity renderer. Needs a restart.")
                 .define("flywheelMovingParts", true);
+        UNIFIED_ENGINE_PROTOTYPE = b.comment("EXPERIMENTAL (Stage 10 prototype): draw the whole formed I4 with Flywheel instead of chunk geometry,",
+                        "with a small running vibration. Known issues: no breaking cracks on engine parts except the controller,",
+                        "flat per-block lighting. Needs flywheelMovingParts and an active Flywheel backend. Needs a restart.")
+                .define("unifiedEnginePrototype", false);
         b.pop();
         SPEC = b.build();
     }
@@ -45,5 +50,9 @@ public final class IEClientConfig {
 
     public static boolean flywheelMovingParts() {
         return !SPEC.isLoaded() || FLYWHEEL_MOVING_PARTS.get();
+    }
+
+    public static boolean unifiedEnginePrototype() {
+        return SPEC.isLoaded() && UNIFIED_ENGINE_PROTOTYPE.get() && FLYWHEEL_MOVING_PARTS.get();
     }
 }

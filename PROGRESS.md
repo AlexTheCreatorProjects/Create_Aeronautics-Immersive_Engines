@@ -47,7 +47,8 @@ The stage sections below were written before this change and still use the old p
 | 6. Aeronautics/Sable propeller (`prompts/new/06`) | **Implemented; 71 unit tests + 36 GameTests pass (incl. real Sable assembly + thrust); client launched with Sable + Aeronautics** | Not tested by a player on an Aeronautics-assembled ship yet. |
 | 7. Drivetrain and ports (`prompts/new/07`) | **Implemented incl. 7.1–7.3 feedback (clutch/freewheel + speed governor, hidden Gearbox Casing with connected textures, port mode rules/models, sorted lang); 91 unit tests + 49 GameTests pass (with and without CC)** | 7.3 not seen in-game. Ponder part done by the user. |
 | 8. Immersion and failures (`prompts/new/08`) | **Implemented incl. 8.1 (live synthesized engine audio); 108 unit tests + 53 GameTests pass (with and without CC); client reached resource load** | Sounds synthesized and encoded to OGG. Not seen in-game. |
-| 9–12 (`prompts/new/09`…`12`) | Not started | Old `prompts/old/06–08` are superseded; do not use. |
+| 9. Flywheel moving-part renderer (`prompts/new/09`) | **Implemented (prototype adopted, BER kept as fallback); 112 unit tests + 54 GameTests pass; client reached resource load** | Pulley via Flywheel not seen in-game by Claude. |
+| 10–12 (`prompts/new/10`…`12`) | Not started | Old `prompts/old/06–08` are superseded; do not use. |
 
 ## User decisions
 
@@ -458,6 +459,45 @@ Results: `build --offline` incl. **108/108** unit tests (new `InlineFourSynthTes
 - **High-Speed Clutch redstone control:** new blockstate property `mode` = `manual` (default) | `redstone` (`ClutchControlMode`). Sneak + right-click (empty hand) switches mode. Manual: right-click toggles. Redstone: no signal = engaged, any signal (power > 0) = disengaged; right-click only shows "Controlled by redstone". Switching to redstone applies the current signal immediately. Automatic Clutch unchanged.
 - Results: `runData --offline` passed; `build --offline` passed, **108/108** unit tests; `runGameTestServer --offline` **54/54** (new `redstoneClutchFollowsSignal`). Not seen in-game by Claude.
 
+## Stage 9 summary (Flywheel moving-part renderer, `prompts/new/09`) — 2026-12-05
+
+**Decision: migrate (prototype done, default on).** The existing moving-part table maps 1:1 onto Flywheel 1.0.6; the BER stays as the fallback. No new dependency (Flywheel is already compileOnly API + runtime, and ships inside Create, a required mod).
+
+### Verified API (from the cached `flywheel-neoforge(-api)-1.21.1-1.0.6-sources.jar`, not later versions)
+- `AbstractBlockEntityVisual<T>` + `SimpleDynamicVisual#beginFrame(DynamicVisual.Context)` (`partialTick()`, `limiter()`); `InstanceTypes.TRANSFORMED` → `TransformedInstance#setTransform(PoseStack)/setVisible/setChanged/delete`; `Models.partial(PartialModel.of(rl))`; `SimpleBlockEntityVisualizer.builder(type).factory(..).skipVanillaRender(..).apply()`; `LightUpdatedVisual#updateLight` + `setSectionCollector`; `collectCrumblingInstances`.
+- Same pattern as Create 6.0.10's `SteamEngineVisual` (crank-angle-driven transformed partials) and our converter's `OrientedRotatingVisual` registration.
+- **Lifecycle:** the visual is created when the BE's chunk section is compiled (`SectionCompilerMixin` → `VisualizationHelper.tryAddBlockEntity`), which is also where `skipVanillaRender` is decided. `beginFrame` may run on worker threads, never during a level tick. Visuals are recreated on renderer/resource reload; `PartialModel` uses `ModelResourceLocation.standalone`, the same key `EngineMovingParts.registerAdditional` already registers, so baked models resolve after reload.
+- **Fallback:** `VisualizationManagerImpl.supportsVisualization` is false when the backend is off, for server levels and for non-client levels → `VisualizationManager.get` is null → the BE stays in the vanilla list and `EngineAnimationRenderer` draws the parts. Config `render.flywheelMovingParts=false` (client, restart) skips registering the visualizer at all.
+- **Dedicated server:** all Flywheel references are in `client/render` classes reached only from `ModClientEvents` (`Dist.CLIENT`) via `FMLClientSetupEvent#enqueueWork`.
+
+### Files
+- `client/render/MovingPartTransform` — the single transform (slot offset, facing yaw, pivot rotation) used by **both** paths, so they cannot drift. Animation data (`EngineMovingParts`) unchanged.
+- `client/render/EngineMovingPartsVisual` — one `TransformedInstance` per table part; reads the live blockstate each frame (hides instances when unformed); per-part flat light from each part's slot; light sections of every part slot; distance-limited updates far away.
+- `client/render/EngineVisuals` — registration (+ config switch). `EngineAnimationRenderer` now delegates to `MovingPartTransform`.
+- `config/IEClientConfig` — `render.flywheelMovingParts` (default true).
+
+### Differences vs. BER (known)
+- Flywheel lighting = flat packed light per instance + its own diffuse shading; the BER used per-part light + entity-style shading. Expect a slightly different shade, not smooth AO in either.
+- Light sections are taken from the facing at creation; a controller that changes facing while loaded relights correctly but may miss light updates from a newly covered section until the chunk is rebuilt (formed engines cannot rotate in practice).
+
+### Results (2026-12-05)
+- `build --offline` passed, **112/112** unit tests (new `MovingPartTransformTest` 4: angle formula, pivot fixed for all facings, slot centre for all facings, north = pure translation).
+- `runGameTestServer --offline` **54/54** (dedicated server; no Flywheel/client class loading errors).
+- `runClient --offline`: reached resource load (sound engine started, block atlas built); no errors/warnings from this mod (client config auto-corrected with the new key). **No world was entered: the pulley rendered by Flywheel was not seen by Claude.**
+
+### Manual test (user)
+1. Form an I4, start it: the crank pulley turns as before (same position, pivot, speed).
+2. Video Settings → Flywheel backend `Off` (or `/flywheel backend off`): pulley still turns (BER fallback). Switch back to instancing/indirect: still turns, no doubled pulley.
+3. Break a casing (unform): pulley disappears; re-form: it reappears. Mine the controller: block-break cracks appear on the pulley.
+4. F3+T (resource reload): pulley still renders.
+5. Optional: `render.flywheelMovingParts=false` in the client config, restart: BER only.
+
+### Engine vibration (user idea, not implemented)
+The engine body is chunk geometry (Stage 2.2), so it cannot be shaken cheaply; shaking only the pulley would just look detached. With Flywheel the cost of a per-frame jitter matrix is negligible, but only once the body itself is instanced — that is Stage 10's block-independent rendering question. Cheap alternatives that need a user decision: a tiny camera shake near running engines, or idle-vibration particles.
+
+### Follow-up scope
+New moving parts (pistons, cams, belts) need only table entries (or a `MovingPart` extension for non-rotary motion, implemented once in `MovingPartTransform`). Remove the BER only if the fallback is ever judged unnecessary (not recommended: backend "off" exists).
+
 ## Verified results (2026-11-29, Stage 2)
 
 | Check | Result |
@@ -489,4 +529,4 @@ Results: `build --offline` incl. **108/108** unit tests (new `InlineFourSynthTes
 
 ## Next action
 
-Stage 8.1 is implemented and committed (live engine audio, quieter sounds, steeper distance fade, no failed-start bang, quieter network logs); the oil service sound plays at 0.4 volume; packages reorganized (see "Package layout"). Next: the user's listening feedback on the live synth (tuning constants live in `InlineFourSynth`). Decide later whether to delete the SAMPLES mode and its OGGs. Do **not** start `prompts/new/09` until asked. Suggested first action when resuming: `git log -3`, this file.
+Stage 9 is implemented and committed (Flywheel visual for engine moving parts, BER fallback, shared `MovingPartTransform`); Stage 8.2 added the Creative Energy Source model and the clutch redstone mode. Next: user in-game check of the Stage 9 manual test and the clutch redstone mode; decide on engine vibration (see Stage 9). Then `prompts/new/10` only when asked. Suggested first action when resuming: `git log -3`, this file.

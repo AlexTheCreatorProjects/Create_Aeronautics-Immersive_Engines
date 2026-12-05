@@ -14,6 +14,7 @@ public final class IEClientConfig {
     public static final ModConfigSpec SPEC;
     public static final ModConfigSpec.EnumValue<EngineAudio> ENGINE_AUDIO;
     public static final ModConfigSpec.DoubleValue ENGINE_VOLUME;
+    public static final ModConfigSpec.BooleanValue FLYWHEEL_MOVING_PARTS;
 
     static {
         ModConfigSpec.Builder b = new ModConfigSpec.Builder();
@@ -22,6 +23,11 @@ public final class IEClientConfig {
                 .defineEnum("engineAudio", EngineAudio.LIVE);
         ENGINE_VOLUME = b.comment("Volume of running engines (multiplies the Blocks volume slider).")
                 .defineInRange("engineVolume", 0.8, 0.0, 1.0);
+        b.pop();
+        b.push("render");
+        FLYWHEEL_MOVING_PARTS = b.comment("Draw engine moving parts with Flywheel (instanced, from Create) when its backend is on.",
+                        "false = always use the plain block-entity renderer. Needs a restart.")
+                .define("flywheelMovingParts", true);
         b.pop();
         SPEC = b.build();
     }
@@ -35,5 +41,9 @@ public final class IEClientConfig {
 
     public static float engineVolume() {
         return SPEC.isLoaded() ? ENGINE_VOLUME.get().floatValue() : 0.7F;
+    }
+
+    public static boolean flywheelMovingParts() {
+        return !SPEC.isLoaded() || FLYWHEEL_MOVING_PARTS.get();
     }
 }

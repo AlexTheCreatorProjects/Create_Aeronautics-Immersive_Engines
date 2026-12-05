@@ -2,7 +2,6 @@ package net.alexthecreator.create_aeronautics_immersive_engines.client.render;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
-import com.mojang.math.Axis;
 import net.alexthecreator.create_aeronautics_immersive_engines.block.entity.EngineControllerBlockEntity;
 import net.alexthecreator.create_aeronautics_immersive_engines.multiblock.MultiblockFormation;
 import net.alexthecreator.create_aeronautics_immersive_engines.multiblock.StructureOrientation;
@@ -29,8 +28,10 @@ import java.util.List;
  * chunk-rendered via blockstates; only parts that move are drawn here each frame. Purely presentational: it reads the
  * synced formed blockstate and the client-side crank angle, and never affects the simulation.
  *
- * <p>Note: parts drawn here use per-part light and entity-style shading, not vanilla smooth lighting/AO. If many or
- * complex moving parts are added later, an instanced renderer (Flywheel, bundled with Create) is the planned upgrade.
+ * <p>Since Stage 9 this is the <b>fallback</b>: when Flywheel visualization is active (default with Create),
+ * {@link EngineMovingPartsVisual} draws the parts instanced and this renderer is skipped. It still runs when the
+ * Flywheel backend is "off" or unsupported. Both use {@link MovingPartTransform}, so they draw the same thing.
+ * Parts use per-part flat light, not vanilla smooth lighting/AO.
  */
 public class EngineAnimationRenderer implements BlockEntityRenderer<EngineControllerBlockEntity> {
 
@@ -50,7 +51,6 @@ public class EngineAnimationRenderer implements BlockEntityRenderer<EngineContro
             return;
         }
         Direction facing = state.getValue(BlockStateProperties.HORIZONTAL_FACING);
-        float yRotation = -(facing.toYRot() + 180.0F); // parts are authored facing north
         double crankAngle = controller.getCrankAngle(partialTick);
 
         ModelBlockRenderer blockRenderer = Minecraft.getInstance().getBlockRenderer().getModelRenderer();
@@ -59,21 +59,9 @@ public class EngineAnimationRenderer implements BlockEntityRenderer<EngineContro
         BlockPos origin = controller.getBlockPos();
 
         for (EngineMovingParts.MovingPart part : parts) {
-            BlockPos rel = StructureOrientation.toWorld(BlockPos.ZERO, facing, part.slot());
-            int light = LevelRenderer.getLightColor(level, origin.offset(rel)); // formed blocks do not block light
-            float angle = (float) (crankAngle * part.speedRatio() * part.visualSpeedFactor());
-
+            int light = LevelRenderer.getLightColor(level, origin.offset(MovingPartTransform.slotOffset(facing, part))); // formed blocks do not block light
             poseStack.pushPose();
-            poseStack.translate(rel.getX() + 0.5, rel.getY(), rel.getZ() + 0.5);
-            poseStack.mulPose(Axis.YP.rotationDegrees(yRotation));
-            poseStack.translate(-0.5, 0.0, -0.5);
-            poseStack.translate(part.pivot().x() / 16.0, part.pivot().y() / 16.0, part.pivot().z() / 16.0);
-            poseStack.mulPose(switch (part.axis()) {
-                case X -> Axis.XP.rotation(angle);
-                case Y -> Axis.YP.rotation(angle);
-                case Z -> Axis.ZP.rotation(angle);
-            });
-            poseStack.translate(-part.pivot().x() / 16.0, -part.pivot().y() / 16.0, -part.pivot().z() / 16.0);
+            MovingPartTransform.apply(poseStack, facing, part, crankAngle);
             blockRenderer.renderModel(poseStack.last(), consumer, state,
                     Minecraft.getInstance().getModelManager().getModel(part.model()),
                     1.0F, 1.0F, 1.0F, light, packedOverlay, ModelData.EMPTY, renderType);

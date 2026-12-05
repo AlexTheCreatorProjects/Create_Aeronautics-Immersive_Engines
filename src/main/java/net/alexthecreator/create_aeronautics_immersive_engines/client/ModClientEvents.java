@@ -4,6 +4,7 @@ import net.alexthecreator.create_aeronautics_immersive_engines.client.screen.Aut
 import net.alexthecreator.create_aeronautics_immersive_engines.client.render.EngineAnimationRenderer;
 import net.alexthecreator.create_aeronautics_immersive_engines.client.screen.EngineControllerScreen;
 import net.alexthecreator.create_aeronautics_immersive_engines.client.render.EngineMovingParts;
+import net.alexthecreator.create_aeronautics_immersive_engines.client.render.EngineVisuals;
 import net.alexthecreator.create_aeronautics_immersive_engines.client.screen.GearboxScreen;
 import net.alexthecreator.create_aeronautics_immersive_engines.CreateAeronauticsImmersiveEngines;
 import net.alexthecreator.create_aeronautics_immersive_engines.block.entity.IEBlockEntities;
@@ -13,6 +14,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import net.neoforged.neoforge.client.event.ModelEvent;
 import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
@@ -35,6 +37,12 @@ public final class ModClientEvents {
     @SubscribeEvent
     public static void registerRenderers(EntityRenderersEvent.RegisterRenderers event) {
         event.registerBlockEntityRenderer(IEBlockEntities.ENGINE_CONTROLLER.get(), EngineAnimationRenderer::new);
+    }
+
+    /** Flywheel visual for engine moving parts (Stage 9); the BER above stays as the fallback. */
+    @SubscribeEvent
+    public static void clientSetup(FMLClientSetupEvent event) {
+        event.enqueueWork(EngineVisuals::register);
     }
 
     @SubscribeEvent

@@ -14,6 +14,11 @@ import net.minecraft.world.level.block.Mirror;
 import net.minecraft.world.level.block.Rotation;
 import net.alexthecreator.create_aeronautics_immersive_engines.multiblock.FormedRenderHook;
 import net.minecraft.world.level.block.RenderShape;
+import net.alexthecreator.create_aeronautics_immersive_engines.multiblock.FormedShapes;
+import net.minecraft.world.phys.shapes.CollisionContext;
+import net.minecraft.world.phys.shapes.VoxelShape;
+import net.minecraft.world.level.BlockGetter;
+import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.phys.shapes.VoxelShape;
@@ -110,5 +115,12 @@ public class MultiblockPartBlock extends Block {
     @Override
     protected RenderShape getRenderShape(BlockState state) {
         return FormedRenderHook.renderShape(state, super.getRenderShape(state));
+    }
+
+    /** Formed hitbox (outline + collision) from data/<modid>/formed_shapes/<block>.json, see FormedShapes. */
+    @Override
+    protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
+        VoxelShape shape = usesFormedAppearance() ? FormedShapes.shapeOrNull(state) : null;
+        return shape != null ? shape : super.getShape(state, level, pos, context);
     }
 }

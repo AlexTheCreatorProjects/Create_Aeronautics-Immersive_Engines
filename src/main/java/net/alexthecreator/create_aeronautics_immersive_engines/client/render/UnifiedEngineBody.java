@@ -34,8 +34,7 @@ import java.util.function.Consumer;
 
 /**
  * CLIENT ONLY. <b>Stage 10 prototype, off by default</b> ({@code render.unifiedEnginePrototype}). Draws the formed I4's
- * static body from the controller's Flywheel visual instead of chunk geometry, so the whole engine can move as one
- * (vibration). The member blocks stay real blocks; only their render shape becomes INVISIBLE (via
+ * static body from the controller's Flywheel visual instead of chunk geometry, so the whole engine could move as one. The member blocks stay real blocks; only their render shape becomes INVISIBLE (via
  * {@link FormedRenderHook}) while this is active.
  *
  * <p>Each member slot shows exactly the baked blockstate model the chunk renderer would have used (same piece, same
@@ -135,16 +134,15 @@ final class UnifiedEngineBody {
         }
     }
 
-    /** Every frame: place each piece at its slot, shifted by the engine's vibration offset (blocks). */
-    void place(PoseStack poseStack, BlockPos visualPos, Direction facing, float dx, float dy, float dz) {
+    /** Every frame: place each piece at its slot. */
+    void place(PoseStack poseStack, BlockPos visualPos, Direction facing) {
         for (int i = 0; i < slots.size(); i++) {
             if (instances[i] == null) {
                 continue;
             }
             BlockPos rel = StructureOrientation.toWorld(BlockPos.ZERO, facing, slots.get(i));
             poseStack.pushPose();
-            poseStack.translate(visualPos.getX() + rel.getX() + dx, visualPos.getY() + rel.getY() + dy,
-                    visualPos.getZ() + rel.getZ() + dz);
+            poseStack.translate(visualPos.getX() + rel.getX(), visualPos.getY() + rel.getY(), visualPos.getZ() + rel.getZ());
             instances[i].setTransform(poseStack).setChanged();
             poseStack.popPose();
         }

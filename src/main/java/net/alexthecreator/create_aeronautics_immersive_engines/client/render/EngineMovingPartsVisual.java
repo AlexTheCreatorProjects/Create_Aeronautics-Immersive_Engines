@@ -23,7 +23,6 @@ import net.minecraft.core.SectionPos;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import org.jetbrains.annotations.Nullable;
-import org.joml.Vector3f;
 
 import java.util.List;
 import java.util.function.Consumer;
@@ -40,7 +39,7 @@ import java.util.function.Consumer;
  * recreating the visual. Registered by {@link EngineVisuals} only when the client config enables it.
  *
  * <p>Stage 10 prototype (config {@code render.unifiedEnginePrototype}, off by default): additionally draws the static
- * body ({@link UnifiedEngineBody}) and shakes body and moving parts together ({@link EngineVibration}).
+ * body ({@link UnifiedEngineBody}). (The 2026-12-05 vibration was removed on user request: blurry, caused dizziness.)
  */
 public class EngineMovingPartsVisual extends AbstractBlockEntityVisual<EngineControllerBlockEntity>
         implements SimpleDynamicVisual, SimpleTickableVisual {
@@ -49,7 +48,6 @@ public class EngineMovingPartsVisual extends AbstractBlockEntityVisual<EngineCon
     @Nullable
     private final UnifiedEngineBody body;
     private final PoseStack poseStack = new PoseStack();
-    private final Vector3f shake = new Vector3f();
     @Nullable
     private Direction litFacing;
     private boolean visible = true;
@@ -110,14 +108,11 @@ public class EngineMovingPartsVisual extends AbstractBlockEntityVisual<EngineCon
         double crankAngle = blockEntity.getCrankAngle(partialTick);
         BlockPos origin = getVisualPosition();
         if (body != null) {
-            EngineVibration.offset(blockEntity.getClientState(), blockEntity.getClientLoad(), crankAngle, shake);
-            body.place(poseStack, origin, facing, shake.x, shake.y, shake.z);
-        } else {
-            shake.zero();
+            body.place(poseStack, origin, facing);
         }
         for (int i = 0; i < instances.length; i++) {
             poseStack.pushPose();
-            poseStack.translate(origin.getX() + shake.x, origin.getY() + shake.y, origin.getZ() + shake.z);
+            poseStack.translate(origin.getX(), origin.getY(), origin.getZ());
             MovingPartTransform.apply(poseStack, facing, parts.get(i), crankAngle);
             instances[i].setTransform(poseStack).setChanged();
             poseStack.popPose();

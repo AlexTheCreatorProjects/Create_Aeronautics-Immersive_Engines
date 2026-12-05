@@ -125,6 +125,27 @@ public class MultiblockGameTests {
         helper.succeed();
     }
 
+    /** Formed hitboxes come from data/.../formed_shapes (here: the cylinder model, 3..13 x 1..15 px); unformed = cube. */
+    @GameTest(template = TEMPLATE)
+    public static void formedBlocksUseDataDrivenHitboxes(GameTestHelper helper) {
+        buildI4(helper);
+        BlockPos cylinder = memberPos(IEBlocks.ENGINE_CYLINDER.get(), 0);
+        BlockPos abs = helper.absolutePos(cylinder);
+        helper.assertTrue(helper.getBlockState(cylinder).getShape(helper.getLevel(), abs).equals(net.minecraft.world.phys.shapes.Shapes.block()),
+                "unformed cylinder should be a full cube");
+        form(helper);
+        BlockState formed = helper.getBlockState(cylinder);
+        net.minecraft.world.phys.AABB outline = formed.getShape(helper.getLevel(), abs).bounds();
+        net.minecraft.world.phys.AABB collision = formed.getCollisionShape(helper.getLevel(), abs).bounds();
+        net.minecraft.world.phys.AABB expected = new net.minecraft.world.phys.AABB(3 / 16.0, 0, 1 / 16.0, 13 / 16.0, 1, 15 / 16.0);
+        helper.assertTrue(outline.equals(expected), "formed outline " + outline + " expected " + expected);
+        helper.assertTrue(collision.equals(expected), "formed collision " + collision + " expected " + expected);
+        helper.destroyBlock(memberPos(IEBlocks.ENGINE_CYLINDER_HEAD.get(), 0));
+        helper.assertTrue(helper.getBlockState(cylinder).getShape(helper.getLevel(), abs).equals(net.minecraft.world.phys.shapes.Shapes.block()),
+                "released cylinder should be a full cube again");
+        helper.succeed();
+    }
+
     /**
      * Stage 10 prototype: with the formed chunk geometry hidden (FormedRenderHook), every component block must still be
      * a real block: same identity, collision, outline, hardness, drops, and breaking it still unforms the engine.

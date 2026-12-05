@@ -29,8 +29,8 @@ public final class IEClientConfig {
         FLYWHEEL_MOVING_PARTS = b.comment("Draw engine moving parts with Flywheel (instanced, from Create) when its backend is on.",
                         "false = always use the plain block-entity renderer. Needs a restart.")
                 .define("flywheelMovingParts", true);
-        UNIFIED_ENGINE_PROTOTYPE = b.comment("EXPERIMENTAL (Stage 10 prototype): draw the whole formed I4 with Flywheel instead of chunk geometry,",
-                        "with a small running vibration. Known issues: no breaking cracks on engine parts except the controller,",
+        UNIFIED_ENGINE_PROTOTYPE = b.comment("EXPERIMENTAL (Stage 10 prototype): draw the whole formed I4 with Flywheel instead of chunk geometry.",
+                        "Known issues: no breaking cracks on engine parts except the controller,",
                         "flat per-block lighting. Needs flywheelMovingParts and an active Flywheel backend. Needs a restart.")
                 .define("unifiedEnginePrototype", false);
         b.pop();

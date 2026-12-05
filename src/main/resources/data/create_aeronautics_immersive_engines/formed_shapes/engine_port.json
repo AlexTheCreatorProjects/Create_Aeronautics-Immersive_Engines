@@ -1,5 +1,5 @@
 {
   "pieces": {
-    "0": { "model": "create_aeronautics_immersive_engines:block/formed/i4/side_port" }
+    "0": { "boxes": [[1, 0, 0, 15, 9, 16], [0, 5, 5, 16, 11, 11]] }
   }
 }

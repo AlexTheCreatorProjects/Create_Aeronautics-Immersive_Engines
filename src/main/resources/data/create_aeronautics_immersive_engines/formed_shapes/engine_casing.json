@@ -1,6 +1,6 @@
 {
-  "default": {
-    "split": "create_aeronautics_immersive_engines:block/formed/i4/engine",
-    "multiblock": "create_aeronautics_immersive_engines:simple_4_stroke_i4_gasoline_engine"
+  "default": { "boxes": [[0, 0, 0, 16, 9, 16]] },
+  "pieces": {
+    "1": { "boxes": [[1, 0, 0, 15, 14, 16]] }
   }
 }

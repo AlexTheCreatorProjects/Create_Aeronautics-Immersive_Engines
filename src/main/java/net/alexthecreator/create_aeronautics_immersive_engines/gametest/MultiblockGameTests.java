@@ -125,7 +125,7 @@ public class MultiblockGameTests {
         helper.succeed();
     }
 
-    /** Formed hitboxes come from data/.../formed_shapes (here: the cylinder's cell of the engine OBJ); unformed = cube. Art-independent. */
+    /** Formed hitboxes come from the hand-written data/.../formed_shapes (cylinder: 3..13 x 1..15 px); unformed = cube. */
     @GameTest(template = TEMPLATE)
     public static void formedBlocksUseDataDrivenHitboxes(GameTestHelper helper) {
         buildI4(helper);
@@ -137,9 +137,9 @@ public class MultiblockGameTests {
         BlockState formed = helper.getBlockState(cylinder);
         net.minecraft.world.phys.AABB outline = formed.getShape(helper.getLevel(), abs).bounds();
         net.minecraft.world.phys.AABB collision = formed.getCollisionShape(helper.getLevel(), abs).bounds();
-        helper.assertTrue(!formed.getShape(helper.getLevel(), abs).equals(net.minecraft.world.phys.shapes.Shapes.block()),
-                "formed cylinder should use its data-driven shape, got a full cube");
-        helper.assertTrue(collision.equals(outline), "formed collision " + collision + " should match the outline " + outline);
+        net.minecraft.world.phys.AABB expected = new net.minecraft.world.phys.AABB(3 / 16.0, 0, 1 / 16.0, 13 / 16.0, 1, 15 / 16.0);
+        helper.assertTrue(outline.equals(expected), "formed outline " + outline + " expected " + expected);
+        helper.assertTrue(collision.equals(expected), "formed collision " + collision + " expected " + expected);
         helper.destroyBlock(memberPos(IEBlocks.ENGINE_CYLINDER_HEAD.get(), 0));
         helper.assertTrue(helper.getBlockState(cylinder).getShape(helper.getLevel(), abs).equals(net.minecraft.world.phys.shapes.Shapes.block()),
                 "released cylinder should be a full cube again");
@@ -148,7 +148,7 @@ public class MultiblockGameTests {
 
     /**
      * Slotted members get the slot that names their own layout position (the split engine model shows that cell);
-     * releasing resets the slot. Also checks a hitbox cut from the split model at a side cell (engine right = -X).
+     * releasing resets the slot. Also checks the hand-written side-casing hitbox at a side position.
      */
     @GameTest(template = TEMPLATE)
     public static void formationAssignsSlotsForTheSplitModel(GameTestHelper helper) {
@@ -163,7 +163,7 @@ public class MultiblockGameTests {
             helper.assertTrue(I4.memberForSlot(state.getBlock(), slot) == member,
                     "slot " + slot + " of " + state.getBlock() + " does not name its position " + member.offset());
         }
-        // A side casing (layout right = +1) gets a hitbox cut from its own cell of the engine OBJ (not a full cube).
+        // A side casing (layout right = +1) uses formed_shapes/engine_casing.json "default": 0..16 x 0..9 x 0..16 px.
         BlockPos side = null;
         for (MultiblockMember member : I4.members()) {
             if (member.offset().getX() == 1 && member.offset().getZ() == 2) {
@@ -171,8 +171,9 @@ public class MultiblockGameTests {
             }
         }
         helper.assertTrue(side != null && helper.getBlockState(side).is(IEBlocks.ENGINE_CASING.get()), "side casing expected");
-        helper.assertTrue(!helper.getBlockState(side).getShape(helper.getLevel(), helper.absolutePos(side)).equals(net.minecraft.world.phys.shapes.Shapes.block()),
-                "side cell should use the hitbox cut from the engine model");
+        net.minecraft.world.phys.AABB bounds = helper.getBlockState(side).getShape(helper.getLevel(), helper.absolutePos(side)).bounds();
+        net.minecraft.world.phys.AABB skirt = new net.minecraft.world.phys.AABB(0, 0, 0, 1, 9 / 16.0, 1);
+        helper.assertTrue(bounds.equals(skirt), "side casing hitbox " + bounds + " expected " + skirt);
 
         BlockPos casing = memberPos(IEBlocks.ENGINE_CASING.get(), 3);
         helper.destroyBlock(CONTROLLER);

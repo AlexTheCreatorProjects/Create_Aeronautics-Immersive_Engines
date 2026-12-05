@@ -3,7 +3,7 @@ package net.alexthecreator.create_aeronautics_immersive_engines.multiblock;
 import net.minecraft.core.Vec3i;
 
 /**
- * Pure math of split structure models, shared by the client model loader ({@code client/render/model/SplitCellGeometry}) and the formed hitboxes ({@link FormedShapes}).
+ * Pure math of split structure models, used by the client model loader ({@code client/render/model/SplitCellGeometry}); kept here (common, no client classes) so it is unit-testable.
  *
  * <p><b>Model space</b> of a whole-structure model (OBJ or JSON), in blocks: the controller block occupies
  * 0..1 on every axis and the structure is authored with the controller facing NORTH, so a member at layout offset

@@ -2,6 +2,7 @@ package net.alexthecreator.create_aeronautics_immersive_engines.gametest;
 
 import net.alexthecreator.create_aeronautics_immersive_engines.CreateAeronauticsImmersiveEngines;
 import net.alexthecreator.create_aeronautics_immersive_engines.block.IEBlocks;
+import net.alexthecreator.create_aeronautics_immersive_engines.block.custom.ClutchControlMode;
 import net.alexthecreator.create_aeronautics_immersive_engines.block.custom.EnginePortBlock;
 import net.alexthecreator.create_aeronautics_immersive_engines.block.custom.EnginePortMode;
 import net.alexthecreator.create_aeronautics_immersive_engines.block.custom.HighSpeedClutchBlock;
@@ -16,6 +17,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.RotatedPillarBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.neoforge.capabilities.Capabilities;
@@ -190,6 +192,28 @@ public class NetworkGameTests {
         });
         helper.runAfterDelay(245, () -> {
             helper.assertTrue(Math.abs(dyno.rpm() - controller.engine().rpm()) < 1e-6, "re-engaged: coupled again");
+            helper.succeed();
+        });
+    }
+
+    /** Redstone mode: any signal disengages, no signal engages; manual mode ignores the signal. */
+    @GameTest(template = TEMPLATE)
+    public static void redstoneClutchFollowsSignal(GameTestHelper helper) {
+        BlockPos power = ALONG_1.east();
+        helper.setBlock(ALONG_1, axis(IEBlocks.HIGH_SPEED_CLUTCH.get(), Direction.Axis.Z)
+                .setValue(HighSpeedClutchBlock.MODE, ClutchControlMode.REDSTONE));
+        helper.setBlock(power, Blocks.REDSTONE_BLOCK);
+        helper.runAfterDelay(2, () -> {
+            helper.assertFalse(helper.getBlockState(ALONG_1).getValue(HighSpeedClutchBlock.ENGAGED), "powered: should be disengaged");
+            helper.setBlock(power, Blocks.AIR);
+        });
+        helper.runAfterDelay(4, () -> {
+            helper.assertTrue(helper.getBlockState(ALONG_1).getValue(HighSpeedClutchBlock.ENGAGED), "unpowered: should be engaged");
+            helper.setBlock(ALONG_1, helper.getBlockState(ALONG_1).setValue(HighSpeedClutchBlock.MODE, ClutchControlMode.MANUAL));
+            helper.setBlock(power, Blocks.REDSTONE_BLOCK);
+        });
+        helper.runAfterDelay(6, () -> {
+            helper.assertTrue(helper.getBlockState(ALONG_1).getValue(HighSpeedClutchBlock.ENGAGED), "manual mode must ignore redstone");
             helper.succeed();
         });
     }

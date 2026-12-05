@@ -135,6 +135,9 @@
 
   "message.create_aeronautics_immersive_engines.clutch.disengaged": "Clutch disengaged",
   "message.create_aeronautics_immersive_engines.clutch.engaged": "Clutch engaged",
+  "message.create_aeronautics_immersive_engines.clutch.mode.manual": "Clutch mode: Manual (right-click toggles)",
+  "message.create_aeronautics_immersive_engines.clutch.mode.redstone": "Clutch mode: Redstone (powered = disengaged)",
+  "message.create_aeronautics_immersive_engines.clutch.redstone_controlled": "Controlled by redstone (sneak + right-click to switch to Manual)",
 
   "message.create_aeronautics_immersive_engines.converter.connected": "Converter: connected",
   "message.create_aeronautics_immersive_engines.converter.create_side": "Create side: %1$s RPM, stress %2$s / %3$s su",

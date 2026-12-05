@@ -56,7 +56,9 @@ public class ModBlockStateProvider extends BlockStateProvider {
         // High-speed drivetrain
         shaft(IEBlocks.HIGH_SPEED_SHAFT);
         blockWithItem(IEBlocks.HIGH_SPEED_GEARBOX);
-        blockWithItem(IEBlocks.CREATIVE_ENERGY_SOURCE);
+        // Hand-written model (src/main/resources/.../models/block/creative_energy_source.json): creative casing + icon overlay.
+        simpleBlockWithItem(IEBlocks.CREATIVE_ENERGY_SOURCE.get(),
+                models().getExistingFile(modLoc("block/" + name(IEBlocks.CREATIVE_ENERGY_SOURCE))));
         blockWithItem(IEBlocks.CREATIVE_DYNAMOMETER);
         axisWithItem(IEBlocks.HIGH_SPEED_CLUTCH, tex("high_speed_clutch_side"), tex("high_speed_clutch_end"));
         axisWithItem(IEBlocks.HIGH_SPEED_AUTOMATIC_CLUTCH, tex("high_speed_automatic_clutch_side"), tex("high_speed_clutch_end"));

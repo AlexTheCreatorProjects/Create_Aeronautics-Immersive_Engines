@@ -452,6 +452,12 @@ User report: "High-speed network built" log spam with nothing placed. The starte
 
 Results: `build --offline` incl. **108/108** unit tests (new `InlineFourSynthTest` 4: silence at rest, loudness order with starter ≤ 1.5× idle and headroom, determinism, decay after shutdown). `runGameTestServer --offline` **53/53** with CC and **53/53** without (the dedicated server does not load the client sound classes). `runClient --offline`: loaded resources with no warnings from this mod and created the client config. **Not heard by Claude**; in-game sound is unverified.
 
+## Stage 8.2 (user requests, 2026-12-05)
+
+- **Creative Energy Source model:** the user's hand-written `models/block/creative_energy_source.json` (Create creative casing + `creative_energy_source_icon` overlay, cutout) is now used; datagen references it with `getExistingFile` instead of generating a `cube_all` (the stale generated model was deleted; it caused a duplicate-resource `processResources` failure).
+- **High-Speed Clutch redstone control:** new blockstate property `mode` = `manual` (default) | `redstone` (`ClutchControlMode`). Sneak + right-click (empty hand) switches mode. Manual: right-click toggles. Redstone: no signal = engaged, any signal (power > 0) = disengaged; right-click only shows "Controlled by redstone". Switching to redstone applies the current signal immediately. Automatic Clutch unchanged.
+- Results: `runData --offline` passed; `build --offline` passed, **108/108** unit tests; `runGameTestServer --offline` **54/54** (new `redstoneClutchFollowsSignal`). Not seen in-game by Claude.
+
 ## Verified results (2026-11-29, Stage 2)
 
 | Check | Result |

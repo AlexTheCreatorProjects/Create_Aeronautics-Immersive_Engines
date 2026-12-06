@@ -1,7 +1,8 @@
 package net.alexthecreator.create_aeronautics_immersive_engines.simulation.propeller;
 
 /**
- * Pure model of the High-Speed Large Propeller (no Minecraft or Sable classes, unit-tested).
+ * Pure model of the High-Speed Large Propeller (no Minecraft or Sable classes, unit-tested). The formulas live in
+ * {@link PropellerSpec} ({@link PropellerSpec#LARGE}); gigantic rotors are scaled from these numbers.
  *
  * <h2>Model</h2>
  * Fixed-pitch propeller laws (thrust and torque both scale with n², so absorbed power scales with n³):
@@ -46,6 +47,8 @@ public final class PropellerMath {
     public static final double INERTIA_KG_M2 = 0.4;
     /** Below this speed the propeller counts as stopped (no thrust, no particles/forces). */
     public static final double ACTIVE_RPM = 1.0;
+    /** Blade radius of the large propeller's rotor, blocks (visual; also the reference size for gigantic rotors). */
+    public static final double LARGE_ROTOR_RADIUS_BLOCKS = 4;
 
     public static final double FATIGUE_RATE_PER_SECOND = 1.0;
     public static final double FATIGUE_LIMIT = 1.0;
@@ -55,41 +58,27 @@ public final class PropellerMath {
 
     /** Thrust magnitude at this speed, pN (≥ 0). */
     public static double thrustPn(double rpm) {
-        if (!(rpm > 0)) {
-            return 0;
-        }
-        double n = Math.min(rpm, THRUST_RPM_CAP) / DESIGN_RPM;
-        return DESIGN_THRUST_PN * n * n;
+        return PropellerSpec.LARGE.thrustPn(rpm);
     }
 
     /** Total resisting torque on the shaft: aerodynamic load plus bearing friction, N·m (0 at rest). */
     public static double shaftResistTorqueNm(double rpm) {
-        return rpm > 0 ? loadTorqueNm(rpm) + BEARING_FRICTION_NM : 0;
+        return PropellerSpec.LARGE.shaftResistTorqueNm(rpm);
     }
 
     /** Aerodynamic load torque on the shaft at this speed, N·m (≥ 0). */
     public static double loadTorqueNm(double rpm) {
-        if (!(rpm > 0)) {
-            return 0;
-        }
-        double n = rpm / DESIGN_RPM;
-        return DESIGN_TORQUE_NM * n * n;
+        return PropellerSpec.LARGE.loadTorqueNm(rpm);
     }
 
     /** Airflow speed through the disk at this speed, m/s (≥ 0). */
     public static double airflowMs(double rpm) {
-        if (!(rpm > 0)) {
-            return 0;
-        }
-        return DESIGN_AIRFLOW_MS * Math.min(rpm, THRUST_RPM_CAP) / DESIGN_RPM;
+        return PropellerSpec.LARGE.airflowMs(rpm);
     }
 
     /** Fatigue after spending {@code dtSeconds} at {@code rpm}. Never decreases. */
     public static double accumulateFatigue(double fatigue, double rpm, double dtSeconds) {
-        if (!(rpm > SAFE_RPM) || !(dtSeconds > 0)) {
-            return fatigue;
-        }
-        return fatigue + (rpm / SAFE_RPM - 1.0) * FATIGUE_RATE_PER_SECOND * dtSeconds;
+        return PropellerSpec.LARGE.accumulateFatigue(fatigue, rpm, dtSeconds);
     }
 
     public static boolean isBroken(double fatigue) {

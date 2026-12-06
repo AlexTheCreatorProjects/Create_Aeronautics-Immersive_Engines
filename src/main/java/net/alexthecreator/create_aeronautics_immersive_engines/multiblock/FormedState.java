@@ -15,7 +15,10 @@ public enum FormedState implements StringRepresentable {
     NORTH("north", Direction.NORTH),
     EAST("east", Direction.EAST),
     SOUTH("south", Direction.SOUTH),
-    WEST("west", Direction.WEST);
+    WEST("west", Direction.WEST),
+    /** Only for definitions with {@link MultiblockDefinition#allowsVertical()} (gigantic propeller). */
+    UP("up", Direction.UP),
+    DOWN("down", Direction.DOWN);
 
     private final String name;
     @Nullable
@@ -42,7 +45,8 @@ public enum FormedState implements StringRepresentable {
             case EAST -> EAST;
             case SOUTH -> SOUTH;
             case WEST -> WEST;
-            default -> throw new IllegalArgumentException("Multiblock facing must be horizontal, got " + controllerFacing);
+            case UP -> UP;
+            case DOWN -> DOWN;
         };
     }
 

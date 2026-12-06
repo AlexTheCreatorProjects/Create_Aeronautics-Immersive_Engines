@@ -75,6 +75,11 @@ public class ModBlockStateProvider extends BlockStateProvider {
                 tex("high_speed_large_propeller_side"), tex("high_speed_large_propeller_front"));
         facingWithItem(IEBlocks.LARGE_PROPELLER_MOUNT, tex("large_propeller_mount_side"),
                 tex("large_propeller_mount_side"), tex("large_propeller_mount_front"));
+        // Gigantic propeller (TEMPORARY looks, reusing propeller textures): controller = high-speed port on its back,
+        // casing = plain cube (formed or not). The rotor is drawn by the client from models/block/rotor/*.json.
+        facingWithItem(IEBlocks.GIGANTIC_PROPELLER_CONTROLLER, tex("large_propeller_mount_side"),
+                tex("high_speed_converter_back"), tex("large_propeller_mount_front"));
+        simpleBlockWithItem(IEBlocks.GIGANTIC_PROPELLER_CASING.get(), cubeAll(IEBlocks.GIGANTIC_PROPELLER_CASING.get()));
 
         // Gasoline world block: fluids are rendered by the fluid renderer; the model only provides the particle texture.
         simpleBlock(IEBlocks.GASOLINE.get(), models().getBuilder("gasoline").texture("particle", mcLoc("block/water_still")));

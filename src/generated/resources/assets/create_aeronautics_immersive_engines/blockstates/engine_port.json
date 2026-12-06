@@ -1,5 +1,165 @@
 {
   "variants": {
+    "formed=down,mode=energy_input,piece=0": {
+      "model": "create_aeronautics_immersive_engines:block/formed/i4/side_port_energy",
+      "y": 90
+    },
+    "formed=down,mode=energy_input,piece=1": {
+      "model": "create_aeronautics_immersive_engines:block/formed/gearbox/port_input",
+      "y": 90
+    },
+    "formed=down,mode=energy_input,piece=2": {
+      "model": "create_aeronautics_immersive_engines:block/formed/gearbox/port_output",
+      "y": 90
+    },
+    "formed=down,mode=energy_input,piece=3": {
+      "model": "create_aeronautics_immersive_engines:block/formed/i4/side_port_energy",
+      "y": 90
+    },
+    "formed=down,mode=fuel_input,piece=0": {
+      "model": "create_aeronautics_immersive_engines:block/formed/i4/side_port_fuel",
+      "y": 90
+    },
+    "formed=down,mode=fuel_input,piece=1": {
+      "model": "create_aeronautics_immersive_engines:block/formed/gearbox/port_input",
+      "y": 90
+    },
+    "formed=down,mode=fuel_input,piece=2": {
+      "model": "create_aeronautics_immersive_engines:block/formed/gearbox/port_output",
+      "y": 90
+    },
+    "formed=down,mode=fuel_input,piece=3": {
+      "model": "create_aeronautics_immersive_engines:block/formed/i4/side_port_fuel",
+      "y": 90
+    },
+    "formed=down,mode=power_output,piece=0": {
+      "model": "create_aeronautics_immersive_engines:block/formed/i4/side_port_power",
+      "y": 90
+    },
+    "formed=down,mode=power_output,piece=1": {
+      "model": "create_aeronautics_immersive_engines:block/formed/gearbox/port_input",
+      "y": 90
+    },
+    "formed=down,mode=power_output,piece=2": {
+      "model": "create_aeronautics_immersive_engines:block/formed/gearbox/port_output",
+      "y": 90
+    },
+    "formed=down,mode=power_output,piece=3": {
+      "model": "create_aeronautics_immersive_engines:block/formed/i4/side_port_power",
+      "y": 90
+    },
+    "formed=down,mode=redstone_output_fuel,piece=0": {
+      "model": "create_aeronautics_immersive_engines:block/formed/i4/side_port_redstone_output",
+      "y": 90
+    },
+    "formed=down,mode=redstone_output_fuel,piece=1": {
+      "model": "create_aeronautics_immersive_engines:block/formed/gearbox/port_input",
+      "y": 90
+    },
+    "formed=down,mode=redstone_output_fuel,piece=2": {
+      "model": "create_aeronautics_immersive_engines:block/formed/gearbox/port_output",
+      "y": 90
+    },
+    "formed=down,mode=redstone_output_fuel,piece=3": {
+      "model": "create_aeronautics_immersive_engines:block/formed/i4/side_port_redstone_output",
+      "y": 90
+    },
+    "formed=down,mode=redstone_output_load,piece=0": {
+      "model": "create_aeronautics_immersive_engines:block/formed/i4/side_port_redstone_output",
+      "y": 90
+    },
+    "formed=down,mode=redstone_output_load,piece=1": {
+      "model": "create_aeronautics_immersive_engines:block/formed/gearbox/port_input",
+      "y": 90
+    },
+    "formed=down,mode=redstone_output_load,piece=2": {
+      "model": "create_aeronautics_immersive_engines:block/formed/gearbox/port_output",
+      "y": 90
+    },
+    "formed=down,mode=redstone_output_load,piece=3": {
+      "model": "create_aeronautics_immersive_engines:block/formed/i4/side_port_redstone_output",
+      "y": 90
+    },
+    "formed=down,mode=redstone_output_rpm,piece=0": {
+      "model": "create_aeronautics_immersive_engines:block/formed/i4/side_port_redstone_output",
+      "y": 90
+    },
+    "formed=down,mode=redstone_output_rpm,piece=1": {
+      "model": "create_aeronautics_immersive_engines:block/formed/gearbox/port_input",
+      "y": 90
+    },
+    "formed=down,mode=redstone_output_rpm,piece=2": {
+      "model": "create_aeronautics_immersive_engines:block/formed/gearbox/port_output",
+      "y": 90
+    },
+    "formed=down,mode=redstone_output_rpm,piece=3": {
+      "model": "create_aeronautics_immersive_engines:block/formed/i4/side_port_redstone_output",
+      "y": 90
+    },
+    "formed=down,mode=redstone_output_running,piece=0": {
+      "model": "create_aeronautics_immersive_engines:block/formed/i4/side_port_redstone_output",
+      "y": 90
+    },
+    "formed=down,mode=redstone_output_running,piece=1": {
+      "model": "create_aeronautics_immersive_engines:block/formed/gearbox/port_input",
+      "y": 90
+    },
+    "formed=down,mode=redstone_output_running,piece=2": {
+      "model": "create_aeronautics_immersive_engines:block/formed/gearbox/port_output",
+      "y": 90
+    },
+    "formed=down,mode=redstone_output_running,piece=3": {
+      "model": "create_aeronautics_immersive_engines:block/formed/i4/side_port_redstone_output",
+      "y": 90
+    },
+    "formed=down,mode=redstone_output_temperature,piece=0": {
+      "model": "create_aeronautics_immersive_engines:block/formed/i4/side_port_redstone_output",
+      "y": 90
+    },
+    "formed=down,mode=redstone_output_temperature,piece=1": {
+      "model": "create_aeronautics_immersive_engines:block/formed/gearbox/port_input",
+      "y": 90
+    },
+    "formed=down,mode=redstone_output_temperature,piece=2": {
+      "model": "create_aeronautics_immersive_engines:block/formed/gearbox/port_output",
+      "y": 90
+    },
+    "formed=down,mode=redstone_output_temperature,piece=3": {
+      "model": "create_aeronautics_immersive_engines:block/formed/i4/side_port_redstone_output",
+      "y": 90
+    },
+    "formed=down,mode=redstone_start_stop,piece=0": {
+      "model": "create_aeronautics_immersive_engines:block/formed/i4/side_port_redstone_control",
+      "y": 90
+    },
+    "formed=down,mode=redstone_start_stop,piece=1": {
+      "model": "create_aeronautics_immersive_engines:block/formed/gearbox/port_input",
+      "y": 90
+    },
+    "formed=down,mode=redstone_start_stop,piece=2": {
+      "model": "create_aeronautics_immersive_engines:block/formed/gearbox/port_output",
+      "y": 90
+    },
+    "formed=down,mode=redstone_start_stop,piece=3": {
+      "model": "create_aeronautics_immersive_engines:block/formed/i4/side_port_redstone_control",
+      "y": 90
+    },
+    "formed=down,mode=redstone_throttle,piece=0": {
+      "model": "create_aeronautics_immersive_engines:block/formed/i4/side_port_redstone_control",
+      "y": 90
+    },
+    "formed=down,mode=redstone_throttle,piece=1": {
+      "model": "create_aeronautics_immersive_engines:block/formed/gearbox/port_input",
+      "y": 90
+    },
+    "formed=down,mode=redstone_throttle,piece=2": {
+      "model": "create_aeronautics_immersive_engines:block/formed/gearbox/port_output",
+      "y": 90
+    },
+    "formed=down,mode=redstone_throttle,piece=3": {
+      "model": "create_aeronautics_immersive_engines:block/formed/i4/side_port_redstone_control",
+      "y": 90
+    },
     "formed=east,mode=energy_input,piece=0": {
       "model": "create_aeronautics_immersive_engines:block/formed/i4/side_port_energy",
       "y": 90
@@ -559,6 +719,166 @@
     "formed=south,mode=redstone_throttle,piece=3": {
       "model": "create_aeronautics_immersive_engines:block/formed/i4/side_port_redstone_control",
       "y": 180
+    },
+    "formed=up,mode=energy_input,piece=0": {
+      "model": "create_aeronautics_immersive_engines:block/formed/i4/side_port_energy",
+      "y": 90
+    },
+    "formed=up,mode=energy_input,piece=1": {
+      "model": "create_aeronautics_immersive_engines:block/formed/gearbox/port_input",
+      "y": 90
+    },
+    "formed=up,mode=energy_input,piece=2": {
+      "model": "create_aeronautics_immersive_engines:block/formed/gearbox/port_output",
+      "y": 90
+    },
+    "formed=up,mode=energy_input,piece=3": {
+      "model": "create_aeronautics_immersive_engines:block/formed/i4/side_port_energy",
+      "y": 90
+    },
+    "formed=up,mode=fuel_input,piece=0": {
+      "model": "create_aeronautics_immersive_engines:block/formed/i4/side_port_fuel",
+      "y": 90
+    },
+    "formed=up,mode=fuel_input,piece=1": {
+      "model": "create_aeronautics_immersive_engines:block/formed/gearbox/port_input",
+      "y": 90
+    },
+    "formed=up,mode=fuel_input,piece=2": {
+      "model": "create_aeronautics_immersive_engines:block/formed/gearbox/port_output",
+      "y": 90
+    },
+    "formed=up,mode=fuel_input,piece=3": {
+      "model": "create_aeronautics_immersive_engines:block/formed/i4/side_port_fuel",
+      "y": 90
+    },
+    "formed=up,mode=power_output,piece=0": {
+      "model": "create_aeronautics_immersive_engines:block/formed/i4/side_port_power",
+      "y": 90
+    },
+    "formed=up,mode=power_output,piece=1": {
+      "model": "create_aeronautics_immersive_engines:block/formed/gearbox/port_input",
+      "y": 90
+    },
+    "formed=up,mode=power_output,piece=2": {
+      "model": "create_aeronautics_immersive_engines:block/formed/gearbox/port_output",
+      "y": 90
+    },
+    "formed=up,mode=power_output,piece=3": {
+      "model": "create_aeronautics_immersive_engines:block/formed/i4/side_port_power",
+      "y": 90
+    },
+    "formed=up,mode=redstone_output_fuel,piece=0": {
+      "model": "create_aeronautics_immersive_engines:block/formed/i4/side_port_redstone_output",
+      "y": 90
+    },
+    "formed=up,mode=redstone_output_fuel,piece=1": {
+      "model": "create_aeronautics_immersive_engines:block/formed/gearbox/port_input",
+      "y": 90
+    },
+    "formed=up,mode=redstone_output_fuel,piece=2": {
+      "model": "create_aeronautics_immersive_engines:block/formed/gearbox/port_output",
+      "y": 90
+    },
+    "formed=up,mode=redstone_output_fuel,piece=3": {
+      "model": "create_aeronautics_immersive_engines:block/formed/i4/side_port_redstone_output",
+      "y": 90
+    },
+    "formed=up,mode=redstone_output_load,piece=0": {
+      "model": "create_aeronautics_immersive_engines:block/formed/i4/side_port_redstone_output",
+      "y": 90
+    },
+    "formed=up,mode=redstone_output_load,piece=1": {
+      "model": "create_aeronautics_immersive_engines:block/formed/gearbox/port_input",
+      "y": 90
+    },
+    "formed=up,mode=redstone_output_load,piece=2": {
+      "model": "create_aeronautics_immersive_engines:block/formed/gearbox/port_output",
+      "y": 90
+    },
+    "formed=up,mode=redstone_output_load,piece=3": {
+      "model": "create_aeronautics_immersive_engines:block/formed/i4/side_port_redstone_output",
+      "y": 90
+    },
+    "formed=up,mode=redstone_output_rpm,piece=0": {
+      "model": "create_aeronautics_immersive_engines:block/formed/i4/side_port_redstone_output",
+      "y": 90
+    },
+    "formed=up,mode=redstone_output_rpm,piece=1": {
+      "model": "create_aeronautics_immersive_engines:block/formed/gearbox/port_input",
+      "y": 90
+    },
+    "formed=up,mode=redstone_output_rpm,piece=2": {
+      "model": "create_aeronautics_immersive_engines:block/formed/gearbox/port_output",
+      "y": 90
+    },
+    "formed=up,mode=redstone_output_rpm,piece=3": {
+      "model": "create_aeronautics_immersive_engines:block/formed/i4/side_port_redstone_output",
+      "y": 90
+    },
+    "formed=up,mode=redstone_output_running,piece=0": {
+      "model": "create_aeronautics_immersive_engines:block/formed/i4/side_port_redstone_output",
+      "y": 90
+    },
+    "formed=up,mode=redstone_output_running,piece=1": {
+      "model": "create_aeronautics_immersive_engines:block/formed/gearbox/port_input",
+      "y": 90
+    },
+    "formed=up,mode=redstone_output_running,piece=2": {
+      "model": "create_aeronautics_immersive_engines:block/formed/gearbox/port_output",
+      "y": 90
+    },
+    "formed=up,mode=redstone_output_running,piece=3": {
+      "model": "create_aeronautics_immersive_engines:block/formed/i4/side_port_redstone_output",
+      "y": 90
+    },
+    "formed=up,mode=redstone_output_temperature,piece=0": {
+      "model": "create_aeronautics_immersive_engines:block/formed/i4/side_port_redstone_output",
+      "y": 90
+    },
+    "formed=up,mode=redstone_output_temperature,piece=1": {
+      "model": "create_aeronautics_immersive_engines:block/formed/gearbox/port_input",
+      "y": 90
+    },
+    "formed=up,mode=redstone_output_temperature,piece=2": {
+      "model": "create_aeronautics_immersive_engines:block/formed/gearbox/port_output",
+      "y": 90
+    },
+    "formed=up,mode=redstone_output_temperature,piece=3": {
+      "model": "create_aeronautics_immersive_engines:block/formed/i4/side_port_redstone_output",
+      "y": 90
+    },
+    "formed=up,mode=redstone_start_stop,piece=0": {
+      "model": "create_aeronautics_immersive_engines:block/formed/i4/side_port_redstone_control",
+      "y": 90
+    },
+    "formed=up,mode=redstone_start_stop,piece=1": {
+      "model": "create_aeronautics_immersive_engines:block/formed/gearbox/port_input",
+      "y": 90
+    },
+    "formed=up,mode=redstone_start_stop,piece=2": {
+      "model": "create_aeronautics_immersive_engines:block/formed/gearbox/port_output",
+      "y": 90
+    },
+    "formed=up,mode=redstone_start_stop,piece=3": {
+      "model": "create_aeronautics_immersive_engines:block/formed/i4/side_port_redstone_control",
+      "y": 90
+    },
+    "formed=up,mode=redstone_throttle,piece=0": {
+      "model": "create_aeronautics_immersive_engines:block/formed/i4/side_port_redstone_control",
+      "y": 90
+    },
+    "formed=up,mode=redstone_throttle,piece=1": {
+      "model": "create_aeronautics_immersive_engines:block/formed/gearbox/port_input",
+      "y": 90
+    },
+    "formed=up,mode=redstone_throttle,piece=2": {
+      "model": "create_aeronautics_immersive_engines:block/formed/gearbox/port_output",
+      "y": 90
+    },
+    "formed=up,mode=redstone_throttle,piece=3": {
+      "model": "create_aeronautics_immersive_engines:block/formed/i4/side_port_redstone_control",
+      "y": 90
     },
     "formed=west,mode=energy_input,piece=0": {
       "model": "create_aeronautics_immersive_engines:block/formed/i4/side_port_energy",

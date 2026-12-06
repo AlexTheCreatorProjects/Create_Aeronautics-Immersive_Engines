@@ -4,6 +4,7 @@ import net.alexthecreator.create_aeronautics_immersive_engines.CreateAeronautics
 import net.alexthecreator.create_aeronautics_immersive_engines.block.IEBlocks;
 import net.alexthecreator.create_aeronautics_immersive_engines.compat.create.HighSpeedConverterBlockEntity;
 import net.alexthecreator.create_aeronautics_immersive_engines.compat.sable.HighSpeedLargePropellerBlockEntity;
+import net.alexthecreator.create_aeronautics_immersive_engines.compat.sable.GiganticPropellerBlockEntity;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.neoforged.bus.api.IEventBus;
@@ -47,6 +48,10 @@ public class IEBlockEntities {
             BLOCK_ENTITY_TYPES.register("high_speed_large_propeller", () -> BlockEntityType.Builder.of(
                     (pos, state) -> new HighSpeedLargePropellerBlockEntity(IEBlockEntities.HIGH_SPEED_LARGE_PROPELLER.get(), pos, state),
                     IEBlocks.HIGH_SPEED_LARGE_PROPELLER.get()).build(null));
+
+    public static final Supplier<BlockEntityType<GiganticPropellerBlockEntity>> GIGANTIC_PROPELLER =
+            BLOCK_ENTITY_TYPES.register("gigantic_propeller", () -> BlockEntityType.Builder.of(
+                    GiganticPropellerBlockEntity::new, IEBlocks.GIGANTIC_PROPELLER_CONTROLLER.get()).build(null));
 
     public static final Supplier<BlockEntityType<FuelTankBlockEntity>> FUEL_TANK =
             BLOCK_ENTITY_TYPES.register("fuel_tank", () -> BlockEntityType.Builder.of(

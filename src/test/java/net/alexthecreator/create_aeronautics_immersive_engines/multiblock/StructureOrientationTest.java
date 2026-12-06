@@ -66,7 +66,30 @@ class StructureOrientationTest {
     }
 
     @Test
-    void verticalFacingIsRejected() {
-        assertThrows(IllegalArgumentException.class, () -> StructureOrientation.toWorld(ORIGIN, Direction.UP, Vec3i.ZERO));
+    void verticalFacingsUseNorthAsUpAndARightHandedFrame() {
+        // Facing UP: back = DOWN, up = NORTH, right = EAST.
+        assertEquals(ORIGIN.below(2), StructureOrientation.toWorld(ORIGIN, Direction.UP, new Vec3i(0, 0, 2)));
+        assertEquals(ORIGIN.north(), StructureOrientation.toWorld(ORIGIN, Direction.UP, new Vec3i(0, 1, 0)));
+        assertEquals(ORIGIN.east(), StructureOrientation.toWorld(ORIGIN, Direction.UP, new Vec3i(1, 0, 0)));
+        // Facing DOWN: back = UP, up = NORTH, right = WEST.
+        assertEquals(ORIGIN.above(2), StructureOrientation.toWorld(ORIGIN, Direction.DOWN, new Vec3i(0, 0, 2)));
+        assertEquals(ORIGIN.west(), StructureOrientation.toWorld(ORIGIN, Direction.DOWN, new Vec3i(1, 0, 0)));
+        // Same handedness as horizontal facings: right = back x up for every facing.
+        for (Direction facing : Direction.values()) {
+            Vec3i back = facing.getOpposite().getNormal();
+            Vec3i up = StructureOrientation.up(facing).getNormal();
+            assertEquals(back.cross(up), StructureOrientation.right(facing).getNormal(), facing.toString());
+        }
+    }
+
+    @Test
+    void verticalCandidatesRoundTrip() {
+        List<Vec3i> offsets = List.of(new Vec3i(1, -1, 2));
+        BlockPos part = new BlockPos(5, 70, -3);
+        List<StructureOrientation.Candidate> candidates = StructureOrientation.candidateOrigins(part, offsets, List.of(0), true);
+        assertEquals(6, candidates.size());
+        for (StructureOrientation.Candidate c : candidates) {
+            assertEquals(part, StructureOrientation.toWorld(c.origin(), c.facing(), offsets.get(0)), c.facing().toString());
+        }
     }
 }

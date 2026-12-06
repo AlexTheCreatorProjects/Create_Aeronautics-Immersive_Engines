@@ -17,6 +17,8 @@
     "create_aeronautics_immersive_engines:high_speed_converter",
     "create_aeronautics_immersive_engines:high_speed_large_propeller",
     "create_aeronautics_immersive_engines:large_propeller_mount",
+    "create_aeronautics_immersive_engines:gigantic_propeller_controller",
+    "create_aeronautics_immersive_engines:gigantic_propeller_casing",
     "create_aeronautics_immersive_engines:creative_energy_source",
     "create_aeronautics_immersive_engines:creative_dynamometer"
   ]

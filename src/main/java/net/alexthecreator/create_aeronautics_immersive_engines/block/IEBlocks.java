@@ -5,6 +5,7 @@ import net.alexthecreator.create_aeronautics_immersive_engines.block.custom.*;
 import net.alexthecreator.create_aeronautics_immersive_engines.simulation.gearbox.GearboxKind;
 import net.alexthecreator.create_aeronautics_immersive_engines.compat.create.HighSpeedConverterBlock;
 import net.alexthecreator.create_aeronautics_immersive_engines.compat.sable.HighSpeedLargePropellerBlock;
+import net.alexthecreator.create_aeronautics_immersive_engines.compat.sable.GiganticPropellerControllerBlock;
 import net.alexthecreator.create_aeronautics_immersive_engines.fluid.IEFluids;
 import net.alexthecreator.create_aeronautics_immersive_engines.item.IEItems;
 import net.minecraft.world.item.BlockItem;
@@ -73,6 +74,11 @@ public class IEBlocks {
             registerBlock("high_speed_large_propeller", () -> new HighSpeedLargePropellerBlock(metal()));
     public static final DeferredBlock<FacingBlock> LARGE_PROPELLER_MOUNT =
             registerBlock("large_propeller_mount", () -> new FacingBlock(metal()));
+    /** Gigantic Propeller: 3×3×3 housing (controller + 26 casings), rotor item in the controller (Stage 11). */
+    public static final DeferredBlock<GiganticPropellerControllerBlock> GIGANTIC_PROPELLER_CONTROLLER =
+            registerBlock("gigantic_propeller_controller", () -> new GiganticPropellerControllerBlock(metal()));
+    public static final DeferredBlock<GiganticPropellerCasingBlock> GIGANTIC_PROPELLER_CASING =
+            registerBlock("gigantic_propeller_casing", () -> new GiganticPropellerCasingBlock(metal()));
 
     // --- Creative / testing ---
     public static final DeferredBlock<CreativeEnergySourceBlock> CREATIVE_ENERGY_SOURCE =

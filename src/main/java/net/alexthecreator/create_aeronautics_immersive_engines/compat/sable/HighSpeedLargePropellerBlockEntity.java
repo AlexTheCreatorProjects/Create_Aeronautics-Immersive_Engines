@@ -57,9 +57,12 @@ import java.util.Locale;
  * replacement runs in this block entity's own tick, never inside the drivetrain step.
  */
 public class HighSpeedLargePropellerBlockEntity extends SmartBlockEntity
-        implements DrivetrainMemberHost, AnalyzerInfoProvider, BlockEntityPropeller, BlockEntitySubLevelPropellerActor {
+        implements DrivetrainMemberHost, AnalyzerInfoProvider, BlockEntityPropeller, BlockEntitySubLevelPropellerActor,
+        PropellerRotorHost {
     private static final String KEY = "message." + CreateAeronauticsImmersiveEngines.MOD_ID + ".propeller.";
     private static final int SYNC_INTERVAL_TICKS = 4;
+    /** Displayed blade speed / real speed: real propeller speeds (80+ rev/s) strobe at normal frame rates. */
+    public static final float VISUAL_SPEED_FACTOR = 0.05F;
 
     private final PropellerRotor rotor = new PropellerRotor();
     protected ScrollOptionBehaviour<ThrustDirection> thrustDirection;
@@ -132,7 +135,7 @@ public class HighSpeedLargePropellerBlockEntity extends SmartBlockEntity
         }
         if (level.isClientSide) {
             previousBladeAngle = bladeAngle;
-            bladeAngle = (float) ((bladeAngle + clientRpm * 360.0 / 60.0 / 20.0) % 360.0);
+            bladeAngle = (float) ((bladeAngle + clientRpm * VISUAL_SPEED_FACTOR * 360.0 / 60.0 / 20.0) % 360.0);
             return;
         }
         if (rotor.isBroken()) {
@@ -246,13 +249,28 @@ public class HighSpeedLargePropellerBlockEntity extends SmartBlockEntity
         return clientRpm;
     }
 
-    /** Blade angle in degrees for rendering, interpolated (client only). */
+    /** Displayed blade angle in degrees (slowed by {@link #VISUAL_SPEED_FACTOR}), interpolated (client only). */
     public float getBladeAngle(float partialTick) {
         float delta = bladeAngle - previousBladeAngle;
         if (delta < 0) {
             delta += 360;
         }
         return (previousBladeAngle + delta * partialTick) % 360;
+    }
+
+    @Override
+    public String rotorKind() {
+        return "large";
+    }
+
+    @Override
+    public Direction rotorFacing() {
+        return getBlockState().getValue(FacingBlock.FACING);
+    }
+
+    @Override
+    public float rotorAngle(float partialTick) {
+        return getBladeAngle(partialTick);
     }
 
     // ---------------------------------------------------------------- persistence / sync

@@ -11,8 +11,16 @@ import java.util.function.Supplier;
 /**
  * Data-only description of a multiblock: its controller block and required members.
  * Validation/formation mechanics live in {@link StructureValidator} and {@link MultiblockFormation}.
+ *
+ * @param allowsVertical the controller may also face UP/DOWN (its block uses the 6-way {@code facing} property);
+ *                       only the gigantic propeller sets this. Default false: horizontal controllers only.
  */
-public record MultiblockDefinition(ResourceLocation id, Supplier<? extends Block> controller, List<MultiblockMember> members) {
+public record MultiblockDefinition(ResourceLocation id, Supplier<? extends Block> controller, List<MultiblockMember> members,
+                                   boolean allowsVertical) {
+
+    public MultiblockDefinition(ResourceLocation id, Supplier<? extends Block> controller, List<MultiblockMember> members) {
+        this(id, controller, members, false);
+    }
 
     public MultiblockDefinition {
         members = List.copyOf(members);

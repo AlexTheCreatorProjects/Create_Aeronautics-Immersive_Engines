@@ -6,6 +6,9 @@ import net.alexthecreator.create_aeronautics_immersive_engines.client.screen.Eng
 import net.alexthecreator.create_aeronautics_immersive_engines.client.render.EngineMovingParts;
 import net.alexthecreator.create_aeronautics_immersive_engines.client.render.EngineVisuals;
 import net.alexthecreator.create_aeronautics_immersive_engines.client.render.model.SplitCellGeometry;
+import net.alexthecreator.create_aeronautics_immersive_engines.client.render.rotor.RotorModels;
+import net.alexthecreator.create_aeronautics_immersive_engines.client.render.rotor.RotorRenderer;
+import net.alexthecreator.create_aeronautics_immersive_engines.client.screen.GiganticPropellerScreen;
 import net.alexthecreator.create_aeronautics_immersive_engines.client.screen.GearboxScreen;
 import net.alexthecreator.create_aeronautics_immersive_engines.CreateAeronauticsImmersiveEngines;
 import net.alexthecreator.create_aeronautics_immersive_engines.block.entity.IEBlockEntities;
@@ -33,11 +36,15 @@ public final class ModClientEvents {
         event.register(IEMenuTypes.ENGINE_CONTROLLER.get(), EngineControllerScreen::new);
         event.register(IEMenuTypes.AUTOMATIC_CLUTCH.get(), AutomaticClutchScreen::new);
         event.register(IEMenuTypes.GEARBOX.get(), GearboxScreen::new);
+        event.register(IEMenuTypes.GIGANTIC_PROPELLER.get(), GiganticPropellerScreen::new);
     }
 
     @SubscribeEvent
     public static void registerRenderers(EntityRenderersEvent.RegisterRenderers event) {
         event.registerBlockEntityRenderer(IEBlockEntities.ENGINE_CONTROLLER.get(), EngineAnimationRenderer::new);
+        // Rotor fallbacks (Flywheel off); RotorVisual is used otherwise.
+        event.registerBlockEntityRenderer(IEBlockEntities.HIGH_SPEED_LARGE_PROPELLER.get(), RotorRenderer::new);
+        event.registerBlockEntityRenderer(IEBlockEntities.GIGANTIC_PROPELLER.get(), RotorRenderer::new);
     }
 
     /** Flywheel visual for engine moving parts (Stage 9); the BER above stays as the fallback. */
@@ -55,6 +62,7 @@ public final class ModClientEvents {
     @SubscribeEvent
     public static void registerAdditionalModels(ModelEvent.RegisterAdditional event) {
         EngineMovingParts.registerAdditional(event);
+        RotorModels.registerAdditional(event);
     }
 
     /** Gasoline reuses the vanilla water textures, tinted amber (TEMPORARY; swap for own textures later). */

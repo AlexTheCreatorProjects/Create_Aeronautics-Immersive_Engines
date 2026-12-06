@@ -1,5 +1,9 @@
 {
   "variants": {
+    "facing=east,formed=down": {
+      "model": "create_aeronautics_immersive_engines:block/advanced_gearbox_controller",
+      "y": 90
+    },
     "facing=east,formed=east": {
       "model": "create_aeronautics_immersive_engines:block/advanced_gearbox_controller",
       "y": 90
@@ -15,9 +19,17 @@
       "model": "create_aeronautics_immersive_engines:block/advanced_gearbox_controller",
       "y": 180
     },
+    "facing=east,formed=up": {
+      "model": "create_aeronautics_immersive_engines:block/advanced_gearbox_controller",
+      "y": 90
+    },
     "facing=east,formed=west": {
       "model": "create_aeronautics_immersive_engines:block/advanced_gearbox_controller",
       "y": 270
+    },
+    "facing=north,formed=down": {
+      "model": "create_aeronautics_immersive_engines:block/advanced_gearbox_controller",
+      "y": 90
     },
     "facing=north,formed=east": {
       "model": "create_aeronautics_immersive_engines:block/advanced_gearbox_controller",
@@ -33,9 +45,17 @@
       "model": "create_aeronautics_immersive_engines:block/advanced_gearbox_controller",
       "y": 180
     },
+    "facing=north,formed=up": {
+      "model": "create_aeronautics_immersive_engines:block/advanced_gearbox_controller",
+      "y": 90
+    },
     "facing=north,formed=west": {
       "model": "create_aeronautics_immersive_engines:block/advanced_gearbox_controller",
       "y": 270
+    },
+    "facing=south,formed=down": {
+      "model": "create_aeronautics_immersive_engines:block/advanced_gearbox_controller",
+      "y": 90
     },
     "facing=south,formed=east": {
       "model": "create_aeronautics_immersive_engines:block/advanced_gearbox_controller",
@@ -52,9 +72,17 @@
       "model": "create_aeronautics_immersive_engines:block/advanced_gearbox_controller",
       "y": 180
     },
+    "facing=south,formed=up": {
+      "model": "create_aeronautics_immersive_engines:block/advanced_gearbox_controller",
+      "y": 90
+    },
     "facing=south,formed=west": {
       "model": "create_aeronautics_immersive_engines:block/advanced_gearbox_controller",
       "y": 270
+    },
+    "facing=west,formed=down": {
+      "model": "create_aeronautics_immersive_engines:block/advanced_gearbox_controller",
+      "y": 90
     },
     "facing=west,formed=east": {
       "model": "create_aeronautics_immersive_engines:block/advanced_gearbox_controller",
@@ -70,6 +98,10 @@
     "facing=west,formed=south": {
       "model": "create_aeronautics_immersive_engines:block/advanced_gearbox_controller",
       "y": 180
+    },
+    "facing=west,formed=up": {
+      "model": "create_aeronautics_immersive_engines:block/advanced_gearbox_controller",
+      "y": 90
     },
     "facing=west,formed=west": {
       "model": "create_aeronautics_immersive_engines:block/advanced_gearbox_controller",

@@ -21,6 +21,11 @@ public class ModItemModelProvider extends ItemModelProvider {
         basicItem(IEItems.DRIVETRAIN_ANALYZER.get()); // TEMPORARY placeholder texture
         basicItem(IEItems.ENGINE_OIL.get()); // TEMPORARY placeholder texture
         basicItem(IEItems.ENGINE_REPAIR_KIT.get()); // TEMPORARY placeholder texture
+        // TEMPORARY: rotor items show the propeller side texture.
+        for (var rotor : java.util.List.of(IEItems.GIGANTIC_ROTOR_16, IEItems.GIGANTIC_ROTOR_32)) {
+            withExistingParent(rotor.getId().getPath(), mcLoc("item/generated"))
+                    .texture("layer0", modLoc("block/high_speed_large_propeller_side"));
+        }
         // Gasoline bucket: NeoForge dynamic bucket model, tinted by the fluid (no own texture needed).
         getBuilder(IEItems.GASOLINE_BUCKET.getId().getPath())
                 .parent(new ModelFile.UncheckedModelFile(ResourceLocation.fromNamespaceAndPath("neoforge", "item/bucket")))

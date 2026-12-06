@@ -4,7 +4,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.HorizontalDirectionalBlock;
 import net.minecraft.world.level.block.Mirror;
 import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.state.BlockState;
@@ -41,6 +40,15 @@ public final class MultiblockFormation {
      * {@link MultiblockDefinition#slotOf}); selects its cell of a split engine model. 0 when not formed.
      */
     public static final IntegerProperty SLOT = IntegerProperty.create("slot", 0, MAX_SLOT);
+
+    /** The controller's front: its HORIZONTAL_FACING, or its 6-way FACING (vertical-capable controllers), or null. */
+    @Nullable
+    public static Direction controllerFacing(BlockState state) {
+        if (state.hasProperty(BlockStateProperties.HORIZONTAL_FACING)) {
+            return state.getValue(BlockStateProperties.HORIZONTAL_FACING);
+        }
+        return state.hasProperty(BlockStateProperties.FACING) ? state.getValue(BlockStateProperties.FACING) : null;
+    }
 
     public static boolean isFormed(BlockState state) {
         return state.hasProperty(FORMED) && state.getValue(FORMED).isFormed();
@@ -108,7 +116,10 @@ public final class MultiblockFormation {
         if (isFormed(controllerState)) {
             return new FormResult.AlreadyFormed();
         }
-        Direction facing = controllerState.getValue(HorizontalDirectionalBlock.FACING);
+        Direction facing = controllerFacing(controllerState);
+        if (facing == null || (!facing.getAxis().isHorizontal() && !def.allowsVertical())) {
+            throw new IllegalStateException(def.id() + ": controller " + controllerState + " has no usable facing");
+        }
 
         StructureValidator.Result result = validate(level, origin, facing, def);
         switch (result.outcome()) {
@@ -231,7 +242,7 @@ public final class MultiblockFormation {
             if (indices.isEmpty()) {
                 continue;
             }
-            for (StructureOrientation.Candidate candidate : StructureOrientation.candidateOrigins(partPos, def.offsets(), indices)) {
+            for (StructureOrientation.Candidate candidate : StructureOrientation.candidateOrigins(partPos, def.offsets(), indices, def.allowsVertical())) {
                 BlockPos origin = candidate.origin();
                 if (origin.equals(ignoreController) || (formedFacing != null && candidate.facing() != formedFacing)) {
                     continue;
@@ -243,7 +254,7 @@ public final class MultiblockFormation {
                 BlockState state = level.getBlockState(origin);
                 if (state.is(def.controller().get())
                         && isFormed(state)
-                        && state.getValue(BlockStateProperties.HORIZONTAL_FACING) == candidate.facing()
+                        && controllerFacing(state) == candidate.facing()
                         && level.getBlockEntity(origin) instanceof MultiblockController controller) {
                     return new OwnerLookup.Found(origin, controller);
                 }

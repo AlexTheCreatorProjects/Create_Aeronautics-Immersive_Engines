@@ -99,7 +99,16 @@ public final class IEMultiblocks {
     public static final MultiblockDefinition ADVANCED_GEARBOX = gearbox("advanced_gearbox",
             IEBlocks.ADVANCED_GEARBOX_CONTROLLER, GearboxKind.ADVANCED);
 
-    private static final List<MultiblockDefinition> ALL = List.of(SIMPLE_4_STROKE_I4_GASOLINE_ENGINE, MECHANICAL_GEARBOX, ADVANCED_GEARBOX);
+    /**
+     * Gigantic Propeller — a solid 3×3×3 cube: the controller in the centre of the BACK face (its back face is the
+     * high-speed input), 26 Gigantic Propeller Casings filling the rest of the cube in front of it. The rotor is drawn
+     * in front of the cube's front face. The only definition with {@code allowsVertical}: the controller may face any
+     * of the six directions (a lifting rotor faces up). The layout is symmetric about the facing axis, which a vertical
+     * layout must be (rotating a ship about Y does not change an UP/DOWN facing).
+     */
+    public static final MultiblockDefinition GIGANTIC_PROPELLER = giganticPropeller();
+
+    private static final List<MultiblockDefinition> ALL = List.of(SIMPLE_4_STROKE_I4_GASOLINE_ENGINE, MECHANICAL_GEARBOX, ADVANCED_GEARBOX, GIGANTIC_PROPELLER);
 
     /** Create's Andesite Casing, resolved lazily (Create registers it). A method, not a field: static init order. */
     private static Block andesiteCasing() {
@@ -128,6 +137,21 @@ public final class IEMultiblocks {
         }
         return new MultiblockDefinition(ResourceLocation.fromNamespaceAndPath(CreateAeronauticsImmersiveEngines.MOD_ID, id),
                 controller, members);
+    }
+
+    private static MultiblockDefinition giganticPropeller() {
+        List<MultiblockMember> members = new ArrayList<>();
+        for (int back = 0; back >= -2; back--) { // negative back = towards the front
+            for (int up = -1; up <= 1; up++) {
+                for (int right = -1; right <= 1; right++) {
+                    if (right != 0 || up != 0 || back != 0) {
+                        members.add(new MultiblockMember(right, up, back, IEBlocks.GIGANTIC_PROPELLER_CASING));
+                    }
+                }
+            }
+        }
+        return new MultiblockDefinition(ResourceLocation.fromNamespaceAndPath(CreateAeronauticsImmersiveEngines.MOD_ID, "gigantic_propeller"),
+                IEBlocks.GIGANTIC_PROPELLER_CONTROLLER, members, true);
     }
 
     /** Controller-local offset of a gearbox's input connection (centre of the left end face). */

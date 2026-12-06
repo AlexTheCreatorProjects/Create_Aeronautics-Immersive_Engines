@@ -21,6 +21,9 @@ public class IEMenuTypes {
     public static final Supplier<MenuType<AutomaticClutchMenu>> AUTOMATIC_CLUTCH =
             MENUS.register("automatic_clutch", () -> IMenuTypeExtension.create(AutomaticClutchMenu::new));
 
+    public static final Supplier<MenuType<GiganticPropellerMenu>> GIGANTIC_PROPELLER =
+            MENUS.register("gigantic_propeller", () -> IMenuTypeExtension.create(GiganticPropellerMenu::new));
+
     public static void register(IEventBus eventBus) {
         MENUS.register(eventBus);
     }

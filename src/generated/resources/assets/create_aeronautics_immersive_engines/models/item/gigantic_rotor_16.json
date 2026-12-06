@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "create_aeronautics_immersive_engines:block/high_speed_large_propeller_side"
+  }
+}

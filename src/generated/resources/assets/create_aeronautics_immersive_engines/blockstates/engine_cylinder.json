@@ -1,5 +1,69 @@
 {
   "variants": {
+    "formed=down,slot=0": {
+      "model": "create_aeronautics_immersive_engines:block/formed/i4/cell/0_1_1",
+      "y": 90
+    },
+    "formed=down,slot=1": {
+      "model": "create_aeronautics_immersive_engines:block/formed/i4/cell/0_1_2",
+      "y": 90
+    },
+    "formed=down,slot=10": {
+      "model": "create_aeronautics_immersive_engines:block/formed/i4/cell/0_1_1",
+      "y": 90
+    },
+    "formed=down,slot=11": {
+      "model": "create_aeronautics_immersive_engines:block/formed/i4/cell/0_1_1",
+      "y": 90
+    },
+    "formed=down,slot=12": {
+      "model": "create_aeronautics_immersive_engines:block/formed/i4/cell/0_1_1",
+      "y": 90
+    },
+    "formed=down,slot=13": {
+      "model": "create_aeronautics_immersive_engines:block/formed/i4/cell/0_1_1",
+      "y": 90
+    },
+    "formed=down,slot=14": {
+      "model": "create_aeronautics_immersive_engines:block/formed/i4/cell/0_1_1",
+      "y": 90
+    },
+    "formed=down,slot=15": {
+      "model": "create_aeronautics_immersive_engines:block/formed/i4/cell/0_1_1",
+      "y": 90
+    },
+    "formed=down,slot=2": {
+      "model": "create_aeronautics_immersive_engines:block/formed/i4/cell/0_1_3",
+      "y": 90
+    },
+    "formed=down,slot=3": {
+      "model": "create_aeronautics_immersive_engines:block/formed/i4/cell/0_1_4",
+      "y": 90
+    },
+    "formed=down,slot=4": {
+      "model": "create_aeronautics_immersive_engines:block/formed/i4/cell/0_1_1",
+      "y": 90
+    },
+    "formed=down,slot=5": {
+      "model": "create_aeronautics_immersive_engines:block/formed/i4/cell/0_1_1",
+      "y": 90
+    },
+    "formed=down,slot=6": {
+      "model": "create_aeronautics_immersive_engines:block/formed/i4/cell/0_1_1",
+      "y": 90
+    },
+    "formed=down,slot=7": {
+      "model": "create_aeronautics_immersive_engines:block/formed/i4/cell/0_1_1",
+      "y": 90
+    },
+    "formed=down,slot=8": {
+      "model": "create_aeronautics_immersive_engines:block/formed/i4/cell/0_1_1",
+      "y": 90
+    },
+    "formed=down,slot=9": {
+      "model": "create_aeronautics_immersive_engines:block/formed/i4/cell/0_1_1",
+      "y": 90
+    },
     "formed=east,slot=0": {
       "model": "create_aeronautics_immersive_engines:block/formed/i4/cell/0_1_1",
       "y": 90
@@ -223,6 +287,70 @@
     "formed=south,slot=9": {
       "model": "create_aeronautics_immersive_engines:block/formed/i4/cell/0_1_1",
       "y": 180
+    },
+    "formed=up,slot=0": {
+      "model": "create_aeronautics_immersive_engines:block/formed/i4/cell/0_1_1",
+      "y": 90
+    },
+    "formed=up,slot=1": {
+      "model": "create_aeronautics_immersive_engines:block/formed/i4/cell/0_1_2",
+      "y": 90
+    },
+    "formed=up,slot=10": {
+      "model": "create_aeronautics_immersive_engines:block/formed/i4/cell/0_1_1",
+      "y": 90
+    },
+    "formed=up,slot=11": {
+      "model": "create_aeronautics_immersive_engines:block/formed/i4/cell/0_1_1",
+      "y": 90
+    },
+    "formed=up,slot=12": {
+      "model": "create_aeronautics_immersive_engines:block/formed/i4/cell/0_1_1",
+      "y": 90
+    },
+    "formed=up,slot=13": {
+      "model": "create_aeronautics_immersive_engines:block/formed/i4/cell/0_1_1",
+      "y": 90
+    },
+    "formed=up,slot=14": {
+      "model": "create_aeronautics_immersive_engines:block/formed/i4/cell/0_1_1",
+      "y": 90
+    },
+    "formed=up,slot=15": {
+      "model": "create_aeronautics_immersive_engines:block/formed/i4/cell/0_1_1",
+      "y": 90
+    },
+    "formed=up,slot=2": {
+      "model": "create_aeronautics_immersive_engines:block/formed/i4/cell/0_1_3",
+      "y": 90
+    },
+    "formed=up,slot=3": {
+      "model": "create_aeronautics_immersive_engines:block/formed/i4/cell/0_1_4",
+      "y": 90
+    },
+    "formed=up,slot=4": {
+      "model": "create_aeronautics_immersive_engines:block/formed/i4/cell/0_1_1",
+      "y": 90
+    },
+    "formed=up,slot=5": {
+      "model": "create_aeronautics_immersive_engines:block/formed/i4/cell/0_1_1",
+      "y": 90
+    },
+    "formed=up,slot=6": {
+      "model": "create_aeronautics_immersive_engines:block/formed/i4/cell/0_1_1",
+      "y": 90
+    },
+    "formed=up,slot=7": {
+      "model": "create_aeronautics_immersive_engines:block/formed/i4/cell/0_1_1",
+      "y": 90
+    },
+    "formed=up,slot=8": {
+      "model": "create_aeronautics_immersive_engines:block/formed/i4/cell/0_1_1",
+      "y": 90
+    },
+    "formed=up,slot=9": {
+      "model": "create_aeronautics_immersive_engines:block/formed/i4/cell/0_1_1",
+      "y": 90
     },
     "formed=west,slot=0": {
       "model": "create_aeronautics_immersive_engines:block/formed/i4/cell/0_1_1",

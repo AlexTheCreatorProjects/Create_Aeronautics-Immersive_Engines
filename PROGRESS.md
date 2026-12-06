@@ -49,7 +49,8 @@ The stage sections below were written before this change and still use the old p
 | 8. Immersion and failures (`prompts/new/08`) | **Implemented incl. 8.1 (live synthesized engine audio); 108 unit tests + 53 GameTests pass (with and without CC); client reached resource load** | Sounds synthesized and encoded to OGG. Not seen in-game. |
 | 9. Flywheel moving-part renderer (`prompts/new/09`) | **Implemented (prototype adopted, BER kept as fallback); 112 unit tests + 54 GameTests pass; client reached resource load** | Pulley via Flywheel not seen in-game by Claude. |
 | 10. Block-independent multiblock rendering (`prompts/new/10`) | **Feasibility done: keep chunk rendering. 10.1: vibration removed, data-driven hitboxes. 10.2: split-OBJ engine model implemented (slot property + own loader), prototype archived; 124 unit tests + 56 GameTests pass; client reached resource load** | Split engine model not seen in a world by Claude. Placeholder OBJ. |
-| 11–12 (`prompts/new/11`…`12`) | Not started | Old `prompts/old/06–08` are superseded; do not use. |
+| 11. Gigantic propeller (`prompts/new/11` + user requests) | **Implemented: rotor visuals (large 4, gigantic 16/32), 3×3×3 gigantic propeller (6 facings via definition flag), rotor items + GUI slot; 128 unit tests + 61 GameTests pass (incl. real Sable lift)** | Rotors/GUI not seen in a world by Claude. Placeholder art. |
+| 12 (`prompts/new/12`) | Not started | Old `prompts/old/06–08` are superseded; do not use. |
 
 ## User decisions
 
@@ -576,6 +577,43 @@ Crack overlay for hidden members (mixin or custom destruction-progress renderer,
 2. Smooth lighting/AO normal; mine a cylinder: breaking cracks on it; engine unforms, blocks show normal models.
 3. Hitboxes: outlines are the hand-written boxes (e.g. head 5 px tall, side skirts 9 px).
 4. Replace `engine_placeholder.obj` with an own Blockbench OBJ export (same model space, texture names via `#var` in the MTL or `engine.json`), F3+T: it appears split correctly; no grey faces.
+
+## Stage 11 summary (gigantic propeller + rotor visuals, `prompts/new/11` + user requests) — 2026-12-06
+
+User scope (overrides the prompt's "feasibility only"): spinning rotor on the existing large propeller (4-block radius); gigantic propeller with two attachable rotors (16 and 32 blocks radius), switchable by items in an inventory slot. User decisions during the stage: rotor art as plain **JSON** models (no OBJ); vertical placement via a **flag on the gigantic propeller's multiblock definition**, not a general rework of all multiblocks.
+
+### Go/no-go (prompt questions)
+- **3×3×3 chosen** over 3×3×4: the extra depth adds no function (the reduction gear is modelled, not built) and costs 9 more blocks. Controller in the centre of the **back** face, input = its back face (like the large propeller), 26 casings in front; rotor drawn 0.5 block in front of the cube. Six facings (lift rotor = UP).
+- **32-block radius: GO as a visual + scaled force model; NOT a 32-block physical body.** Thrust is one server-side force at the controller centre on the rotor axis (same Sable actor path as Stage 6; same line of action as a disk force, so no wrong torque). No per-block simulation, no collision: blades pass through blocks/terrain/entities (documented limitation). Cost: one Flywheel instance per hub/blade segment (4 × 31 + 1 = 125 for the 32-block rotor), culled per instance with the transformed bounding sphere (verified in Flywheel 1.0.6 `instance/cull/transformed.glsl`), no server cost beyond the existing propeller.
+- **Model** (`simulation/propeller/PropellerSpec`, pure, unit-tested): large propeller unchanged (now `PropellerSpec.LARGE`, `PropellerMath` delegates). Gigantic rotors scaled with T ∝ n²D⁴, Q ∝ n²D⁵, s = R/4, built-in hub reduction g = s^(5/3) (10.08:1 and 32:1) so the **input-side load equals the large propeller's** at every speed; thrust ×s^(2/3) (×2.52, ×4.0), airflow ÷s^(2/3) (Sable fades thrust as ship speed approaches airflow → big rotors lift heavy slow ships), input-side inertia 0.4·s^(2/3) (1.0 / 1.6 kg·m²), safe input 6000 RPM (hub gearbox). Gameplay calibration, not validated aerodynamics. Bare hub (no rotor or not formed): friction 2 N·m, 0.2 kg·m², no thrust.
+
+### Implementation
+- **Multiblock flag:** `MultiblockDefinition#allowsVertical` (only `IEMultiblocks.GIGANTIC_PROPELLER`); `FormedState` gained UP/DOWN; `StructureOrientation` vertical frame (back = −facing, up = NORTH, right = back × up; unit-tested); `MultiblockFormation.controllerFacing` reads HORIZONTAL_FACING or FACING; owner lookup tries 6 facings only for flagged definitions. Vertical layouts must be symmetric about the axis (Y-rotating a ship keeps UP/DOWN). Side effect: existing formed blocks have 2 extra (unused) `formed` values → more blockstates (e.g. Engine Casing 320 → 384); datagen regenerated.
+- **Blocks/items:** `gigantic_propeller_controller` (`compat/sable/GiganticPropellerControllerBlock`, FacingBlock + FORMED, drive port on the back, works formed or not), `gigantic_propeller_casing` (`block/custom/GiganticPropellerCasingBlock`, stays a full cube), items `gigantic_rotor_16` / `gigantic_rotor_32` (`item/custom/GiganticRotorItem`, durability = blade fatigue, kept when removed; shatters at the limit, housing stays). Lang added by hand. TEMPORARY textures (copies/reuse of propeller textures).
+- **Controller BE** (`compat/sable/GiganticPropellerBlockEntity`): `PropellerRotor` whose spec follows the mounted rotor (only while formed), one-slot `ItemStackHandler`, Sable `BlockEntityPropeller` + actor, analyzer lines, structure checks like the gearbox, client sync (RPM + rotor id). `Clearable`: Sable assembly clears the old copy (verified in `SubLevelAssemblyHelper` 2.0.6: save → `Clearable.tryClear` → remove with isMoving), and drops are skipped for moves → no rotor duplication (GameTest).
+- **GUI** (`menu/GiganticPropellerMenu`, `client/screen/GiganticPropellerScreen`): rotor slot (locked while the input turns, server-checked), thrust-direction button (vanilla menu button), input/rotor RPM, applied thrust, status. Flat placeholder look.
+- **Rotor visuals** (`client/render/rotor/`): `RotorModels` table (hub + one 1-block blade segment repeated outwards; JSON models in `assets/.../models/block/rotor/*.json`, hand-written, explicit 0..16 UVs), `RotorTransform` (shared), `RotorVisual` (Flywheel, rebuilt when the rotor kind changes), `RotorRenderer` (fallback BER, bounding box = rotor disk, view distance 256). `compat/sable/PropellerRotorHost` is the common hook (kind, facing, angle). Large propeller: always shows its 4-block rotor; displayed speed = real × 0.05, gigantic × 0.5 (strobing at real speed).
+
+### Results (2026-12-06)
+- `compileJava`, `build --offline`: passed, **128/128** unit tests (new `PropellerSpecTest` 6; `StructureOrientationTest`: vertical-rejection test replaced by 2 vertical-frame tests).
+- `runData --offline`: passed (21 written: new blockstates/models/loot/item models, formed=up/down variants, tags).
+- `runGameTestServer --offline`: **61/61** (new `GiganticPropellerGameTests` 5: forms facing UP + unforms on casing break; missing casing → Mismatch; I4 drives a 16-block rotor: **5181 RPM input, 514 RPM rotor, 8115 pN vs 3221 pN for the large propeller at that speed, 111 N·m = same load**, slot locked while turning, no thrust once a casing breaks; overspeed fatigue → item damage 500 at 50 %, rotor destroyed at 100 %, housing kept; **real Sable assembly** (engine → shafts → gearbox → gigantic propeller UP): rotor item moved with the controller, none dropped, actor registered, ship of 53 kpg (583 pN) rose **2.59 blocks in 10 ticks** (free fall −1.4) with raw 7220 pN scaled to 696 pN by Sable as the climb speed approached the rotor's ~12 m/s airflow).
+- `runClient --offline`: client reached the title screen (sound engine started), no model/loading errors in the log (only unrelated vanilla goat-horn sound warnings). No world opened: rotors, GUI and placement **not seen in-game by Claude**.
+
+### Known limitations / not verified
+- Blades have no collision and pass through blocks; nothing checks clearance (32-block rotor on a small ship clips through it).
+- Force at a single point (controller centre on the axis); rotor torque reaction on the ship not modelled (as for the large propeller).
+- One flat light value for the whole rotor (from the block at the rotor centre).
+- Rotor visual in a Sable sub-level relies on Sable's Flywheel embedding (Stage 10 evidence), not seen in a client.
+- The starter could crank one I4 with the 16-block rotor directly coupled (GameTest); the 32-block rotor is heavier (1.6 kg·m²) — use a clutch if starting fails.
+
+### Manual test (user)
+1. Place a High-Speed Large Propeller, drive it: a 4-blade rotor (4 blocks) spins in front of its front face, all 6 facings.
+2. Build the gigantic housing: controller (back face against the drive shaft), 26 casings forming a 3×3×3 cube in front of it; right-click the controller → "formed". Try facing UP (place it on top of a shaft end).
+3. Right-click again → GUI: put a Gigantic Rotor (16) in the slot; the rotor appears in front of the cube. Start the engine: it spins; slot shows locked; thrust value in the GUI.
+4. Stop, swap to the 32-block rotor: bigger rotor, slower. Toggle the thrust direction button.
+5. Break a casing: rotor disappears, "housing broken". Break the controller: rotor item drops.
+6. Optional: on an Aeronautics ship (Physics Assembler), a rotor facing UP should lift it; watch for missing visuals.
 
 ## Verified results (2026-11-29, Stage 2)
 

@@ -4,6 +4,8 @@ import net.alexthecreator.create_aeronautics_immersive_engines.CreateAeronautics
 import net.alexthecreator.create_aeronautics_immersive_engines.fluid.IEFluids;
 import net.alexthecreator.create_aeronautics_immersive_engines.item.custom.DrivetrainAnalyzerItem;
 import net.alexthecreator.create_aeronautics_immersive_engines.item.custom.EngineServiceItem;
+import net.alexthecreator.create_aeronautics_immersive_engines.item.custom.GiganticRotorItem;
+import net.alexthecreator.create_aeronautics_immersive_engines.simulation.propeller.GiganticRotor;
 import net.minecraft.world.item.BucketItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
@@ -30,6 +32,12 @@ public class IEItems {
     public static final DeferredItem<EngineServiceItem> ENGINE_REPAIR_KIT = ITEMS.register("engine_repair_kit",
             () -> new EngineServiceItem(new Item.Properties().stacksTo(16),
                     "tooltip.create_aeronautics_immersive_engines.engine_repair_kit"));
+
+    /** Rotors for the Gigantic Propeller (Stage 11); durability = blade fatigue. */
+    public static final DeferredItem<GiganticRotorItem> GIGANTIC_ROTOR_16 = ITEMS.register("gigantic_rotor_16",
+            () -> new GiganticRotorItem(new Item.Properties(), GiganticRotor.RADIUS_16));
+    public static final DeferredItem<GiganticRotorItem> GIGANTIC_ROTOR_32 = ITEMS.register("gigantic_rotor_32",
+            () -> new GiganticRotorItem(new Item.Properties(), GiganticRotor.RADIUS_32));
 
     public static void register(IEventBus eventBus) {
         ITEMS.register(eventBus);

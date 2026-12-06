@@ -78,7 +78,11 @@ public final class PropellerWash {
         // Two unit vectors spanning the disk (local coordinates).
         Vec3 u = axis.getAxis() == Direction.Axis.Y ? new Vec3(1, 0, 0) : new Vec3(0, 1, 0);
         Vec3 v = localDir.cross(u).normalize();
-        float speed = (float) Mth.clamp(airflowMs / 400.0, 0.03, 0.15);
+        // Create's AirParticle sits at lerp(start, start + offset, (age / lifetime)^drag), lifetime = |offset| / speed
+        // (≤ 60 ticks). drag 0 put every particle at the far end of the stream on its first tick (Prerelease1 report:
+        // particles 15–20 blocks away from the propeller); drag < 1 = leaves the disk fast, then slows down.
+        float speed = (float) Mth.clamp(airflowMs / 20.0 * 0.3, 0.2, 1.5); // blocks per tick
+        float drag = 0.75F;
         for (int i = 0; i < count; i++) {
             double r = radius * Math.sqrt(random.nextDouble()) * 0.95;
             double a = random.nextDouble() * Math.PI * 2;
@@ -86,7 +90,7 @@ public final class PropellerWash {
             Vec3 start = Sable.HELPER.projectOutOfSubLevel(level, local);
             double travel = range * (0.6 + 0.4 * random.nextDouble());
             Vec3 offset = worldDir.scale(travel);
-            level.addParticle(new AirParticleData(0.0F, speed), start.x, start.y, start.z, offset.x, offset.y, offset.z);
+            level.addParticle(new AirParticleData(drag, speed), start.x, start.y, start.z, offset.x, offset.y, offset.z);
         }
     }
 

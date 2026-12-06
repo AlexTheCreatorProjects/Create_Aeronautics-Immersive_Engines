@@ -18,7 +18,7 @@ class ClutchCouplingTest {
             ticks++;
         }
         assertTrue(clutch.isSeized(), "never seized");
-        assertTrue(ticks > 20 * 20 && ticks < 20 * 90, "seized after " + ticks / 20 + " s");
+        assertTrue(ticks > 20 * 10 && ticks < 20 * 40, "seized after " + ticks / 20 + " s");
         int cooling = 0;
         while (clutch.isSeized() && cooling < 20 * 300) {
             clutch.updateHeat(0, DT);
@@ -29,10 +29,20 @@ class ClutchCouplingTest {
     }
 
     @Test
+    void moderateSustainedSlipStillSeizes() {
+        // User report (Prerelease1): with 8.4 kW of slip the heat stopped at 90 % and never seized.
+        ClutchCoupling clutch = new ClutchCoupling();
+        for (int i = 0; i < 20 * 60 && !clutch.isSeized(); i++) {
+            clutch.updateHeat(8_400, DT);
+        }
+        assertTrue(clutch.isSeized(), "heat stopped at " + Math.round(clutch.heatFraction() * 100) + " %");
+    }
+
+    @Test
     void briefEngagementSlipDoesNotSeize() {
         ClutchCoupling clutch = new ClutchCoupling();
         for (int i = 0; i < 20 * 5; i++) {
-            clutch.updateHeat(40_000, DT); // 5 s of heavy slip while a load spins up
+            clutch.updateHeat(30_000, DT); // 5 s of heavy slip while a load spins up
         }
         assertFalse(clutch.isSeized());
         for (int i = 0; i < 20 * 600; i++) {

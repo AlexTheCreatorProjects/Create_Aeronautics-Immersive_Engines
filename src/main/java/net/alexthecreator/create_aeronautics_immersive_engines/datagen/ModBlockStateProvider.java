@@ -28,7 +28,7 @@ import java.util.Map;
 
 /**
  * Blockstates, block models and block-item models.
- * All textures referenced here are TEMPORARY placeholders (see PROGRESS.md).
+ * All textures referenced here are TEMPORARY placeholders.
  */
 public class ModBlockStateProvider extends BlockStateProvider {
     private static final ResourceLocation ANDESITE_CASING = ResourceLocation.fromNamespaceAndPath("create", "block/andesite_casing");

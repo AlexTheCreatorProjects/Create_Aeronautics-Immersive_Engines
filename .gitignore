@@ -49,6 +49,11 @@ crash-reports/
 run-*/
 runs/
 
+### Claude project files (instructions, spec, progress, prompts, archive; see claude_data/PROGRESS.md) ###
+claude_data/
+/CLAUDE.md
+.claude/
+
 ### Local tool/agent config (machine-specific) ###
 .claude/settings.local.json
 .mcp.json

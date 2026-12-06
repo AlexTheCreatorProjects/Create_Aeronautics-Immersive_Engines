@@ -89,12 +89,16 @@ public final class GearboxMath {
     public static final double CLUTCH_FULL_RPM = 2500;
     public static final double CLUTCH_RATED_NM = 250;
     /** Clutch heat (see {@link ClutchCoupling}): slip energy that seizes the clutch, J. */
-    public static final double CLUTCH_HEAT_LIMIT_J = 300_000;
-    /** Cooling: constant part, W, plus {@link #CLUTCH_COOLING_PER_SECOND} of the stored heat per second. */
-    public static final double CLUTCH_COOLING_W = 3000;
-    public static final double CLUTCH_COOLING_PER_SECOND = 0.02;
+    public static final double CLUTCH_HEAT_LIMIT_J = 200_000;
+    /**
+     * Cooling: constant part, W, plus {@link #CLUTCH_COOLING_PER_SECOND} of the stored heat per second. The heat settles
+     * where slip power = cooling, i.e. at (P − {@link #CLUTCH_COOLING_W}) / rate: that must lie well above the limit for
+     * a clutch slipping at its capacity behind an engine (Prerelease1: with 3 kW + 2 %/s, 8.4 kW of slip stalled at 90 %).
+     */
+    public static final double CLUTCH_COOLING_W = 1500;
+    public static final double CLUTCH_COOLING_PER_SECOND = 0.005;
     /** A seized clutch frees itself once it has cooled to this fraction of the limit. */
-    public static final double CLUTCH_RELEASE_FRACTION = 0.3;
+    public static final double CLUTCH_RELEASE_FRACTION = 0.4;
     /** A seized clutch transmits up to this (input side) at any speed: in practice rigid, so the load reaches the engine. */
     public static final double CLUTCH_SEIZED_NM = 2000;
     /** Fraction of the current slip removed per tick by the lock torque. */

@@ -7,7 +7,7 @@ Immersive engines and a dedicated high-speed drivetrain for Create Aeronautics.
 - **Loader:** NeoForge 21.1.x
 - **Java:** 21
 
-Status: early development. See `PROGRESS.md` for what is actually implemented and `SPEC.md` for the planned design.
+Status: early development.
 
 ## Building
 

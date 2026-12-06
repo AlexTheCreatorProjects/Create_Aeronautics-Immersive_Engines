@@ -22,7 +22,7 @@ public class EngineScenes {
      * SLOT (which cell of the split engine model a block shows; without it every casing showed slot 0). {@code extra}
      * are blocks shown elsewhere than their layout position (the ports moved down in this scene): FORMED only.
      */
-    private static void formLikeTheGame(SceneBuilder scene, BlockPos controller, Direction facing, MultiblockDefinition def,
+    private static void transformEngine(SceneBuilder scene, BlockPos controller, Direction facing, MultiblockDefinition def,
                                         List<BlockPos> extra) {
         FormedState formed = FormedState.of(facing);
         for (int i = 0; i < def.members().size(); i++) {
@@ -106,8 +106,8 @@ public class EngineScenes {
 
         scene.idle(5);
 
-        // Visual assembly: the same formed states the game sets (facing, piece and the Stage 10.2 model slot).
-        formLikeTheGame(scene, new BlockPos(4, 1, 1), Direction.NORTH, IEMultiblocks.SIMPLE_4_STROKE_I4_GASOLINE_ENGINE,
+        // Visual assembly
+        transformEngine(scene, new BlockPos(4, 1, 1), Direction.NORTH, IEMultiblocks.SIMPLE_4_STROKE_I4_GASOLINE_ENGINE,
                 List.of(new BlockPos(3, 2, 2), new BlockPos(3, 2, 4)));
 
         // Finalizing

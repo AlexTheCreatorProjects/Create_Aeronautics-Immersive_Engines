@@ -15,7 +15,6 @@ import net.minecraft.world.inventory.Slot;
  */
 public class GiganticPropellerScreen extends AbstractContainerScreen<GiganticPropellerMenu> {
     private static final String KEY = "gui." + CreateAeronauticsImmersiveEngines.MOD_ID + ".gigantic_propeller.";
-    private static final String DIRECTION_KEY = CreateAeronauticsImmersiveEngines.MOD_ID + ".propeller.thrust_direction.";
     private static final int PANEL = 0xF0202428;
     private static final int BORDER = 0xFF5A6068;
     private static final int SLOT_BG = 0xFF101214;
@@ -24,6 +23,7 @@ public class GiganticPropellerScreen extends AbstractContainerScreen<GiganticPro
     private static final int WARN = 0xFFE0B040;
 
     private Button directionButton;
+    private static final int DIRECTION_Y = 88;
 
     public GiganticPropellerScreen(GiganticPropellerMenu menu, Inventory playerInventory, Component title) {
         super(menu, playerInventory, title);
@@ -35,14 +35,16 @@ public class GiganticPropellerScreen extends AbstractContainerScreen<GiganticPro
     @Override
     protected void init() {
         super.init();
+        // "Direction:" label on the left (drawn in renderLabels), the button takes the rest of the row.
+        int buttonX = 8 + font.width(Component.translatable(KEY + "direction")) + 4;
         directionButton = addRenderableWidget(Button.builder(directionLabel(),
                         b -> minecraft.gameMode.handleInventoryButtonClick(menu.containerId, GiganticPropellerMenu.BUTTON_TOGGLE_DIRECTION))
-                .bounds(leftPos + 8, topPos + 88, imageWidth - 16, 18).build());
+                .bounds(leftPos + buttonX, topPos + DIRECTION_Y, imageWidth - 8 - buttonX, 18).build());
     }
 
     private Component directionLabel() {
-        String option = menu.hasFlag(GiganticPropellerMenu.FLAG_PUSH) ? "push_when_clockwise" : "pull_when_clockwise";
-        return Component.translatable(KEY + "direction", Component.translatable(DIRECTION_KEY + option));
+        // Short GUI labels (the button shares its row with the "Direction:" label).
+        return Component.translatable(KEY + "direction." + (menu.hasFlag(GiganticPropellerMenu.FLAG_PUSH) ? "push" : "pull"));
     }
 
     @Override
@@ -72,6 +74,7 @@ public class GiganticPropellerScreen extends AbstractContainerScreen<GiganticPro
     @Override
     protected void renderLabels(GuiGraphics graphics, int mouseX, int mouseY) {
         graphics.drawString(font, title, 8, 6, TEXT, false);
+        graphics.drawString(font, Component.translatable(KEY + "direction"), 8, DIRECTION_Y + 5, DIM, false);
         graphics.drawString(font, Component.translatable(KEY + "rotor"), 8, GiganticPropellerMenu.ROTOR_SLOT_Y + 4, DIM, false);
         int y = 54;
         row(graphics, y, Component.translatable(KEY + "input"), Component.literal(menu.value(GiganticPropellerMenu.DATA_INPUT_RPM) + " RPM"));

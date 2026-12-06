@@ -117,7 +117,9 @@
   "gui.create_aeronautics_immersive_engines.gearbox.target": "Target output (RPM)",
   "gui.create_aeronautics_immersive_engines.gearbox.unavailable": "Gearbox structure incomplete or unloaded",
 
-  "gui.create_aeronautics_immersive_engines.gigantic_propeller.direction": "Thrust: %1$s",
+  "gui.create_aeronautics_immersive_engines.gigantic_propeller.direction": "Direction:",
+  "gui.create_aeronautics_immersive_engines.gigantic_propeller.direction.pull": "Pull (forward)",
+  "gui.create_aeronautics_immersive_engines.gigantic_propeller.direction.push": "Push (backward)",
   "gui.create_aeronautics_immersive_engines.gigantic_propeller.input": "Input speed",
   "gui.create_aeronautics_immersive_engines.gigantic_propeller.locked": "Stop the input to change the rotor",
   "gui.create_aeronautics_immersive_engines.gigantic_propeller.not_formed": "Housing not formed: no thrust",

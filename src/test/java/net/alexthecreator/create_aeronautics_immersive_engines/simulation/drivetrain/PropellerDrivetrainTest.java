@@ -39,7 +39,7 @@ class PropellerDrivetrainTest {
         assertEquals(EngineState.RUNNING, e.engine.state());
         assertTrue(rpm > 4000 && rpm < PropellerMath.SAFE_RPM, "settling speed " + rpm);
         assertTrue(prop.thrustPn() > 1500, "thrust " + prop.thrustPn());
-        assertEquals(0, prop.fatigue(), "no fatigue below the safe speed");
+        assertTrue(prop.fatigue() < 1e-3, "only slow normal wear below the safe speed: " + prop.fatigue());
 
         e.engine.setThrottle(0);
         run(group, 400);

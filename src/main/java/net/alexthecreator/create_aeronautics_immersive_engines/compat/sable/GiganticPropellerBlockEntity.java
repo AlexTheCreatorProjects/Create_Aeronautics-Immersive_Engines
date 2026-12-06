@@ -11,6 +11,7 @@ import net.alexthecreator.create_aeronautics_immersive_engines.item.custom.Gigan
 import net.alexthecreator.create_aeronautics_immersive_engines.menu.GiganticPropellerMenu;
 import net.alexthecreator.create_aeronautics_immersive_engines.multiblock.IEMultiblocks;
 import net.alexthecreator.create_aeronautics_immersive_engines.multiblock.MultiblockController;
+import net.alexthecreator.create_aeronautics_immersive_engines.multiblock.FormFeedback;
 import net.alexthecreator.create_aeronautics_immersive_engines.multiblock.MultiblockFormation;
 import net.alexthecreator.create_aeronautics_immersive_engines.multiblock.StructureCheckSchedule;
 import net.alexthecreator.create_aeronautics_immersive_engines.multiblock.StructureValidator;
@@ -260,6 +261,7 @@ public class GiganticPropellerBlockEntity extends BlockEntity implements Multibl
 
     public void onUse(Player player) {
         MultiblockFormation.FormResult result = MultiblockFormation.tryForm(level, worldPosition, IEMultiblocks.GIGANTIC_PROPELLER);
+        FormFeedback.highlight(player, level, worldPosition, IEMultiblocks.GIGANTIC_PROPELLER, result instanceof MultiblockFormation.FormResult.Formed);
         Component message = switch (result) {
             case MultiblockFormation.FormResult.Formed formed -> {
                 checks.requestNow();
@@ -270,17 +272,17 @@ public class GiganticPropellerBlockEntity extends BlockEntity implements Multibl
             }
             case MultiblockFormation.FormResult.AlreadyFormed already -> Component.translatable(MSG + "formed");
             case MultiblockFormation.FormResult.Mismatch m -> Component.translatable(MSG + "mismatch",
-                    m.expected().block().get().getName(), m.pos().getX(), m.pos().getY(), m.pos().getZ(),
+                    m.expected().block().get().getName(), FormFeedback.shown(level, m.pos()).getX(), FormFeedback.shown(level, m.pos()).getY(), FormFeedback.shown(level, m.pos()).getZ(),
                     m.found().getBlock().getName());
             // Casings have no orientation; kept for completeness of the sealed switch.
             case MultiblockFormation.FormResult.WrongOrientation w -> Component.translatable(MSG + "mismatch",
-                    w.member().block().get().getName(), w.pos().getX(), w.pos().getY(), w.pos().getZ(),
+                    w.member().block().get().getName(), FormFeedback.shown(level, w.pos()).getX(), FormFeedback.shown(level, w.pos()).getY(), FormFeedback.shown(level, w.pos()).getZ(),
                     w.member().block().get().getName());
             case MultiblockFormation.FormResult.Unloaded u -> Component.translatable(MSG + "unloaded",
-                    u.pos().getX(), u.pos().getY(), u.pos().getZ());
+                    FormFeedback.shown(level, u.pos()).getX(), FormFeedback.shown(level, u.pos()).getY(), FormFeedback.shown(level, u.pos()).getZ());
             case MultiblockFormation.FormResult.MemberInUse u -> Component.translatable(MSG + "in_use",
-                    u.pos().getX(), u.pos().getY(), u.pos().getZ(),
-                    u.otherController().getX(), u.otherController().getY(), u.otherController().getZ());
+                    FormFeedback.shown(level, u.pos()).getX(), FormFeedback.shown(level, u.pos()).getY(), FormFeedback.shown(level, u.pos()).getZ(),
+                    FormFeedback.shown(level, u.otherController()).getX(), FormFeedback.shown(level, u.otherController()).getY(), FormFeedback.shown(level, u.otherController()).getZ());
         };
         player.displayClientMessage(message, false);
     }
@@ -405,7 +407,7 @@ public class GiganticPropellerBlockEntity extends BlockEntity implements Multibl
         if (mounted != null) {
             long fatiguePercent = Math.round(100 * rotor.fatigue() / PropellerMath.FATIGUE_LIMIT);
             lines.add(Component.translatable(PROPELLER_KEY + "fatigue",
-                    Component.literal(fatiguePercent + "%").withStyle(fatiguePercent > 0 ? ChatFormatting.RED : ChatFormatting.GREEN),
+                    Component.literal(fatiguePercent + "%").withStyle(PropellerMath.fatigueColor(fatiguePercent)),
                     Component.literal(Long.toString(Math.round(rotor.spec().safeRpm()))).withStyle(ChatFormatting.WHITE)).withStyle(ChatFormatting.GRAY));
         }
     }

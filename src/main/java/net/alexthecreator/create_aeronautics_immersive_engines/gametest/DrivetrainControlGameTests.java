@@ -330,4 +330,133 @@ public class DrivetrainControlGameTests {
         helper.assertTrue("ie_engine".equals(type), "engine peripheral: " + type);
         helper.succeed();
     }
+
+    // ---------------------------------------------------------------- gearbox chains (user report 2026-12-06)
+
+    /** Largest tick-to-tick change of {@code rpm} over the sample window, RPM. */
+    private static final class Swing {
+        double previous = Double.NaN;
+        double max;
+        double min = Double.MAX_VALUE;
+        double maxValue;
+
+        void sample(double rpm) {
+            if (!Double.isNaN(previous)) {
+                max = Math.max(max, Math.abs(rpm - previous));
+            }
+            previous = rpm;
+            min = Math.min(min, rpm);
+            maxValue = Math.max(maxValue, rpm);
+        }
+
+        @Override
+        public String toString() {
+            return String.format(java.util.Locale.ROOT, "range %.0f..%.0f, max step %.1f", min, maxValue, max);
+        }
+    }
+
+    /**
+     * Engine → advanced gearbox A → advanced gearbox B (A's output port touches B's input port, so the network between
+     * them is only the two gearbox shafts, ≈ 0.07 kg·m²) → dynamometer. Steady running must give steady speeds on
+     * every network (no tick-to-tick flicker), with B's output near its 1500 RPM target.
+     */
+    // Chained gearboxes. User report: "at 1500 rpm input to the giga, every component in the network starts flashing
+    // numbers" with two daisy-chained gearboxes.
+
+    @GameTest(template = WIDE, timeoutTicks = 800)
+    public static void chainedGearboxesRunSmoothlyIntoADynamometer(GameTestHelper helper) {
+        chainedGearboxes(helper, "dynamometer", h -> {
+            CreativeDynamometerBlockEntity dyno = dyno(h, new BlockPos(10, 1, 2));
+            dyno.setBrakeNm(20);
+            return dyno::rpm;
+        });
+    }
+
+    @GameTest(template = WIDE, timeoutTicks = 800)
+    public static void chainedGearboxesRunSmoothlyIntoALargePropeller(GameTestHelper helper) {
+        chainedGearboxes(helper, "large propeller", h -> {
+            h.setBlock(new BlockPos(10, 1, 2), IEBlocks.HIGH_SPEED_LARGE_PROPELLER.get().defaultBlockState()
+                    .setValue(net.alexthecreator.create_aeronautics_immersive_engines.block.custom.FacingBlock.FACING, Direction.EAST));
+            net.alexthecreator.create_aeronautics_immersive_engines.compat.sable.HighSpeedLargePropellerBlockEntity p = h.getBlockEntity(new BlockPos(10, 1, 2));
+            return () -> p.rotor().rpm();
+        });
+    }
+
+    @GameTest(template = WIDE, timeoutTicks = 800)
+    public static void chainedGearboxesRunSmoothlyIntoAGiganticPropellerHub(GameTestHelper helper) {
+        chainedGearboxes(helper, "gigantic hub", h -> {
+            h.setBlock(new BlockPos(10, 1, 2), IEBlocks.GIGANTIC_PROPELLER_CONTROLLER.get().defaultBlockState()
+                    .setValue(net.alexthecreator.create_aeronautics_immersive_engines.block.custom.FacingBlock.FACING, Direction.EAST));
+            net.alexthecreator.create_aeronautics_immersive_engines.compat.sable.GiganticPropellerBlockEntity p = h.getBlockEntity(new BlockPos(10, 1, 2));
+            return () -> p.rotor().rpm();
+        });
+    }
+
+    private static void chainedGearboxes(GameTestHelper helper, String loadName,
+                                         java.util.function.Function<GameTestHelper, java.util.function.DoubleSupplier> load) {
+        EngineControllerBlockEntity engine = fueledEngine(helper, h -> h.setBlock(LEFT_PORT, port(EnginePortMode.POWER_OUTPUT)));
+        GearboxControllerBlockEntity a = buildGearbox(helper, new BlockPos(5, 1, 3), GearboxKind.ADVANCED);
+        GearboxControllerBlockEntity b = buildGearbox(helper, new BlockPos(8, 1, 3), GearboxKind.ADVANCED);
+        helper.assertTrue(a.isFormed() && b.isFormed(), "gearboxes formed");
+        java.util.function.DoubleSupplier loadRpm = load.apply(helper);
+        a.setTargetRpm(3000);
+        b.setTargetRpm(1500);
+        helper.runAfterDelay(2, () -> {
+            helper.assertTrue(engine.start() == EngineNotice.NONE, "start refused: " + engine.engine().notice());
+        });
+        // Slow throttle ramp from idle (0 -> 0.6 over 600 ticks), measured while the engine revs through ≈ 2500-5000 RPM:
+        // A's CVT keeps stepping its ratio down, which made the light network between the gearboxes flip by 50-100 RPM every
+        // tick before the fix.
+        for (int t = 150; t < 750; t++) {
+            double throttle = 0.6 * (t - 150) / 600.0;
+            helper.runAfterDelay(t, () -> engine.engine().setThrottle(throttle));
+        }
+        Swing engineSwing = new Swing(), middle = new Swing(), output = new Swing();
+        for (int t = 470; t < 670; t++) {
+            helper.runAfterDelay(t, () -> {
+                engineSwing.sample(engine.engine().rpm());
+                middle.sample(a.outputRpm());
+                output.sample(loadRpm.getAsDouble());
+            });
+        }
+        helper.runAfterDelay(670, () -> {
+            String info = loadName + ": engine " + engineSwing + "; middle " + middle + "; output " + output
+                    + "; A " + a.clutchState() + " r=" + a.ratio() + ", B " + b.clutchState() + " r=" + b.ratio();
+            CreateAeronauticsImmersiveEngines.LOGGER.info("Gearbox chain: {}", info);
+            helper.assertTrue(engine.engine().state() == EngineState.RUNNING, "engine " + engine.engine().state());
+            helper.assertTrue(middle.max < 25 && output.max < 25 && engineSwing.max < 25, "flicker: " + info);
+            helper.assertTrue(Math.abs(loadRpm.getAsDouble() - 1500) < 150, "output far from 1500: " + info);
+            helper.succeed();
+        });
+    }
+
+    /**
+     * A gearbox with nothing on its output: the output shaft follows ratio × input, and once the engine stops it coasts
+     * to rest by itself (it used to keep its last speed forever: no drag on a free output).
+     */
+    @GameTest(template = WIDE, timeoutTicks = 900)
+    public static void gearboxOutputWithoutLoadFollowsTheInput(GameTestHelper helper) {
+        EngineControllerBlockEntity engine = engineIntoGearbox(helper);
+        GearboxControllerBlockEntity gearbox = buildGearbox(helper, new BlockPos(6, 1, 3), GearboxKind.ADVANCED);
+        helper.assertTrue(gearbox.inputPos().equals(helper.absolutePos(new BlockPos(5, 1, 2))), "input next to the shaft");
+        gearbox.setTargetRpm(2000);
+        helper.runAfterDelay(2, () -> {
+            helper.assertTrue(engine.start() == EngineNotice.NONE, "start refused: " + engine.engine().notice());
+            engine.engine().setThrottle(0.3);
+        });
+        Swing output = new Swing();
+        for (int t = 350; t < 400; t++) {
+            helper.runAfterDelay(t, () -> output.sample(gearbox.outputRpm()));
+        }
+        helper.runAfterDelay(400, () -> {
+            String info = "input " + Math.round(gearbox.inputRpm()) + ", ratio " + gearbox.ratio() + ", output " + output
+                    + ", clutch " + gearbox.clutchState();
+            CreateAeronauticsImmersiveEngines.LOGGER.info("Gearbox without load: {}", info);
+            helper.assertTrue(gearbox.outputRpm() > 1000, "output not turning: " + info);
+            helper.assertTrue(Math.abs(gearbox.outputRpm() - Math.min(2000, gearbox.ratio() * gearbox.inputRpm())) < 100, info);
+            helper.assertTrue(output.max < 25, "flicker: " + info);
+            helper.succeed();
+        });
+    }
+
 }

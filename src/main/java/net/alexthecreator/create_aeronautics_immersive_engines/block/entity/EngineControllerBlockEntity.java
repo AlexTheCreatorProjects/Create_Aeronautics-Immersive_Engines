@@ -617,6 +617,7 @@ public class EngineControllerBlockEntity extends BlockEntity implements Multiblo
 
     public void onUse(Player player) {
         MultiblockFormation.FormResult result = MultiblockFormation.tryForm(level, worldPosition, definition());
+        FormFeedback.highlight(player, level, worldPosition, definition(), result instanceof MultiblockFormation.FormResult.Formed);
         Component message = switch (result) {
             case MultiblockFormation.FormResult.Formed formed -> {
                 checks.requestNow();
@@ -627,17 +628,17 @@ public class EngineControllerBlockEntity extends BlockEntity implements Multiblo
             case MultiblockFormation.FormResult.AlreadyFormed already ->
                     Component.translatable(structureAvailable ? MSG_ALREADY_FORMED : MSG_STATUS_UNAVAILABLE);
             case MultiblockFormation.FormResult.Mismatch m -> Component.translatable(MSG_MISMATCH,
-                    m.expected().block().get().getName(), m.pos().getX(), m.pos().getY(), m.pos().getZ(),
+                    m.expected().block().get().getName(), FormFeedback.shown(level, m.pos()).getX(), FormFeedback.shown(level, m.pos()).getY(), FormFeedback.shown(level, m.pos()).getZ(),
                     m.found().getBlock().getName());
             case MultiblockFormation.FormResult.WrongOrientation w -> Component.translatable(MSG_WRONG_ORIENTATION,
-                    w.member().block().get().getName(), w.pos().getX(), w.pos().getY(), w.pos().getZ(),
+                    w.member().block().get().getName(), FormFeedback.shown(level, w.pos()).getX(), FormFeedback.shown(level, w.pos()).getY(), FormFeedback.shown(level, w.pos()).getZ(),
                     directionName(w.actual()), directionName(w.required()),
                     Component.translatable(MSG_RELATIVE + w.member().requiredFacing().name().toLowerCase(Locale.ROOT)));
             case MultiblockFormation.FormResult.Unloaded u -> Component.translatable(MSG_UNLOADED,
-                    u.pos().getX(), u.pos().getY(), u.pos().getZ());
+                    FormFeedback.shown(level, u.pos()).getX(), FormFeedback.shown(level, u.pos()).getY(), FormFeedback.shown(level, u.pos()).getZ());
             case MultiblockFormation.FormResult.MemberInUse u -> Component.translatable(MSG_IN_USE,
-                    u.pos().getX(), u.pos().getY(), u.pos().getZ(),
-                    u.otherController().getX(), u.otherController().getY(), u.otherController().getZ());
+                    FormFeedback.shown(level, u.pos()).getX(), FormFeedback.shown(level, u.pos()).getY(), FormFeedback.shown(level, u.pos()).getZ(),
+                    FormFeedback.shown(level, u.otherController()).getX(), FormFeedback.shown(level, u.otherController()).getY(), FormFeedback.shown(level, u.otherController()).getZ());
         };
         player.displayClientMessage(message, false);
     }

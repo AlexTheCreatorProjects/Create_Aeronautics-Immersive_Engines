@@ -130,7 +130,7 @@
   "item.create_aeronautics_immersive_engines.gasoline_bucket": "Gasoline Bucket",
 
   "item.create_aeronautics_immersive_engines.gigantic_rotor_16": "Gigantic Rotor (16-Block Radius)",
-  "item.create_aeronautics_immersive_engines.gigantic_rotor_32": "Gigantic Rotor (32-Block Radius)",
+  "item.create_aeronautics_immersive_engines.gigantic_rotor_8": "Gigantic Rotor (8-Block Radius)",
   "message.create_aeronautics_immersive_engines.analyzer.network": "Network: %1$s parts, %2$s engines/consumers",
   "message.create_aeronautics_immersive_engines.analyzer.none": "Not part of a high-speed drivetrain.",
   "message.create_aeronautics_immersive_engines.analyzer.overspeed": "OVERSPEED",

@@ -25,7 +25,8 @@ package net.alexthecreator.create_aeronautics_immersive_engines.simulation.prope
  *
  * <h2>Overspeed</h2>
  * Above {@link #SAFE_RPM} the blades accumulate fatigue: dF/dt = (n / n_safe − 1) · {@link #FATIGUE_RATE_PER_SECOND}.
- * At {@link #FATIGUE_LIMIT} the propeller breaks. Fatigue never decays (it is permanent blade damage) and is saved.
+ * Below that, the blades still wear very slowly while turning ({@link #WEAR_LIFETIME_HOURS} of running at full safe
+ * speed). At {@link #FATIGUE_LIMIT} the propeller breaks. Fatigue never decays (it is permanent blade damage) and is saved.
  * Examples: 10 % over the limit breaks after 10 s, 20 % after 5 s, 1 % after 100 s (cumulative).
  */
 public final class PropellerMath {
@@ -50,6 +51,11 @@ public final class PropellerMath {
     /** Blade radius of the large propeller's rotor, blocks (visual; also the reference size for gigantic rotors). */
     public static final double LARGE_ROTOR_RADIUS_BLOCKS = 4;
 
+    /**
+     * Normal blade wear: a propeller running continuously at {@link #SAFE_RPM} reaches {@link #FATIGUE_LIMIT} after this
+     * many hours of running (proportionally longer at lower speed; no wear while stopped). Deliberately very slow.
+     */
+    public static final double WEAR_LIFETIME_HOURS = 24;
     public static final double FATIGUE_RATE_PER_SECOND = 1.0;
     public static final double FATIGUE_LIMIT = 1.0;
 
@@ -79,6 +85,11 @@ public final class PropellerMath {
     /** Fatigue after spending {@code dtSeconds} at {@code rpm}. Never decreases. */
     public static double accumulateFatigue(double fatigue, double rpm, double dtSeconds) {
         return PropellerSpec.LARGE.accumulateFatigue(fatigue, rpm, dtSeconds);
+    }
+
+    /** Analyzer colour for a fatigue percentage: green while young, yellow past half, red when close to breaking. */
+    public static net.minecraft.ChatFormatting fatigueColor(long percent) {
+        return percent >= 80 ? net.minecraft.ChatFormatting.RED : percent >= 50 ? net.minecraft.ChatFormatting.YELLOW : net.minecraft.ChatFormatting.GREEN;
     }
 
     public static boolean isBroken(double fatigue) {

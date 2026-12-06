@@ -31,9 +31,13 @@ public record PropellerSpec(double designRpm, double designThrustPn, double desi
             PropellerMath.DESIGN_TORQUE_NM, PropellerMath.DESIGN_AIRFLOW_MS, PropellerMath.SAFE_RPM,
             PropellerMath.THRUST_RPM_CAP, PropellerMath.BEARING_FRICTION_NM, PropellerMath.INERTIA_KG_M2, 1.0);
 
-    /** Gigantic propeller hub with no rotor mounted: bearing friction and hub inertia only, no thrust. */
-    public static final PropellerSpec HUB_ONLY = new PropellerSpec(PropellerMath.DESIGN_RPM, 0, 0, 0,
-            PropellerMath.SAFE_RPM, PropellerMath.THRUST_RPM_CAP, 2.0, 0.2, 1.0);
+    /**
+     * Gigantic propeller hub with no rotor mounted: no thrust; bearing friction 6 N·m, hub-gear windage 10 N·m at
+     * 5000 RPM and a light 0.1 kg·m² hub, so a free hub coasts from 5000 RPM to rest in ≈ 6 s (with 2 N·m and 0.2 kg·m²
+     * it took almost a minute behind a gearbox freewheel). Costs ≈ 8 kW while driven at 5000 RPM.
+     */
+    public static final PropellerSpec HUB_ONLY = new PropellerSpec(PropellerMath.DESIGN_RPM, 0, 10.0, 0,
+            PropellerMath.SAFE_RPM, PropellerMath.THRUST_RPM_CAP, 6.0, 0.1, 1.0);
 
     /** A gigantic rotor of {@code radiusBlocks}, scaled from {@link #LARGE} (see the class comment). */
     public static PropellerSpec giganticRotor(double radiusBlocks) {
@@ -77,10 +81,13 @@ public record PropellerSpec(double designRpm, double designThrustPn, double desi
 
     /** Fatigue after {@code dtSeconds} at input speed {@code rpm}; never decreases. */
     public double accumulateFatigue(double fatigue, double rpm, double dtSeconds) {
-        if (!(rpm > safeRpm) || !(dtSeconds > 0)) {
-            return fatigue;
+        if (!(dtSeconds > 0) || !(rpm >= PropellerMath.ACTIVE_RPM) || designThrustPn <= 0) {
+            return fatigue; // stopped, or a bare hub (no blades to wear)
         }
-        return fatigue + (rpm / safeRpm - 1.0) * PropellerMath.FATIGUE_RATE_PER_SECOND * dtSeconds;
+        // Normal wear, proportional to speed (full speed lasts {@link PropellerMath#WEAR_LIFETIME_HOURS} of running).
+        double wear = Math.min(rpm, safeRpm) / safeRpm * PropellerMath.FATIGUE_LIMIT / (PropellerMath.WEAR_LIFETIME_HOURS * 3600.0);
+        double overspeed = rpm > safeRpm ? (rpm / safeRpm - 1.0) * PropellerMath.FATIGUE_RATE_PER_SECOND : 0;
+        return fatigue + (wear + overspeed) * dtSeconds;
     }
 
     /** Rotor (blade) speed for an input speed, RPM. */

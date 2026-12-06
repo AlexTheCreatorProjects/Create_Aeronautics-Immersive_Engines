@@ -37,8 +37,8 @@ public class GiganticPropellerMenu extends AbstractContainerMenu {
     public static final int BUTTON_TOGGLE_DIRECTION = 0;
 
     public static final int ROTOR_SLOT_X = 80;
-    public static final int ROTOR_SLOT_Y = 22;
-    public static final int INVENTORY_Y = 104;
+    public static final int ROTOR_SLOT_Y = 32;
+    public static final int INVENTORY_Y = 128;
 
     private static final double MAX_USE_DISTANCE_SQ = 8.0 * 8.0;
 

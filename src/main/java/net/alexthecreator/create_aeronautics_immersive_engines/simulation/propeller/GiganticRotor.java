@@ -4,8 +4,8 @@ import java.util.Locale;
 
 /** The rotors that can be mounted on a Gigantic Propeller (one item each). Numbers: {@link PropellerSpec#giganticRotor}. */
 public enum GiganticRotor {
-    RADIUS_16(16),
-    RADIUS_32(32);
+    RADIUS_8(8),
+    RADIUS_16(16);
 
     private final int radiusBlocks;
     private final PropellerSpec spec;

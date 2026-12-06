@@ -34,10 +34,10 @@ public class IEItems {
                     "tooltip.create_aeronautics_immersive_engines.engine_repair_kit"));
 
     /** Rotors for the Gigantic Propeller (Stage 11); durability = blade fatigue. */
+    public static final DeferredItem<GiganticRotorItem> GIGANTIC_ROTOR_8 = ITEMS.register("gigantic_rotor_8",
+            () -> new GiganticRotorItem(new Item.Properties(), GiganticRotor.RADIUS_8));
     public static final DeferredItem<GiganticRotorItem> GIGANTIC_ROTOR_16 = ITEMS.register("gigantic_rotor_16",
             () -> new GiganticRotorItem(new Item.Properties(), GiganticRotor.RADIUS_16));
-    public static final DeferredItem<GiganticRotorItem> GIGANTIC_ROTOR_32 = ITEMS.register("gigantic_rotor_32",
-            () -> new GiganticRotorItem(new Item.Properties(), GiganticRotor.RADIUS_32));
 
     public static void register(IEventBus eventBus) {
         ITEMS.register(eventBus);

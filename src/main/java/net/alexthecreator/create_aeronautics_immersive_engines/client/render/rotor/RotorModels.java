@@ -40,7 +40,7 @@ public final class RotorModels {
             "large", new RotorLayout(model("large_hub"), model("large_blade"), 4, 4, 0.0F, 0.5F + 2 / 16F),
             // Gigantic rotors: centred 0.5 block in front of the 3×3×3 housing (controller = back centre).
             "radius_16", new RotorLayout(model("gigantic_hub"), model("gigantic_blade_16"), 4, 15, 1.0F, 3.0F),
-            "radius_32", new RotorLayout(model("gigantic_hub"), model("gigantic_blade_32"), 4, 31, 1.0F, 3.0F));
+            "radius_8", new RotorLayout(model("gigantic_hub"), model("gigantic_blade_8"), 4, 7, 1.0F, 3.0F));
 
     private static ModelResourceLocation model(String name) {
         return ModelResourceLocation.standalone(ResourceLocation.fromNamespaceAndPath(CreateAeronauticsImmersiveEngines.MOD_ID, "block/rotor/" + name));

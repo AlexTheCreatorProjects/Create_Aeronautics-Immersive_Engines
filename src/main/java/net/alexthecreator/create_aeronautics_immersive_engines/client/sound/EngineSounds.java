@@ -42,8 +42,8 @@ public final class EngineSounds {
     private static final double NEAR = 3;
     /** Beyond this distance no voices are kept. */
     private static final double MAX_DISTANCE = RANGE + 8;
-    /** A live voice that is not active this many ticks after it was started is restarted (stream starved). */
-    private static final int RESTART_GRACE_TICKS = 10;
+    /** A live voice whose stream was not read for this long is restarted (stream starved). */
+    private static final long STARVED_NANOS = 1_000_000_000L;
 
     private static final Map<BlockPos, Voice> ACTIVE = new HashMap<>();
     private static final Map<BlockPos, EngineState> LAST_STATE = new HashMap<>();
@@ -81,8 +81,7 @@ public final class EngineSounds {
         Voice voice = ACTIVE.get(pos);
         if (voice != null) {
             voice.age()[0]++;
-            boolean starved = voice.live() != null && voice.age()[0] > RESTART_GRACE_TICKS
-                    && !mc.getSoundManager().isActive(voice.live());
+            boolean starved = voice.live() != null && voice.live().isStarved(STARVED_NANOS);
             if (voice.mode() != mode || voice.finished() || starved) {
                 voice.release();
                 ACTIVE.remove(pos);

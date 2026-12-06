@@ -29,25 +29,33 @@ class PropellerSpecTest {
 
     @Test
     void sameInputPowerGivesMoreThrustAndLessAirflowForBiggerRotors() {
-        // s = 4 and 8: thrust x s^(2/3) = 2.52 / 4.0, airflow / s^(2/3), reduction s^(5/3) = 10.08 / 32.
+        // s = 2 and 4: thrust x s^(2/3) = 1.59 / 2.52, airflow / s^(2/3), reduction s^(5/3) = 3.17 / 10.08.
+        PropellerSpec r8 = GiganticRotor.RADIUS_8.spec();
         PropellerSpec r16 = GiganticRotor.RADIUS_16.spec();
-        PropellerSpec r32 = GiganticRotor.RADIUS_32.spec();
         double rpm = 5000;
         assertEquals(Math.pow(4, 2.0 / 3.0), r16.thrustPn(rpm) / PropellerSpec.LARGE.thrustPn(rpm), 1e-9);
-        assertEquals(4.0, r32.thrustPn(rpm) / PropellerSpec.LARGE.thrustPn(rpm), 1e-9);
-        assertEquals(0.25, r32.airflowMs(rpm) / PropellerSpec.LARGE.airflowMs(rpm), 1e-9);
-        assertEquals(32.0, r32.rotorSpeedRatio(), 1e-9);
+        assertEquals(Math.pow(2, 2.0 / 3.0), r8.thrustPn(rpm) / PropellerSpec.LARGE.thrustPn(rpm), 1e-9);
+        assertEquals(Math.pow(4, -2.0 / 3.0), r16.airflowMs(rpm) / PropellerSpec.LARGE.airflowMs(rpm), 1e-9);
+        assertEquals(3.175, r8.rotorSpeedRatio(), 1e-3);
         assertEquals(10.079, r16.rotorSpeedRatio(), 1e-3);
-        assertEquals(5000 / 32.0, r32.rotorRpm(rpm), 1e-9);
-        assertTrue(r16.inertiaKgM2() > PropellerSpec.LARGE.inertiaKgM2() && r32.inertiaKgM2() > r16.inertiaKgM2());
-        assertEquals(PropellerSpec.LARGE.safeRpm(), r32.safeRpm(), "hub gearbox rated like the large propeller");
+        assertEquals(5000 / Math.pow(4, 5.0 / 3.0), r16.rotorRpm(rpm), 1e-9);
+        assertTrue(r8.inertiaKgM2() > PropellerSpec.LARGE.inertiaKgM2() && r16.inertiaKgM2() > r8.inertiaKgM2());
+        assertEquals(PropellerSpec.LARGE.safeRpm(), r16.safeRpm(), "hub gearbox rated like the large propeller");
     }
 
     @Test
-    void bareHubHasNoThrustOnlyFriction() {
-        assertEquals(0, PropellerSpec.HUB_ONLY.thrustPn(5000));
-        assertEquals(0, PropellerSpec.HUB_ONLY.airflowMs(5000));
-        assertEquals(PropellerSpec.HUB_ONLY.bearingFrictionNm(), PropellerSpec.HUB_ONLY.shaftResistTorqueNm(5000), 1e-9);
+    void bareHubHasNoThrustAndCoastsToRestQuickly() {
+        PropellerSpec hub = PropellerSpec.HUB_ONLY;
+        assertEquals(0, hub.thrustPn(5000));
+        assertEquals(0, hub.airflowMs(5000));
+        assertEquals(16.0, hub.shaftResistTorqueNm(5000), 1e-9);
+        // Free hub (behind a freewheel) from 5000 RPM: integrate I dω/dt = −resist.
+        double omega = 5000 * 2 * Math.PI / 60, t = 0, dt = 0.001;
+        while (omega > 0 && t < 60) {
+            omega -= hub.shaftResistTorqueNm(omega * 60 / (2 * Math.PI)) / hub.inertiaKgM2() * dt;
+            t += dt;
+        }
+        assertTrue(t > 4 && t < 8, "coast-down " + t + " s");
     }
 
     @Test

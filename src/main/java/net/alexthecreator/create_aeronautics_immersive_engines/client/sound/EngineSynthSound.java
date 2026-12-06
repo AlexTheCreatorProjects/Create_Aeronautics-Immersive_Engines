@@ -24,6 +24,8 @@ final class EngineSynthSound extends AbstractTickableSoundInstance {
     private final EngineControllerBlockEntity engine;
     private final InlineFourSynth synth;
     private int silentTicks;
+    private final long createdNanos = System.nanoTime();
+    private volatile EngineSynthStream stream;
 
     EngineSynthSound(EngineControllerBlockEntity engine) {
         super(IESounds.ENGINE_LIVE.get(), SoundSource.BLOCKS, SoundInstance.createUnseededRandom());
@@ -41,7 +43,8 @@ final class EngineSynthSound extends AbstractTickableSoundInstance {
 
     @Override
     public CompletableFuture<AudioStream> getStream(SoundBufferLibrary soundBuffers, Sound sound, boolean looping) {
-        return CompletableFuture.completedFuture(new EngineSynthStream(synth));
+        stream = new EngineSynthStream(synth);
+        return CompletableFuture.completedFuture(stream);
     }
 
     @Override
@@ -75,6 +78,18 @@ final class EngineSynthSound extends AbstractTickableSoundInstance {
 
     private float targetVolume() {
         return (float) (EngineSounds.distanceGain(engine) * IEClientConfig.engineVolume());
+    }
+
+    /**
+     * True when the sound thread has not pulled audio for {@code nanos}: the OpenAL source stopped (stream starved
+     * after a long stall) or never started. Measured on the stream itself rather than via SoundManager#isActive, because
+     * Sable wraps sounds played inside a ship plot in its own delegate instance, so isActive(this) is always false there
+     * (that made every engine voice on a ship restart twice a second: audible gaps and a reset firing pattern).
+     */
+    boolean isStarved(long nanos) {
+        EngineSynthStream s = stream;
+        long last = s == null ? 0 : s.lastReadNanos();
+        return System.nanoTime() - (last == 0 ? createdNanos : last) > nanos;
     }
 
     void release() {

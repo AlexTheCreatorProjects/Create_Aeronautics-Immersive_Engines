@@ -91,7 +91,7 @@ public class PropellerGameTests {
             helper.assertTrue(propeller.isActive(), "active");
             propeller.setThrustDirection(ThrustDirection.TOWARDS_BACK);
             helper.assertTrue(propeller.getThrust() > 1000, "push thrust " + propeller.getThrust());
-            helper.assertTrue(propeller.rotor().fatigue() == 0, "no fatigue below the safe speed");
+            helper.assertTrue(propeller.rotor().fatigue() > 0 && propeller.rotor().fatigue() < 1e-3, "only slow normal wear below the safe speed: " + propeller.rotor().fatigue());
             helper.succeed();
         });
     }

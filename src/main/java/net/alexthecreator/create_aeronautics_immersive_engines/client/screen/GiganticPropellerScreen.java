@@ -37,7 +37,7 @@ public class GiganticPropellerScreen extends AbstractContainerScreen<GiganticPro
         super.init();
         directionButton = addRenderableWidget(Button.builder(directionLabel(),
                         b -> minecraft.gameMode.handleInventoryButtonClick(menu.containerId, GiganticPropellerMenu.BUTTON_TOGGLE_DIRECTION))
-                .bounds(leftPos + 8, topPos + 74, imageWidth - 16, 18).build());
+                .bounds(leftPos + 8, topPos + 88, imageWidth - 16, 18).build());
     }
 
     private Component directionLabel() {
@@ -73,7 +73,7 @@ public class GiganticPropellerScreen extends AbstractContainerScreen<GiganticPro
     protected void renderLabels(GuiGraphics graphics, int mouseX, int mouseY) {
         graphics.drawString(font, title, 8, 6, TEXT, false);
         graphics.drawString(font, Component.translatable(KEY + "rotor"), 8, GiganticPropellerMenu.ROTOR_SLOT_Y + 4, DIM, false);
-        int y = 44;
+        int y = 54;
         row(graphics, y, Component.translatable(KEY + "input"), Component.literal(menu.value(GiganticPropellerMenu.DATA_INPUT_RPM) + " RPM"));
         row(graphics, y + 10, Component.translatable(KEY + "rotor_speed"), Component.literal(menu.value(GiganticPropellerMenu.DATA_ROTOR_RPM) + " RPM"));
         row(graphics, y + 20, Component.translatable(KEY + "thrust"), Component.literal(menu.value(GiganticPropellerMenu.DATA_THRUST_10PN) * 10 + " pN"));
@@ -86,7 +86,7 @@ public class GiganticPropellerScreen extends AbstractContainerScreen<GiganticPro
             status = Component.translatable(KEY + "not_on_ship");
         }
         if (status != null) {
-            graphics.drawString(font, status, 8, 96, WARN, false);
+            graphics.drawString(font, status, 8, 18, WARN, false); // under the title, away from the inventory label
         }
         graphics.drawString(font, playerInventoryTitle, inventoryLabelX, inventoryLabelY, DIM, false);
     }

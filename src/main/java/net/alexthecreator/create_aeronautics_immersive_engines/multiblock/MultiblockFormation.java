@@ -109,6 +109,33 @@ public final class MultiblockFormation {
         });
     }
 
+    /** A member position that does not hold an acceptable block: {@code missing} = empty (air or replaceable). */
+    public record Problem(BlockPos pos, boolean missing) {
+    }
+
+    /**
+     * Every loaded member position of the structure the controller at {@code origin} would form that does not match
+     * (for the in-world highlight; {@link #tryForm} reports only the first). Empty if the controller has no usable facing.
+     */
+    public static List<Problem> problems(Level level, BlockPos origin, MultiblockDefinition def) {
+        Direction facing = controllerFacing(level.getBlockState(origin));
+        List<Problem> problems = new java.util.ArrayList<>();
+        if (facing == null || (!facing.getAxis().isHorizontal() && !def.allowsVertical())) {
+            return problems;
+        }
+        for (MultiblockMember member : def.members()) {
+            BlockPos pos = StructureOrientation.toWorld(origin, facing, member.offset());
+            if (!level.isLoaded(pos)) {
+                continue;
+            }
+            BlockState state = level.getBlockState(pos);
+            if (!member.matches(state, facing)) {
+                problems.add(new Problem(pos, state.isAir() || state.canBeReplaced()));
+            }
+        }
+        return problems;
+    }
+
     // ---------------------------------------------------------------- forming
 
     public static FormResult tryForm(Level level, BlockPos origin, MultiblockDefinition def) {

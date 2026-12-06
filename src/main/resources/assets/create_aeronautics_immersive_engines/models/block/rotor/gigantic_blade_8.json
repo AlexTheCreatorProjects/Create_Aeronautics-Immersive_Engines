@@ -1,0 +1,12 @@
+{
+  "__comment": "TEMPORARY placeholder art. Rotor model space: axis +Y through (8,8,8), air side up; see client/render/rotor/RotorModels. 8-block rotor blade segment (7 per blade): 1.5 blocks wide, 6 px thick.",
+  "parent": "minecraft:block/block",
+  "textures": {
+    "particle": "create_aeronautics_immersive_engines:block/large_propeller_mount_side",
+    "hub": "create_aeronautics_immersive_engines:block/large_propeller_mount_front",
+    "blade": "create_aeronautics_immersive_engines:block/high_speed_large_propeller_side"
+  },
+  "elements": [
+    {"from": [0, 5, -4], "to": [16, 11, 20], "faces": {"north": {"uv": [0, 0, 16, 16], "texture": "#blade"}, "east": {"uv": [0, 0, 16, 16], "texture": "#blade"}, "south": {"uv": [0, 0, 16, 16], "texture": "#blade"}, "west": {"uv": [0, 0, 16, 16], "texture": "#blade"}, "up": {"uv": [0, 0, 16, 16], "texture": "#blade"}, "down": {"uv": [0, 0, 16, 16], "texture": "#blade"}}}
+  ]
+}

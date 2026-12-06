@@ -238,7 +238,7 @@ public class HighSpeedLargePropellerBlockEntity extends SmartBlockEntity
                 Component.literal(String.format(Locale.ROOT, "%.1f", kw)).withStyle(ChatFormatting.WHITE)).withStyle(ChatFormatting.GRAY));
         long fatiguePercent = Math.round(100 * rotor.fatigue() / PropellerMath.FATIGUE_LIMIT);
         lines.add(Component.translatable(KEY + "fatigue",
-                Component.literal(fatiguePercent + "%").withStyle(fatiguePercent > 0 ? ChatFormatting.RED : ChatFormatting.GREEN),
+                Component.literal(fatiguePercent + "%").withStyle(PropellerMath.fatigueColor(fatiguePercent)),
                 Component.literal(Long.toString(Math.round(PropellerMath.SAFE_RPM))).withStyle(ChatFormatting.WHITE)).withStyle(ChatFormatting.GRAY));
     }
 

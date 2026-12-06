@@ -56,6 +56,17 @@ public class GiganticPropellerControllerBlock extends FacingBlock implements Ent
         builder.add(MultiblockFormation.FORMED);
     }
 
+    /**
+     * Inverted compared with other facing blocks (user request): the front points INTO the clicked block, so placing the
+     * controller against the back of the casing cube faces it into the cube; sneak-place to face away instead.
+     */
+    @Override
+    public BlockState getStateForPlacement(net.minecraft.world.item.context.BlockPlaceContext context) {
+        Direction clicked = context.getClickedFace();
+        boolean sneaking = context.getPlayer() != null && context.getPlayer().isShiftKeyDown();
+        return defaultBlockState().setValue(FACING, sneaking ? clicked : clicked.getOpposite());
+    }
+
     @Override
     protected BlockState rotate(BlockState state, Rotation rotation) {
         return MultiblockFormation.rotateFormed(super.rotate(state, rotation), rotation);

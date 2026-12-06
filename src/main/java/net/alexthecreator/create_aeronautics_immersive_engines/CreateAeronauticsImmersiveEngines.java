@@ -40,6 +40,7 @@ public class CreateAeronauticsImmersiveEngines {
         IEMenuTypes.register(modEventBus);
         IESounds.register(modEventBus);
         RecipeEnabledCondition.register(modEventBus);
+        net.alexthecreator.create_aeronautics_immersive_engines.network.IENetwork.register(modEventBus);
         modContainer.registerConfig(ModConfig.Type.COMMON, IEConfig.SPEC);
     }
 

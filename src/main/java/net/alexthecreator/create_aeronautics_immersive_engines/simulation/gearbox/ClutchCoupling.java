@@ -13,14 +13,28 @@ public final class ClutchCoupling {
     private double ratio = 1.0;
     private double previousInputRpm;
     private double previousOutputRpm;
+    /** Smoothed estimates of the other torques on each side (see {@link #ESTIMATE_SMOOTHING}). */
+    private double qInOtherFiltered;
+    private double qOutOtherFiltered;
+
+    /**
+     * Weight of the newest estimate of the other torques (exponential smoothing). The estimate is J·a from last tick,
+     * which also contains last tick's correction (and, between two chained gearboxes, the other clutch's changing torque);
+     * taken raw on a light network it over-corrects every tick and the speed flips up and down each tick (reported as
+     * flashing numbers between chained gearboxes). Smoothing removes that tick-to-tick feedback; steady torques still
+     * pass through within a few ticks.
+     */
+    static final double ESTIMATE_SMOOTHING = 0.35;
 
     public double update(double ratio, double inputRpm, double outputRpm, double jIn, double jOut, double dtSeconds,
                          double maxOutputRpm) {
         double toRad = Math.PI / 30.0;
         double aIn = (inputRpm - previousInputRpm) * toRad / dtSeconds;
         double aOut = (outputRpm - previousOutputRpm) * toRad / dtSeconds;
-        double qInOther = jIn * aIn + this.ratio * torqueOutNm;
-        double qOutOther = jOut * aOut - torqueOutNm;
+        qInOtherFiltered += ESTIMATE_SMOOTHING * (jIn * aIn + this.ratio * torqueOutNm - qInOtherFiltered);
+        qOutOtherFiltered += ESTIMATE_SMOOTHING * (jOut * aOut - torqueOutNm - qOutOtherFiltered);
+        double qInOther = qInOtherFiltered;
+        double qOutOther = qOutOtherFiltered;
         previousInputRpm = inputRpm;
         previousOutputRpm = outputRpm;
         this.ratio = ratio;
@@ -60,5 +74,7 @@ public final class ClutchCoupling {
         torqueOutNm = 0;
         previousInputRpm = inputRpm;
         previousOutputRpm = outputRpm;
+        qInOtherFiltered = 0;
+        qOutOtherFiltered = 0;
     }
 }

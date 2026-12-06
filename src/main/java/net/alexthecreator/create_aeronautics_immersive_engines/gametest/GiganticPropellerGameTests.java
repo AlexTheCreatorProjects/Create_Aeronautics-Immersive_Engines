@@ -127,7 +127,7 @@ public class GiganticPropellerGameTests {
         GiganticPropellerBlockEntity propeller = helper.getBlockEntity(SIDE_CONTROLLER);
         helper.assertTrue(propeller.isFormed(), "housing formed");
         helper.assertTrue(propeller.insertRotor(new ItemStack(IEItems.GIGANTIC_ROTOR_16.get())).isEmpty(), "rotor accepted");
-        helper.assertTrue(propeller.insertRotor(new ItemStack(IEItems.GIGANTIC_ROTOR_32.get())).getCount() == 1, "only one rotor fits");
+        helper.assertTrue(propeller.insertRotor(new ItemStack(IEItems.GIGANTIC_ROTOR_8.get())).getCount() == 1, "only one rotor fits");
         propeller.setThrustDirection(ThrustDirection.TOWARDS_FRONT);
         helper.runAfterDelay(2, () -> startAtFullThrottle(helper, engine));
         // The rotor has 2.5x the large propeller's inertia: give it time to settle (spin-up torque would show as load).
@@ -164,9 +164,9 @@ public class GiganticPropellerGameTests {
         buildHousing(helper, controller, Direction.UP);
         MultiblockFormation.tryForm(helper.getLevel(), helper.absolutePos(controller), IEMultiblocks.GIGANTIC_PROPELLER);
         GiganticPropellerBlockEntity propeller = helper.getBlockEntity(controller);
-        propeller.insertRotor(new ItemStack(IEItems.GIGANTIC_ROTOR_32.get()));
+        propeller.insertRotor(new ItemStack(IEItems.GIGANTIC_ROTOR_8.get()));
         helper.runAfterDelay(2, () -> {
-            helper.assertTrue(propeller.rotor().spec() == GiganticRotor.RADIUS_32.spec(), "32-block rotor active");
+            helper.assertTrue(propeller.rotor().spec() == GiganticRotor.RADIUS_8.spec(), "8-block rotor active");
             propeller.rotor().setFatigue(PropellerMath.FATIGUE_LIMIT * 0.5);
         });
         helper.runAfterDelay(4, () -> {

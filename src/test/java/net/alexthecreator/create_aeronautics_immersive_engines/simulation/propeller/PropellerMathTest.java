@@ -33,15 +33,18 @@ class PropellerMathTest {
     }
 
     @Test
-    void fatigueOnlyAboveSafeSpeedAndNeverDecays() {
-        assertEquals(0.3, PropellerMath.accumulateFatigue(0.3, PropellerMath.SAFE_RPM, 10), 1e-12);
-        assertEquals(0.3, PropellerMath.accumulateFatigue(0.3, 0, 10), 1e-12);
-        // 10 % over the limit for 10 s reaches the limit
+    void fastFatigueAboveSafeSpeedSlowWearBelowAndNeverDecays() {
+        double wearPerSecond = 1.0 / (PropellerMath.WEAR_LIFETIME_HOURS * 3600);
+        assertEquals(0.3 + 10 * wearPerSecond, PropellerMath.accumulateFatigue(0.3, PropellerMath.SAFE_RPM, 10), 1e-12);
+        assertEquals(0.3 + 5 * wearPerSecond, PropellerMath.accumulateFatigue(0.3, PropellerMath.SAFE_RPM / 2, 10), 1e-12);
+        assertEquals(0.3, PropellerMath.accumulateFatigue(0.3, 0, 10), 1e-12, "no wear while stopped");
+        assertEquals(0.3, PropellerSpec.HUB_ONLY.accumulateFatigue(0.3, 5000, 10), 1e-12, "a bare hub has no blades to wear");
+        // 10 % over the limit for 10 s reaches the limit (plus a negligible bit of normal wear)
         double f = 0;
         for (int i = 0; i < 200; i++) {
             f = PropellerMath.accumulateFatigue(f, PropellerMath.SAFE_RPM * 1.1, 0.05);
         }
-        assertEquals(1.0, f, 1e-9);
+        assertEquals(1.0, f, 1e-3);
         assertTrue(PropellerMath.isBroken(f));
         assertFalse(PropellerMath.isBroken(0.999));
     }

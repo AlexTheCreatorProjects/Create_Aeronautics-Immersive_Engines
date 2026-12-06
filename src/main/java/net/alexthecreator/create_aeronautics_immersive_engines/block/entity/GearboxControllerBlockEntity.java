@@ -57,6 +57,13 @@ public class GearboxControllerBlockEntity extends BlockEntity implements Multibl
     public static final double INERTIA_KG_M2 = 0.05;
     /** Output shaft and clutch drum inertia. */
     public static final double OUTPUT_INERTIA_KG_M2 = 0.02;
+    /**
+     * Output shaft bearing drag, N·m (+ {@link #OUTPUT_DRAG_NM_PER_KRPM} per 1000 RPM). Without it an output with
+     * nothing attached kept its last speed forever once the clutch freewheeled (the shown speed never went down).
+     * With only the drum, 3000 RPM coasts to rest in ≈ 9 s.
+     */
+    public static final double OUTPUT_DRAG_NM = 0.5;
+    public static final double OUTPUT_DRAG_NM_PER_KRPM = 0.1;
     private static final double TICK_SECONDS = 0.05;
     public static final double SAFE_RPM = 10_000;
     private static final double BROKEN_MESSAGE_RANGE = 16.0;
@@ -280,7 +287,7 @@ public class GearboxControllerBlockEntity extends BlockEntity implements Multibl
 
         @Override
         public double resistTorqueNm(double rpm) {
-            return 0;
+            return rpm > 0 ? OUTPUT_DRAG_NM + OUTPUT_DRAG_NM_PER_KRPM * rpm / 1000.0 : 0;
         }
 
         @Override
@@ -354,6 +361,7 @@ public class GearboxControllerBlockEntity extends BlockEntity implements Multibl
 
     public void onUse(Player player) {
         MultiblockFormation.FormResult result = MultiblockFormation.tryForm(level, worldPosition, definition());
+        FormFeedback.highlight(player, level, worldPosition, definition(), result instanceof MultiblockFormation.FormResult.Formed);
         Component message = switch (result) {
             case MultiblockFormation.FormResult.Formed formed -> {
                 checks.requestNow();
@@ -366,17 +374,17 @@ public class GearboxControllerBlockEntity extends BlockEntity implements Multibl
             case MultiblockFormation.FormResult.AlreadyFormed already ->
                     Component.translatable(structureAvailable ? MSG_ALREADY_FORMED : MSG_STATUS_UNAVAILABLE);
             case MultiblockFormation.FormResult.Mismatch m -> Component.translatable(MSG_MISMATCH,
-                    m.expected().block().get().getName(), m.pos().getX(), m.pos().getY(), m.pos().getZ(),
+                    m.expected().block().get().getName(), FormFeedback.shown(level, m.pos()).getX(), FormFeedback.shown(level, m.pos()).getY(), FormFeedback.shown(level, m.pos()).getZ(),
                     m.found().getBlock().getName());
             // Gearbox casings have no orientation; kept for completeness of the sealed switch.
             case MultiblockFormation.FormResult.WrongOrientation w -> Component.translatable(MSG_MISMATCH,
-                    w.member().block().get().getName(), w.pos().getX(), w.pos().getY(), w.pos().getZ(),
+                    w.member().block().get().getName(), FormFeedback.shown(level, w.pos()).getX(), FormFeedback.shown(level, w.pos()).getY(), FormFeedback.shown(level, w.pos()).getZ(),
                     w.member().block().get().getName());
             case MultiblockFormation.FormResult.Unloaded u -> Component.translatable(MSG_UNLOADED,
-                    u.pos().getX(), u.pos().getY(), u.pos().getZ());
+                    FormFeedback.shown(level, u.pos()).getX(), FormFeedback.shown(level, u.pos()).getY(), FormFeedback.shown(level, u.pos()).getZ());
             case MultiblockFormation.FormResult.MemberInUse u -> Component.translatable(MSG_IN_USE,
-                    u.pos().getX(), u.pos().getY(), u.pos().getZ(),
-                    u.otherController().getX(), u.otherController().getY(), u.otherController().getZ());
+                    FormFeedback.shown(level, u.pos()).getX(), FormFeedback.shown(level, u.pos()).getY(), FormFeedback.shown(level, u.pos()).getZ(),
+                    FormFeedback.shown(level, u.otherController()).getX(), FormFeedback.shown(level, u.otherController()).getY(), FormFeedback.shown(level, u.otherController()).getZ());
         };
         player.displayClientMessage(message, false);
     }

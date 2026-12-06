@@ -305,11 +305,20 @@ class EngineControllerTest {
         assertEquals(EngineNotice.NO_ENERGY, engine.requestStart(env), "a stopped engine needs the starter");
         engine.restore(new EngineController.Snapshot(EngineState.STOPPED, EngineNotice.NONE, 900, 20, 0, 0, 0, false));
         assertEquals(EngineNotice.NONE, engine.requestStart(env));
+        assertEquals(EngineState.RUNNING, engine.state(), "above starter speed it fires straight away (no cranking, no starter sound)");
         for (int i = 0; i < 200 && engine.state() == EngineState.CRANKING; i++) {
             engine.tick(env);
         }
         assertEquals(EngineState.RUNNING, engine.state());
         assertEquals(0, env.energyUsed);
+    }
+
+    @Test
+    void slowlyTurningEngineStillCranksWithTheStarter() {
+        FakeEnv env = new FakeEnv(1000, 10_000);
+        engine.restore(new EngineController.Snapshot(EngineState.STOPPED, EngineNotice.NONE, I4.starterNoLoadRpm() - 100, 20, 0, 0, 0, false));
+        assertEquals(EngineNotice.NONE, engine.requestStart(env));
+        assertEquals(EngineState.CRANKING, engine.state());
     }
 
     @Test

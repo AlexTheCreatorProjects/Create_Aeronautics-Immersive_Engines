@@ -35,6 +35,7 @@ public class CreateAeronauticsImmersiveEngines {
         IEItems.register(modEventBus);
         IEBlocks.register(modEventBus);
         IEBlockEntities.register(modEventBus);
+        net.alexthecreator.create_aeronautics_immersive_engines.component.IEDataComponents.register(modEventBus);
         IEFluidTypes.register(modEventBus);
         IEFluids.register(modEventBus);
         IEMenuTypes.register(modEventBus);

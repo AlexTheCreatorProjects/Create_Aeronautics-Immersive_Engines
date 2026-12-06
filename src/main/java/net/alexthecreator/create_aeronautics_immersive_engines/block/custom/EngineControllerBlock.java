@@ -1,6 +1,19 @@
 package net.alexthecreator.create_aeronautics_immersive_engines.block.custom;
 
 import com.mojang.serialization.MapCodec;
+import net.alexthecreator.create_aeronautics_immersive_engines.CreateAeronauticsImmersiveEngines;
+import net.alexthecreator.create_aeronautics_immersive_engines.component.IEDataComponents;
+import net.alexthecreator.create_aeronautics_immersive_engines.simulation.engine.EngineMaintenance;
+import net.minecraft.ChatFormatting;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.TooltipFlag;
+import net.minecraft.world.item.component.CustomData;
+
+import java.util.List;
+import java.util.Locale;
 import net.alexthecreator.create_aeronautics_immersive_engines.block.entity.EngineControllerBlockEntity;
 import net.alexthecreator.create_aeronautics_immersive_engines.block.entity.IEBlockEntities;
 import net.alexthecreator.create_aeronautics_immersive_engines.multiblock.FormedState;
@@ -35,6 +48,49 @@ import org.jetbrains.annotations.Nullable;
  */
 public class EngineControllerBlock extends HorizontalFacingBlock implements EntityBlock {
     public static final MapCodec<EngineControllerBlock> CODEC = simpleCodec(EngineControllerBlock::new);
+
+    private static final String TOOLTIP = "tooltip." + CreateAeronauticsImmersiveEngines.MOD_ID + ".engine_controller.";
+    private static final String TELEMETRY = "gui." + CreateAeronauticsImmersiveEngines.MOD_ID + ".engine.telemetry.";
+
+    /** Saved engine of a broken controller ({@link IEDataComponents#ENGINE_STATE}). */
+    @Override
+    public void appendHoverText(ItemStack stack, Item.TooltipContext context,
+                                List<Component> tooltip, TooltipFlag flag) {
+        super.appendHoverText(stack, context, tooltip, flag);
+        CustomData data = stack.get(IEDataComponents.ENGINE_STATE.get());
+        if (data == null) {
+            tooltip.add(Component.translatable(TOOLTIP + "new").withStyle(ChatFormatting.GRAY));
+            return;
+        }
+        CompoundTag tag = data.copyTag();
+        CompoundTag e = tag.getCompound("Engine");
+        CompoundTag t = tag.getCompound("Telemetry");
+        double condition = e.contains("Condition") ? e.getDouble("Condition") : 1.0;
+        double oil = e.contains("OilLife") ? e.getDouble("OilLife") : 1.0;
+        long minutes = t.getLong("RunningTicks") / (20 * 60);
+        tooltip.add(Component.translatable(TOOLTIP + "saved").withStyle(ChatFormatting.GRAY));
+        stat(tooltip, TELEMETRY + "condition", Component.literal(percent(condition)),
+                condition <= 0 ? ChatFormatting.RED : condition < EngineMaintenance.WORN ? ChatFormatting.GOLD : ChatFormatting.GREEN);
+        stat(tooltip, TELEMETRY + "oil", Component.literal(percent(oil)),
+                oil <= 0 ? ChatFormatting.RED : oil < EngineMaintenance.OIL_LOW ? ChatFormatting.GOLD : ChatFormatting.GREEN);
+        stat(tooltip, TELEMETRY + "run_time", Component.translatable(TELEMETRY + "run_time.value",
+                minutes / 60, String.format(Locale.ROOT, "%02d", minutes % 60)), ChatFormatting.WHITE);
+        stat(tooltip, TELEMETRY + "starts", Component.literal(Integer.toString(t.getInt("Starts"))), ChatFormatting.WHITE);
+        stat(tooltip, TELEMETRY + "fuel_used", Component.literal(t.getLong("FuelUsedMb") / 1000 + " L"), ChatFormatting.WHITE);
+        if ("FAULTED".equals(e.getString("State"))) {
+            tooltip.add(Component.translatable(TOOLTIP + "faulted").withStyle(ChatFormatting.RED));
+        }
+    }
+
+    private static String percent(double fraction) {
+        return String.format(Locale.ROOT, "%.1f %%", Math.max(0, fraction) * 100);
+    }
+
+    private static void stat(List<Component> tooltip, String labelKey,
+                             Component value, ChatFormatting color) {
+        tooltip.add(Component.translatable(TOOLTIP + "stat",
+                Component.translatable(labelKey), value.copy().withStyle(color)).withStyle(ChatFormatting.GRAY));
+    }
 
     public EngineControllerBlock(Properties properties) {
         super(properties);

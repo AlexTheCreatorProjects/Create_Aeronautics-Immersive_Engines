@@ -1,6 +1,11 @@
 package net.alexthecreator.create_aeronautics_immersive_engines.ponder.scenes;
 
-import net.alexthecreator.create_aeronautics_immersive_engines.block.custom.EngineCasingBlock;
+import net.alexthecreator.create_aeronautics_immersive_engines.multiblock.IEMultiblocks;
+import net.alexthecreator.create_aeronautics_immersive_engines.multiblock.MultiblockDefinition;
+import net.alexthecreator.create_aeronautics_immersive_engines.multiblock.MultiblockMember;
+import net.alexthecreator.create_aeronautics_immersive_engines.multiblock.StructureOrientation;
+import net.minecraft.world.level.block.state.BlockState;
+import java.util.List;
 import net.alexthecreator.create_aeronautics_immersive_engines.multiblock.FormedState;
 import net.alexthecreator.create_aeronautics_immersive_engines.multiblock.MultiblockFormation;
 import net.createmod.catnip.math.Pointing;
@@ -12,6 +17,38 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 
 public class EngineScenes {
+    /**
+     * Applies the formed blockstates of {@code def} like {@link MultiblockFormation#tryForm} does: FORMED, PIECE and
+     * SLOT (which cell of the split engine model a block shows; without it every casing showed slot 0). {@code extra}
+     * are blocks shown elsewhere than their layout position (the ports moved down in this scene): FORMED only.
+     */
+    private static void formLikeTheGame(SceneBuilder scene, BlockPos controller, Direction facing, MultiblockDefinition def,
+                                        List<BlockPos> extra) {
+        FormedState formed = FormedState.of(facing);
+        for (int i = 0; i < def.members().size(); i++) {
+            MultiblockMember member = def.members().get(i);
+            int index = i;
+            scene.world().modifyBlock(StructureOrientation.toWorld(controller, facing, member.offset()), state -> {
+                if (!state.hasProperty(MultiblockFormation.FORMED)) {
+                    return state;
+                }
+                BlockState next = state.setValue(MultiblockFormation.FORMED, formed);
+                if (next.hasProperty(MultiblockFormation.PIECE)) {
+                    next = next.setValue(MultiblockFormation.PIECE, member.piece());
+                }
+                if (next.hasProperty(MultiblockFormation.SLOT)) {
+                    next = next.setValue(MultiblockFormation.SLOT, def.slotOf(index, state.getBlock()));
+                }
+                return next;
+            }, false);
+        }
+        for (BlockPos pos : extra) {
+            scene.world().modifyBlock(pos, state -> state.hasProperty(MultiblockFormation.FORMED)
+                    ? state.setValue(MultiblockFormation.FORMED, formed) : state, false);
+        }
+        scene.world().modifyBlock(controller, state -> state.setValue(MultiblockFormation.FORMED, formed), true);
+    }
+
     public static void simple4StrokeI4Gas(final SceneBuilder scene, final SceneBuildingUtil util) {
         BlockPos enginePort1 = util.grid().at(3, 1, 2);
         BlockPos enginePort2 = util.grid().at(3, 1, 4);
@@ -69,13 +106,9 @@ public class EngineScenes {
 
         scene.idle(5);
 
-        // Visual assembly
-        scene.world().modifyBlocks(util.select().fromTo(3, 1, 1, 5, 3, 5),
-                blockState -> blockState.setValue(MultiblockFormation.FORMED, FormedState.NORTH), true);
-        scene.world().modifyBlock(new BlockPos(4, 1, 6),
-                blockState -> blockState.setValue(MultiblockFormation.FORMED, FormedState.NORTH), true);
-        scene.world().modifyBlocks(util.select().fromTo(4, 1, 2, 4, 1, 5),
-                blockState -> blockState.setValue(MultiblockFormation.PIECE, EngineCasingBlock.PIECE_LOWER), false);
+        // Visual assembly: the same formed states the game sets (facing, piece and the Stage 10.2 model slot).
+        formLikeTheGame(scene, new BlockPos(4, 1, 1), Direction.NORTH, IEMultiblocks.SIMPLE_4_STROKE_I4_GASOLINE_ENGINE,
+                List.of(new BlockPos(3, 2, 2), new BlockPos(3, 2, 4)));
 
         // Finalizing
         scene.idle(20);

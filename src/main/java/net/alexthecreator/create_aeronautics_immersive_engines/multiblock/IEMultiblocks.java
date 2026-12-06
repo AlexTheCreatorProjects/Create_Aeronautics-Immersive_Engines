@@ -101,8 +101,9 @@ public final class IEMultiblocks {
 
     /**
      * Gigantic Propeller — a solid 3×3×3 cube: the controller in the centre of the BACK face (its back face is the
-     * high-speed input), 26 Gigantic Propeller Casings filling the rest of the cube in front of it. The rotor is drawn
-     * in front of the cube's front face. The only definition with {@code allowsVertical}: the controller may face any
+     * high-speed input), a Large Propeller Mount facing out in the centre of the FRONT face (2 blocks in front of the
+     * controller; it carries the rotor hub) and 25 Gigantic Propeller Casings filling the rest. The rotor is drawn in front
+     * of the cube's front face. The only definition with {@code allowsVertical}: the controller may face any
      * of the six directions (a lifting rotor faces up). The layout is symmetric about the facing axis, which a vertical
      * layout must be (rotating a ship about Y does not change an UP/DOWN facing).
      */
@@ -144,7 +145,10 @@ public final class IEMultiblocks {
         for (int back = 0; back >= -2; back--) { // negative back = towards the front
             for (int up = -1; up <= 1; up++) {
                 for (int right = -1; right <= 1; right++) {
-                    if (right != 0 || up != 0 || back != 0) {
+                    if (right == 0 && up == 0 && back == -2) {
+                        // Centre of the front face: a Large Propeller Mount facing out, carrying the rotor hub.
+                        members.add(new MultiblockMember(right, up, back, IEBlocks.LARGE_PROPELLER_MOUNT, MultiblockMember.RelativeFacing.FRONT));
+                    } else if (right != 0 || up != 0 || back != 0) {
                         members.add(new MultiblockMember(right, up, back, IEBlocks.GIGANTIC_PROPELLER_CASING));
                     }
                 }

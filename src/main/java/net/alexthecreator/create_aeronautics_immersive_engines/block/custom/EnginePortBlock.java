@@ -36,7 +36,7 @@ import org.jetbrains.annotations.Nullable;
  * writes the output level of output ports into {@link #POWER} only when it changes, at most every 4 ticks
  * ({@link EngineControllerBlockEntity}). Output ports emit a weak signal on all sides while formed.
  */
-public class EnginePortBlock extends MultiblockPartBlock {
+public class EnginePortBlock extends MultiblockPartBlock implements net.minecraft.world.level.block.EntityBlock {
     public static final MapCodec<EnginePortBlock> CODEC = simpleCodec(EnginePortBlock::new);
     public static final EnumProperty<EnginePortMode> MODE = EnumProperty.create("mode", EnginePortMode.class);
     /** Redstone output level of an output-mode port (written by the controller; 0 for other modes). */
@@ -51,6 +51,12 @@ public class EnginePortBlock extends MultiblockPartBlock {
     public static final int PIECE_GEARBOX_OUTPUT = 2;
     public static final String MSG_NOT_ASSEMBLED = "message." + CreateAeronauticsImmersiveEngines.MOD_ID + ".engine_port.not_assembled";
     public static final String MSG_GEARBOX = "message." + CreateAeronauticsImmersiveEngines.MOD_ID + ".engine_port.gearbox";
+
+    /** Data-less block entity so Create pipes connect (see {@link net.alexthecreator.create_aeronautics_immersive_engines.block.entity.EnginePortBlockEntity}). */
+    @Override
+    public net.minecraft.world.level.block.entity.BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
+        return new net.alexthecreator.create_aeronautics_immersive_engines.block.entity.EnginePortBlockEntity(pos, state);
+    }
 
     public static boolean isGearboxPiece(BlockState state) {
         int piece = state.getValue(MultiblockFormation.PIECE);

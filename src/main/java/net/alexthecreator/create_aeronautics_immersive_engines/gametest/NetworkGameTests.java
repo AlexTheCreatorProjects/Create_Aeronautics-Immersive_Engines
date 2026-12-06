@@ -120,6 +120,23 @@ public class NetworkGameTests {
     }
 
     @GameTest(template = TEMPLATE)
+    public static void createPipesConnectToAFuelPortAndFillTheTank(GameTestHelper helper) {
+        // User report (Stage 11.2): pumping into a fuel port did nothing. Create pipes only connect to positions with a
+        // block entity; the port now has one.
+        EngineControllerBlockEntity controller = engineWithPort(helper, EnginePortMode.FUEL_INPUT);
+        BlockPos port = helper.absolutePos(RIGHT_PORT);
+        helper.assertTrue(helper.getLevel().getBlockEntity(port) != null, "port has no block entity");
+        helper.assertTrue(com.simibubi.create.content.fluids.FluidPropagator.hasFluidCapability(helper.getLevel(), port, Direction.WEST),
+                "Create does not see the port as a fluid target");
+        IFluidHandler handler = helper.getLevel().getCapability(Capabilities.FluidHandler.BLOCK, port, Direction.WEST);
+        helper.assertTrue(handler != null, "no fluid handler on the port");
+        int before = controller.fuelMb();
+        int filled = handler.fill(new FluidStack(IEFluids.GASOLINE.get(), 500), IFluidHandler.FluidAction.EXECUTE);
+        helper.assertTrue(filled == 500 && controller.fuelMb() == before + 500, "filled " + filled + ", tank " + before + " -> " + controller.fuelMb());
+        helper.succeed();
+    }
+
+    @GameTest(template = TEMPLATE)
     public static void portIsNotAcceptedUnderTheCylinders(GameTestHelper helper) {
         // (2,1,2) is the lower Engine Casing directly under the first cylinder: not a port slot.
         EngineControllerBlockEntity controller = EngineGameTests.buildAndForm(helper,

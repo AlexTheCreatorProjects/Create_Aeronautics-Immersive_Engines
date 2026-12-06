@@ -56,12 +56,16 @@ public class GiganticPropellerGameTests {
 
     // ---------------------------------------------------------------- helpers
 
-    /** Places the controller and its 26 casings (unformed) and returns the casing positions. */
+    /** Places the controller, the mount (facing out) and the 25 casings (unformed); returns the casing positions. */
     private static List<BlockPos> buildHousing(GameTestHelper helper, BlockPos controller, Direction facing) {
         helper.setBlock(controller, IEBlocks.GIGANTIC_PROPELLER_CONTROLLER.get().defaultBlockState().setValue(FacingBlock.FACING, facing));
         List<BlockPos> casings = new ArrayList<>();
         for (MultiblockMember member : IEMultiblocks.GIGANTIC_PROPELLER.members()) {
             BlockPos pos = StructureOrientation.toWorld(controller, facing, member.offset());
+            if (member.block().get() == IEBlocks.LARGE_PROPELLER_MOUNT.get()) {
+                helper.setBlock(pos, IEBlocks.LARGE_PROPELLER_MOUNT.get().defaultBlockState().setValue(FacingBlock.FACING, facing));
+                continue;
+            }
             helper.setBlock(pos, IEBlocks.GIGANTIC_PROPELLER_CASING.get());
             casings.add(pos);
         }
@@ -87,14 +91,27 @@ public class GiganticPropellerGameTests {
     public static void housingFormsFacingUpAndUnformsWhenACasingBreaks(GameTestHelper helper) {
         BlockPos controller = new BlockPos(5, 1, 4);
         List<BlockPos> casings = buildHousing(helper, controller, Direction.UP);
-        helper.assertTrue(casings.size() == 26, "26 casings");
-        helper.assertTrue(helper.getBlockState(controller.above(2)).is(IEBlocks.GIGANTIC_PROPELLER_CASING.get()), "cube extends upwards");
+        helper.assertTrue(casings.size() == 25, "25 casings");
+        helper.assertTrue(helper.getBlockState(controller.above(1)).is(IEBlocks.GIGANTIC_PROPELLER_CASING.get()), "cube extends upwards");
+        helper.assertTrue(helper.getBlockState(controller.above(2)).is(IEBlocks.LARGE_PROPELLER_MOUNT.get()), "mount 2 blocks in front");
+        // A mount facing the wrong way is reported as such.
+        helper.setBlock(controller.above(2), IEBlocks.LARGE_PROPELLER_MOUNT.get().defaultBlockState().setValue(FacingBlock.FACING, Direction.NORTH));
+        MultiblockFormation.FormResult wrong = MultiblockFormation.tryForm(helper.getLevel(), helper.absolutePos(controller), IEMultiblocks.GIGANTIC_PROPELLER);
+        helper.assertTrue(wrong instanceof MultiblockFormation.FormResult.WrongOrientation, "expected WrongOrientation, got " + wrong);
+        helper.setBlock(controller.above(2), IEBlocks.LARGE_PROPELLER_MOUNT.get().defaultBlockState().setValue(FacingBlock.FACING, Direction.UP));
         MultiblockFormation.FormResult result = MultiblockFormation.tryForm(helper.getLevel(), helper.absolutePos(controller), IEMultiblocks.GIGANTIC_PROPELLER);
         helper.assertTrue(result instanceof MultiblockFormation.FormResult.Formed, "expected Formed, got " + result);
         for (BlockPos pos : casings) {
             helper.assertTrue(helper.getBlockState(pos).getValue(MultiblockFormation.FORMED) == FormedState.UP, "casing formed UP at " + pos);
         }
         helper.assertTrue(helper.getBlockState(controller).getValue(MultiblockFormation.FORMED) == FormedState.UP, "controller formed UP");
+        helper.assertTrue(MultiblockFormation.isFormed(helper.getBlockState(controller.above(2))), "mount formed");
+        // Breaking the mount (a plain-looking block) unforms the housing at once.
+        helper.destroyBlock(controller.above(2));
+        helper.assertTrue(!MultiblockFormation.isFormed(helper.getBlockState(controller)), "controller released by the mount");
+        helper.setBlock(controller.above(2), IEBlocks.LARGE_PROPELLER_MOUNT.get().defaultBlockState().setValue(FacingBlock.FACING, Direction.UP));
+        helper.assertTrue(MultiblockFormation.tryForm(helper.getLevel(), helper.absolutePos(controller), IEMultiblocks.GIGANTIC_PROPELLER)
+                instanceof MultiblockFormation.FormResult.Formed, "re-forms");
         helper.destroyBlock(casings.get(13));
         helper.assertTrue(!MultiblockFormation.isFormed(helper.getBlockState(controller)), "controller released");
         helper.assertTrue(!MultiblockFormation.isFormed(helper.getBlockState(casings.get(0))), "casings released");

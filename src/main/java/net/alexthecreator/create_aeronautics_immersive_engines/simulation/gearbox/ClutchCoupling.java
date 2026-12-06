@@ -7,7 +7,8 @@ package net.alexthecreator.create_aeronautics_immersive_engines.simulation.gearb
  * then (J·a = Q_other ∓ clutch); see {@link GearboxMath#couplingTorqueOutNm}.
  */
 public final class ClutchCoupling {
-    public enum State { OPEN, SLIPPING, LOCKED }
+    /** SEIZED: overheated, gripping solid (see {@link GearboxMath#CLUTCH_HEAT_LIMIT_J}). Ordinals are synced to the GUI. */
+    public enum State { OPEN, SLIPPING, LOCKED, SEIZED }
 
     private double torqueOutNm;
     private double ratio = 1.0;
@@ -16,6 +17,9 @@ public final class ClutchCoupling {
     /** Smoothed estimates of the other torques on each side (see {@link #ESTIMATE_SMOOTHING}). */
     private double qInOtherFiltered;
     private double qOutOtherFiltered;
+    /** Stored slip heat, J, and whether the clutch is seized (both saved by the gearbox). */
+    private double heatJ;
+    private boolean seized;
 
     /**
      * Weight of the newest estimate of the other torques (exponential smoothing). The estimate is J·a from last tick,
@@ -38,8 +42,45 @@ public final class ClutchCoupling {
         previousInputRpm = inputRpm;
         previousOutputRpm = outputRpm;
         this.ratio = ratio;
-        torqueOutNm = GearboxMath.couplingTorqueOutNm(ratio, inputRpm, outputRpm, jIn, jOut, qInOther, qOutOther, dtSeconds, maxOutputRpm);
+        if (seized) {
+            // Seized: grips at any speed and does not govern (only the freewheel still lets an overrunning output go).
+            torqueOutNm = GearboxMath.couplingTorqueOutNm(ratio, inputRpm, outputRpm, jIn, jOut, qInOther, qOutOther, dtSeconds,
+                    1e9, GearboxMath.CLUTCH_SEIZED_NM);
+        } else {
+            torqueOutNm = GearboxMath.couplingTorqueOutNm(ratio, inputRpm, outputRpm, jIn, jOut, qInOther, qOutOther, dtSeconds, maxOutputRpm);
+        }
+        updateHeat(slipLossW(inputRpm, outputRpm), dtSeconds);
         return torqueOutNm;
+    }
+
+    /** Adds slip heat, removes cooling, seizes at the limit and releases once cool (see {@link GearboxMath}). */
+    void updateHeat(double slipW, double dtSeconds) {
+        heatJ += (slipW - GearboxMath.CLUTCH_COOLING_W - GearboxMath.CLUTCH_COOLING_PER_SECOND * heatJ) * dtSeconds;
+        heatJ = Math.max(0, heatJ);
+        if (heatJ >= GearboxMath.CLUTCH_HEAT_LIMIT_J) {
+            seized = true;
+        } else if (seized && heatJ <= GearboxMath.CLUTCH_RELEASE_FRACTION * GearboxMath.CLUTCH_HEAT_LIMIT_J) {
+            seized = false;
+        }
+    }
+
+    public double heatJ() {
+        return heatJ;
+    }
+
+    /** Heat as a fraction of the seizing limit, 0..1. */
+    public double heatFraction() {
+        return Math.min(1.0, heatJ / GearboxMath.CLUTCH_HEAT_LIMIT_J);
+    }
+
+    public boolean isSeized() {
+        return seized;
+    }
+
+    /** Restores saved heat (after {@link #reset}, which keeps the heat anyway). */
+    public void restoreHeat(double heatJ, boolean seized) {
+        this.heatJ = Math.max(0, heatJ);
+        this.seized = seized;
     }
 
     /** Torque on the output side this tick, N·m (≥ 0). */
@@ -62,6 +103,9 @@ public final class ClutchCoupling {
     }
 
     public State state(double inputRpm, double outputRpm) {
+        if (seized) {
+            return State.SEIZED;
+        }
         if (torqueOutNm <= 0) {
             return State.OPEN;
         }
@@ -69,7 +113,7 @@ public final class ClutchCoupling {
         return Math.abs(ratio * inputRpm - outputRpm) > Math.max(10.0, 0.03 * outputRpm) ? State.SLIPPING : State.LOCKED;
     }
 
-    /** Clears the history (structure re-formed, speeds reset, or loaded from disk). */
+    /** Clears the history (structure re-formed, speeds reset, or loaded from disk). The heat stays (it cools on its own). */
     public void reset(double inputRpm, double outputRpm) {
         torqueOutNm = 0;
         previousInputRpm = inputRpm;

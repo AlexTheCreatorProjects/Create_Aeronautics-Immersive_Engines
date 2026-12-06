@@ -19,8 +19,8 @@ package net.alexthecreator.create_aeronautics_immersive_engines.simulation.prope
  * <h2>Units and calibration (gameplay, NOT a validated aerodynamic model)</h2>
  * Sable measures mass in kpg (1 kpg = one default block) and force in pN; default gravity is 11 m/s², so one default
  * block weighs 11 pN. Aeronautics' Andesite Propeller gives 256 pN at Create's 256 RPM. The design point here
- * (3000 pN at 5000 RPM, absorbing ≈ 52 kW) makes one I4 at full throttle worth roughly a dozen andesite propellers,
- * enough to lift a few hundred default blocks. Sable reduces the applied thrust when the ship's speed along the
+ * (6000 pN at 5000 RPM, absorbing ≈ 52 kW) makes one I4 at full throttle worth roughly two dozen andesite propellers
+ * (Aeronautics' 12-sail propeller bearing gives ≈ 2.1 kpN for the same power), enough to lift several hundred default blocks. Sable reduces the applied thrust when the ship's speed along the
  * thrust axis approaches the airflow and with air pressure (altitude); see {@code BlockEntityPropeller#getScaledThrust}.
  *
  * <h2>Overspeed</h2>
@@ -33,9 +33,11 @@ public final class PropellerMath {
     /** Speed above which the blades take damage, IE-RPM. */
     public static final double SAFE_RPM = 6000;
     public static final double DESIGN_RPM = 5000;
-    public static final double DESIGN_THRUST_PN = 3000;
+    // Stage 11.2 buff (was 3000 pN / 30 m/s): Aeronautics' 12-sail bearing gives ≈ 2.1 kpN for ≈ 53 kW (6656 su);
+    // this gives 6 kpN for ≈ 52 kW at the design point, and the higher airflow lets a climbing ship keep its thrust.
+    public static final double DESIGN_THRUST_PN = 6000;
     public static final double DESIGN_TORQUE_NM = 100;
-    public static final double DESIGN_AIRFLOW_MS = 30;
+    public static final double DESIGN_AIRFLOW_MS = 60;
     /** Thrust stops growing above this speed (bounds the force even if an overspeeding propeller has not broken yet). */
     public static final double THRUST_RPM_CAP = SAFE_RPM * 1.25;
     /**
@@ -94,5 +96,21 @@ public final class PropellerMath {
 
     public static boolean isBroken(double fatigue) {
         return fatigue >= FATIGUE_LIMIT;
+    }
+
+    /**
+     * Force for players: below 1000 in pN, then kpN, then MpN (3 significant digits), e.g. "850 pN", "2.02 kpN",
+     * "13.4 kpN".
+     */
+    public static String formatForce(double pn) {
+        double abs = Math.abs(pn);
+        if (abs < 999.5) {
+            return Math.round(pn) + " pN";
+        }
+        double value = abs < 999_500 ? pn / 1000.0 : pn / 1_000_000.0;
+        String unit = abs < 999_500 ? " kpN" : " MpN";
+        double a = Math.abs(value);
+        String pattern = a < 9.995 ? "%.2f" : a < 99.95 ? "%.1f" : "%.0f";
+        return String.format(java.util.Locale.ROOT, pattern, value) + unit;
     }
 }

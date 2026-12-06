@@ -50,12 +50,12 @@ public record MultiblockMember(Vec3i offset, Supplier<? extends Block> block, @N
 
         /** World direction for a controller facing {@code controllerFacing}. LEFT/RIGHT as seen by a player looking at the front. */
         public Direction resolve(Direction controllerFacing) {
-            Direction viewersRight = controllerFacing.getOpposite().getClockWise();
             return switch (this) {
                 case FRONT -> controllerFacing;
                 case BACK -> controllerFacing.getOpposite();
-                case RIGHT -> viewersRight;
-                case LEFT -> viewersRight.getOpposite();
+                // LEFT/RIGHT are only defined for horizontal controllers (getClockWise throws for UP/DOWN).
+                case RIGHT -> controllerFacing.getOpposite().getClockWise();
+                case LEFT -> controllerFacing.getOpposite().getCounterClockWise();
             };
         }
     }
@@ -95,8 +95,12 @@ public record MultiblockMember(Vec3i offset, Supplier<? extends Block> block, @N
         if (requiredFacing == null) {
             return true;
         }
-        return state.hasProperty(BlockStateProperties.HORIZONTAL_FACING)
-                && state.getValue(BlockStateProperties.HORIZONTAL_FACING) == requiredFacing.resolve(controllerFacing);
+        if (state.hasProperty(BlockStateProperties.HORIZONTAL_FACING)) {
+            return state.getValue(BlockStateProperties.HORIZONTAL_FACING) == requiredFacing.resolve(controllerFacing);
+        }
+        // Six-way blocks (e.g. the Large Propeller Mount in the gigantic propeller, which may face up).
+        return state.hasProperty(BlockStateProperties.FACING)
+                && state.getValue(BlockStateProperties.FACING) == requiredFacing.resolve(controllerFacing);
     }
 
     public boolean matches(BlockState state, Direction controllerFacing) {

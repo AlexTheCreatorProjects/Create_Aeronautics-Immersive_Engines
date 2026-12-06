@@ -92,6 +92,15 @@ public abstract class EngineController {
         if (state == EngineState.FAULTED && temperatureC >= definition.restartBelowC()) {
             return setNotice(EngineNotice.TOO_HOT_TO_START);
         }
+        if (rpm >= definition.starterNoLoadRpm()) {
+            // Bump start: the crank already turns faster than the starter could spin it (driven by the drivetrain or still
+            // coasting), so ignition alone starts it: straight to RUNNING, no starter energy, no starter sound (cranking the
+            // starter at that speed made a very high-pitched whine). Combustion takes it up from here.
+            state = EngineState.RUNNING;
+            crankTicks = 0;
+            fuelStarved = false;
+            return setNotice(EngineNotice.NONE);
+        }
         boolean electric = env.extractStarterEnergy(definition.starterEnergyPerTick(), true) >= definition.starterEnergyPerTick();
         // An engine that is already turning (e.g. driven through the drivetrain by another engine) can be started
         // by just enabling ignition, without the electric starter.

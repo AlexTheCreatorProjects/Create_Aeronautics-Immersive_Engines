@@ -8,6 +8,7 @@ import net.alexthecreator.create_aeronautics_immersive_engines.simulation.engine
 import net.alexthecreator.create_aeronautics_immersive_engines.menu.EngineControllerMenu;
 import net.alexthecreator.create_aeronautics_immersive_engines.multiblock.*;
 import net.alexthecreator.create_aeronautics_immersive_engines.simulation.drivetrain.*;
+import net.alexthecreator.create_aeronautics_immersive_engines.component.IEDataComponents;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
@@ -720,6 +721,43 @@ public class EngineControllerBlockEntity extends BlockEntity implements Multiblo
     }
 
     // ---------------------------------------------------------------- persistence
+
+    // ---------------------------------------------------------------- item form (kept when the controller is broken)
+
+    /**
+     * The engine travels with the dropped controller item ({@link IEDataComponents#ENGINE_STATE}, copied by the loot
+     * table): condition, oil, telemetry and starter charge survive breaking and replacing the controller. Only the
+     * at-rest state is kept: a broken controller is a stopped engine (a hot faulted engine stays faulted).
+     */
+    @Override
+    protected void collectImplicitComponents(net.minecraft.core.component.DataComponentMap.Builder components) {
+        super.collectImplicitComponents(components);
+        if (level == null) {
+            return;
+        }
+        CompoundTag tag = new CompoundTag();
+        saveAdditional(tag, level.registryAccess());
+        CompoundTag e = tag.getCompound("Engine");
+        if (!EngineState.FAULTED.name().equals(e.getString("State"))) {
+            e.putString("State", EngineState.STOPPED.name());
+        }
+        e.putString("Notice", EngineNotice.NONE.name());
+        e.putDouble("Rpm", 0);
+        e.putDouble("Throttle", 0);
+        e.putInt("CrankTicks", 0);
+        e.putDouble("FuelDebtMl", 0);
+        e.putBoolean("FuelStarved", false);
+        components.set(IEDataComponents.ENGINE_STATE.get(), net.minecraft.world.item.component.CustomData.of(tag));
+    }
+
+    @Override
+    protected void applyImplicitComponents(DataComponentInput input) {
+        super.applyImplicitComponents(input);
+        net.minecraft.world.item.component.CustomData data = input.get(IEDataComponents.ENGINE_STATE.get());
+        if (data != null && level != null) {
+            loadAdditional(data.copyTag(), level.registryAccess());
+        }
+    }
 
     @Override
     protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {

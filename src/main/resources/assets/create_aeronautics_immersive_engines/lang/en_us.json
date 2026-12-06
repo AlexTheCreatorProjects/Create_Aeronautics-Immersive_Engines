@@ -28,8 +28,8 @@
   "container.create_aeronautics_immersive_engines.mechanical_gearbox": "Mechanical Gearbox",
 
   "create_aeronautics_immersive_engines.propeller.thrust_direction": "Thrust Direction",
-  "create_aeronautics_immersive_engines.propeller.thrust_direction.pull_when_clockwise": "Pull air when clockwise",
-  "create_aeronautics_immersive_engines.propeller.thrust_direction.push_when_clockwise": "Push air when clockwise",
+  "create_aeronautics_immersive_engines.propeller.thrust_direction.pull_when_clockwise": "Pull (thrust towards the front)",
+  "create_aeronautics_immersive_engines.propeller.thrust_direction.push_when_clockwise": "Push (thrust towards the back)",
 
   "creativetab.create_aeronautics_immersive_engines": "Create Aero.: Immersive Engines",
 
@@ -105,6 +105,7 @@
   "gui.create_aeronautics_immersive_engines.gearbox.clutch": "Clutch",
   "gui.create_aeronautics_immersive_engines.gearbox.clutch.locked": "engaged",
   "gui.create_aeronautics_immersive_engines.gearbox.clutch.open": "open (freewheeling)",
+  "gui.create_aeronautics_immersive_engines.gearbox.clutch.seized": "SEIZED (overheated)",
   "gui.create_aeronautics_immersive_engines.gearbox.clutch.slipping": "slipping",
   "gui.create_aeronautics_immersive_engines.gearbox.input": "Input speed",
   "gui.create_aeronautics_immersive_engines.gearbox.loss": "Gear + clutch loss",
@@ -177,7 +178,10 @@
   "message.create_aeronautics_immersive_engines.gearbox.analyzer.clutch": "Clutch: %1$s, %2$s N·m",
   "message.create_aeronautics_immersive_engines.gearbox.analyzer.clutch.locked": "engaged",
   "message.create_aeronautics_immersive_engines.gearbox.analyzer.clutch.open": "open (freewheeling)",
+  "message.create_aeronautics_immersive_engines.gearbox.analyzer.clutch.seized": "SEIZED (overheated)",
   "message.create_aeronautics_immersive_engines.gearbox.analyzer.clutch.slipping": "slipping",
+  "message.create_aeronautics_immersive_engines.gearbox.analyzer.clutch_heat": "Clutch heat: %1$s %%",
+  "message.create_aeronautics_immersive_engines.gearbox.analyzer.clutch_seized": "Clutch overheated and seized: it grips solid until it cools down. Lighten the load or lower the target.",
   "message.create_aeronautics_immersive_engines.gearbox.analyzer.loss": "Gear + clutch loss: %1$s kW",
   "message.create_aeronautics_immersive_engines.gearbox.analyzer.out_of_range": "Target out of range - using the closest ratio",
   "message.create_aeronautics_immersive_engines.gearbox.analyzer.ratio": "Ratio: %1$s (%2$s)",
@@ -198,11 +202,14 @@
   "message.create_aeronautics_immersive_engines.gigantic_propeller.rotor_line": "Rotor: %1$s (%2$s RPM)",
   "message.create_aeronautics_immersive_engines.gigantic_propeller.rotor_shattered": "The gigantic rotor shattered from overspeed!",
   "message.create_aeronautics_immersive_engines.gigantic_propeller.unloaded": "Cannot form the gigantic propeller: position %1$s, %2$s, %3$s is in an unloaded area.",
+  "message.create_aeronautics_immersive_engines.gigantic_propeller.wrong_orientation": "%1$s at %2$s, %3$s, %4$s faces %5$s; it must face %6$s (out of the front of the housing).",
   "message.create_aeronautics_immersive_engines.multiblock.already_formed": "Engine structure is formed and complete.",
   "message.create_aeronautics_immersive_engines.multiblock.broken": "Engine structure broken!",
+  "message.create_aeronautics_immersive_engines.multiblock.direction.down": "down",
   "message.create_aeronautics_immersive_engines.multiblock.direction.east": "east",
   "message.create_aeronautics_immersive_engines.multiblock.direction.north": "north",
   "message.create_aeronautics_immersive_engines.multiblock.direction.south": "south",
+  "message.create_aeronautics_immersive_engines.multiblock.direction.up": "up",
   "message.create_aeronautics_immersive_engines.multiblock.direction.west": "west",
   "message.create_aeronautics_immersive_engines.multiblock.formed": "Engine structure formed.",
   "message.create_aeronautics_immersive_engines.multiblock.in_use": "Cannot form the engine: the block at %1$s, %2$s, %3$s already belongs to the engine at %4$s, %5$s, %6$s.",
@@ -219,7 +226,8 @@
   "message.create_aeronautics_immersive_engines.propeller.fatigue": "Blade fatigue: %1$s (safe up to %2$s RPM)",
   "message.create_aeronautics_immersive_engines.propeller.load": "Load on the drivetrain: %1$s N·m (%2$s kW)",
   "message.create_aeronautics_immersive_engines.propeller.not_on_ship": "Not on a ship: no thrust is applied",
-  "message.create_aeronautics_immersive_engines.propeller.thrust": "Thrust: %1$s pN, %2$s",
+  "message.create_aeronautics_immersive_engines.propeller.static_thrust": "Thrust with the ship standing still: %1$s (less while it moves along the thrust axis; bigger rotors push slower air)",
+  "message.create_aeronautics_immersive_engines.propeller.thrust": "Thrust: %1$s, %2$s",
 
   "message.create_aeronautics_immersive_engines.service.advice.oil": " | Oil change due",
   "message.create_aeronautics_immersive_engines.service.advice.repair": " | Worn: repair soon",
@@ -243,6 +251,10 @@
   "subtitles.create_aeronautics_immersive_engines.service_repair": "Wrench clicks",
 
   "tooltip.create_aeronautics_immersive_engines.drivetrain_analyzer": "Provides valuable Information about a High-Speed Part on Right Click",
+  "tooltip.create_aeronautics_immersive_engines.engine_controller.faulted": " Overheated: let it cool before starting",
+  "tooltip.create_aeronautics_immersive_engines.engine_controller.new": "New engine",
+  "tooltip.create_aeronautics_immersive_engines.engine_controller.saved": "Engine kept from its last use:",
+  "tooltip.create_aeronautics_immersive_engines.engine_controller.stat": " %1$s: %2$s",
 
   "tooltip.create_aeronautics_immersive_engines.engine_oil": "Use on an engine's Maintenance Hatch with the engine off to change its oil. Old oil makes the engine wear out much faster.",
 

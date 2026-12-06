@@ -76,7 +76,7 @@ public class GiganticPropellerScreen extends AbstractContainerScreen<GiganticPro
         int y = 54;
         row(graphics, y, Component.translatable(KEY + "input"), Component.literal(menu.value(GiganticPropellerMenu.DATA_INPUT_RPM) + " RPM"));
         row(graphics, y + 10, Component.translatable(KEY + "rotor_speed"), Component.literal(menu.value(GiganticPropellerMenu.DATA_ROTOR_RPM) + " RPM"));
-        row(graphics, y + 20, Component.translatable(KEY + "thrust"), Component.literal(menu.value(GiganticPropellerMenu.DATA_THRUST_10PN) * 10 + " pN"));
+        row(graphics, y + 20, Component.translatable(KEY + "thrust"), Component.literal(net.alexthecreator.create_aeronautics_immersive_engines.simulation.propeller.PropellerMath.formatForce(menu.value(GiganticPropellerMenu.DATA_THRUST_10PN) * 10.0)));
         Component status = null;
         if (!menu.hasFlag(GiganticPropellerMenu.FLAG_FORMED)) {
             status = Component.translatable(KEY + "not_formed");

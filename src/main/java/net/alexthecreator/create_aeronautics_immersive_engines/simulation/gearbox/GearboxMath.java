@@ -32,6 +32,11 @@ import java.util.List;
  *   <li><b>Speed governor:</b> if r Â· n_in exceeds the limit ({@link #guardRpm}: target for the CVT,
  *       {@link #OVERSPEED_GUARD} Ã target for the mechanical gearbox), the clutch slips just enough to hold the output
  *       at the limit (load feed-forward + proportional correction) instead of switching off and on.</li>
+ *   <li><b>Heat:</b> slip power heats the clutch ({@link #CLUTCH_HEAT_LIMIT_J}, cooling {@link #CLUTCH_COOLING_W} W
+ *       + {@link #CLUTCH_COOLING_PER_SECOND} of the heat per second). Overheated, it <b>seizes</b>: it grips with
+ *       {@link #CLUTCH_SEIZED_NM} N·m at any speed and no longer governs, so an overload drags the engine down and can
+ *       stall it, until the clutch has cooled to {@link #CLUTCH_RELEASE_FRACTION} of the limit. A slipping clutch
+ *       protects the engine only for a while.</li>
  *   <li><b>Lock:</b> below capacity, the torque that keeps both sides at n_out = r Â· n_in ({@link #couplingTorqueOutNm}),
  *       from the other torques acting on each side (estimated from last tick) plus a correction of half the slip per tick.</li>
  * </ul>
@@ -83,6 +88,15 @@ public final class GearboxMath {
     public static final double CLUTCH_ENGAGE_RPM = 1000;
     public static final double CLUTCH_FULL_RPM = 2500;
     public static final double CLUTCH_RATED_NM = 250;
+    /** Clutch heat (see {@link ClutchCoupling}): slip energy that seizes the clutch, J. */
+    public static final double CLUTCH_HEAT_LIMIT_J = 300_000;
+    /** Cooling: constant part, W, plus {@link #CLUTCH_COOLING_PER_SECOND} of the stored heat per second. */
+    public static final double CLUTCH_COOLING_W = 3000;
+    public static final double CLUTCH_COOLING_PER_SECOND = 0.02;
+    /** A seized clutch frees itself once it has cooled to this fraction of the limit. */
+    public static final double CLUTCH_RELEASE_FRACTION = 0.3;
+    /** A seized clutch transmits up to this (input side) at any speed: in practice rigid, so the load reaches the engine. */
+    public static final double CLUTCH_SEIZED_NM = 2000;
     /** Fraction of the current slip removed per tick by the lock torque. */
     public static final double LOCK_GAIN = 0.5;
     /** Output overrun (RPM) treated as "locked" rather than freewheeling (numerical tolerance). */
@@ -278,7 +292,15 @@ public final class GearboxMath {
      */
     public static double couplingTorqueOutNm(double ratio, double inputRpm, double outputRpm, double jIn, double jOut,
                                              double qInOther, double qOutOther, double dtSeconds, double maxOutputRpm) {
-        double capacityOut = clutchCapacityNm(inputRpm) / ratio;
+        return couplingTorqueOutNm(ratio, inputRpm, outputRpm, jIn, jOut, qInOther, qOutOther, dtSeconds, maxOutputRpm,
+                clutchCapacityNm(inputRpm));
+    }
+
+    /** As above with an explicit clutch capacity (input side, N·m), e.g. {@link #CLUTCH_SEIZED_NM} for a seized clutch. */
+    public static double couplingTorqueOutNm(double ratio, double inputRpm, double outputRpm, double jIn, double jOut,
+                                             double qInOther, double qOutOther, double dtSeconds, double maxOutputRpm,
+                                             double capacityInNm) {
+        double capacityOut = capacityInNm / ratio;
         double driveRpm = ratio * inputRpm;
         double slipRpm = driveRpm - outputRpm;
         if (!(capacityOut > 0) || !(maxOutputRpm > 0) || !(jIn > 0) || !(jOut > 0)) {

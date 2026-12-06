@@ -53,6 +53,11 @@ public class IEBlockEntities {
             BLOCK_ENTITY_TYPES.register("gigantic_propeller", () -> BlockEntityType.Builder.of(
                     GiganticPropellerBlockEntity::new, IEBlocks.GIGANTIC_PROPELLER_CONTROLLER.get()).build(null));
 
+    /** Data-less; lets Create pipes connect to Engine Ports (see {@link EnginePortBlockEntity}). */
+    public static final Supplier<BlockEntityType<EnginePortBlockEntity>> ENGINE_PORT =
+            BLOCK_ENTITY_TYPES.register("engine_port", () -> BlockEntityType.Builder.of(
+                    EnginePortBlockEntity::new, IEBlocks.ENGINE_PORT.get()).build(null));
+
     public static final Supplier<BlockEntityType<FuelTankBlockEntity>> FUEL_TANK =
             BLOCK_ENTITY_TYPES.register("fuel_tank", () -> BlockEntityType.Builder.of(
                     FuelTankBlockEntity::new, IEBlocks.ENGINE_FUEL_TANK.get()).build(null));

@@ -19,6 +19,8 @@ import net.alexthecreator.create_aeronautics_immersive_engines.simulation.propel
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.world.phys.Vec3;
+import net.alexthecreator.create_aeronautics_immersive_engines.simulation.propeller.PropellerSpec;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
@@ -75,6 +77,9 @@ public class HighSpeedLargePropellerBlockEntity extends SmartBlockEntity
     private double clientRpm;
     private float bladeAngle;
     private float previousBladeAngle;
+
+    /** Rotor disk centre in front of the block centre, blocks (as drawn: RotorModels "large"). */
+    private static final double WASH_AXIAL_OFFSET = 0.625;
 
     public HighSpeedLargePropellerBlockEntity(BlockEntityType<?> type, BlockPos pos, BlockState state) {
         super(type, pos, state);
@@ -136,14 +141,23 @@ public class HighSpeedLargePropellerBlockEntity extends SmartBlockEntity
         if (level.isClientSide) {
             previousBladeAngle = bladeAngle;
             bladeAngle = (float) ((bladeAngle + clientRpm * VISUAL_SPEED_FACTOR * 360.0 / 60.0 / 20.0) % 360.0);
+            wash(PropellerSpec.LARGE.airflowMs(clientRpm));
             return;
         }
         if (rotor.isBroken()) {
             replaceWithMount();
             return;
         }
+        wash(rotor.airflowMs());
         HighSpeedNetworkManager.get((ServerLevel) level).touch(worldPosition, new NetworkTopology.NodeKey(worldPosition, 0));
         syncIfNeeded();
+    }
+
+    /** Slipstream particles (client) and entity push (both sides), see {@link PropellerWash}. */
+    private void wash(double airflowMs) {
+        Direction facing = rotorFacing();
+        PropellerWash.tick(level, worldPosition, worldPosition.getCenter().add(Vec3.atLowerCornerOf(facing.getNormal()).scale(WASH_AXIAL_OFFSET)),
+                facing, directionSign(), PropellerMath.LARGE_ROTOR_RADIUS_BLOCKS, airflowMs);
     }
 
     private void syncIfNeeded() {
@@ -217,18 +231,30 @@ public class HighSpeedLargePropellerBlockEntity extends SmartBlockEntity
         return thrustDirectionSetting() == ThrustDirection.TOWARDS_FRONT ? -1 : 1;
     }
 
+    public boolean isOnShip() {
+        return level != null && Sable.HELPER.getContaining(level, worldPosition) != null;
+    }
+
+    /** Thrust as applied (Sable-scaled on a ship), pN, ≥ 0; off a ship the unscaled value (nothing is applied). */
+    public double effectiveThrustPn() {
+        return isOnShip() && isActive() ? Math.abs(getScaledThrust()) : rotor.thrustPn();
+    }
+
     // ---------------------------------------------------------------- analyzer
 
     @Override
     public void addAnalyzerLines(List<Component> lines) {
-        boolean onShip = level != null && Sable.HELPER.getContaining(level, worldPosition) != null;
-        double thrust = onShip && isActive() ? Math.abs(getScaledThrust()) : rotor.thrustPn();
+        boolean onShip = isOnShip();
+        double thrust = effectiveThrustPn();
         Component direction = Component.translatable(thrustDirectionSetting().getTranslationKey());
         lines.add(Component.translatable(KEY + "thrust",
-                Component.literal(Long.toString(Math.round(thrust))).withStyle(ChatFormatting.AQUA),
+                Component.literal(PropellerMath.formatForce(thrust)).withStyle(ChatFormatting.AQUA),
                 direction.copy().withStyle(ChatFormatting.WHITE)).withStyle(ChatFormatting.GRAY));
         if (!onShip) {
             lines.add(Component.translatable(KEY + "not_on_ship").withStyle(ChatFormatting.YELLOW));
+        } else {
+            lines.add(Component.translatable(KEY + "static_thrust",
+                    Component.literal(PropellerMath.formatForce(rotor.thrustPn())).withStyle(ChatFormatting.WHITE)).withStyle(ChatFormatting.GRAY));
         }
         lines.add(Component.translatable(KEY + "airflow",
                 Component.literal(String.format(Locale.ROOT, "%.1f", rotor.airflowMs())).withStyle(ChatFormatting.WHITE)).withStyle(ChatFormatting.GRAY));

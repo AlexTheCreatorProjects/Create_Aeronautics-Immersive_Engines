@@ -399,6 +399,11 @@ public class GearboxControllerBlockEntity extends BlockEntity implements Multibl
                 .withStyle(ChatFormatting.GRAY));
         lines.add(Component.translatable(ANALYZER + "clutch", Component.translatable(ANALYZER + "clutch." + clutchState().name().toLowerCase(Locale.ROOT)),
                 value(Math.round(clutch.torqueInNm()))).withStyle(ChatFormatting.GRAY));
+        lines.add(Component.translatable(ANALYZER + "clutch_heat", value(Math.round(clutch.heatFraction() * 100)))
+                .withStyle(clutch.isSeized() ? ChatFormatting.RED : clutch.heatFraction() > 0.7 ? ChatFormatting.GOLD : ChatFormatting.GRAY));
+        if (clutch.isSeized()) {
+            lines.add(Component.translatable(ANALYZER + "clutch_seized").withStyle(ChatFormatting.RED));
+        }
         lines.add(Component.translatable(ANALYZER + "loss", value(String.format(Locale.ROOT, "%.2f", lossW() / 1000.0)))
                 .withStyle(ChatFormatting.GRAY));
         if (isTargetOutOfRange()) {
@@ -476,6 +481,8 @@ public class GearboxControllerBlockEntity extends BlockEntity implements Multibl
         tag.putDouble("RatioState", ratioControl.saveState());
         tag.putDouble("InputRpm", inputRpm);
         tag.putDouble("OutputRpm", outputRpm);
+        tag.putDouble("ClutchHeat", clutch.heatJ());
+        tag.putBoolean("ClutchSeized", clutch.isSeized());
     }
 
     @Override
@@ -490,5 +497,6 @@ public class GearboxControllerBlockEntity extends BlockEntity implements Multibl
         inputRpm = Math.max(0, tag.getDouble("InputRpm"));
         outputRpm = Math.max(0, tag.getDouble("OutputRpm"));
         clutch.reset(inputRpm, outputRpm);
+        clutch.restoreHeat(tag.getDouble("ClutchHeat"), tag.getBoolean("ClutchSeized"));
     }
 }

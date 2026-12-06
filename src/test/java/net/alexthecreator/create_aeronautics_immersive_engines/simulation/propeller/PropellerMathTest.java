@@ -61,4 +61,16 @@ class PropellerMathTest {
         assertEquals(0, rotor.rpm());
         assertEquals(0, rotor.fatigue());
     }
+
+    @Test
+    void forceIsShownInPnKpnAndMpn() {
+        assertEquals("850 pN", PropellerMath.formatForce(850));
+        assertEquals("999 pN", PropellerMath.formatForce(999.4));
+        assertEquals("1.00 kpN", PropellerMath.formatForce(999.6));
+        assertEquals("2.02 kpN", PropellerMath.formatForce(2020));
+        assertEquals("13.4 kpN", PropellerMath.formatForce(13_420));
+        assertEquals("340 kpN", PropellerMath.formatForce(340_200));
+        assertEquals("1.20 MpN", PropellerMath.formatForce(1_200_000));
+        assertEquals("0 pN", PropellerMath.formatForce(0));
+    }
 }

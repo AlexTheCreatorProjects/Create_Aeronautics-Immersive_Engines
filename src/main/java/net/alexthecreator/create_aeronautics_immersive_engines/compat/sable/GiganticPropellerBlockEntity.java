@@ -71,6 +71,7 @@ import java.util.Locale;
 public class GiganticPropellerBlockEntity extends BlockEntity implements MultiblockController, MenuProvider,
         DrivetrainMemberHost, AnalyzerInfoProvider, BlockEntityPropeller, BlockEntitySubLevelPropellerActor, Clearable,
         PropellerRotorHost {
+    private static final String DIRECTION = "message." + CreateAeronauticsImmersiveEngines.MOD_ID + ".multiblock.direction.";
     private static final String MSG = "message." + CreateAeronauticsImmersiveEngines.MOD_ID + ".gigantic_propeller.";
     private static final String PROPELLER_KEY = "message." + CreateAeronauticsImmersiveEngines.MOD_ID + ".propeller.";
     private static final int SYNC_INTERVAL_TICKS = 4;
@@ -151,6 +152,7 @@ public class GiganticPropellerBlockEntity extends BlockEntity implements Multibl
         if (direction != thrustDirection) {
             thrustDirection = direction;
             setChanged();
+            forceSync(); // the client draws the wash in this direction
         }
     }
 
@@ -209,6 +211,10 @@ public class GiganticPropellerBlockEntity extends BlockEntity implements Multibl
                 shatterRotor(serverLevel);
             } else {
                 writeFatigueToItem();
+                GiganticRotor washRotor = mountedRotor();
+                if (isFormed() && washRotor != null) {
+                    wash(washRotor, rotor.airflowMs());
+                }
             }
         }
         syncIfNeeded();
@@ -218,6 +224,19 @@ public class GiganticPropellerBlockEntity extends BlockEntity implements Multibl
         previousBladeAngle = bladeAngle;
         double ratio = clientRotor != null ? clientRotor.spec().rotorSpeedRatio() : 1.0;
         bladeAngle = (float) ((bladeAngle + clientRpm / ratio * VISUAL_SPEED_FACTOR * 360.0 / 60.0 / 20.0) % 360.0);
+        if (clientRotor != null) {
+            wash(clientRotor, clientRotor.spec().airflowMs(clientRpm));
+        }
+    }
+
+    /** Rotor disk centre in front of the controller centre, blocks (as drawn: RotorModels "radius_*"). */
+    private static final double WASH_AXIAL_OFFSET = 3.0;
+
+    /** Slipstream particles (client) and entity push (both sides), see {@link PropellerWash}. */
+    private void wash(GiganticRotor mounted, double airflowMs) {
+        Direction facing = facing();
+        PropellerWash.tick(level, worldPosition, worldPosition.getCenter().add(net.minecraft.world.phys.Vec3.atLowerCornerOf(facing.getNormal()).scale(WASH_AXIAL_OFFSET)),
+                facing, directionSign(), mounted.radiusBlocks(), airflowMs);
     }
 
     private void writeFatigueToItem() {
@@ -275,9 +294,10 @@ public class GiganticPropellerBlockEntity extends BlockEntity implements Multibl
                     m.expected().block().get().getName(), FormFeedback.shown(level, m.pos()).getX(), FormFeedback.shown(level, m.pos()).getY(), FormFeedback.shown(level, m.pos()).getZ(),
                     m.found().getBlock().getName());
             // Casings have no orientation; kept for completeness of the sealed switch.
-            case MultiblockFormation.FormResult.WrongOrientation w -> Component.translatable(MSG + "mismatch",
+            // The Large Propeller Mount must face out of the front face.
+            case MultiblockFormation.FormResult.WrongOrientation w -> Component.translatable(MSG + "wrong_orientation",
                     w.member().block().get().getName(), FormFeedback.shown(level, w.pos()).getX(), FormFeedback.shown(level, w.pos()).getY(), FormFeedback.shown(level, w.pos()).getZ(),
-                    w.member().block().get().getName());
+                    Component.translatable(DIRECTION + w.actual().getSerializedName()), Component.translatable(DIRECTION + w.required().getSerializedName()));
             case MultiblockFormation.FormResult.Unloaded u -> Component.translatable(MSG + "unloaded",
                     FormFeedback.shown(level, u.pos()).getX(), FormFeedback.shown(level, u.pos()).getY(), FormFeedback.shown(level, u.pos()).getZ());
             case MultiblockFormation.FormResult.MemberInUse u -> Component.translatable(MSG + "in_use",
@@ -393,10 +413,13 @@ public class GiganticPropellerBlockEntity extends BlockEntity implements Multibl
             lines.add(Component.translatable(MSG + "not_formed").withStyle(ChatFormatting.YELLOW));
         }
         lines.add(Component.translatable(PROPELLER_KEY + "thrust",
-                Component.literal(Long.toString(Math.round(effectiveThrustPn()))).withStyle(ChatFormatting.AQUA),
+                Component.literal(PropellerMath.formatForce(effectiveThrustPn())).withStyle(ChatFormatting.AQUA),
                 Component.translatable(thrustDirection.getTranslationKey()).withStyle(ChatFormatting.WHITE)).withStyle(ChatFormatting.GRAY));
         if (!isOnShip()) {
             lines.add(Component.translatable(PROPELLER_KEY + "not_on_ship").withStyle(ChatFormatting.YELLOW));
+        } else {
+            lines.add(Component.translatable(PROPELLER_KEY + "static_thrust",
+                    Component.literal(PropellerMath.formatForce(rotor.thrustPn())).withStyle(ChatFormatting.WHITE)).withStyle(ChatFormatting.GRAY));
         }
         lines.add(Component.translatable(PROPELLER_KEY + "airflow",
                 Component.literal(String.format(Locale.ROOT, "%.1f", rotor.airflowMs())).withStyle(ChatFormatting.WHITE)).withStyle(ChatFormatting.GRAY));
@@ -487,6 +510,7 @@ public class GiganticPropellerBlockEntity extends BlockEntity implements Multibl
         if (tag.contains("Sync")) { // client update packet
             clientRpm = Math.max(0, tag.getDouble("Rpm"));
             clientRotor = GiganticRotor.byId(tag.getString("Rotor"));
+            thrustDirection = tag.getString("ThrustDirection").equals(ThrustDirection.TOWARDS_BACK.name()) ? ThrustDirection.TOWARDS_BACK : ThrustDirection.TOWARDS_FRONT;
             return;
         }
         if (tag.contains("Inventory")) {
@@ -507,6 +531,7 @@ public class GiganticPropellerBlockEntity extends BlockEntity implements Multibl
         tag.putBoolean("Sync", true);
         tag.putDouble("Rpm", rotor.rpm());
         GiganticRotor mounted = mountedRotor();
+        tag.putString("ThrustDirection", thrustDirection.name());
         tag.putString("Rotor", mounted != null ? mounted.id() : "");
         return tag;
     }

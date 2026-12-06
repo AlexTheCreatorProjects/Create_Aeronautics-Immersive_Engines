@@ -169,6 +169,8 @@ public class ModBlockStateProvider extends BlockStateProvider {
             engineByGroup.put(group, models().getBuilder("block/formed/i4/side_port_" + id).parent(enginePiece)
                     .texture("port", tex("engine_port_" + id)));
         }
+        // Fuel mode: a Create fluid pipe instead of the shaft stub (hand-written model, pipe authored along Z, so +90°).
+        ModelFile fuelPipe = models().getExistingFile(modLoc("block/formed/i4/side_port_fuel_pipe"));
         ModelFile gearboxInput = gearboxPortModel("port_input", Direction.EAST);
         ModelFile gearboxOutput = gearboxPortModel("port_output", Direction.WEST);
         getVariantBuilder(IEBlocks.ENGINE_PORT.get()).forAllStatesExcept(state -> {
@@ -177,10 +179,13 @@ public class ModBlockStateProvider extends BlockStateProvider {
                 return ConfiguredModel.builder().modelFile(plain).build();
             }
             int piece = state.getValue(MultiblockFormation.PIECE);
+            EnginePortMode.Group group = state.getValue(EnginePortBlock.MODE).group();
+            boolean pipe = piece != EnginePortBlock.PIECE_GEARBOX_INPUT && piece != EnginePortBlock.PIECE_GEARBOX_OUTPUT
+                    && group == EnginePortMode.Group.FUEL;
             ModelFile model = piece == EnginePortBlock.PIECE_GEARBOX_INPUT ? gearboxInput
                     : piece == EnginePortBlock.PIECE_GEARBOX_OUTPUT ? gearboxOutput
-                    : engineByGroup.get(state.getValue(EnginePortBlock.MODE).group());
-            return ConfiguredModel.builder().modelFile(model).rotationY(yRotation(formed.facing())).build();
+                    : pipe ? fuelPipe : engineByGroup.get(group);
+            return ConfiguredModel.builder().modelFile(model).rotationY((yRotation(formed.facing()) + (pipe ? 90 : 0)) % 360).build();
         }, EnginePortBlock.POWER);
         simpleBlockItem(IEBlocks.ENGINE_PORT.get(), plain);
     }

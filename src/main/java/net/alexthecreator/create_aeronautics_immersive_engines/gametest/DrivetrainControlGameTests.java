@@ -328,6 +328,15 @@ public class DrivetrainControlGameTests {
         EngineGameTests.buildAndForm(helper);
         String type = ComputerCraftCompat.peripheralType(helper.getLevel(), helper.absolutePos(EngineGameTests.CONTROLLER));
         helper.assertTrue("ie_engine".equals(type), "engine peripheral: " + type);
+        // Stage 11.2: propellers and clutches (placed above the engine, away from it).
+        String[][] expected = {{"0", "ie_clutch"}, {"2", "ie_automatic_clutch"}, {"4", "ie_propeller"}};
+        helper.setBlock(new BlockPos(0, 4, 0), IEBlocks.HIGH_SPEED_CLUTCH.get());
+        helper.setBlock(new BlockPos(2, 4, 0), IEBlocks.HIGH_SPEED_AUTOMATIC_CLUTCH.get());
+        helper.setBlock(new BlockPos(4, 4, 0), IEBlocks.HIGH_SPEED_LARGE_PROPELLER.get());
+        for (String[] e : expected) {
+            String t = ComputerCraftCompat.peripheralType(helper.getLevel(), helper.absolutePos(new BlockPos(Integer.parseInt(e[0]), 4, 0)));
+            helper.assertTrue(e[1].equals(t), e[1] + " peripheral: " + t);
+        }
         helper.succeed();
     }
 

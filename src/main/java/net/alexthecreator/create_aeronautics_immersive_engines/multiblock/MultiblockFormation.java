@@ -154,10 +154,15 @@ public final class MultiblockFormation {
                 MultiblockMember member = def.members().get(result.memberIndex());
                 BlockState found = level.getBlockState(result.pos());
                 // Right part, wrong way round: say so explicitly instead of a generic mismatch.
-                if (member.matchesBlock(found) && member.requiredFacing() != null
-                        && found.hasProperty(BlockStateProperties.HORIZONTAL_FACING)) {
-                    return new FormResult.WrongOrientation(member, result.pos(),
-                            member.requiredFacing().resolve(facing), found.getValue(BlockStateProperties.HORIZONTAL_FACING));
+                if (member.matchesBlock(found) && member.requiredFacing() != null) {
+                    if (found.hasProperty(BlockStateProperties.HORIZONTAL_FACING)) {
+                        return new FormResult.WrongOrientation(member, result.pos(),
+                                member.requiredFacing().resolve(facing), found.getValue(BlockStateProperties.HORIZONTAL_FACING));
+                    }
+                    if (found.hasProperty(BlockStateProperties.FACING)) {
+                        return new FormResult.WrongOrientation(member, result.pos(),
+                                member.requiredFacing().resolve(facing), found.getValue(BlockStateProperties.FACING));
+                    }
                 }
                 return new FormResult.Mismatch(member, result.pos(), found);
             }

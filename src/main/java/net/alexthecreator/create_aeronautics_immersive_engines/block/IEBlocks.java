@@ -72,8 +72,8 @@ public class IEBlocks {
     // --- Propeller ---
     public static final DeferredBlock<HighSpeedLargePropellerBlock> HIGH_SPEED_LARGE_PROPELLER =
             registerBlock("high_speed_large_propeller", () -> new HighSpeedLargePropellerBlock(metal()));
-    public static final DeferredBlock<FacingBlock> LARGE_PROPELLER_MOUNT =
-            registerBlock("large_propeller_mount", () -> new FacingBlock(metal()));
+    public static final DeferredBlock<LargePropellerMountBlock> LARGE_PROPELLER_MOUNT =
+            registerBlock("large_propeller_mount", () -> new LargePropellerMountBlock(metal()));
     /** Gigantic Propeller: 3×3×3 housing (controller + 26 casings), rotor item in the controller (Stage 11). */
     public static final DeferredBlock<GiganticPropellerControllerBlock> GIGANTIC_PROPELLER_CONTROLLER =
             registerBlock("gigantic_propeller_controller", () -> new GiganticPropellerControllerBlock(metal()));

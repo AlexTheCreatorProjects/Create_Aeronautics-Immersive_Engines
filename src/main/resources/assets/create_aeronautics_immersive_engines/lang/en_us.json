@@ -1,4 +1,9 @@
 {
+  "advancement.create_aeronautics_immersive_engines.engine_assembled.description": "Bring an engine to life: build its structure and right-click the Engine Controller",
+  "advancement.create_aeronautics_immersive_engines.engine_assembled.title": "Some Assembly Required",
+  "advancement.create_aeronautics_immersive_engines.root.description": "Pistons, crankshafts and a whole lot of torque",
+  "advancement.create_aeronautics_immersive_engines.root.title": "Immersive Engines",
+
   "block.create_aeronautics_immersive_engines.advanced_gearbox_controller": "Advanced Gearbox Controller",
   "block.create_aeronautics_immersive_engines.creative_dynamometer": "Creative Dynamometer",
   "block.create_aeronautics_immersive_engines.creative_energy_source": "Creative Energy Source",

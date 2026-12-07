@@ -366,6 +366,7 @@ public class GearboxControllerBlockEntity extends BlockEntity implements Multibl
             case MultiblockFormation.FormResult.Formed formed -> {
                 checks.requestNow();
                 structureAvailable = true;
+                net.alexthecreator.create_aeronautics_immersive_engines.advancement.IECriteriaTriggers.multiblockFormed(player, definition().id());
                 if (level instanceof ServerLevel serverLevel) {
                     HighSpeedNetworkManager.get(serverLevel).invalidate(worldPosition);
                 }

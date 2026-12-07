@@ -3,6 +3,8 @@ package net.alexthecreator.create_aeronautics_immersive_engines.client.render;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.alexthecreator.create_aeronautics_immersive_engines.block.entity.EngineControllerBlockEntity;
+import net.alexthecreator.create_aeronautics_immersive_engines.client.render.animation.EngineAnimationContext;
+import net.alexthecreator.create_aeronautics_immersive_engines.client.render.animation.EngineFlywheelApi;
 import net.alexthecreator.create_aeronautics_immersive_engines.multiblock.MultiblockFormation;
 import net.alexthecreator.create_aeronautics_immersive_engines.multiblock.StructureOrientation;
 import net.minecraft.client.Minecraft;
@@ -24,7 +26,7 @@ import net.neoforged.neoforge.client.model.data.ModelData;
 import java.util.List;
 
 /**
- * CLIENT ONLY. Draws the moving parts of a formed engine (see {@link EngineMovingParts}). Static formed geometry is
+ * CLIENT ONLY. Draws the moving parts of a formed engine (see {@link EngineFlywheelApi}). Static formed geometry is
  * chunk-rendered via blockstates; only parts that move are drawn here each frame. Purely presentational: it reads the
  * synced formed blockstate and the client-side crank angle, and never affects the simulation.
  *
@@ -46,22 +48,26 @@ public class EngineAnimationRenderer implements BlockEntityRenderer<EngineContro
         if (level == null || !MultiblockFormation.isFormed(state)) {
             return;
         }
-        List<EngineMovingParts.MovingPart> parts = EngineMovingParts.partsFor(controller.definition().id());
+        EngineFlywheelApi.EngineAnimations animations = EngineFlywheelApi.animationsFor(controller.definition().id());
+        List<EngineFlywheelApi.MovingPart> parts = animations.parts();
         if (parts.isEmpty()) {
             return;
         }
         Direction facing = state.getValue(BlockStateProperties.HORIZONTAL_FACING);
-        double crankAngle = controller.getCrankAngle(partialTick);
+        EngineAnimationContext ctx = EngineAnimationContext.of(controller, partialTick, animations.visualSpeed());
 
         ModelBlockRenderer blockRenderer = Minecraft.getInstance().getBlockRenderer().getModelRenderer();
         RenderType renderType = Sheets.solidBlockSheet();
         VertexConsumer consumer = buffers.getBuffer(renderType);
         BlockPos origin = controller.getBlockPos();
 
-        for (EngineMovingParts.MovingPart part : parts) {
+        for (EngineFlywheelApi.MovingPart part : parts) {
+            if (!part.visible().test(ctx)) {
+                continue;
+            }
             int light = LevelRenderer.getLightColor(level, origin.offset(MovingPartTransform.slotOffset(facing, part))); // formed blocks do not block light
             poseStack.pushPose();
-            MovingPartTransform.apply(poseStack, facing, part, crankAngle);
+            MovingPartTransform.apply(poseStack, facing, part, ctx);
             blockRenderer.renderModel(poseStack.last(), consumer, state,
                     Minecraft.getInstance().getModelManager().getModel(part.model()),
                     1.0F, 1.0F, 1.0F, light, packedOverlay, ModelData.EMPTY, renderType);
@@ -77,7 +83,7 @@ public class EngineAnimationRenderer implements BlockEntityRenderer<EngineContro
         BlockState state = controller.getBlockState();
         if (state.hasProperty(BlockStateProperties.HORIZONTAL_FACING)) {
             Direction facing = state.getValue(BlockStateProperties.HORIZONTAL_FACING);
-            for (EngineMovingParts.MovingPart part : EngineMovingParts.partsFor(controller.definition().id())) {
+            for (EngineFlywheelApi.MovingPart part : EngineFlywheelApi.partsFor(controller.definition().id())) {
                 box = box.minmax(new AABB(StructureOrientation.toWorld(origin, facing, part.slot())));
             }
         }

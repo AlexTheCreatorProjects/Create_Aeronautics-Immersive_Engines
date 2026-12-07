@@ -30,10 +30,10 @@ import java.util.Map;
  * Blockstates, block models and block-item models.
  * All textures referenced here are TEMPORARY placeholders.
  */
-public class ModBlockStateProvider extends BlockStateProvider {
+public class IEBlockStateProvider extends BlockStateProvider {
     private static final ResourceLocation ANDESITE_CASING = ResourceLocation.fromNamespaceAndPath("create", "block/andesite_casing");
 
-    public ModBlockStateProvider(PackOutput output, ExistingFileHelper exFileHelper) {
+    public IEBlockStateProvider(PackOutput output, ExistingFileHelper exFileHelper) {
         super(output, CreateAeronauticsImmersiveEngines.MOD_ID, exFileHelper);
     }
 
@@ -97,7 +97,7 @@ public class ModBlockStateProvider extends BlockStateProvider {
         ResourceLocation steel = tex("high_speed_shaft");
 
         // Moving parts (drawn and animated by the client EngineAnimationRenderer, not by blockstates).
-        // Crank pulley: disc in front of the cover, centred on (8, 4) — must match its pivot in EngineMovingParts.
+        // Crank pulley: disc in front of the cover, centred on (8, 4) — must match its pivot in client/render/animation/IEEngineAnimations.
         BlockModelBuilder pulley = formedPiece("i4/moving/crank_pulley", tex("high_speed_clutch_end"));
         box(pulley, 5, 1, 2, 11, 7, 4, "#casing");
 

@@ -1,5 +1,6 @@
 package net.alexthecreator.create_aeronautics_immersive_engines.compat.sable;
 
+import net.alexthecreator.create_aeronautics_immersive_engines.simulation.drivetrain.DisplayedSpeed;
 import dev.ryanhcode.sable.Sable;
 import dev.ryanhcode.sable.api.block.propeller.BlockEntityPropeller;
 import dev.ryanhcode.sable.api.block.propeller.BlockEntitySubLevelPropellerActor;
@@ -70,7 +71,7 @@ import java.util.Locale;
  */
 public class GiganticPropellerBlockEntity extends BlockEntity implements MultiblockController, MenuProvider,
         DrivetrainMemberHost, AnalyzerInfoProvider, BlockEntityPropeller, BlockEntitySubLevelPropellerActor, Clearable,
-        PropellerRotorHost {
+        PropellerRotorHost, DisplayedSpeed {
     private static final String DIRECTION = "message." + CreateAeronauticsImmersiveEngines.MOD_ID + ".multiblock.direction.";
     private static final String MSG = "message." + CreateAeronauticsImmersiveEngines.MOD_ID + ".gigantic_propeller.";
     private static final String PROPELLER_KEY = "message." + CreateAeronauticsImmersiveEngines.MOD_ID + ".propeller.";
@@ -285,6 +286,7 @@ public class GiganticPropellerBlockEntity extends BlockEntity implements Multibl
             case MultiblockFormation.FormResult.Formed formed -> {
                 checks.requestNow();
                 structureAvailable = true;
+                net.alexthecreator.create_aeronautics_immersive_engines.advancement.IECriteriaTriggers.multiblockFormed(player, IEMultiblocks.GIGANTIC_PROPELLER.id());
                 updateSpec();
                 forceSync();
                 yield Component.translatable(MSG + "formed");
@@ -474,6 +476,12 @@ public class GiganticPropellerBlockEntity extends BlockEntity implements Multibl
     }
 
     // ---------------------------------------------------------------- rendering hook (client)
+
+    /** Ponder: show this input-shaft speed without a simulation behind it (see {@link DisplayedSpeed}). */
+    @Override
+    public void setDisplayedRpm(double rpm) {
+        clientRpm = Math.max(0, rpm);
+    }
 
     @Override
     public @Nullable String rotorKind() {

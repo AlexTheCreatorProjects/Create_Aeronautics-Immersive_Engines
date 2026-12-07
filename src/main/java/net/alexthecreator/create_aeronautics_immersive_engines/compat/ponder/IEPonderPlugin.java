@@ -1,4 +1,4 @@
-package net.alexthecreator.create_aeronautics_immersive_engines.ponder;
+package net.alexthecreator.create_aeronautics_immersive_engines.compat.ponder;
 
 import net.alexthecreator.create_aeronautics_immersive_engines.CreateAeronauticsImmersiveEngines;
 import net.createmod.ponder.api.level.PonderLevel;

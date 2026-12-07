@@ -57,6 +57,14 @@ public class EngineGameTests {
 
     /** As above with the controller at {@code controller} (facing {@link #FACING}). */
     static EngineControllerBlockEntity buildAndForm(GameTestHelper helper, BlockPos controller, java.util.function.Consumer<GameTestHelper> beforeForm) {
+        build(helper, controller);
+        beforeForm.accept(helper);
+        MultiblockFormation.tryForm(helper.getLevel(), helper.absolutePos(controller), IEMultiblocks.SIMPLE_4_STROKE_I4_GASOLINE_ENGINE);
+        return helper.getBlockEntity(controller);
+    }
+
+    /** Places the I4's blocks (unformed) with the controller at {@code controller}. */
+    static void build(GameTestHelper helper, BlockPos controller) {
         helper.setBlock(controller, IEBlocks.SIMPLE_4_STROKE_I4_GASOLINE_ENGINE_CONTROLLER.get().defaultBlockState()
                 .setValue(BlockStateProperties.HORIZONTAL_FACING, FACING));
         for (MultiblockMember member : IEMultiblocks.SIMPLE_4_STROKE_I4_GASOLINE_ENGINE.members()) {
@@ -66,9 +74,6 @@ public class EngineGameTests {
             }
             helper.setBlock(StructureOrientation.toWorld(controller, FACING, member.offset()), state);
         }
-        beforeForm.accept(helper);
-        MultiblockFormation.tryForm(helper.getLevel(), helper.absolutePos(controller), IEMultiblocks.SIMPLE_4_STROKE_I4_GASOLINE_ENGINE);
-        return helper.getBlockEntity(controller);
     }
 
     static int fillFuel(GameTestHelper helper, FluidStack stack) {
@@ -179,6 +184,35 @@ public class EngineGameTests {
         copy.loadWithComponents(saved, registries);
         helper.assertTrue(copy.energyStorage().getEnergyStored() == 7_000, "energy not persisted");
         helper.assertTrue(Math.abs(copy.engine().throttle() - 0.4) < 1e-9, "throttle not persisted");
+        helper.succeed();
+    }
+
+    /** Prerelease2: the multiblock_formed trigger for the I4 grants "engine_assembled" (trigger registered, JSON valid). */
+    @GameTest(template = TEMPLATE)
+    public static void formingTheEngineGrantsEngineAssembledAdvancement(GameTestHelper helper) {
+        build(helper, CONTROLLER);
+        // A ServerPlayer that never logs in and has no connection: real advancement progress, but no login events, so
+        // other mods do not send it payloads (makeMockServerPlayerInLevel failed on that). Fresh UUID per run. Without
+        // negotiated channels onUse cannot send its feedback packets, so this forms directly and fires the trigger the
+        // way onUse does (that one line is covered by code inspection only).
+        net.minecraft.server.level.ServerPlayer player = new net.minecraft.server.level.ServerPlayer(helper.getLevel().getServer(),
+                helper.getLevel(), new com.mojang.authlib.GameProfile(java.util.UUID.randomUUID(), "ie_gametest"),
+                net.minecraft.server.level.ClientInformation.createDefault());
+        net.minecraft.advancements.AdvancementHolder advancement = helper.getLevel().getServer().getAdvancements()
+                .get(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(CreateAeronauticsImmersiveEngines.MOD_ID,
+                        "immersive_engines/engine_assembled"));
+        helper.assertTrue(advancement != null, "advancement engine_assembled not loaded (run runData)");
+        helper.assertFalse(player.getAdvancements().getOrStartProgress(advancement).isDone(), "granted before forming");
+        net.alexthecreator.create_aeronautics_immersive_engines.advancement.IECriteriaTriggers.multiblockFormed(player,
+                IEMultiblocks.GIGANTIC_PROPELLER.id());
+        helper.assertFalse(player.getAdvancements().getOrStartProgress(advancement).isDone(), "granted by another multiblock");
+
+        EngineControllerBlockEntity controller = helper.getBlockEntity(CONTROLLER);
+        MultiblockFormation.tryForm(helper.getLevel(), helper.absolutePos(CONTROLLER), IEMultiblocks.SIMPLE_4_STROKE_I4_GASOLINE_ENGINE);
+        net.alexthecreator.create_aeronautics_immersive_engines.advancement.IECriteriaTriggers.multiblockFormed(player,
+                IEMultiblocks.SIMPLE_4_STROKE_I4_GASOLINE_ENGINE.id());
+        helper.assertTrue(controller.isFormed(), "engine did not form");
+        helper.assertTrue(player.getAdvancements().getOrStartProgress(advancement).isDone(), "engine_assembled not granted");
         helper.succeed();
     }
 }

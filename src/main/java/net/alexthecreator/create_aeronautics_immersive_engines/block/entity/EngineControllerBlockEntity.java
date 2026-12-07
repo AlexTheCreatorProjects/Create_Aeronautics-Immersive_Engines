@@ -52,7 +52,8 @@ import java.util.Locale;
  * All simulation runs server-side. Clients receive only the state and RPM (for animations); the open GUI receives its
  * values through menu data slots.
  */
-public class EngineControllerBlockEntity extends BlockEntity implements MultiblockController, MenuProvider, DrivetrainMemberHost {
+public class EngineControllerBlockEntity extends BlockEntity implements MultiblockController, MenuProvider, DrivetrainMemberHost,
+        net.alexthecreator.create_aeronautics_immersive_engines.simulation.drivetrain.DisplayedSpeed {
     private static final String MSG = "message." + CreateAeronauticsImmersiveEngines.MOD_ID + ".multiblock.";
     public static final String MSG_FORMED = MSG + "formed";
     public static final String MSG_ALREADY_FORMED = MSG + "already_formed";
@@ -120,6 +121,8 @@ public class EngineControllerBlockEntity extends BlockEntity implements Multiblo
     private double clientLoad;
     private double crankAngle;
     private double previousCrankAngle;
+    /** Client ticks since {@link #clientState} last changed (for state-dependent animations, e.g. a starter engaging). */
+    private int clientStateTicks;
 
     public EngineControllerBlockEntity(BlockPos pos, BlockState state) {
         super(IEBlockEntities.ENGINE_CONTROLLER.get(), pos, state);
@@ -624,6 +627,7 @@ public class EngineControllerBlockEntity extends BlockEntity implements Multiblo
                 checks.requestNow();
                 structureAvailable = true;
                 invalidateDrivetrain(); // the output port now exists
+                net.alexthecreator.create_aeronautics_immersive_engines.advancement.IECriteriaTriggers.multiblockFormed(player, definition().id());
                 yield Component.translatable(MSG_FORMED);
             }
             case MultiblockFormation.FormResult.AlreadyFormed already ->
@@ -871,7 +875,7 @@ public class EngineControllerBlockEntity extends BlockEntity implements Multiblo
         if (tag.contains("SyncState")) {
             EngineState[] states = EngineState.values();
             int ordinal = tag.getInt("SyncState");
-            clientState = ordinal >= 0 && ordinal < states.length ? states[ordinal] : EngineState.STOPPED;
+            setClientState(ordinal >= 0 && ordinal < states.length ? states[ordinal] : EngineState.STOPPED);
             clientRpm = tag.getFloat("SyncRpm");
             clientLoad = tag.getFloat("SyncLoad");
         }
@@ -887,10 +891,31 @@ public class EngineControllerBlockEntity extends BlockEntity implements Multiblo
 
     // ---------------------------------------------------------------- client animation hooks
 
+    private void setClientState(EngineState state) {
+        if (state != clientState) {
+            clientState = state;
+            clientStateTicks = 0;
+        }
+    }
+
+    /** Ponder: show this crank speed without a simulation behind it (see {@link net.alexthecreator.create_aeronautics_immersive_engines.simulation.drivetrain.DisplayedSpeed}). */
+    @Override
+    public void setDisplayedRpm(double rpm) {
+        clientRpm = Math.max(0, rpm);
+    }
+
+    /** Ponder: show this engine state (drives state-dependent animations such as cranking-only parts). */
+    public void setDisplayedState(EngineState state) {
+        setClientState(state);
+    }
+
     /** Client tick: advances the crank angle from the last synced RPM (no simulation on the client). */
     public void clientTick() {
         net.alexthecreator.create_aeronautics_immersive_engines.client.sound.EngineSounds.tick(this);
         previousCrankAngle = crankAngle;
+        if (clientStateTicks < Integer.MAX_VALUE) {
+            clientStateTicks++;
+        }
         crankAngle += EngineUnits.rpmToRadPerSec(clientRpm) * EngineUnits.SECONDS_PER_TICK;
         if (crankAngle > Math.PI * 2_000) { // keep precision; both values shift together so interpolation is intact
             crankAngle -= Math.PI * 2_000;
@@ -906,6 +931,11 @@ public class EngineControllerBlockEntity extends BlockEntity implements Multiblo
     /** Client: last synced engine state (for state-dependent animations/effects). */
     public EngineState getClientState() {
         return clientState;
+    }
+
+    /** Client: time since the synced state last changed, in seconds (interpolated). */
+    public double getClientStateSeconds(float partialTick) {
+        return (clientStateTicks + partialTick) * EngineUnits.SECONDS_PER_TICK;
     }
 
     /** Client: last synced load fraction (combustion torque / peak), 0..1. */

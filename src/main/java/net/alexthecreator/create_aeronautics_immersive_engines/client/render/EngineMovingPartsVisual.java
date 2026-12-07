@@ -13,6 +13,8 @@ import dev.engine_room.flywheel.lib.visual.SimpleDynamicVisual;
 import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
 import it.unimi.dsi.fastutil.longs.LongSet;
 import net.alexthecreator.create_aeronautics_immersive_engines.block.entity.EngineControllerBlockEntity;
+import net.alexthecreator.create_aeronautics_immersive_engines.client.render.animation.EngineAnimationContext;
+import net.alexthecreator.create_aeronautics_immersive_engines.client.render.animation.EngineFlywheelApi;
 import net.alexthecreator.create_aeronautics_immersive_engines.multiblock.MultiblockFormation;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -25,7 +27,7 @@ import java.util.List;
 import java.util.function.Consumer;
 
 /**
- * CLIENT ONLY. Stage 9 prototype: the engine's moving parts ({@link EngineMovingParts}) as Flywheel 1.0.6 instances
+ * CLIENT ONLY. Stage 9 prototype: the engine's moving parts ({@link EngineFlywheelApi}) as Flywheel 1.0.6 instances
  * instead of per-frame block-entity rendering. Same table, same models, same transform ({@link MovingPartTransform})
  * as the fallback {@link EngineAnimationRenderer}; only the drawing path differs.
  *
@@ -36,20 +38,25 @@ import java.util.function.Consumer;
  * recreating the visual. Registered by {@link EngineVisuals} only when the client config enables it.
  */
 public class EngineMovingPartsVisual extends AbstractBlockEntityVisual<EngineControllerBlockEntity> implements SimpleDynamicVisual {
-    private final List<EngineMovingParts.MovingPart> parts;
+    private final EngineFlywheelApi.EngineAnimations animations;
+    private final List<EngineFlywheelApi.MovingPart> parts;
     private final TransformedInstance[] instances;
     private final PoseStack poseStack = new PoseStack();
     @Nullable
     private Direction litFacing;
-    private boolean visible = true;
+    /** Per part: currently drawn (formed and the part's own visibility rule). */
+    private final boolean[] shown;
 
     public EngineMovingPartsVisual(VisualizationContext ctx, EngineControllerBlockEntity controller, float partialTick) {
         super(ctx, controller, partialTick);
-        parts = EngineMovingParts.partsFor(controller.definition().id());
+        animations = EngineFlywheelApi.animationsFor(controller.definition().id());
+        parts = animations.parts();
+        shown = new boolean[parts.size()];
         instances = new TransformedInstance[parts.size()];
         for (int i = 0; i < parts.size(); i++) {
             PartialModel model = PartialModel.of(parts.get(i).model().id());
             instances[i] = instancerProvider().instancer(InstanceTypes.TRANSFORMED, Models.partial(model)).createInstance();
+            shown[i] = true;
         }
         animate(partialTick);
     }
@@ -64,25 +71,24 @@ public class EngineMovingPartsVisual extends AbstractBlockEntityVisual<EngineCon
     private void animate(float partialTick) {
         BlockState state = blockEntity.getBlockState();
         boolean formed = MultiblockFormation.isFormed(state) && state.hasProperty(BlockStateProperties.HORIZONTAL_FACING);
-        if (formed != visible) {
-            visible = formed;
-            for (TransformedInstance instance : instances) {
-                instance.setVisible(formed);
-            }
-        }
-        if (!formed) {
-            return;
-        }
-        Direction facing = state.getValue(BlockStateProperties.HORIZONTAL_FACING);
-        if (facing != litFacing) {
+        EngineAnimationContext ctx = formed ? EngineAnimationContext.of(blockEntity, partialTick, animations.visualSpeed()) : null;
+        Direction facing = formed ? state.getValue(BlockStateProperties.HORIZONTAL_FACING) : null;
+        if (formed && facing != litFacing) {
             relightParts(facing);
         }
-        double crankAngle = blockEntity.getCrankAngle(partialTick);
         BlockPos origin = getVisualPosition();
         for (int i = 0; i < instances.length; i++) {
+            boolean show = formed && parts.get(i).visible().test(ctx);
+            if (show != shown[i]) {
+                shown[i] = show;
+                instances[i].setVisible(show);
+            }
+            if (!show) {
+                continue;
+            }
             poseStack.pushPose();
             poseStack.translate(origin.getX(), origin.getY(), origin.getZ());
-            MovingPartTransform.apply(poseStack, facing, parts.get(i), crankAngle);
+            MovingPartTransform.apply(poseStack, facing, parts.get(i), ctx);
             instances[i].setTransform(poseStack).setChanged();
             poseStack.popPose();
         }
@@ -112,7 +118,7 @@ public class EngineMovingPartsVisual extends AbstractBlockEntityVisual<EngineCon
         sections.add(SectionPos.asLong(pos));
         if (blockState.hasProperty(BlockStateProperties.HORIZONTAL_FACING)) {
             Direction facing = blockState.getValue(BlockStateProperties.HORIZONTAL_FACING);
-            for (EngineMovingParts.MovingPart part : parts) {
+            for (EngineFlywheelApi.MovingPart part : parts) {
                 sections.add(SectionPos.asLong(pos.offset(MovingPartTransform.slotOffset(facing, part))));
             }
         }

@@ -1,0 +1,29 @@
+{
+  "parent": "create_aeronautics_immersive_engines:immersive_engines/root",
+  "criteria": {
+    "simple_4_stroke_i4_gasoline_engine": {
+      "conditions": {
+        "multiblock": "create_aeronautics_immersive_engines:simple_4_stroke_i4_gasoline_engine"
+      },
+      "trigger": "create_aeronautics_immersive_engines:multiblock_formed"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancement.create_aeronautics_immersive_engines.engine_assembled.description"
+    },
+    "icon": {
+      "count": 1,
+      "id": "create_aeronautics_immersive_engines:simple_4_stroke_i4_gasoline_engine_controller"
+    },
+    "title": {
+      "translate": "advancement.create_aeronautics_immersive_engines.engine_assembled.title"
+    }
+  },
+  "requirements": [
+    [
+      "simple_4_stroke_i4_gasoline_engine"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

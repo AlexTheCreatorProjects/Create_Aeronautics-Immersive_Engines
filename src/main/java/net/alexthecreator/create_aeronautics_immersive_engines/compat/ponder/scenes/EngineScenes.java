@@ -1,4 +1,4 @@
-package net.alexthecreator.create_aeronautics_immersive_engines.ponder.scenes;
+package net.alexthecreator.create_aeronautics_immersive_engines.compat.ponder.scenes;
 
 import net.alexthecreator.create_aeronautics_immersive_engines.multiblock.IEMultiblocks;
 import net.alexthecreator.create_aeronautics_immersive_engines.multiblock.MultiblockDefinition;
@@ -40,7 +40,7 @@ public class EngineScenes {
                     next = next.setValue(MultiblockFormation.SLOT, def.slotOf(index, state.getBlock()));
                 }
                 return next;
-            }, false);
+            }, true);
         }
         for (BlockPos pos : extra) {
             scene.world().modifyBlock(pos, state -> state.hasProperty(MultiblockFormation.FORMED)
@@ -93,6 +93,10 @@ public class EngineScenes {
         // Spin
         scene.idle(20);
         scene.rotateCameraY(-90f);
+        scene.overlay().showOutlineWithText(util.select().position(4, 1, 6), 40)
+                .text("Engine Maintenance Hatch")
+                .placeNearTarget()
+                .colored(PonderPalette.GREEN);
         scene.idle(50);
         scene.rotateCameraY(90f);
 

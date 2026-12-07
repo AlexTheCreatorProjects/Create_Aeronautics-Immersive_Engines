@@ -1,7 +1,7 @@
-package net.alexthecreator.create_aeronautics_immersive_engines.ponder;
+package net.alexthecreator.create_aeronautics_immersive_engines.compat.ponder;
 
 import net.alexthecreator.create_aeronautics_immersive_engines.block.IEBlocks;
-import net.alexthecreator.create_aeronautics_immersive_engines.ponder.scenes.EngineScenes;
+import net.alexthecreator.create_aeronautics_immersive_engines.compat.ponder.scenes.EngineScenes;
 import net.createmod.ponder.api.registration.PonderSceneRegistrationHelper;
 import net.minecraft.resources.ResourceLocation;
 

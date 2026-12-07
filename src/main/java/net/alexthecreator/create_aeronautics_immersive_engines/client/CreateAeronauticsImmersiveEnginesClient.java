@@ -2,7 +2,7 @@ package net.alexthecreator.create_aeronautics_immersive_engines.client;
 
 import net.alexthecreator.create_aeronautics_immersive_engines.client.render.CasingConnectedTextures;
 import net.alexthecreator.create_aeronautics_immersive_engines.CreateAeronauticsImmersiveEngines;
-import net.alexthecreator.create_aeronautics_immersive_engines.ponder.IEPonderPlugin;
+import net.alexthecreator.create_aeronautics_immersive_engines.compat.ponder.IEPonderPlugin;
 import net.createmod.ponder.foundation.PonderIndex;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.IEventBus;
@@ -16,6 +16,7 @@ public class CreateAeronauticsImmersiveEnginesClient {
         modContainer.registerConfig(net.neoforged.fml.config.ModConfig.Type.CLIENT, net.alexthecreator.create_aeronautics_immersive_engines.config.IEClientConfig.SPEC);
         modEventBus.addListener(this::onClientSetup);
         CasingConnectedTextures.registerModels();
+        net.alexthecreator.create_aeronautics_immersive_engines.client.render.animation.IEEngineAnimations.register();
     }
 
     private void onClientSetup(FMLClientSetupEvent event) {

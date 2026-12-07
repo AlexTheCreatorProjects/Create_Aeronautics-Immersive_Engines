@@ -24,8 +24,8 @@ import java.util.concurrent.CompletableFuture;
  * wrapped in a {@link RecipeEnabledCondition} so it can be switched off in the common config.
  * Other blocks still have no recipe (pending design decision).
  */
-public class ModRecipeProvider extends RecipeProvider implements IConditionBuilder {
-    public ModRecipeProvider(PackOutput output, CompletableFuture<HolderLookup.Provider> registries) {
+public class IERecipeProvider extends RecipeProvider implements IConditionBuilder {
+    public IERecipeProvider(PackOutput output, CompletableFuture<HolderLookup.Provider> registries) {
         super(output, registries);
     }
 

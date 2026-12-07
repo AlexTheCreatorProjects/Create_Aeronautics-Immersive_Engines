@@ -1,5 +1,6 @@
 package net.alexthecreator.create_aeronautics_immersive_engines.compat.sable;
 
+import net.alexthecreator.create_aeronautics_immersive_engines.simulation.drivetrain.DisplayedSpeed;
 import com.simibubi.create.content.contraptions.DirectionalExtenderScrollOptionSlot;
 import com.simibubi.create.foundation.blockEntity.SmartBlockEntity;
 import com.simibubi.create.foundation.blockEntity.behaviour.BlockEntityBehaviour;
@@ -60,7 +61,7 @@ import java.util.Locale;
  */
 public class HighSpeedLargePropellerBlockEntity extends SmartBlockEntity
         implements DrivetrainMemberHost, AnalyzerInfoProvider, BlockEntityPropeller, BlockEntitySubLevelPropellerActor,
-        PropellerRotorHost {
+        PropellerRotorHost, DisplayedSpeed {
     private static final String KEY = "message." + CreateAeronauticsImmersiveEngines.MOD_ID + ".propeller.";
     private static final int SYNC_INTERVAL_TICKS = 4;
     /** Displayed blade speed / real speed: real propeller speeds (80+ rev/s) strobe at normal frame rates. */
@@ -266,6 +267,12 @@ public class HighSpeedLargePropellerBlockEntity extends SmartBlockEntity
         lines.add(Component.translatable(KEY + "fatigue",
                 Component.literal(fatiguePercent + "%").withStyle(PropellerMath.fatigueColor(fatiguePercent)),
                 Component.literal(Long.toString(Math.round(PropellerMath.SAFE_RPM))).withStyle(ChatFormatting.WHITE)).withStyle(ChatFormatting.GRAY));
+    }
+
+    /** Ponder: show this speed without a simulation behind it (see {@link DisplayedSpeed}). */
+    @Override
+    public void setDisplayedRpm(double rpm) {
+        clientRpm = Math.max(0, rpm);
     }
 
     // ---------------------------------------------------------------- client animation hook

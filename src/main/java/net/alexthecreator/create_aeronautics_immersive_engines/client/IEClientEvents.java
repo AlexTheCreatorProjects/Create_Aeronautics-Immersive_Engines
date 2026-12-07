@@ -3,7 +3,7 @@ package net.alexthecreator.create_aeronautics_immersive_engines.client;
 import net.alexthecreator.create_aeronautics_immersive_engines.client.screen.AutomaticClutchScreen;
 import net.alexthecreator.create_aeronautics_immersive_engines.client.render.EngineAnimationRenderer;
 import net.alexthecreator.create_aeronautics_immersive_engines.client.screen.EngineControllerScreen;
-import net.alexthecreator.create_aeronautics_immersive_engines.client.render.EngineMovingParts;
+import net.alexthecreator.create_aeronautics_immersive_engines.client.render.animation.EngineFlywheelApi;
 import net.alexthecreator.create_aeronautics_immersive_engines.client.render.EngineVisuals;
 import net.alexthecreator.create_aeronautics_immersive_engines.client.render.model.SplitCellGeometry;
 import net.alexthecreator.create_aeronautics_immersive_engines.client.render.rotor.RotorModels;
@@ -27,8 +27,8 @@ import net.neoforged.neoforge.client.extensions.common.RegisterClientExtensionsE
 
 /** CLIENT ONLY mod-bus registrations (screens, renderers, extra models, fluid rendering). Never loaded on a server. */
 @EventBusSubscriber(modid = CreateAeronauticsImmersiveEngines.MOD_ID, value = Dist.CLIENT)
-public final class ModClientEvents {
-    private ModClientEvents() {
+public final class IEClientEvents {
+    private IEClientEvents() {
     }
 
     @SubscribeEvent
@@ -61,7 +61,7 @@ public final class ModClientEvents {
 
     @SubscribeEvent
     public static void registerAdditionalModels(ModelEvent.RegisterAdditional event) {
-        EngineMovingParts.registerAdditional(event);
+        EngineFlywheelApi.registerAdditional(event);
         RotorModels.registerAdditional(event);
     }
 

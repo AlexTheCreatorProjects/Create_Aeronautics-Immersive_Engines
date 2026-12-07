@@ -13,8 +13,8 @@ import net.minecraft.world.level.storage.loot.BuiltInLootTables;
 
 import java.util.Set;
 
-public class ModBlockLootTableProvider extends BlockLootSubProvider {
-    protected ModBlockLootTableProvider(HolderLookup.Provider registries) {
+public class IEBlockLootTableProvider extends BlockLootSubProvider {
+    protected IEBlockLootTableProvider(HolderLookup.Provider registries) {
         super(Set.of(), FeatureFlags.REGISTRY.allFlags(), registries);
     }
 

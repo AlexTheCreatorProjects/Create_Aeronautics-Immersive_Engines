@@ -34,6 +34,8 @@ public final class IEConfig {
     public static final ModConfigSpec.BooleanValue PERIODIC_STRUCTURE_VALIDATION;
     public static final ModConfigSpec.IntValue STRUCTURE_VALIDATION_INTERVAL_TICKS;
 
+    public static final ModConfigSpec.BooleanValue POWER_GRID_ALLOW_PLAIN_FE;
+
     /** Recipe condition keys (used in the generated recipe JSON) → switch. */
     private static final Map<String, ModConfigSpec.BooleanValue> RECIPES;
 
@@ -64,6 +66,14 @@ public final class IEConfig {
                         "Structures paused by an unloaded part are always re-checked every 20 ticks until available.")
                 .define("periodicStructureValidation", true);
         STRUCTURE_VALIDATION_INTERVAL_TICKS = b.defineInRange("structureValidationIntervalTicks", DEFAULT_STRUCTURE_INTERVAL, 20, 72_000);
+        b.pop();
+        b.comment("Create: Power Grid (optional). Only used while Power Grid is installed.").push("powerGrid");
+        POWER_GRID_ALLOW_PLAIN_FE = b.comment(
+                        "true: engines also take plain FE (cables, batteries) while Power Grid is installed.",
+                        "false: engine FE inputs (Engine Port in energy mode, controller) only accept electricity through a",
+                        "Power Grid Device Connector, so starters run on the electrical network. Without Power Grid this",
+                        "setting does nothing and FE always works. Changes apply to newly connected blocks.")
+                .define("allowPlainFe", false);
         b.pop();
         SPEC = b.build();
 
@@ -96,6 +106,11 @@ public final class IEConfig {
     /** 0 = disabled. */
     public static int structureValidationInterval() {
         return get(PERIODIC_STRUCTURE_VALIDATION, true) ? get(STRUCTURE_VALIDATION_INTERVAL_TICKS, DEFAULT_STRUCTURE_INTERVAL) : 0;
+    }
+
+    /** Whether plain FE may feed engines while Power Grid is installed (see compat/powergrid). */
+    public static boolean powerGridAllowsPlainFe() {
+        return get(POWER_GRID_ALLOW_PLAIN_FE, false);
     }
 
     /** Defaults before the config file is loaded (and in unit tests). */

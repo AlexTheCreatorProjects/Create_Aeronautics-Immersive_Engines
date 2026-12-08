@@ -82,7 +82,16 @@ public class EngineGameTests {
         return handler.fill(stack, IFluidHandler.FluidAction.EXECUTE);
     }
 
+    /**
+     * The controller's FE input as a cable sees it. With Create: Power Grid installed (default config) plain FE is
+     * refused on purpose (only a Device Connector may feed engines, see PowerGridGameTests), so these tests, which only
+     * need a charged engine, use the starter buffer directly; without Power Grid the capability path is tested.
+     */
     private static IEnergyStorage energy(GameTestHelper helper) {
+        if (net.alexthecreator.immersive_engines.compat.powergrid.PowerGridCompat.isLoaded()
+                && !net.alexthecreator.immersive_engines.config.IEConfig.powerGridAllowsPlainFe()) {
+            return helper.<EngineControllerBlockEntity>getBlockEntity(CONTROLLER).energyStorage();
+        }
         IEnergyStorage storage = helper.getLevel().getCapability(Capabilities.EnergyStorage.BLOCK, helper.absolutePos(CONTROLLER), Direction.UP);
         helper.assertTrue(storage != null, "controller exposes no energy capability");
         return storage;

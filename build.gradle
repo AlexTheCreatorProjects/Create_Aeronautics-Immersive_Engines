@@ -163,13 +163,13 @@ dependencies {
     if (project.findProperty("ie_cc_runtime") != "false") {
         localRuntime("cc.tweaked:cc-tweaked-${minecraft_version}-forge:${cc_tweaked_version}")
     }
-
-    // Example optional mod dependency with JEI
-    // The JEI API is declared for compile time use, while the full JEI artifact is used at runtime
-    // compileOnly "mezz.jei:jei-${mc_version}-common-api:${jei_version}"
-    // compileOnly "mezz.jei:jei-${mc_version}-neoforge-api:${jei_version}"
-    // We add the full version to localRuntime, not runtimeOnly, so that we do not publish a dependency on it
-    // localRuntime "mezz.jei:jei-${mc_version}-neoforge:${jei_version}"
+    // Optional: Create: Power Grid (+ its required Architectury API), dev runtime only, never compiled against or
+    // bundled: its Device Connector uses the Engine Port's FE capability as is (see compat/powergrid). Disable with
+    // -Pie_powergrid_runtime=false to test without it.
+    if (project.findProperty("ie_powergrid_runtime") != "false") {
+        localRuntime("maven.modrinth:power-grid:${powergrid_modrinth_version}")
+        localRuntime("maven.modrinth:architectury-api:${architectury_modrinth_version}")
+    }
 
     // Example mod dependency using a mod jar from ./libs with a flat dir repository
     // This maps to ./libs/coolmod-${mc_version}-${coolmod_version}.jar

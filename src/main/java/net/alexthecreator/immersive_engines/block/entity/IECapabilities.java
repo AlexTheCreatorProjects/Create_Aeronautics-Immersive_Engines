@@ -1,6 +1,7 @@
 package net.alexthecreator.immersive_engines.block.entity;
 
 import net.alexthecreator.immersive_engines.compat.computercraft.ComputerCraftCompat;
+import net.alexthecreator.immersive_engines.compat.powergrid.PowerGridCompat;
 import net.neoforged.fml.ModList;
 import net.alexthecreator.immersive_engines.ImmersiveEngines;
 import net.alexthecreator.immersive_engines.block.IEBlocks;
@@ -21,6 +22,9 @@ import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
  *       ENERGY_INPUT mode → the controller's starter buffer. The port invalidates its capability cache whenever its
  *       mode or formed state changes.</li>
  * </ul>
+ * Both FE inputs go through {@code PowerGridCompat.mayOfferEnergy}: without Create: Power Grid (or with its
+ * {@code powerGrid.allowPlainFe} config) they answer every side as before; with it they answer only towards a Power
+ * Grid Device Connector, which then feeds the same starter buffer from the electrical network.
  */
 @EventBusSubscriber(modid = ImmersiveEngines.MOD_ID)
 public final class IECapabilities {
@@ -34,7 +38,8 @@ public final class IECapabilities {
             ComputerCraftCompat.registerCapabilities(event);
         }
         event.registerBlockEntity(Capabilities.EnergyStorage.BLOCK, IEBlockEntities.ENGINE_CONTROLLER.get(),
-                (controller, side) -> controller.energyStorage());
+                (controller, side) -> PowerGridCompat.mayOfferEnergy(controller.getLevel(), controller.getBlockPos(), side)
+                        ? controller.energyStorage() : null);
         event.registerBlockEntity(Capabilities.FluidHandler.BLOCK, IEBlockEntities.FUEL_TANK.get(),
                 (tank, side) -> tank.fluidHandler());
         event.registerBlock(Capabilities.FluidHandler.BLOCK, (level, pos, state, be, side) -> {
@@ -49,7 +54,7 @@ public final class IECapabilities {
                 return null;
             }
             EngineControllerBlockEntity owner = EnginePortBlock.owner(level, pos, state);
-            return owner == null ? null : owner.energyStorage();
+            return owner == null || !PowerGridCompat.mayOfferEnergy(level, pos, side) ? null : owner.energyStorage();
         }, IEBlocks.ENGINE_PORT.get());
     }
 }

@@ -114,3 +114,12 @@ description='''${mod_description}'''
     versionRange="[1.122.0,)"
     ordering="NONE"
     side="BOTH"
+
+# Create: Power Grid (optional): its Device Connector feeds engine starters from the electrical network (no code
+# dependency; only config powerGrid.allowPlainFe reacts to it). Absent = engines take plain FE as always.
+[[dependencies.${mod_id}]]
+    modId="powergrid"
+    type="optional"
+    versionRange="[0.6.2,)"
+    ordering="NONE"
+    side="BOTH"

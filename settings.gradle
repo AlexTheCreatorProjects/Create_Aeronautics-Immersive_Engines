@@ -9,3 +9,6 @@ pluginManagement {
 plugins {
     id 'org.gradle.toolchains.foojay-resolver-convention' version '0.8.0'
 }
+
+// Gradle/IntelliJ project name (otherwise the folder name is used). The in-game name is mod_name in gradle.properties.
+rootProject.name = 'immersive_engines'

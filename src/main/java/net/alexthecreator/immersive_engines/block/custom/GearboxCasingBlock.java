@@ -16,7 +16,7 @@ import net.minecraft.world.level.block.state.BlockState;
  * {@link net.alexthecreator.immersive_engines.multiblock.MultiblockMember#formedAs}). Unlike Create's
  * casing it has a formed state, so breaking or replacing it notifies the gearbox at once.
  *
- * <p>Hidden: no item (not in creative tabs or JEI); drops and pick-blocks Create's Andesite Casing, looks like it
+ * <p>Hidden: no item (not in creative tabs or recipe viewers); drops and pick-blocks Create's Andesite Casing, looks like it
  * (Create's connected textures, registered on the client) and stays an ordinary full cube while formed. It is turned
  * back into Andesite Casing when the gearbox is disassembled, and heals into one if its gearbox vanished (e.g. while
  * its chunk was unloaded).

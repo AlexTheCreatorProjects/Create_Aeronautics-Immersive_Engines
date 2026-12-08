@@ -1,0 +1,53 @@
+{
+  "__comment": "Engine Port, fuel mode: engine side skirt with a Create fluid pipe through it (pipe elements copied from create:block/fluid_pipe/item, Create's own pipe texture). Authored with the pipe along Z; the blockstate adds 90 degrees so it runs through the port's outer faces. Hand-written; replace freely.",
+  "parent": "minecraft:block/block",
+  "textures": {
+    "casing": "immersive_engines:block/engine_casing",
+    "1": "create:block/pipes",
+    "particle": "immersive_engines:block/engine_casing"
+  },
+  "elements": [
+    {
+      "from": [0, 0, 1], "to": [16, 9, 15],
+      "faces": {
+        "north": {"uv": [0, 7, 16, 16], "texture": "#casing"},
+        "east": {"uv": [1, 7, 15, 16], "texture": "#casing"},
+        "south": {"uv": [0, 7, 16, 16], "texture": "#casing"},
+        "west": {"uv": [1, 7, 15, 16], "texture": "#casing"},
+        "up": {"uv": [0, 1, 16, 15], "texture": "#casing"},
+        "down": {"uv": [0, 1, 16, 15], "texture": "#casing"}
+      }
+    },
+    {
+      "from": [4, 4, 0], "to": [12, 12, 16],
+      "faces": {
+        "east": {"uv": [4, 8, 8, 0], "rotation": 90, "texture": "#1"},
+        "west": {"uv": [4, 0, 8, 8], "rotation": 90, "texture": "#1"},
+        "up": {"uv": [4, 8, 8, 0], "texture": "#1"},
+        "down": {"uv": [4, 8, 8, 0], "rotation": 180, "texture": "#1"}
+      }
+    },
+    {
+      "from": [3, 3, 0], "to": [13, 13, 2],
+      "faces": {
+        "north": {"uv": [11, 11, 16, 16], "texture": "#1"},
+        "east": {"uv": [10.5, 16, 9.5, 11], "texture": "#1"},
+        "south": {"uv": [11, 11, 16, 16], "texture": "#1"},
+        "west": {"uv": [9.5, 16, 10.5, 11], "texture": "#1"},
+        "up": {"uv": [9.5, 11, 10.5, 16], "rotation": 90, "texture": "#1"},
+        "down": {"uv": [10.5, 11, 9.5, 16], "rotation": 90, "texture": "#1"}
+      }
+    },
+    {
+      "from": [3, 3, 14], "to": [13, 13, 16],
+      "faces": {
+        "north": {"uv": [11, 11, 16, 16], "rotation": 180, "texture": "#1"},
+        "east": {"uv": [10.5, 16, 9.5, 11], "rotation": 180, "texture": "#1"},
+        "south": {"uv": [11, 11, 16, 16], "rotation": 180, "texture": "#1"},
+        "west": {"uv": [9.5, 16, 10.5, 11], "rotation": 180, "texture": "#1"},
+        "up": {"uv": [10.5, 11, 9.5, 16], "rotation": 90, "texture": "#1"},
+        "down": {"uv": [9.5, 11, 10.5, 16], "rotation": 90, "texture": "#1"}
+      }
+    }
+  ]
+}

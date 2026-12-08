@@ -1,0 +1,111 @@
+{
+  "variants": {
+    "facing=east,formed=down": {
+      "model": "immersive_engines:block/advanced_gearbox_controller",
+      "y": 90
+    },
+    "facing=east,formed=east": {
+      "model": "immersive_engines:block/advanced_gearbox_controller",
+      "y": 90
+    },
+    "facing=east,formed=none": {
+      "model": "immersive_engines:block/advanced_gearbox_controller",
+      "y": 90
+    },
+    "facing=east,formed=north": {
+      "model": "immersive_engines:block/advanced_gearbox_controller"
+    },
+    "facing=east,formed=south": {
+      "model": "immersive_engines:block/advanced_gearbox_controller",
+      "y": 180
+    },
+    "facing=east,formed=up": {
+      "model": "immersive_engines:block/advanced_gearbox_controller",
+      "y": 90
+    },
+    "facing=east,formed=west": {
+      "model": "immersive_engines:block/advanced_gearbox_controller",
+      "y": 270
+    },
+    "facing=north,formed=down": {
+      "model": "immersive_engines:block/advanced_gearbox_controller",
+      "y": 90
+    },
+    "facing=north,formed=east": {
+      "model": "immersive_engines:block/advanced_gearbox_controller",
+      "y": 90
+    },
+    "facing=north,formed=none": {
+      "model": "immersive_engines:block/advanced_gearbox_controller"
+    },
+    "facing=north,formed=north": {
+      "model": "immersive_engines:block/advanced_gearbox_controller"
+    },
+    "facing=north,formed=south": {
+      "model": "immersive_engines:block/advanced_gearbox_controller",
+      "y": 180
+    },
+    "facing=north,formed=up": {
+      "model": "immersive_engines:block/advanced_gearbox_controller",
+      "y": 90
+    },
+    "facing=north,formed=west": {
+      "model": "immersive_engines:block/advanced_gearbox_controller",
+      "y": 270
+    },
+    "facing=south,formed=down": {
+      "model": "immersive_engines:block/advanced_gearbox_controller",
+      "y": 90
+    },
+    "facing=south,formed=east": {
+      "model": "immersive_engines:block/advanced_gearbox_controller",
+      "y": 90
+    },
+    "facing=south,formed=none": {
+      "model": "immersive_engines:block/advanced_gearbox_controller",
+      "y": 180
+    },
+    "facing=south,formed=north": {
+      "model": "immersive_engines:block/advanced_gearbox_controller"
+    },
+    "facing=south,formed=south": {
+      "model": "immersive_engines:block/advanced_gearbox_controller",
+      "y": 180
+    },
+    "facing=south,formed=up": {
+      "model": "immersive_engines:block/advanced_gearbox_controller",
+      "y": 90
+    },
+    "facing=south,formed=west": {
+      "model": "immersive_engines:block/advanced_gearbox_controller",
+      "y": 270
+    },
+    "facing=west,formed=down": {
+      "model": "immersive_engines:block/advanced_gearbox_controller",
+      "y": 90
+    },
+    "facing=west,formed=east": {
+      "model": "immersive_engines:block/advanced_gearbox_controller",
+      "y": 90
+    },
+    "facing=west,formed=none": {
+      "model": "immersive_engines:block/advanced_gearbox_controller",
+      "y": 270
+    },
+    "facing=west,formed=north": {
+      "model": "immersive_engines:block/advanced_gearbox_controller"
+    },
+    "facing=west,formed=south": {
+      "model": "immersive_engines:block/advanced_gearbox_controller",
+      "y": 180
+    },
+    "facing=west,formed=up": {
+      "model": "immersive_engines:block/advanced_gearbox_controller",
+      "y": 90
+    },
+    "facing=west,formed=west": {
+      "model": "immersive_engines:block/advanced_gearbox_controller",
+      "y": 270
+    }
+  }
+}

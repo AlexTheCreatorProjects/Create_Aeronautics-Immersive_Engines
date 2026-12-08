@@ -1,0 +1,29 @@
+{
+  "criteria": {
+    "award_immediately": {
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "background": "immersive_engines:textures/gui/advancements/background.png",
+    "description": {
+      "color": "gold",
+      "translate": "advancement.immersive_engines.root.description"
+    },
+    "icon": {
+      "count": 1,
+      "id": "immersive_engines:engine_oil"
+    },
+    "show_toast": false,
+    "title": {
+      "translate": "advancement.immersive_engines.root.title"
+    }
+  },
+  "requirements": [
+    [
+      "award_immediately"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

@@ -1,0 +1,275 @@
+package net.alexthecreator.immersive_engines.simulation.audio;
+
+import java.util.Random;
+
+/**
+ * Real-time engine sound for a 4-stroke inline-four, synthesized sample by sample from the crank motion. Pure Java (no
+ * Minecraft classes): the client feeds it the synced engine state ({@link #setTarget}) and an audio stream pulls samples
+ * ({@link #render}). Nothing is a recording.
+ *
+ * <h2>Model</h2>
+ * <ol>
+ *   <li><b>Crank:</b> the crank angle advances with the (smoothed) speed. While the starter cranks, the speed dips at
+ *       every compression stroke (the "rur-rur-rur" of a cranking engine); running it is nearly even.</li>
+ *   <li><b>Events:</b> one cylinder reaches top dead centre every 180° of crank, firing order 1-3-4-2. A firing cylinder
+ *       blows down a pressure pulse whose strength follows the load (cylinder pressure); without combustion (cranking,
+ *       coasting, limiter cut) only a weak compression puff is left. Cylinders differ slightly and every cycle varies a
+ *       little, which gives the engine its uneven, mechanical character.</li>
+ *   <li><b>Pulse:</b> the exhaust valve is open ≈ 120° of crank, so the pulse gets shorter as the engine speeds up,
+ *       with a burst of turbulence noise on top.</li>
+ *   <li><b>Exhaust:</b> header and tail pipe are feedback delay lines (comb filters: the pipe's acoustic resonances),
+ *       followed by a muffler (low-pass), a chamber resonance and DC removal.</li>
+ *   <li><b>Extras:</b> intake hiss on the intake strokes, quiet valve-train ticks, and the starter motor (armature hum,
+ *       pinion mesh whine and brush noise) whose speed follows the crank through the ring gear.</li>
+ *   <li>Soft saturation and an overall gain.</li>
+ * </ol>
+ * Thread use: {@link #setTarget} from the game thread, {@link #render} from the sound thread (the targets are
+ * volatile; all other state belongs to the rendering thread).
+ */
+public final class InlineFourSynth {
+    public static final int SAMPLE_RATE = 44_100;
+
+    private static final double TWO_PI = Math.PI * 2;
+    /** Firing order 1-3-4-2: the cylinder index (0-based) reaching TDC at 0°, 180°, 360°, 540°. */
+    private static final int[] FIRING_ORDER = {0, 2, 3, 1};
+    /** Per-cylinder pulse strength (manufacturing spread). */
+    private static final double[] CYLINDER_GAIN = {1.0, 0.92, 1.06, 0.96};
+    /** Exhaust valve open duration, crank degrees. */
+    private static final double PULSE_DEGREES = 120;
+    /** Starter: ring gear / pinion ratio and pinion teeth. */
+    private static final double STARTER_RATIO = 12, PINION_TEETH = 9;
+    private static final double OUTPUT_GAIN = 0.55;
+
+    // ---- targets from the game thread
+    private volatile double targetRpm;
+    private volatile double targetLoad;
+    private volatile boolean firing;
+    private volatile boolean cranking;
+
+    // ---- smoothed state (sound thread)
+    private double rpm;
+    private double load;
+    private double starterLevel;
+    private double firingLevel;
+    private double cycleDeg; // 0..720
+    private final Random random;
+
+    // pulse generators (two may overlap at very low speed)
+    private final double[] pulseAge = {1, 1};     // 0..1 within the pulse, ≥ 1 = idle
+    private final double[] pulseStep = new double[2];
+    private final double[] pulseAmp = new double[2];
+    private final double[] pulseNoise = new double[2];
+    private int nextPulse;
+
+    // exhaust system
+    private final DelayComb header = new DelayComb(ms(3.9), 0.42, 2600);
+    private final DelayComb tailPipe = new DelayComb(ms(10.7), 0.33, 1500);
+    private final Biquad muffler = Biquad.lowPass(1100, 0.6);
+    private final Biquad chamber = Biquad.bandPass(130, 2.2);
+    private final Biquad intakeBand = Biquad.bandPass(1400, 1.2);
+    private final Biquad tickBand = Biquad.bandPass(3600, 6);
+    private final Biquad meshBand = Biquad.bandPass(1, 4);
+    private double dcIn, dcOut;
+    private double tickEnv;
+    private double motorPhase, meshPhase;
+
+    public InlineFourSynth(long seed) {
+        random = new Random(seed);
+    }
+
+    /** Game thread: the engine state to follow. {@code load} = combustion torque / peak, 0..1. */
+    public void setTarget(double rpm, double load, boolean firing, boolean cranking) {
+        this.targetRpm = Math.max(0, rpm);
+        this.targetLoad = Math.max(0, Math.min(1, load));
+        this.firing = firing;
+        this.cranking = cranking;
+    }
+
+    /** Whether the synth currently makes (practically) no sound. */
+    public boolean isSilent() {
+        return rpm < 5 && targetRpm < 5 && starterLevel < 0.01;
+    }
+
+    /** Sound thread: renders {@code out.length} samples in [-1, 1]. */
+    public void render(float[] out) {
+        double goalRpm = targetRpm;
+        double goalLoad = targetLoad;
+        boolean goalFiring = firing;
+        boolean goalCranking = cranking;
+        // one-pole smoothing: ≈ 60 ms on speed, ≈ 90 ms on load, ≈ 40 ms on the starter / firing switches
+        double kRpm = 1 - Math.exp(-1.0 / (0.06 * SAMPLE_RATE));
+        double kLoad = 1 - Math.exp(-1.0 / (0.09 * SAMPLE_RATE));
+        double kSwitch = 1 - Math.exp(-1.0 / (0.04 * SAMPLE_RATE));
+        for (int i = 0; i < out.length; i++) {
+            rpm += (goalRpm - rpm) * kRpm;
+            load += (goalLoad - load) * kLoad;
+            starterLevel += ((goalCranking ? 1 : 0) - starterLevel) * kSwitch;
+            firingLevel += ((goalFiring ? 1 : 0) - firingLevel) * kSwitch;
+            out[i] = (float) sample();
+        }
+    }
+
+    private double sample() {
+        // ---- crank motion: compression strokes slow the crank while cranking (strong) and slightly while running
+        double compressionPhase = Math.toRadians(cycleDeg) * 4; // 4 compressions per 720°
+        double unevenness = 0.28 * starterLevel + 0.025 * (1 - starterLevel);
+        double instantRpm = rpm * (1 - unevenness * Math.cos(compressionPhase));
+        double degPerSample = instantRpm / 60.0 * 360.0 / SAMPLE_RATE;
+        double before = cycleDeg;
+        cycleDeg += degPerSample;
+        if (cycleDeg >= 720) {
+            cycleDeg -= 720;
+        }
+        int slotBefore = (int) (before / 180);
+        int slotAfter = (int) (cycleDeg / 180);
+        if (slotAfter != slotBefore && rpm > 5) {
+            triggerCylinder(FIRING_ORDER[slotAfter % 4], degPerSample);
+        }
+
+        // ---- pulses
+        double x = 0;
+        for (int p = 0; p < 2; p++) {
+            if (pulseAge[p] >= 1) {
+                continue;
+            }
+            double u = pulseAge[p];
+            double shape = Math.sqrt(u) * (1 - u) * (1 - u) * 2.6; // fast rise, slower blow-down, peak ≈ 1
+            double turbulence = random.nextGaussian() * Math.exp(-u * 5) * pulseNoise[p];
+            x += pulseAmp[p] * (shape + turbulence);
+            pulseAge[p] += pulseStep[p];
+        }
+
+        // ---- exhaust system
+        double y = header.process(x);
+        y = tailPipe.process(y);
+        double muffled = muffler.process(y);
+        double boom = chamber.process(y) * 0.35;
+        double exhaust = muffled + boom;
+        // DC blocker (pressure pulses are all positive)
+        double dc = exhaust - dcIn + 0.995 * dcOut;
+        dcIn = exhaust;
+        dcOut = dc;
+        exhaust = dc;
+
+        // ---- intake: hiss on the two intake strokes that are open at any time (louder with throttle / load)
+        double intakeOpen = 0.5 + 0.5 * Math.sin(Math.toRadians(cycleDeg) * 4 + 1.0);
+        double rpmNorm = Math.min(1.5, rpm / 6000.0);
+        double intake = intakeBand.process(random.nextGaussian()) * intakeOpen * (0.02 + 0.06 * load) * rpmNorm * firingLevel;
+
+        // ---- valve train: a soft tick at every 45° (16 valves / 720°), quiet
+        if ((int) (before / 45) != (int) (cycleDeg / 45) && rpm > 50) {
+            tickEnv = 1;
+        }
+        double ticks = tickBand.process(random.nextGaussian() * tickEnv) * 0.05 * Math.min(1, rpm / 2500.0);
+        tickEnv *= 0.93;
+
+        // ---- starter motor (its speed follows the crank through the ring gear)
+        double starter = 0;
+        if (starterLevel > 0.001) {
+            double motorHz = instantRpm * STARTER_RATIO / 60.0;
+            motorPhase += TWO_PI * motorHz * 2 / SAMPLE_RATE; // 2-pole armature hum
+            meshPhase += TWO_PI * motorHz * PINION_TEETH / SAMPLE_RATE;
+            if (motorPhase > TWO_PI) {
+                motorPhase -= TWO_PI;
+            }
+            if (meshPhase > TWO_PI) {
+                meshPhase -= TWO_PI;
+            }
+            meshBand.setBandPass(Math.max(80, motorHz * PINION_TEETH), 4);
+            double hum = Math.sin(motorPhase) + 0.35 * Math.sin(2 * motorPhase);
+            double mesh = meshBand.process(Math.signum(Math.sin(meshPhase)) + 0.6 * random.nextGaussian());
+            double brush = random.nextGaussian() * 0.25;
+            starter = starterLevel * (0.035 * hum + 0.06 * mesh + 0.012 * brush);
+        }
+
+        double mix = exhaust + intake + ticks + starter;
+        return Math.tanh(mix * 1.4) * OUTPUT_GAIN;
+    }
+
+    private void triggerCylinder(int cylinder, double degPerSample) {
+        double combustion = firingLevel * (0.4 + 0.6 * load);
+        double compression = 0.16; // air pushed out without combustion (cranking, coasting, limiter cut)
+        double amp = Math.max(combustion, compression * (1 - 0.6 * firingLevel));
+        amp *= CYLINDER_GAIN[cylinder] * (1 + 0.07 * random.nextGaussian());
+        // louder at speed, but less than linearly (more, shorter pulses carry the energy)
+        amp *= 0.55 + 0.45 * Math.min(1.5, rpm / 3000.0);
+        int p = nextPulse;
+        nextPulse = (nextPulse + 1) % 2;
+        pulseAge[p] = 0;
+        pulseStep[p] = degPerSample / PULSE_DEGREES;
+        pulseAmp[p] = amp;
+        pulseNoise[p] = 0.25 + 0.35 * firingLevel;
+    }
+
+    private static int ms(double millis) {
+        return (int) Math.round(millis / 1000.0 * SAMPLE_RATE);
+    }
+
+    // ------------------------------------------------------------------ DSP building blocks
+
+    /** Feedback comb with a low-pass in the loop: a pipe whose end reflects the pulse back, losing highs each pass. */
+    private static final class DelayComb {
+        private final double[] line;
+        private final double feedback;
+        private final double lowPassK;
+        private double lowPass;
+        private int index;
+
+        DelayComb(int samples, double feedback, double cutoffHz) {
+            this.line = new double[Math.max(1, samples)];
+            this.feedback = feedback;
+            this.lowPassK = 1 - Math.exp(-TWO_PI * cutoffHz / SAMPLE_RATE);
+        }
+
+        double process(double in) {
+            double delayed = line[index];
+            lowPass += (delayed - lowPass) * lowPassK;
+            double out = in + feedback * lowPass;
+            line[index] = out;
+            index = (index + 1) % line.length;
+            return out;
+        }
+    }
+
+    /** RBJ biquad (direct form I). */
+    private static final class Biquad {
+        private double b0, b1, b2, a1, a2;
+        private double x1, x2, y1, y2;
+
+        static Biquad lowPass(double hz, double q) {
+            Biquad f = new Biquad();
+            double w = TWO_PI * hz / SAMPLE_RATE, alpha = Math.sin(w) / (2 * q), cos = Math.cos(w), a0 = 1 + alpha;
+            f.b0 = (1 - cos) / 2 / a0;
+            f.b1 = (1 - cos) / a0;
+            f.b2 = f.b0;
+            f.a1 = -2 * cos / a0;
+            f.a2 = (1 - alpha) / a0;
+            return f;
+        }
+
+        static Biquad bandPass(double hz, double q) {
+            Biquad f = new Biquad();
+            f.setBandPass(hz, q);
+            return f;
+        }
+
+        /** Constant 0 dB peak gain band-pass. */
+        void setBandPass(double hz, double q) {
+            double w = TWO_PI * Math.min(hz, SAMPLE_RATE * 0.45) / SAMPLE_RATE, alpha = Math.sin(w) / (2 * q), a0 = 1 + alpha;
+            b0 = alpha / a0;
+            b1 = 0;
+            b2 = -alpha / a0;
+            a1 = -2 * Math.cos(w) / a0;
+            a2 = (1 - alpha) / a0;
+        }
+
+        double process(double x) {
+            double y = b0 * x + b1 * x1 + b2 * x2 - a1 * y1 - a2 * y2;
+            x2 = x1;
+            x1 = x;
+            y2 = y1;
+            y1 = y;
+            return y;
+        }
+    }
+}

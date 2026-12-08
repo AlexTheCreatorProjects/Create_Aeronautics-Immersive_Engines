@@ -1,15 +1,15 @@
 {
   "values": [
-    "create_aeronautics_immersive_engines:simple_4_stroke_i4_gasoline_engine_controller",
-    "create_aeronautics_immersive_engines:engine_casing",
-    "create_aeronautics_immersive_engines:engine_port",
-    "create_aeronautics_immersive_engines:engine_cylinder",
-    "create_aeronautics_immersive_engines:engine_cylinder_head",
-    "create_aeronautics_immersive_engines:engine_maintenance_hatch",
-    "create_aeronautics_immersive_engines:mechanical_gearbox_controller",
-    "create_aeronautics_immersive_engines:advanced_gearbox_controller",
-    "create_aeronautics_immersive_engines:high_speed_converter",
-    "create_aeronautics_immersive_engines:large_propeller_mount",
-    "create_aeronautics_immersive_engines:gigantic_propeller_casing"
+    "immersive_engines:simple_4_stroke_i4_gasoline_engine_controller",
+    "immersive_engines:engine_casing",
+    "immersive_engines:engine_port",
+    "immersive_engines:engine_cylinder",
+    "immersive_engines:engine_cylinder_head",
+    "immersive_engines:engine_maintenance_hatch",
+    "immersive_engines:mechanical_gearbox_controller",
+    "immersive_engines:advanced_gearbox_controller",
+    "immersive_engines:high_speed_converter",
+    "immersive_engines:large_propeller_mount",
+    "immersive_engines:gigantic_propeller_casing"
   ]
 }

@@ -1,0 +1,186 @@
+{
+  "variants": {
+    "facing=down,formed=down": {
+      "model": "immersive_engines:block/large_propeller_mount",
+      "x": 180
+    },
+    "facing=down,formed=east": {
+      "model": "immersive_engines:block/large_propeller_mount",
+      "x": 180
+    },
+    "facing=down,formed=none": {
+      "model": "immersive_engines:block/large_propeller_mount",
+      "x": 180
+    },
+    "facing=down,formed=north": {
+      "model": "immersive_engines:block/large_propeller_mount",
+      "x": 180
+    },
+    "facing=down,formed=south": {
+      "model": "immersive_engines:block/large_propeller_mount",
+      "x": 180
+    },
+    "facing=down,formed=up": {
+      "model": "immersive_engines:block/large_propeller_mount",
+      "x": 180
+    },
+    "facing=down,formed=west": {
+      "model": "immersive_engines:block/large_propeller_mount",
+      "x": 180
+    },
+    "facing=east,formed=down": {
+      "model": "immersive_engines:block/large_propeller_mount",
+      "x": 90,
+      "y": 90
+    },
+    "facing=east,formed=east": {
+      "model": "immersive_engines:block/large_propeller_mount",
+      "x": 90,
+      "y": 90
+    },
+    "facing=east,formed=none": {
+      "model": "immersive_engines:block/large_propeller_mount",
+      "x": 90,
+      "y": 90
+    },
+    "facing=east,formed=north": {
+      "model": "immersive_engines:block/large_propeller_mount",
+      "x": 90,
+      "y": 90
+    },
+    "facing=east,formed=south": {
+      "model": "immersive_engines:block/large_propeller_mount",
+      "x": 90,
+      "y": 90
+    },
+    "facing=east,formed=up": {
+      "model": "immersive_engines:block/large_propeller_mount",
+      "x": 90,
+      "y": 90
+    },
+    "facing=east,formed=west": {
+      "model": "immersive_engines:block/large_propeller_mount",
+      "x": 90,
+      "y": 90
+    },
+    "facing=north,formed=down": {
+      "model": "immersive_engines:block/large_propeller_mount",
+      "x": 90
+    },
+    "facing=north,formed=east": {
+      "model": "immersive_engines:block/large_propeller_mount",
+      "x": 90
+    },
+    "facing=north,formed=none": {
+      "model": "immersive_engines:block/large_propeller_mount",
+      "x": 90
+    },
+    "facing=north,formed=north": {
+      "model": "immersive_engines:block/large_propeller_mount",
+      "x": 90
+    },
+    "facing=north,formed=south": {
+      "model": "immersive_engines:block/large_propeller_mount",
+      "x": 90
+    },
+    "facing=north,formed=up": {
+      "model": "immersive_engines:block/large_propeller_mount",
+      "x": 90
+    },
+    "facing=north,formed=west": {
+      "model": "immersive_engines:block/large_propeller_mount",
+      "x": 90
+    },
+    "facing=south,formed=down": {
+      "model": "immersive_engines:block/large_propeller_mount",
+      "x": 90,
+      "y": 180
+    },
+    "facing=south,formed=east": {
+      "model": "immersive_engines:block/large_propeller_mount",
+      "x": 90,
+      "y": 180
+    },
+    "facing=south,formed=none": {
+      "model": "immersive_engines:block/large_propeller_mount",
+      "x": 90,
+      "y": 180
+    },
+    "facing=south,formed=north": {
+      "model": "immersive_engines:block/large_propeller_mount",
+      "x": 90,
+      "y": 180
+    },
+    "facing=south,formed=south": {
+      "model": "immersive_engines:block/large_propeller_mount",
+      "x": 90,
+      "y": 180
+    },
+    "facing=south,formed=up": {
+      "model": "immersive_engines:block/large_propeller_mount",
+      "x": 90,
+      "y": 180
+    },
+    "facing=south,formed=west": {
+      "model": "immersive_engines:block/large_propeller_mount",
+      "x": 90,
+      "y": 180
+    },
+    "facing=up,formed=down": {
+      "model": "immersive_engines:block/large_propeller_mount"
+    },
+    "facing=up,formed=east": {
+      "model": "immersive_engines:block/large_propeller_mount"
+    },
+    "facing=up,formed=none": {
+      "model": "immersive_engines:block/large_propeller_mount"
+    },
+    "facing=up,formed=north": {
+      "model": "immersive_engines:block/large_propeller_mount"
+    },
+    "facing=up,formed=south": {
+      "model": "immersive_engines:block/large_propeller_mount"
+    },
+    "facing=up,formed=up": {
+      "model": "immersive_engines:block/large_propeller_mount"
+    },
+    "facing=up,formed=west": {
+      "model": "immersive_engines:block/large_propeller_mount"
+    },
+    "facing=west,formed=down": {
+      "model": "immersive_engines:block/large_propeller_mount",
+      "x": 90,
+      "y": 270
+    },
+    "facing=west,formed=east": {
+      "model": "immersive_engines:block/large_propeller_mount",
+      "x": 90,
+      "y": 270
+    },
+    "facing=west,formed=none": {
+      "model": "immersive_engines:block/large_propeller_mount",
+      "x": 90,
+      "y": 270
+    },
+    "facing=west,formed=north": {
+      "model": "immersive_engines:block/large_propeller_mount",
+      "x": 90,
+      "y": 270
+    },
+    "facing=west,formed=south": {
+      "model": "immersive_engines:block/large_propeller_mount",
+      "x": 90,
+      "y": 270
+    },
+    "facing=west,formed=up": {
+      "model": "immersive_engines:block/large_propeller_mount",
+      "x": 90,
+      "y": 270
+    },
+    "facing=west,formed=west": {
+      "model": "immersive_engines:block/large_propeller_mount",
+      "x": 90,
+      "y": 270
+    }
+  }
+}

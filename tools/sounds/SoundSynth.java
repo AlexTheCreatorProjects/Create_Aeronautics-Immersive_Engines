@@ -15,7 +15,7 @@ import java.util.Random;
  * </pre>
  * Writes 48 kHz 16-bit mono WAV files: {@code engine/*.wav} and {@code service/*.wav}. Minecraft needs Ogg Vorbis, so
  * encode them afterwards (e.g. {@code oggenc -q 6 file.wav}) into
- * {@code src/main/resources/assets/create_aeronautics_immersive_engines/sounds/...}.
+ * {@code src/main/resources/assets/immersive_engines/sounds/...}.
  *
  * <h2>How the engine sound is made</h2>
  * An engine is mostly heard through its exhaust. A 4-stroke inline-four fires twice per crank revolution (firing

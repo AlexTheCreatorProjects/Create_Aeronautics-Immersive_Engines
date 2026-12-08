@@ -1,0 +1,50 @@
+{
+  "engine_live": {
+    "subtitle": "subtitles.immersive_engines.engine_low",
+    "sounds": [{"name": "immersive_engines:engine/live", "stream": true}]
+  },
+  "engine_starter": {
+    "sounds": [{"name": "immersive_engines:engine/starter", "attenuation_distance": 48}]
+  },
+  "engine_low": {
+    "subtitle": "subtitles.immersive_engines.engine_low",
+    "sounds": [{"name": "immersive_engines:engine/low", "attenuation_distance": 48}]
+  },
+  "engine_mid": {
+    "sounds": [{"name": "immersive_engines:engine/mid", "attenuation_distance": 48}]
+  },
+  "engine_high": {
+    "sounds": [{"name": "immersive_engines:engine/high", "attenuation_distance": 48}]
+  },
+  "engine_coast": {
+    "sounds": [{"name": "immersive_engines:engine/coast", "attenuation_distance": 40}]
+  },
+  "engine_catch": {
+    "subtitle": "subtitles.immersive_engines.engine_catch",
+    "sounds": [{"name": "immersive_engines:engine/catch", "attenuation_distance": 48}]
+  },
+  "engine_shutdown": {
+    "subtitle": "subtitles.immersive_engines.engine_shutdown",
+    "sounds": [{"name": "immersive_engines:engine/shutdown", "attenuation_distance": 40}]
+  },
+  "engine_stall": {
+    "subtitle": "subtitles.immersive_engines.engine_stall",
+    "sounds": [{"name": "immersive_engines:engine/stall", "attenuation_distance": 40}]
+  },
+  "engine_overheat": {
+    "subtitle": "subtitles.immersive_engines.engine_overheat",
+    "sounds": [{"name": "immersive_engines:engine/overheat", "attenuation_distance": 24}]
+  },
+  "engine_seize": {
+    "subtitle": "subtitles.immersive_engines.engine_seize",
+    "sounds": [{"name": "immersive_engines:engine/seize", "attenuation_distance": 32}]
+  },
+  "service_oil": {
+    "subtitle": "subtitles.immersive_engines.service_oil",
+    "sounds": [{"name": "immersive_engines:service/oil", "attenuation_distance": 16}]
+  },
+  "service_repair": {
+    "subtitle": "subtitles.immersive_engines.service_repair",
+    "sounds": [{"name": "immersive_engines:service/repair", "attenuation_distance": 16}]
+  }
+}

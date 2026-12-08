@@ -1,0 +1,1044 @@
+{
+  "variants": {
+    "formed=down,mode=energy_input,piece=0": {
+      "model": "immersive_engines:block/formed/i4/side_port_energy",
+      "y": 90
+    },
+    "formed=down,mode=energy_input,piece=1": {
+      "model": "immersive_engines:block/formed/gearbox/port_input",
+      "y": 90
+    },
+    "formed=down,mode=energy_input,piece=2": {
+      "model": "immersive_engines:block/formed/gearbox/port_output",
+      "y": 90
+    },
+    "formed=down,mode=energy_input,piece=3": {
+      "model": "immersive_engines:block/formed/i4/side_port_energy",
+      "y": 90
+    },
+    "formed=down,mode=fuel_input,piece=0": {
+      "model": "immersive_engines:block/formed/i4/side_port_fuel_pipe",
+      "y": 180
+    },
+    "formed=down,mode=fuel_input,piece=1": {
+      "model": "immersive_engines:block/formed/gearbox/port_input",
+      "y": 90
+    },
+    "formed=down,mode=fuel_input,piece=2": {
+      "model": "immersive_engines:block/formed/gearbox/port_output",
+      "y": 90
+    },
+    "formed=down,mode=fuel_input,piece=3": {
+      "model": "immersive_engines:block/formed/i4/side_port_fuel_pipe",
+      "y": 180
+    },
+    "formed=down,mode=power_output,piece=0": {
+      "model": "immersive_engines:block/formed/i4/side_port_power",
+      "y": 90
+    },
+    "formed=down,mode=power_output,piece=1": {
+      "model": "immersive_engines:block/formed/gearbox/port_input",
+      "y": 90
+    },
+    "formed=down,mode=power_output,piece=2": {
+      "model": "immersive_engines:block/formed/gearbox/port_output",
+      "y": 90
+    },
+    "formed=down,mode=power_output,piece=3": {
+      "model": "immersive_engines:block/formed/i4/side_port_power",
+      "y": 90
+    },
+    "formed=down,mode=redstone_output_fuel,piece=0": {
+      "model": "immersive_engines:block/formed/i4/side_port_redstone_output",
+      "y": 90
+    },
+    "formed=down,mode=redstone_output_fuel,piece=1": {
+      "model": "immersive_engines:block/formed/gearbox/port_input",
+      "y": 90
+    },
+    "formed=down,mode=redstone_output_fuel,piece=2": {
+      "model": "immersive_engines:block/formed/gearbox/port_output",
+      "y": 90
+    },
+    "formed=down,mode=redstone_output_fuel,piece=3": {
+      "model": "immersive_engines:block/formed/i4/side_port_redstone_output",
+      "y": 90
+    },
+    "formed=down,mode=redstone_output_load,piece=0": {
+      "model": "immersive_engines:block/formed/i4/side_port_redstone_output",
+      "y": 90
+    },
+    "formed=down,mode=redstone_output_load,piece=1": {
+      "model": "immersive_engines:block/formed/gearbox/port_input",
+      "y": 90
+    },
+    "formed=down,mode=redstone_output_load,piece=2": {
+      "model": "immersive_engines:block/formed/gearbox/port_output",
+      "y": 90
+    },
+    "formed=down,mode=redstone_output_load,piece=3": {
+      "model": "immersive_engines:block/formed/i4/side_port_redstone_output",
+      "y": 90
+    },
+    "formed=down,mode=redstone_output_rpm,piece=0": {
+      "model": "immersive_engines:block/formed/i4/side_port_redstone_output",
+      "y": 90
+    },
+    "formed=down,mode=redstone_output_rpm,piece=1": {
+      "model": "immersive_engines:block/formed/gearbox/port_input",
+      "y": 90
+    },
+    "formed=down,mode=redstone_output_rpm,piece=2": {
+      "model": "immersive_engines:block/formed/gearbox/port_output",
+      "y": 90
+    },
+    "formed=down,mode=redstone_output_rpm,piece=3": {
+      "model": "immersive_engines:block/formed/i4/side_port_redstone_output",
+      "y": 90
+    },
+    "formed=down,mode=redstone_output_running,piece=0": {
+      "model": "immersive_engines:block/formed/i4/side_port_redstone_output",
+      "y": 90
+    },
+    "formed=down,mode=redstone_output_running,piece=1": {
+      "model": "immersive_engines:block/formed/gearbox/port_input",
+      "y": 90
+    },
+    "formed=down,mode=redstone_output_running,piece=2": {
+      "model": "immersive_engines:block/formed/gearbox/port_output",
+      "y": 90
+    },
+    "formed=down,mode=redstone_output_running,piece=3": {
+      "model": "immersive_engines:block/formed/i4/side_port_redstone_output",
+      "y": 90
+    },
+    "formed=down,mode=redstone_output_temperature,piece=0": {
+      "model": "immersive_engines:block/formed/i4/side_port_redstone_output",
+      "y": 90
+    },
+    "formed=down,mode=redstone_output_temperature,piece=1": {
+      "model": "immersive_engines:block/formed/gearbox/port_input",
+      "y": 90
+    },
+    "formed=down,mode=redstone_output_temperature,piece=2": {
+      "model": "immersive_engines:block/formed/gearbox/port_output",
+      "y": 90
+    },
+    "formed=down,mode=redstone_output_temperature,piece=3": {
+      "model": "immersive_engines:block/formed/i4/side_port_redstone_output",
+      "y": 90
+    },
+    "formed=down,mode=redstone_start_stop,piece=0": {
+      "model": "immersive_engines:block/formed/i4/side_port_redstone_control",
+      "y": 90
+    },
+    "formed=down,mode=redstone_start_stop,piece=1": {
+      "model": "immersive_engines:block/formed/gearbox/port_input",
+      "y": 90
+    },
+    "formed=down,mode=redstone_start_stop,piece=2": {
+      "model": "immersive_engines:block/formed/gearbox/port_output",
+      "y": 90
+    },
+    "formed=down,mode=redstone_start_stop,piece=3": {
+      "model": "immersive_engines:block/formed/i4/side_port_redstone_control",
+      "y": 90
+    },
+    "formed=down,mode=redstone_throttle,piece=0": {
+      "model": "immersive_engines:block/formed/i4/side_port_redstone_control",
+      "y": 90
+    },
+    "formed=down,mode=redstone_throttle,piece=1": {
+      "model": "immersive_engines:block/formed/gearbox/port_input",
+      "y": 90
+    },
+    "formed=down,mode=redstone_throttle,piece=2": {
+      "model": "immersive_engines:block/formed/gearbox/port_output",
+      "y": 90
+    },
+    "formed=down,mode=redstone_throttle,piece=3": {
+      "model": "immersive_engines:block/formed/i4/side_port_redstone_control",
+      "y": 90
+    },
+    "formed=east,mode=energy_input,piece=0": {
+      "model": "immersive_engines:block/formed/i4/side_port_energy",
+      "y": 90
+    },
+    "formed=east,mode=energy_input,piece=1": {
+      "model": "immersive_engines:block/formed/gearbox/port_input",
+      "y": 90
+    },
+    "formed=east,mode=energy_input,piece=2": {
+      "model": "immersive_engines:block/formed/gearbox/port_output",
+      "y": 90
+    },
+    "formed=east,mode=energy_input,piece=3": {
+      "model": "immersive_engines:block/formed/i4/side_port_energy",
+      "y": 90
+    },
+    "formed=east,mode=fuel_input,piece=0": {
+      "model": "immersive_engines:block/formed/i4/side_port_fuel_pipe",
+      "y": 180
+    },
+    "formed=east,mode=fuel_input,piece=1": {
+      "model": "immersive_engines:block/formed/gearbox/port_input",
+      "y": 90
+    },
+    "formed=east,mode=fuel_input,piece=2": {
+      "model": "immersive_engines:block/formed/gearbox/port_output",
+      "y": 90
+    },
+    "formed=east,mode=fuel_input,piece=3": {
+      "model": "immersive_engines:block/formed/i4/side_port_fuel_pipe",
+      "y": 180
+    },
+    "formed=east,mode=power_output,piece=0": {
+      "model": "immersive_engines:block/formed/i4/side_port_power",
+      "y": 90
+    },
+    "formed=east,mode=power_output,piece=1": {
+      "model": "immersive_engines:block/formed/gearbox/port_input",
+      "y": 90
+    },
+    "formed=east,mode=power_output,piece=2": {
+      "model": "immersive_engines:block/formed/gearbox/port_output",
+      "y": 90
+    },
+    "formed=east,mode=power_output,piece=3": {
+      "model": "immersive_engines:block/formed/i4/side_port_power",
+      "y": 90
+    },
+    "formed=east,mode=redstone_output_fuel,piece=0": {
+      "model": "immersive_engines:block/formed/i4/side_port_redstone_output",
+      "y": 90
+    },
+    "formed=east,mode=redstone_output_fuel,piece=1": {
+      "model": "immersive_engines:block/formed/gearbox/port_input",
+      "y": 90
+    },
+    "formed=east,mode=redstone_output_fuel,piece=2": {
+      "model": "immersive_engines:block/formed/gearbox/port_output",
+      "y": 90
+    },
+    "formed=east,mode=redstone_output_fuel,piece=3": {
+      "model": "immersive_engines:block/formed/i4/side_port_redstone_output",
+      "y": 90
+    },
+    "formed=east,mode=redstone_output_load,piece=0": {
+      "model": "immersive_engines:block/formed/i4/side_port_redstone_output",
+      "y": 90
+    },
+    "formed=east,mode=redstone_output_load,piece=1": {
+      "model": "immersive_engines:block/formed/gearbox/port_input",
+      "y": 90
+    },
+    "formed=east,mode=redstone_output_load,piece=2": {
+      "model": "immersive_engines:block/formed/gearbox/port_output",
+      "y": 90
+    },
+    "formed=east,mode=redstone_output_load,piece=3": {
+      "model": "immersive_engines:block/formed/i4/side_port_redstone_output",
+      "y": 90
+    },
+    "formed=east,mode=redstone_output_rpm,piece=0": {
+      "model": "immersive_engines:block/formed/i4/side_port_redstone_output",
+      "y": 90
+    },
+    "formed=east,mode=redstone_output_rpm,piece=1": {
+      "model": "immersive_engines:block/formed/gearbox/port_input",
+      "y": 90
+    },
+    "formed=east,mode=redstone_output_rpm,piece=2": {
+      "model": "immersive_engines:block/formed/gearbox/port_output",
+      "y": 90
+    },
+    "formed=east,mode=redstone_output_rpm,piece=3": {
+      "model": "immersive_engines:block/formed/i4/side_port_redstone_output",
+      "y": 90
+    },
+    "formed=east,mode=redstone_output_running,piece=0": {
+      "model": "immersive_engines:block/formed/i4/side_port_redstone_output",
+      "y": 90
+    },
+    "formed=east,mode=redstone_output_running,piece=1": {
+      "model": "immersive_engines:block/formed/gearbox/port_input",
+      "y": 90
+    },
+    "formed=east,mode=redstone_output_running,piece=2": {
+      "model": "immersive_engines:block/formed/gearbox/port_output",
+      "y": 90
+    },
+    "formed=east,mode=redstone_output_running,piece=3": {
+      "model": "immersive_engines:block/formed/i4/side_port_redstone_output",
+      "y": 90
+    },
+    "formed=east,mode=redstone_output_temperature,piece=0": {
+      "model": "immersive_engines:block/formed/i4/side_port_redstone_output",
+      "y": 90
+    },
+    "formed=east,mode=redstone_output_temperature,piece=1": {
+      "model": "immersive_engines:block/formed/gearbox/port_input",
+      "y": 90
+    },
+    "formed=east,mode=redstone_output_temperature,piece=2": {
+      "model": "immersive_engines:block/formed/gearbox/port_output",
+      "y": 90
+    },
+    "formed=east,mode=redstone_output_temperature,piece=3": {
+      "model": "immersive_engines:block/formed/i4/side_port_redstone_output",
+      "y": 90
+    },
+    "formed=east,mode=redstone_start_stop,piece=0": {
+      "model": "immersive_engines:block/formed/i4/side_port_redstone_control",
+      "y": 90
+    },
+    "formed=east,mode=redstone_start_stop,piece=1": {
+      "model": "immersive_engines:block/formed/gearbox/port_input",
+      "y": 90
+    },
+    "formed=east,mode=redstone_start_stop,piece=2": {
+      "model": "immersive_engines:block/formed/gearbox/port_output",
+      "y": 90
+    },
+    "formed=east,mode=redstone_start_stop,piece=3": {
+      "model": "immersive_engines:block/formed/i4/side_port_redstone_control",
+      "y": 90
+    },
+    "formed=east,mode=redstone_throttle,piece=0": {
+      "model": "immersive_engines:block/formed/i4/side_port_redstone_control",
+      "y": 90
+    },
+    "formed=east,mode=redstone_throttle,piece=1": {
+      "model": "immersive_engines:block/formed/gearbox/port_input",
+      "y": 90
+    },
+    "formed=east,mode=redstone_throttle,piece=2": {
+      "model": "immersive_engines:block/formed/gearbox/port_output",
+      "y": 90
+    },
+    "formed=east,mode=redstone_throttle,piece=3": {
+      "model": "immersive_engines:block/formed/i4/side_port_redstone_control",
+      "y": 90
+    },
+    "formed=none,mode=energy_input,piece=0": {
+      "model": "immersive_engines:block/engine_port"
+    },
+    "formed=none,mode=energy_input,piece=1": {
+      "model": "immersive_engines:block/engine_port"
+    },
+    "formed=none,mode=energy_input,piece=2": {
+      "model": "immersive_engines:block/engine_port"
+    },
+    "formed=none,mode=energy_input,piece=3": {
+      "model": "immersive_engines:block/engine_port"
+    },
+    "formed=none,mode=fuel_input,piece=0": {
+      "model": "immersive_engines:block/engine_port"
+    },
+    "formed=none,mode=fuel_input,piece=1": {
+      "model": "immersive_engines:block/engine_port"
+    },
+    "formed=none,mode=fuel_input,piece=2": {
+      "model": "immersive_engines:block/engine_port"
+    },
+    "formed=none,mode=fuel_input,piece=3": {
+      "model": "immersive_engines:block/engine_port"
+    },
+    "formed=none,mode=power_output,piece=0": {
+      "model": "immersive_engines:block/engine_port"
+    },
+    "formed=none,mode=power_output,piece=1": {
+      "model": "immersive_engines:block/engine_port"
+    },
+    "formed=none,mode=power_output,piece=2": {
+      "model": "immersive_engines:block/engine_port"
+    },
+    "formed=none,mode=power_output,piece=3": {
+      "model": "immersive_engines:block/engine_port"
+    },
+    "formed=none,mode=redstone_output_fuel,piece=0": {
+      "model": "immersive_engines:block/engine_port"
+    },
+    "formed=none,mode=redstone_output_fuel,piece=1": {
+      "model": "immersive_engines:block/engine_port"
+    },
+    "formed=none,mode=redstone_output_fuel,piece=2": {
+      "model": "immersive_engines:block/engine_port"
+    },
+    "formed=none,mode=redstone_output_fuel,piece=3": {
+      "model": "immersive_engines:block/engine_port"
+    },
+    "formed=none,mode=redstone_output_load,piece=0": {
+      "model": "immersive_engines:block/engine_port"
+    },
+    "formed=none,mode=redstone_output_load,piece=1": {
+      "model": "immersive_engines:block/engine_port"
+    },
+    "formed=none,mode=redstone_output_load,piece=2": {
+      "model": "immersive_engines:block/engine_port"
+    },
+    "formed=none,mode=redstone_output_load,piece=3": {
+      "model": "immersive_engines:block/engine_port"
+    },
+    "formed=none,mode=redstone_output_rpm,piece=0": {
+      "model": "immersive_engines:block/engine_port"
+    },
+    "formed=none,mode=redstone_output_rpm,piece=1": {
+      "model": "immersive_engines:block/engine_port"
+    },
+    "formed=none,mode=redstone_output_rpm,piece=2": {
+      "model": "immersive_engines:block/engine_port"
+    },
+    "formed=none,mode=redstone_output_rpm,piece=3": {
+      "model": "immersive_engines:block/engine_port"
+    },
+    "formed=none,mode=redstone_output_running,piece=0": {
+      "model": "immersive_engines:block/engine_port"
+    },
+    "formed=none,mode=redstone_output_running,piece=1": {
+      "model": "immersive_engines:block/engine_port"
+    },
+    "formed=none,mode=redstone_output_running,piece=2": {
+      "model": "immersive_engines:block/engine_port"
+    },
+    "formed=none,mode=redstone_output_running,piece=3": {
+      "model": "immersive_engines:block/engine_port"
+    },
+    "formed=none,mode=redstone_output_temperature,piece=0": {
+      "model": "immersive_engines:block/engine_port"
+    },
+    "formed=none,mode=redstone_output_temperature,piece=1": {
+      "model": "immersive_engines:block/engine_port"
+    },
+    "formed=none,mode=redstone_output_temperature,piece=2": {
+      "model": "immersive_engines:block/engine_port"
+    },
+    "formed=none,mode=redstone_output_temperature,piece=3": {
+      "model": "immersive_engines:block/engine_port"
+    },
+    "formed=none,mode=redstone_start_stop,piece=0": {
+      "model": "immersive_engines:block/engine_port"
+    },
+    "formed=none,mode=redstone_start_stop,piece=1": {
+      "model": "immersive_engines:block/engine_port"
+    },
+    "formed=none,mode=redstone_start_stop,piece=2": {
+      "model": "immersive_engines:block/engine_port"
+    },
+    "formed=none,mode=redstone_start_stop,piece=3": {
+      "model": "immersive_engines:block/engine_port"
+    },
+    "formed=none,mode=redstone_throttle,piece=0": {
+      "model": "immersive_engines:block/engine_port"
+    },
+    "formed=none,mode=redstone_throttle,piece=1": {
+      "model": "immersive_engines:block/engine_port"
+    },
+    "formed=none,mode=redstone_throttle,piece=2": {
+      "model": "immersive_engines:block/engine_port"
+    },
+    "formed=none,mode=redstone_throttle,piece=3": {
+      "model": "immersive_engines:block/engine_port"
+    },
+    "formed=north,mode=energy_input,piece=0": {
+      "model": "immersive_engines:block/formed/i4/side_port_energy"
+    },
+    "formed=north,mode=energy_input,piece=1": {
+      "model": "immersive_engines:block/formed/gearbox/port_input"
+    },
+    "formed=north,mode=energy_input,piece=2": {
+      "model": "immersive_engines:block/formed/gearbox/port_output"
+    },
+    "formed=north,mode=energy_input,piece=3": {
+      "model": "immersive_engines:block/formed/i4/side_port_energy"
+    },
+    "formed=north,mode=fuel_input,piece=0": {
+      "model": "immersive_engines:block/formed/i4/side_port_fuel_pipe",
+      "y": 90
+    },
+    "formed=north,mode=fuel_input,piece=1": {
+      "model": "immersive_engines:block/formed/gearbox/port_input"
+    },
+    "formed=north,mode=fuel_input,piece=2": {
+      "model": "immersive_engines:block/formed/gearbox/port_output"
+    },
+    "formed=north,mode=fuel_input,piece=3": {
+      "model": "immersive_engines:block/formed/i4/side_port_fuel_pipe",
+      "y": 90
+    },
+    "formed=north,mode=power_output,piece=0": {
+      "model": "immersive_engines:block/formed/i4/side_port_power"
+    },
+    "formed=north,mode=power_output,piece=1": {
+      "model": "immersive_engines:block/formed/gearbox/port_input"
+    },
+    "formed=north,mode=power_output,piece=2": {
+      "model": "immersive_engines:block/formed/gearbox/port_output"
+    },
+    "formed=north,mode=power_output,piece=3": {
+      "model": "immersive_engines:block/formed/i4/side_port_power"
+    },
+    "formed=north,mode=redstone_output_fuel,piece=0": {
+      "model": "immersive_engines:block/formed/i4/side_port_redstone_output"
+    },
+    "formed=north,mode=redstone_output_fuel,piece=1": {
+      "model": "immersive_engines:block/formed/gearbox/port_input"
+    },
+    "formed=north,mode=redstone_output_fuel,piece=2": {
+      "model": "immersive_engines:block/formed/gearbox/port_output"
+    },
+    "formed=north,mode=redstone_output_fuel,piece=3": {
+      "model": "immersive_engines:block/formed/i4/side_port_redstone_output"
+    },
+    "formed=north,mode=redstone_output_load,piece=0": {
+      "model": "immersive_engines:block/formed/i4/side_port_redstone_output"
+    },
+    "formed=north,mode=redstone_output_load,piece=1": {
+      "model": "immersive_engines:block/formed/gearbox/port_input"
+    },
+    "formed=north,mode=redstone_output_load,piece=2": {
+      "model": "immersive_engines:block/formed/gearbox/port_output"
+    },
+    "formed=north,mode=redstone_output_load,piece=3": {
+      "model": "immersive_engines:block/formed/i4/side_port_redstone_output"
+    },
+    "formed=north,mode=redstone_output_rpm,piece=0": {
+      "model": "immersive_engines:block/formed/i4/side_port_redstone_output"
+    },
+    "formed=north,mode=redstone_output_rpm,piece=1": {
+      "model": "immersive_engines:block/formed/gearbox/port_input"
+    },
+    "formed=north,mode=redstone_output_rpm,piece=2": {
+      "model": "immersive_engines:block/formed/gearbox/port_output"
+    },
+    "formed=north,mode=redstone_output_rpm,piece=3": {
+      "model": "immersive_engines:block/formed/i4/side_port_redstone_output"
+    },
+    "formed=north,mode=redstone_output_running,piece=0": {
+      "model": "immersive_engines:block/formed/i4/side_port_redstone_output"
+    },
+    "formed=north,mode=redstone_output_running,piece=1": {
+      "model": "immersive_engines:block/formed/gearbox/port_input"
+    },
+    "formed=north,mode=redstone_output_running,piece=2": {
+      "model": "immersive_engines:block/formed/gearbox/port_output"
+    },
+    "formed=north,mode=redstone_output_running,piece=3": {
+      "model": "immersive_engines:block/formed/i4/side_port_redstone_output"
+    },
+    "formed=north,mode=redstone_output_temperature,piece=0": {
+      "model": "immersive_engines:block/formed/i4/side_port_redstone_output"
+    },
+    "formed=north,mode=redstone_output_temperature,piece=1": {
+      "model": "immersive_engines:block/formed/gearbox/port_input"
+    },
+    "formed=north,mode=redstone_output_temperature,piece=2": {
+      "model": "immersive_engines:block/formed/gearbox/port_output"
+    },
+    "formed=north,mode=redstone_output_temperature,piece=3": {
+      "model": "immersive_engines:block/formed/i4/side_port_redstone_output"
+    },
+    "formed=north,mode=redstone_start_stop,piece=0": {
+      "model": "immersive_engines:block/formed/i4/side_port_redstone_control"
+    },
+    "formed=north,mode=redstone_start_stop,piece=1": {
+      "model": "immersive_engines:block/formed/gearbox/port_input"
+    },
+    "formed=north,mode=redstone_start_stop,piece=2": {
+      "model": "immersive_engines:block/formed/gearbox/port_output"
+    },
+    "formed=north,mode=redstone_start_stop,piece=3": {
+      "model": "immersive_engines:block/formed/i4/side_port_redstone_control"
+    },
+    "formed=north,mode=redstone_throttle,piece=0": {
+      "model": "immersive_engines:block/formed/i4/side_port_redstone_control"
+    },
+    "formed=north,mode=redstone_throttle,piece=1": {
+      "model": "immersive_engines:block/formed/gearbox/port_input"
+    },
+    "formed=north,mode=redstone_throttle,piece=2": {
+      "model": "immersive_engines:block/formed/gearbox/port_output"
+    },
+    "formed=north,mode=redstone_throttle,piece=3": {
+      "model": "immersive_engines:block/formed/i4/side_port_redstone_control"
+    },
+    "formed=south,mode=energy_input,piece=0": {
+      "model": "immersive_engines:block/formed/i4/side_port_energy",
+      "y": 180
+    },
+    "formed=south,mode=energy_input,piece=1": {
+      "model": "immersive_engines:block/formed/gearbox/port_input",
+      "y": 180
+    },
+    "formed=south,mode=energy_input,piece=2": {
+      "model": "immersive_engines:block/formed/gearbox/port_output",
+      "y": 180
+    },
+    "formed=south,mode=energy_input,piece=3": {
+      "model": "immersive_engines:block/formed/i4/side_port_energy",
+      "y": 180
+    },
+    "formed=south,mode=fuel_input,piece=0": {
+      "model": "immersive_engines:block/formed/i4/side_port_fuel_pipe",
+      "y": 270
+    },
+    "formed=south,mode=fuel_input,piece=1": {
+      "model": "immersive_engines:block/formed/gearbox/port_input",
+      "y": 180
+    },
+    "formed=south,mode=fuel_input,piece=2": {
+      "model": "immersive_engines:block/formed/gearbox/port_output",
+      "y": 180
+    },
+    "formed=south,mode=fuel_input,piece=3": {
+      "model": "immersive_engines:block/formed/i4/side_port_fuel_pipe",
+      "y": 270
+    },
+    "formed=south,mode=power_output,piece=0": {
+      "model": "immersive_engines:block/formed/i4/side_port_power",
+      "y": 180
+    },
+    "formed=south,mode=power_output,piece=1": {
+      "model": "immersive_engines:block/formed/gearbox/port_input",
+      "y": 180
+    },
+    "formed=south,mode=power_output,piece=2": {
+      "model": "immersive_engines:block/formed/gearbox/port_output",
+      "y": 180
+    },
+    "formed=south,mode=power_output,piece=3": {
+      "model": "immersive_engines:block/formed/i4/side_port_power",
+      "y": 180
+    },
+    "formed=south,mode=redstone_output_fuel,piece=0": {
+      "model": "immersive_engines:block/formed/i4/side_port_redstone_output",
+      "y": 180
+    },
+    "formed=south,mode=redstone_output_fuel,piece=1": {
+      "model": "immersive_engines:block/formed/gearbox/port_input",
+      "y": 180
+    },
+    "formed=south,mode=redstone_output_fuel,piece=2": {
+      "model": "immersive_engines:block/formed/gearbox/port_output",
+      "y": 180
+    },
+    "formed=south,mode=redstone_output_fuel,piece=3": {
+      "model": "immersive_engines:block/formed/i4/side_port_redstone_output",
+      "y": 180
+    },
+    "formed=south,mode=redstone_output_load,piece=0": {
+      "model": "immersive_engines:block/formed/i4/side_port_redstone_output",
+      "y": 180
+    },
+    "formed=south,mode=redstone_output_load,piece=1": {
+      "model": "immersive_engines:block/formed/gearbox/port_input",
+      "y": 180
+    },
+    "formed=south,mode=redstone_output_load,piece=2": {
+      "model": "immersive_engines:block/formed/gearbox/port_output",
+      "y": 180
+    },
+    "formed=south,mode=redstone_output_load,piece=3": {
+      "model": "immersive_engines:block/formed/i4/side_port_redstone_output",
+      "y": 180
+    },
+    "formed=south,mode=redstone_output_rpm,piece=0": {
+      "model": "immersive_engines:block/formed/i4/side_port_redstone_output",
+      "y": 180
+    },
+    "formed=south,mode=redstone_output_rpm,piece=1": {
+      "model": "immersive_engines:block/formed/gearbox/port_input",
+      "y": 180
+    },
+    "formed=south,mode=redstone_output_rpm,piece=2": {
+      "model": "immersive_engines:block/formed/gearbox/port_output",
+      "y": 180
+    },
+    "formed=south,mode=redstone_output_rpm,piece=3": {
+      "model": "immersive_engines:block/formed/i4/side_port_redstone_output",
+      "y": 180
+    },
+    "formed=south,mode=redstone_output_running,piece=0": {
+      "model": "immersive_engines:block/formed/i4/side_port_redstone_output",
+      "y": 180
+    },
+    "formed=south,mode=redstone_output_running,piece=1": {
+      "model": "immersive_engines:block/formed/gearbox/port_input",
+      "y": 180
+    },
+    "formed=south,mode=redstone_output_running,piece=2": {
+      "model": "immersive_engines:block/formed/gearbox/port_output",
+      "y": 180
+    },
+    "formed=south,mode=redstone_output_running,piece=3": {
+      "model": "immersive_engines:block/formed/i4/side_port_redstone_output",
+      "y": 180
+    },
+    "formed=south,mode=redstone_output_temperature,piece=0": {
+      "model": "immersive_engines:block/formed/i4/side_port_redstone_output",
+      "y": 180
+    },
+    "formed=south,mode=redstone_output_temperature,piece=1": {
+      "model": "immersive_engines:block/formed/gearbox/port_input",
+      "y": 180
+    },
+    "formed=south,mode=redstone_output_temperature,piece=2": {
+      "model": "immersive_engines:block/formed/gearbox/port_output",
+      "y": 180
+    },
+    "formed=south,mode=redstone_output_temperature,piece=3": {
+      "model": "immersive_engines:block/formed/i4/side_port_redstone_output",
+      "y": 180
+    },
+    "formed=south,mode=redstone_start_stop,piece=0": {
+      "model": "immersive_engines:block/formed/i4/side_port_redstone_control",
+      "y": 180
+    },
+    "formed=south,mode=redstone_start_stop,piece=1": {
+      "model": "immersive_engines:block/formed/gearbox/port_input",
+      "y": 180
+    },
+    "formed=south,mode=redstone_start_stop,piece=2": {
+      "model": "immersive_engines:block/formed/gearbox/port_output",
+      "y": 180
+    },
+    "formed=south,mode=redstone_start_stop,piece=3": {
+      "model": "immersive_engines:block/formed/i4/side_port_redstone_control",
+      "y": 180
+    },
+    "formed=south,mode=redstone_throttle,piece=0": {
+      "model": "immersive_engines:block/formed/i4/side_port_redstone_control",
+      "y": 180
+    },
+    "formed=south,mode=redstone_throttle,piece=1": {
+      "model": "immersive_engines:block/formed/gearbox/port_input",
+      "y": 180
+    },
+    "formed=south,mode=redstone_throttle,piece=2": {
+      "model": "immersive_engines:block/formed/gearbox/port_output",
+      "y": 180
+    },
+    "formed=south,mode=redstone_throttle,piece=3": {
+      "model": "immersive_engines:block/formed/i4/side_port_redstone_control",
+      "y": 180
+    },
+    "formed=up,mode=energy_input,piece=0": {
+      "model": "immersive_engines:block/formed/i4/side_port_energy",
+      "y": 90
+    },
+    "formed=up,mode=energy_input,piece=1": {
+      "model": "immersive_engines:block/formed/gearbox/port_input",
+      "y": 90
+    },
+    "formed=up,mode=energy_input,piece=2": {
+      "model": "immersive_engines:block/formed/gearbox/port_output",
+      "y": 90
+    },
+    "formed=up,mode=energy_input,piece=3": {
+      "model": "immersive_engines:block/formed/i4/side_port_energy",
+      "y": 90
+    },
+    "formed=up,mode=fuel_input,piece=0": {
+      "model": "immersive_engines:block/formed/i4/side_port_fuel_pipe",
+      "y": 180
+    },
+    "formed=up,mode=fuel_input,piece=1": {
+      "model": "immersive_engines:block/formed/gearbox/port_input",
+      "y": 90
+    },
+    "formed=up,mode=fuel_input,piece=2": {
+      "model": "immersive_engines:block/formed/gearbox/port_output",
+      "y": 90
+    },
+    "formed=up,mode=fuel_input,piece=3": {
+      "model": "immersive_engines:block/formed/i4/side_port_fuel_pipe",
+      "y": 180
+    },
+    "formed=up,mode=power_output,piece=0": {
+      "model": "immersive_engines:block/formed/i4/side_port_power",
+      "y": 90
+    },
+    "formed=up,mode=power_output,piece=1": {
+      "model": "immersive_engines:block/formed/gearbox/port_input",
+      "y": 90
+    },
+    "formed=up,mode=power_output,piece=2": {
+      "model": "immersive_engines:block/formed/gearbox/port_output",
+      "y": 90
+    },
+    "formed=up,mode=power_output,piece=3": {
+      "model": "immersive_engines:block/formed/i4/side_port_power",
+      "y": 90
+    },
+    "formed=up,mode=redstone_output_fuel,piece=0": {
+      "model": "immersive_engines:block/formed/i4/side_port_redstone_output",
+      "y": 90
+    },
+    "formed=up,mode=redstone_output_fuel,piece=1": {
+      "model": "immersive_engines:block/formed/gearbox/port_input",
+      "y": 90
+    },
+    "formed=up,mode=redstone_output_fuel,piece=2": {
+      "model": "immersive_engines:block/formed/gearbox/port_output",
+      "y": 90
+    },
+    "formed=up,mode=redstone_output_fuel,piece=3": {
+      "model": "immersive_engines:block/formed/i4/side_port_redstone_output",
+      "y": 90
+    },
+    "formed=up,mode=redstone_output_load,piece=0": {
+      "model": "immersive_engines:block/formed/i4/side_port_redstone_output",
+      "y": 90
+    },
+    "formed=up,mode=redstone_output_load,piece=1": {
+      "model": "immersive_engines:block/formed/gearbox/port_input",
+      "y": 90
+    },
+    "formed=up,mode=redstone_output_load,piece=2": {
+      "model": "immersive_engines:block/formed/gearbox/port_output",
+      "y": 90
+    },
+    "formed=up,mode=redstone_output_load,piece=3": {
+      "model": "immersive_engines:block/formed/i4/side_port_redstone_output",
+      "y": 90
+    },
+    "formed=up,mode=redstone_output_rpm,piece=0": {
+      "model": "immersive_engines:block/formed/i4/side_port_redstone_output",
+      "y": 90
+    },
+    "formed=up,mode=redstone_output_rpm,piece=1": {
+      "model": "immersive_engines:block/formed/gearbox/port_input",
+      "y": 90
+    },
+    "formed=up,mode=redstone_output_rpm,piece=2": {
+      "model": "immersive_engines:block/formed/gearbox/port_output",
+      "y": 90
+    },
+    "formed=up,mode=redstone_output_rpm,piece=3": {
+      "model": "immersive_engines:block/formed/i4/side_port_redstone_output",
+      "y": 90
+    },
+    "formed=up,mode=redstone_output_running,piece=0": {
+      "model": "immersive_engines:block/formed/i4/side_port_redstone_output",
+      "y": 90
+    },
+    "formed=up,mode=redstone_output_running,piece=1": {
+      "model": "immersive_engines:block/formed/gearbox/port_input",
+      "y": 90
+    },
+    "formed=up,mode=redstone_output_running,piece=2": {
+      "model": "immersive_engines:block/formed/gearbox/port_output",
+      "y": 90
+    },
+    "formed=up,mode=redstone_output_running,piece=3": {
+      "model": "immersive_engines:block/formed/i4/side_port_redstone_output",
+      "y": 90
+    },
+    "formed=up,mode=redstone_output_temperature,piece=0": {
+      "model": "immersive_engines:block/formed/i4/side_port_redstone_output",
+      "y": 90
+    },
+    "formed=up,mode=redstone_output_temperature,piece=1": {
+      "model": "immersive_engines:block/formed/gearbox/port_input",
+      "y": 90
+    },
+    "formed=up,mode=redstone_output_temperature,piece=2": {
+      "model": "immersive_engines:block/formed/gearbox/port_output",
+      "y": 90
+    },
+    "formed=up,mode=redstone_output_temperature,piece=3": {
+      "model": "immersive_engines:block/formed/i4/side_port_redstone_output",
+      "y": 90
+    },
+    "formed=up,mode=redstone_start_stop,piece=0": {
+      "model": "immersive_engines:block/formed/i4/side_port_redstone_control",
+      "y": 90
+    },
+    "formed=up,mode=redstone_start_stop,piece=1": {
+      "model": "immersive_engines:block/formed/gearbox/port_input",
+      "y": 90
+    },
+    "formed=up,mode=redstone_start_stop,piece=2": {
+      "model": "immersive_engines:block/formed/gearbox/port_output",
+      "y": 90
+    },
+    "formed=up,mode=redstone_start_stop,piece=3": {
+      "model": "immersive_engines:block/formed/i4/side_port_redstone_control",
+      "y": 90
+    },
+    "formed=up,mode=redstone_throttle,piece=0": {
+      "model": "immersive_engines:block/formed/i4/side_port_redstone_control",
+      "y": 90
+    },
+    "formed=up,mode=redstone_throttle,piece=1": {
+      "model": "immersive_engines:block/formed/gearbox/port_input",
+      "y": 90
+    },
+    "formed=up,mode=redstone_throttle,piece=2": {
+      "model": "immersive_engines:block/formed/gearbox/port_output",
+      "y": 90
+    },
+    "formed=up,mode=redstone_throttle,piece=3": {
+      "model": "immersive_engines:block/formed/i4/side_port_redstone_control",
+      "y": 90
+    },
+    "formed=west,mode=energy_input,piece=0": {
+      "model": "immersive_engines:block/formed/i4/side_port_energy",
+      "y": 270
+    },
+    "formed=west,mode=energy_input,piece=1": {
+      "model": "immersive_engines:block/formed/gearbox/port_input",
+      "y": 270
+    },
+    "formed=west,mode=energy_input,piece=2": {
+      "model": "immersive_engines:block/formed/gearbox/port_output",
+      "y": 270
+    },
+    "formed=west,mode=energy_input,piece=3": {
+      "model": "immersive_engines:block/formed/i4/side_port_energy",
+      "y": 270
+    },
+    "formed=west,mode=fuel_input,piece=0": {
+      "model": "immersive_engines:block/formed/i4/side_port_fuel_pipe"
+    },
+    "formed=west,mode=fuel_input,piece=1": {
+      "model": "immersive_engines:block/formed/gearbox/port_input",
+      "y": 270
+    },
+    "formed=west,mode=fuel_input,piece=2": {
+      "model": "immersive_engines:block/formed/gearbox/port_output",
+      "y": 270
+    },
+    "formed=west,mode=fuel_input,piece=3": {
+      "model": "immersive_engines:block/formed/i4/side_port_fuel_pipe"
+    },
+    "formed=west,mode=power_output,piece=0": {
+      "model": "immersive_engines:block/formed/i4/side_port_power",
+      "y": 270
+    },
+    "formed=west,mode=power_output,piece=1": {
+      "model": "immersive_engines:block/formed/gearbox/port_input",
+      "y": 270
+    },
+    "formed=west,mode=power_output,piece=2": {
+      "model": "immersive_engines:block/formed/gearbox/port_output",
+      "y": 270
+    },
+    "formed=west,mode=power_output,piece=3": {
+      "model": "immersive_engines:block/formed/i4/side_port_power",
+      "y": 270
+    },
+    "formed=west,mode=redstone_output_fuel,piece=0": {
+      "model": "immersive_engines:block/formed/i4/side_port_redstone_output",
+      "y": 270
+    },
+    "formed=west,mode=redstone_output_fuel,piece=1": {
+      "model": "immersive_engines:block/formed/gearbox/port_input",
+      "y": 270
+    },
+    "formed=west,mode=redstone_output_fuel,piece=2": {
+      "model": "immersive_engines:block/formed/gearbox/port_output",
+      "y": 270
+    },
+    "formed=west,mode=redstone_output_fuel,piece=3": {
+      "model": "immersive_engines:block/formed/i4/side_port_redstone_output",
+      "y": 270
+    },
+    "formed=west,mode=redstone_output_load,piece=0": {
+      "model": "immersive_engines:block/formed/i4/side_port_redstone_output",
+      "y": 270
+    },
+    "formed=west,mode=redstone_output_load,piece=1": {
+      "model": "immersive_engines:block/formed/gearbox/port_input",
+      "y": 270
+    },
+    "formed=west,mode=redstone_output_load,piece=2": {
+      "model": "immersive_engines:block/formed/gearbox/port_output",
+      "y": 270
+    },
+    "formed=west,mode=redstone_output_load,piece=3": {
+      "model": "immersive_engines:block/formed/i4/side_port_redstone_output",
+      "y": 270
+    },
+    "formed=west,mode=redstone_output_rpm,piece=0": {
+      "model": "immersive_engines:block/formed/i4/side_port_redstone_output",
+      "y": 270
+    },
+    "formed=west,mode=redstone_output_rpm,piece=1": {
+      "model": "immersive_engines:block/formed/gearbox/port_input",
+      "y": 270
+    },
+    "formed=west,mode=redstone_output_rpm,piece=2": {
+      "model": "immersive_engines:block/formed/gearbox/port_output",
+      "y": 270
+    },
+    "formed=west,mode=redstone_output_rpm,piece=3": {
+      "model": "immersive_engines:block/formed/i4/side_port_redstone_output",
+      "y": 270
+    },
+    "formed=west,mode=redstone_output_running,piece=0": {
+      "model": "immersive_engines:block/formed/i4/side_port_redstone_output",
+      "y": 270
+    },
+    "formed=west,mode=redstone_output_running,piece=1": {
+      "model": "immersive_engines:block/formed/gearbox/port_input",
+      "y": 270
+    },
+    "formed=west,mode=redstone_output_running,piece=2": {
+      "model": "immersive_engines:block/formed/gearbox/port_output",
+      "y": 270
+    },
+    "formed=west,mode=redstone_output_running,piece=3": {
+      "model": "immersive_engines:block/formed/i4/side_port_redstone_output",
+      "y": 270
+    },
+    "formed=west,mode=redstone_output_temperature,piece=0": {
+      "model": "immersive_engines:block/formed/i4/side_port_redstone_output",
+      "y": 270
+    },
+    "formed=west,mode=redstone_output_temperature,piece=1": {
+      "model": "immersive_engines:block/formed/gearbox/port_input",
+      "y": 270
+    },
+    "formed=west,mode=redstone_output_temperature,piece=2": {
+      "model": "immersive_engines:block/formed/gearbox/port_output",
+      "y": 270
+    },
+    "formed=west,mode=redstone_output_temperature,piece=3": {
+      "model": "immersive_engines:block/formed/i4/side_port_redstone_output",
+      "y": 270
+    },
+    "formed=west,mode=redstone_start_stop,piece=0": {
+      "model": "immersive_engines:block/formed/i4/side_port_redstone_control",
+      "y": 270
+    },
+    "formed=west,mode=redstone_start_stop,piece=1": {
+      "model": "immersive_engines:block/formed/gearbox/port_input",
+      "y": 270
+    },
+    "formed=west,mode=redstone_start_stop,piece=2": {
+      "model": "immersive_engines:block/formed/gearbox/port_output",
+      "y": 270
+    },
+    "formed=west,mode=redstone_start_stop,piece=3": {
+      "model": "immersive_engines:block/formed/i4/side_port_redstone_control",
+      "y": 270
+    },
+    "formed=west,mode=redstone_throttle,piece=0": {
+      "model": "immersive_engines:block/formed/i4/side_port_redstone_control",
+      "y": 270
+    },
+    "formed=west,mode=redstone_throttle,piece=1": {
+      "model": "immersive_engines:block/formed/gearbox/port_input",
+      "y": 270
+    },
+    "formed=west,mode=redstone_throttle,piece=2": {
+      "model": "immersive_engines:block/formed/gearbox/port_output",
+      "y": 270
+    },
+    "formed=west,mode=redstone_throttle,piece=3": {
+      "model": "immersive_engines:block/formed/i4/side_port_redstone_control",
+      "y": 270
+    }
+  }
+}

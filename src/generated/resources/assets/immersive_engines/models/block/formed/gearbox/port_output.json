@@ -1,0 +1,105 @@
+{
+  "parent": "minecraft:block/block",
+  "elements": [
+    {
+      "faces": {
+        "down": {
+          "cullface": "down",
+          "texture": "#casing"
+        },
+        "east": {
+          "cullface": "east",
+          "texture": "#casing"
+        },
+        "north": {
+          "cullface": "north",
+          "texture": "#casing"
+        },
+        "south": {
+          "cullface": "south",
+          "texture": "#casing"
+        },
+        "up": {
+          "cullface": "up",
+          "texture": "#casing"
+        },
+        "west": {
+          "cullface": "west",
+          "texture": "#casing"
+        }
+      },
+      "from": [
+        0,
+        0,
+        0
+      ],
+      "to": [
+        16,
+        16,
+        16
+      ]
+    },
+    {
+      "faces": {
+        "down": {
+          "texture": "#shaft",
+          "uv": [
+            0.0,
+            5.5,
+            1.0,
+            10.5
+          ]
+        },
+        "east": {
+          "texture": "#end"
+        },
+        "north": {
+          "texture": "#shaft",
+          "uv": [
+            0.0,
+            5.5,
+            1.0,
+            10.5
+          ]
+        },
+        "south": {
+          "texture": "#shaft",
+          "uv": [
+            0.0,
+            5.5,
+            1.0,
+            10.5
+          ]
+        },
+        "up": {
+          "texture": "#shaft",
+          "uv": [
+            0.0,
+            5.5,
+            1.0,
+            10.5
+          ]
+        },
+        "west": {
+          "texture": "#end"
+        }
+      },
+      "from": [
+        -1,
+        5.5,
+        5.5
+      ],
+      "to": [
+        0,
+        10.5,
+        10.5
+      ]
+    }
+  ],
+  "textures": {
+    "casing": "create:block/andesite_casing",
+    "end": "immersive_engines:block/high_speed_clutch_end",
+    "particle": "create:block/andesite_casing",
+    "shaft": "immersive_engines:block/high_speed_shaft"
+  }
+}

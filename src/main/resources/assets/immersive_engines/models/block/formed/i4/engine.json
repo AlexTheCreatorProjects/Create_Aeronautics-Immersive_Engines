@@ -1,0 +1,16 @@
+{
+  "loader": "neoforge:obj",
+  "model": "immersive_engines:models/block/formed/i4/engine_placeholder.obj",
+  "automatic_culling": false,
+  "flip_v": false,
+  "textures": {
+    "particle": "immersive_engines:block/engine_casing",
+    "casing": "immersive_engines:block/engine_casing",
+    "panel": "immersive_engines:block/simple_4_stroke_i4_gasoline_engine_controller_front_formed",
+    "tank": "immersive_engines:block/engine_fuel_tank",
+    "head": "immersive_engines:block/engine_cylinder_head",
+    "cylinder": "immersive_engines:block/engine_cylinder",
+    "plug": "immersive_engines:block/high_speed_shaft",
+    "hatch": "immersive_engines:block/engine_maintenance_hatch_front"
+  }
+}

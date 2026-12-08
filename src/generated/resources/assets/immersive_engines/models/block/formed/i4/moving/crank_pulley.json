@@ -1,0 +1,41 @@
+{
+  "parent": "minecraft:block/block",
+  "elements": [
+    {
+      "faces": {
+        "down": {
+          "texture": "#casing"
+        },
+        "east": {
+          "texture": "#casing"
+        },
+        "north": {
+          "texture": "#casing"
+        },
+        "south": {
+          "texture": "#casing"
+        },
+        "up": {
+          "texture": "#casing"
+        },
+        "west": {
+          "texture": "#casing"
+        }
+      },
+      "from": [
+        5,
+        1,
+        2
+      ],
+      "to": [
+        11,
+        7,
+        4
+      ]
+    }
+  ],
+  "textures": {
+    "casing": "immersive_engines:block/high_speed_clutch_end",
+    "particle": "immersive_engines:block/high_speed_clutch_end"
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "parent": "immersive_engines:block/formed/i4/side_port",
+  "textures": {
+    "port": "immersive_engines:block/engine_port_redstone_output"
+  }
+}

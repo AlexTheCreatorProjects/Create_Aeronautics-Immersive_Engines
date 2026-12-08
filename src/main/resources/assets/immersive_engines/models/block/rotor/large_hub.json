@@ -1,0 +1,12 @@
+{
+  "__comment": "TEMPORARY placeholder art. Rotor model space: axis +Y through (8,8,8), air side up; see client/render/rotor/RotorModels. Large propeller hub.",
+  "parent": "minecraft:block/block",
+  "textures": {
+    "particle": "immersive_engines:block/large_propeller_mount_side",
+    "hub": "immersive_engines:block/large_propeller_mount_front",
+    "blade": "immersive_engines:block/high_speed_large_propeller_side"
+  },
+  "elements": [
+    {"from": [5, 6, 5], "to": [11, 10, 11], "faces": {"north": {"uv": [0, 0, 16, 16], "texture": "#hub"}, "east": {"uv": [0, 0, 16, 16], "texture": "#hub"}, "south": {"uv": [0, 0, 16, 16], "texture": "#hub"}, "west": {"uv": [0, 0, 16, 16], "texture": "#hub"}, "up": {"uv": [0, 0, 16, 16], "texture": "#hub"}, "down": {"uv": [0, 0, 16, 16], "texture": "#hub"}}}
+  ]
+}

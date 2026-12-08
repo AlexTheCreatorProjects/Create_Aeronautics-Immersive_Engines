@@ -2,7 +2,7 @@
 
 Immersive engines and a dedicated high-speed drivetrain for Create Aeronautics.
 
-- **Mod ID:** `create_aeronautics_immersive_engines`
+- **Mod ID:** `immersive_engines`
 - **Minecraft:** 1.21.1
 - **Loader:** NeoForge 21.1.x
 - **Java:** 21

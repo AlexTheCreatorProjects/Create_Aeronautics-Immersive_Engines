@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/cube_bottom_top",
+  "textures": {
+    "bottom": "immersive_engines:block/large_propeller_mount_side",
+    "side": "immersive_engines:block/large_propeller_mount_side",
+    "top": "immersive_engines:block/large_propeller_mount_front"
+  }
+}

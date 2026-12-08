@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/orientable",
+  "textures": {
+    "front": "immersive_engines:block/engine_maintenance_hatch_front",
+    "side": "immersive_engines:block/engine_casing",
+    "top": "immersive_engines:block/engine_casing"
+  }
+}

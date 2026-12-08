@@ -1,0 +1,9 @@
+{
+  "cell": [
+    0,
+    0,
+    4
+  ],
+  "loader": "immersive_engines:split_cell",
+  "model": "immersive_engines:block/formed/i4/engine"
+}

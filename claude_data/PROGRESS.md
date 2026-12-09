@@ -771,4 +771,4 @@ User feedback on 3.1: (1) the port overheats but never explodes, (2) wires stay 
 
 ## Next action
 
-Stage Prerelease3.2 (Power Grid feedback round) committed and pushed. User should check with Power Grid: 12 V charging takes ≈ 15–20 s per start (≈ 2¼ min full); 24 V while charging smokes and explodes in ≈ 20 s; cycling the port mode drops the wires; empty buffer → "not enough energy" at once, no cranking sound; charging from ≈ 9 V (report the setup if it still needs 10 V). Not to do yet: alternator, Stage 12. Suggested first action: `git log -3`, this file.
+Stage Prerelease3.2 (Power Grid feedback round) committed (`5f72b38`) and pushed. User should check with Power Grid: 12 V charging takes ≈ 15–20 s per start (≈ 2¼ min full); 24 V while charging smokes and explodes in ≈ 20 s; cycling the port mode drops the wires; empty buffer → "not enough energy" at once, no cranking sound; charging from ≈ 9 V (report the setup if it still needs 10 V). Not to do yet: alternator, Stage 12. Suggested first action: `git log -3`, this file.

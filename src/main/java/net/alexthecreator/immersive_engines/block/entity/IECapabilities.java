@@ -23,8 +23,8 @@ import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
  *       mode or formed state changes.</li>
  * </ul>
  * Both FE inputs go through {@code PowerGridCompat.mayOfferEnergy}: without Create: Power Grid (or with its
- * {@code powerGrid.allowPlainFe} config) they answer every side as before; with it they answer only towards a Power
- * Grid Device Connector, which then feeds the same starter buffer from the electrical network.
+ * {@code powerGrid.allowPlainFe} config) they answer every side as before; with it they answer only towards this mod's
+ * Creative Energy Source: electricity comes by wiring the energy port directly (compat/powergrid).
  */
 @EventBusSubscriber(modid = ImmersiveEngines.MOD_ID)
 public final class IECapabilities {

@@ -20,7 +20,7 @@ import org.patryk3211.powergrid.electricity.base.IElectricEntity;
 import org.patryk3211.powergrid.electricity.base.ITerminalPlacement;
 import org.patryk3211.powergrid.electricity.base.TerminalBoundingBox;
 import org.patryk3211.powergrid.electricity.base.ThermalBehaviour;
-import org.patryk3211.powergrid.electricity.febridge.IFEBridgeHandler;
+import org.patryk3211.powergrid.electricity.sim.ElectricWire;
 import org.patryk3211.powergrid.electricity.sim.SwitchedWire;
 
 import java.util.List;
@@ -32,12 +32,14 @@ import java.util.List;
  *
  * <p><b>Terminals:</b> two light-wire terminals (+ / −, Power Grid's default "devices take light wires" rule) on the
  * outer face of a <b>formed</b> port in <b>ENERGY_INPUT</b> mode, at the bottom corners left and right of the stub.
- * In any other state there are no terminals (existing wires stay attached but carry no current).
+ * In any other state there are no terminals, and wires still attached are dropped (mode change, unforming).
  *
  * <p><b>Circuit:</b> the 12 V starter circuit of {@link StarterCircuit} — a {@link SwitchedWire} of
- * {@link StarterCircuit#RESISTANCE_OHM} between the terminals whose switch is the relay. Each server tick (after Power
- * Grid solved the previous one): the drawn power goes into the engine's starter buffer (FE at Power Grid's
- * {@code forgeEnergyPerWatt}), the rest is heat for Power Grid's {@link ThermalBehaviour}; then the relay is set for the
+ * {@link StarterCircuit#CHARGER_OHM} (plus the always-connected relay coil, {@link StarterCircuit#COIL_OHM}) between the
+ * terminals; the switch is the relay. Each server tick (after Power
+ * Grid solved the previous one): the drawn power goes into the engine's starter buffer (FE on this mod's own
+ * physical scale {@link StarterCircuit#JOULES_PER_FE}, capped at its rating), the rest and the coil power are heat for
+ * Power Grid's {@link ThermalBehaviour}; then the relay is set for the
  * next tick from the terminal voltage and whether the engine can take energy. Too much voltage overheats the port and
  * Power Grid destroys it (explosion if its {@code explosiveDeconstruction} config is on), which unforms the engine.
  */
@@ -47,6 +49,10 @@ public class ElectricEnginePortBlockEntity extends EnginePortBlockEntity impleme
     private ThermalBehaviour thermalBehaviour;
     @Nullable
     private SwitchedWire starter;
+    @Nullable
+    private ElectricWire coil;
+    /** Whether the port offered terminals last tick; losing them drops the attached wires. */
+    private boolean wasUsable = true;
     private boolean relayClosed;
     private double carryFe;
 
@@ -77,7 +83,8 @@ public class ElectricEnginePortBlockEntity extends EnginePortBlockEntity impleme
     @Override
     public void buildCircuit(CircuitBuilder builder) {
         builder.setTerminalCount(2);
-        starter = builder.connectSwitch((float) StarterCircuit.RESISTANCE_OHM, builder.terminalNode(0), builder.terminalNode(1), false);
+        coil = builder.connect((float) StarterCircuit.COIL_OHM, builder.terminalNode(0), builder.terminalNode(1));
+        starter = builder.connectSwitch((float) StarterCircuit.CHARGER_OHM, builder.terminalNode(0), builder.terminalNode(1), false);
         relayClosed = false;
     }
 
@@ -109,23 +116,32 @@ public class ElectricEnginePortBlockEntity extends EnginePortBlockEntity impleme
             return;
         }
         BlockState state = getBlockState();
-        EngineControllerBlockEntity engine = usable(state) ? EnginePortBlock.owner(level, worldPosition, state) : null;
+        boolean usable = usable(state);
+        if (wasUsable && !usable && electricBehaviour != null) {
+            // Mode cycled away from energy input or the engine unformed: the terminals are gone, so are the wires
+            // (they drop as items, as when the block is broken).
+            electricBehaviour.breakConnections();
+        }
+        wasUsable = usable;
+        EngineControllerBlockEntity engine = usable ? EnginePortBlock.owner(level, worldPosition, state) : null;
         IEnergyStorage buffer = engine == null ? null : engine.energyStorage();
         boolean converged = starter.isConverged();
 
+        double heatWatts = converged && coil != null ? Math.abs(coil.power()) : 0;
         if (relayClosed && converged) {
             double watts = Math.abs(starter.power());
             int acceptable = buffer == null ? 0 : buffer.receiveEnergy(Integer.MAX_VALUE, true);
-            StarterCircuit.Split split = StarterCircuit.split(watts, IFEBridgeHandler.wattToFE(), acceptable, carryFe);
+            StarterCircuit.Split split = StarterCircuit.split(watts, acceptable, carryFe);
             if (split.fe() > 0 && buffer != null) {
                 buffer.receiveEnergy(split.fe(), false);
             }
             carryFe = split.carryFe();
-            if (thermalBehaviour != null) {
-                thermalBehaviour.applyTickPower(split.heatWatts());
-            }
+            heatWatts += split.heatWatts();
         }
 
+        if (thermalBehaviour != null && heatWatts > 0) {
+            thermalBehaviour.applyTickPower(heatWatts);
+        }
         boolean canAccept = buffer != null && buffer.receiveEnergy(1, true) > 0;
         double volts = converged ? starter.potentialDifference() : 0;
         boolean next = StarterCircuit.relayClosed(relayClosed, volts, canAccept);

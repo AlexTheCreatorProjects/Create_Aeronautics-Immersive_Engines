@@ -65,8 +65,10 @@ public final class PowerGridCompat {
 
     /**
      * Whether an engine FE input at {@code pos} may answer a capability query from {@code side}. Always true without
-     * Power Grid or with {@code allowPlainFe}; otherwise only towards a Device Connector (or a spot where one is being
-     * placed), plus this mod's Creative Energy Source (creative testing block). A null side (no neighbour) is refused.
+     * Power Grid or with {@code allowPlainFe}; otherwise only towards this mod's Creative Energy Source (creative testing
+     * block). Since Prerelease3.2 that also refuses Power Grid's Device Connector: it would charge at Power Grid's FE
+     * rate (10 FE per watt-tick, a full buffer in about a second), bypassing the balanced 12 V circuit of the directly
+     * wired port. A null side (no neighbour) is refused.
      */
     public static boolean mayOfferEnergy(@Nullable Level level, BlockPos pos, @Nullable Direction side) {
         if (level == null || !isLoaded() || IEConfig.powerGridAllowsPlainFe()) {
@@ -76,7 +78,6 @@ public final class PowerGridCompat {
             return false;
         }
         BlockState neighbour = level.getBlockState(pos.relative(side));
-        return isDeviceConnector(neighbour) || neighbour.is(IEBlocks.CREATIVE_ENERGY_SOURCE.get())
-                || neighbour.isAir() || neighbour.canBeReplaced();
+        return neighbour.is(IEBlocks.CREATIVE_ENERGY_SOURCE.get());
     }
 }

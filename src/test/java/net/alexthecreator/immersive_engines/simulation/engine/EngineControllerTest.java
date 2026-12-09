@@ -104,12 +104,34 @@ class EngineControllerTest {
     }
 
     @Test
-    void starterEnergyRunningOutDuringCrankingFailsTheStart() {
+    void tooLittleEnergyForTheMinimumCrankIsRefusedAtOnce() {
         FakeEnv env = new FakeEnv(1000, I4.starterEnergyPerTick() * 2); // only 2 ticks of cranking
-        engine.requestStart(env);
-        run(env, I4.maxCrankTicks() + 50);
-        assertEquals(EngineState.STALLED, engine.state());
-        assertEquals(0, engine.rpm(), 1e-9);
+        assertEquals(EngineNotice.NO_ENERGY, engine.requestStart(env));
+        assertEquals(EngineState.STOPPED, engine.state());
+        assertEquals(0, env.energyUsed, "nothing drawn");
+    }
+
+    /** Prerelease3.2: when the buffer runs dry below firing speed it stalls at once instead of "cranking" until the timeout. */
+    @Test
+    void starterEnergyRunningOutBelowFiringSpeedStallsImmediately() {
+        FakeEnv env = new FakeEnv(1000, I4.starterEnergyPerTick() * I4.minCrankTicks()); // just enough to be allowed to start
+        assertEquals(EngineNotice.NONE, engine.requestStart(env));
+        for (int tick = 0; tick < I4.maxCrankTicks(); tick++) {
+            engine.tick(env);
+            if (engine.state() != EngineState.CRANKING) {
+                break;
+            }
+            if (env.energyFe < I4.starterEnergyPerTick()) {
+                // The next tick has no starter energy: it must leave CRANKING then (running, or stalled for lack of energy).
+                engine.tick(env);
+                assertTrue(engine.state() != EngineState.CRANKING || engine.rpm() >= I4.minFiringRpm(),
+                        "still cranking without starter energy at " + engine.rpm() + " RPM");
+                break;
+            }
+        }
+        if (engine.state() == EngineState.STALLED) {
+            assertEquals(EngineNotice.NO_ENERGY, engine.notice());
+        }
     }
 
     @Test

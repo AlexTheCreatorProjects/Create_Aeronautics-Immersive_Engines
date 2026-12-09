@@ -179,9 +179,16 @@ public class NetworkGameTests {
         helper.assertTrue(fuel != null, "fuel port exposes no fluid handler");
         helper.assertTrue(fuel.fill(new FluidStack(IEFluids.GASOLINE.get(), 500), IFluidHandler.FluidAction.EXECUTE) == 500, "fuel not accepted");
         IEnergyStorage energy = helper.getLevel().getCapability(Capabilities.EnergyStorage.BLOCK, helper.absolutePos(LEFT_PORT), Direction.EAST);
-        helper.assertTrue(energy != null, "energy port exposes no energy storage");
-        helper.assertTrue(energy.receiveEnergy(800, false) == 800, "energy not accepted");
-        helper.assertTrue(controller.energyStorage().getEnergyStored() == 800, "energy did not reach the controller");
+        boolean plainFeAllowed = !net.alexthecreator.immersive_engines.compat.powergrid.PowerGridCompat.isLoaded()
+                || net.alexthecreator.immersive_engines.config.IEConfig.powerGridAllowsPlainFe();
+        if (plainFeAllowed) {
+            helper.assertTrue(energy != null, "energy port exposes no energy storage");
+            helper.assertTrue(energy.receiveEnergy(800, false) == 800, "energy not accepted");
+            helper.assertTrue(controller.energyStorage().getEnergyStored() == 800, "energy did not reach the controller");
+        } else {
+            // Create: Power Grid installed (default config): the port takes electricity by wire only (PowerGridGameTests).
+            helper.assertTrue(energy == null, "plain FE reached the starter buffer although Power Grid is installed");
+        }
         helper.assertTrue(helper.getLevel().getCapability(Capabilities.EnergyStorage.BLOCK, helper.absolutePos(RIGHT_PORT), Direction.WEST) == null,
                 "a fuel port must not accept energy");
         helper.succeed();

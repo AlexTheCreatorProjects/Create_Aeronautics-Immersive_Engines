@@ -69,9 +69,10 @@ public final class IEConfig {
         b.pop();
         b.comment("Create: Power Grid (optional). Only used while Power Grid is installed.").push("powerGrid");
         POWER_GRID_ALLOW_PLAIN_FE = b.comment(
-                        "true: engines also take plain FE (cables, batteries) while Power Grid is installed.",
-                        "false: engine FE inputs (Engine Port in energy mode, controller) only accept electricity through a",
-                        "Power Grid Device Connector, so starters run on the electrical network. Without Power Grid this",
+                        "true: engines also take plain FE (cables, batteries, Power Grid's Device Connector) while Power Grid is",
+                        "installed. That charges far faster than the balanced 12 V starter circuit.",
+                        "false: engine FE inputs (Engine Port in energy mode, controller) refuse FE; wire the energy port",
+                        "directly to the electrical network instead (only the Creative Energy Source still works). Without Power Grid this",
                         "setting does nothing and FE always works. Changes apply to newly connected blocks.")
                 .define("allowPlainFe", false);
         b.pop();

@@ -58,6 +58,15 @@ public final class PowerGridTestSupport {
                 && electric.terminal(level.getBlockState(port), index) != null;
     }
 
+    /** Number of wire endpoints attached to the port's terminals. */
+    public static int connectionCount(ServerLevel level, BlockPos port) {
+        if (level.getBlockEntity(port) instanceof ElectricEnginePortBlockEntity electric) {
+            var behaviour = electric.getBehaviour(org.patryk3211.powergrid.electricity.base.ElectricBehaviour.TYPE);
+            return behaviour == null ? 0 : behaviour.getConnections().values().stream().mapToInt(java.util.Set::size).sum();
+        }
+        return 0;
+    }
+
     public static float temperature(ServerLevel level, BlockPos port) {
         return level.getBlockEntity(port) instanceof ElectricEnginePortBlockEntity electric ? electric.temperature() : Float.NaN;
     }

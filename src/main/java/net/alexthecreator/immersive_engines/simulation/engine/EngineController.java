@@ -101,7 +101,10 @@ public abstract class EngineController {
             fuelStarved = false;
             return setNotice(EngineNotice.NONE);
         }
-        boolean electric = env.extractStarterEnergy(definition.starterEnergyPerTick(), true) >= definition.starterEnergyPerTick();
+        // The electric starter needs enough energy for at least the minimum crank, so a nearly empty buffer refuses at
+        // once ("not enough energy") instead of cranking for a moment and then failing (Prerelease3.2).
+        int startEnergy = definition.starterEnergyPerTick() * Math.max(1, definition.minCrankTicks());
+        boolean electric = env.extractStarterEnergy(startEnergy, true) >= startEnergy;
         // An engine that is already turning (e.g. driven through the drivetrain by another engine) can be started
         // by just enabling ignition, without the electric starter.
         if (!electric && rpm < definition.minFiringRpm()) {
@@ -367,6 +370,11 @@ public abstract class EngineController {
                 if (rpm >= definition.runningRpm() && crankTicks >= definition.minCrankTicks()) {
                     state = EngineState.RUNNING;
                     setNotice(EngineNotice.NONE);
+                } else if (!starterPowered && definition.starterEnergyPerTick() > 0 && rpm < definition.minFiringRpm()) {
+                    // Starter energy ran out below firing speed: nothing can turn it over any more, so stop now
+                    // instead of "cranking" (sound, GUI) without a starter until the crank timeout.
+                    state = EngineState.STALLED;
+                    setNotice(EngineNotice.NO_ENERGY);
                 } else if (crankTicks >= definition.maxCrankTicks()) {
                     state = EngineState.STALLED;
                     setNotice(!fueled ? EngineNotice.NO_FUEL : !starterPowered ? EngineNotice.NO_ENERGY : EngineNotice.START_FAILED);

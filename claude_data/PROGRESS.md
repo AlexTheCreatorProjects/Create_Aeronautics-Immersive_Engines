@@ -759,4 +759,4 @@ User feedback on Prerelease3: it works, but (1) it cannot be overpowered, (2) an
 
 ## Next action
 
-Stage Prerelease3.1 (wireable Engine Port, 12 V starter circuit) committed and pushed. User should check with Power Grid: energy port shows + / − terminals on its outer face; wire a 12 V acid battery or creative voltage source with copper wire → controller energy rises, engine starts; 6 V → nothing; 24 V → port heats up (smoke) and is destroyed; terminals disappear in other modes. Not to do yet: alternator, Stage 12 (user). Suggested first action: `git log -3`, this file.
+Stage Prerelease3.1 (wireable Engine Port, 12 V starter circuit) committed (`c0304db`) and pushed. User should check with Power Grid: energy port shows + / − terminals on its outer face; wire a 12 V acid battery or creative voltage source with copper wire → controller energy rises, engine starts; 6 V → nothing; 24 V → port heats up (smoke) and is destroyed; terminals disappear in other modes. Not to do yet: alternator, Stage 12 (user). Suggested first action: `git log -3`, this file.

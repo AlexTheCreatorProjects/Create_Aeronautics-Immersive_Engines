@@ -1,5 +1,6 @@
 package net.alexthecreator.immersive_engines.block.entity;
 
+import net.alexthecreator.immersive_engines.compat.powergrid.PowerGridCompat;
 import net.alexthecreator.immersive_engines.ImmersiveEngines;
 import net.alexthecreator.immersive_engines.block.IEBlocks;
 import net.alexthecreator.immersive_engines.compat.create.HighSpeedConverterBlockEntity;
@@ -56,7 +57,9 @@ public class IEBlockEntities {
     /** Data-less; lets Create pipes connect to Engine Ports (see {@link EnginePortBlockEntity}). */
     public static final Supplier<BlockEntityType<EnginePortBlockEntity>> ENGINE_PORT =
             BLOCK_ENTITY_TYPES.register("engine_port", () -> BlockEntityType.Builder.of(
-                    EnginePortBlockEntity::new, IEBlocks.ENGINE_PORT.get()).build(null));
+                    // With Create: Power Grid the port is wireable (compat/powergrid); that class loads only then.
+                    (pos, state) -> PowerGridCompat.isLoaded() ? PowerGridCompat.newEnginePort(pos, state)
+                            : new EnginePortBlockEntity(pos, state), IEBlocks.ENGINE_PORT.get()).build(null));
 
     public static final Supplier<BlockEntityType<FuelTankBlockEntity>> FUEL_TANK =
             BLOCK_ENTITY_TYPES.register("fuel_tank", () -> BlockEntityType.Builder.of(

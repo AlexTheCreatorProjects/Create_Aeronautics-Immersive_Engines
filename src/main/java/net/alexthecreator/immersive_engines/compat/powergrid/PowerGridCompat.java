@@ -15,7 +15,16 @@ import org.jetbrains.annotations.Nullable;
  * Optional Create: Power Grid integration (verified against Power Grid 0.6.2 for NeoForge 1.21.1, Modrinth version
  * {@code jCkPHjmP}, sources of branch {@code architectury-1.21.1/dev}).
  *
- * <p><b>No Power Grid classes are used.</b> Power Grid's own Device Connector already bridges its electrical network to
+ * <p><b>This class references no Power Grid class</b> (it is loaded with or without Power Grid). Two ways in:
+ * <ol>
+ *   <li><b>Direct wiring (Prerelease3.1):</b> with Power Grid the Engine Port block entity type creates
+ *       {@link ElectricEnginePortBlockEntity} (through {@link #newEnginePort} → {@code ElectricEnginePorts}, so that class
+ *       and its Power Grid interfaces load only when Power Grid is present): two light-wire terminals on the outer face
+ *       of a formed port in energy mode, a 12 V starter circuit ({@code simulation/electric/StarterCircuit}) and Power
+ *       Grid's thermal behaviour.</li>
+ *   <li><b>Device Connector</b> (no own code):</li>
+ * </ol>
+ * Power Grid's own Device Connector already bridges its electrical network to
  * any block offering a receiving {@code Capabilities.EnergyStorage.BLOCK} on the face it is placed against
  * ({@code DeviceConnectorBlock#canSurvive} → {@code DeviceConnectorBlockImpl.hasEnergyStorage(level, neighbour,
  * facing.getOpposite())} + {@code canReceive()}, and the neighbour's collision shape must cover a 4×4 px bar on that
@@ -43,6 +52,11 @@ public final class PowerGridCompat {
             loaded = ModList.get() != null && ModList.get().isLoaded(MOD_ID);
         }
         return loaded;
+    }
+
+    /** Called only when {@link #isLoaded()}: the wireable port. Indirect so no Power Grid type is verified here. */
+    public static net.alexthecreator.immersive_engines.block.entity.EnginePortBlockEntity newEnginePort(BlockPos pos, BlockState state) {
+        return ElectricEnginePorts.create(pos, state);
     }
 
     public static boolean isDeviceConnector(BlockState state) {

@@ -121,4 +121,62 @@ public class PowerGridGameTests {
         helper.assertFalse(connector.canSurvive(helper.getLevel(), helper.absolutePos(OUTSIDE)), "attached to an unformed port");
         helper.succeed();
     }
+
+    // ---------------------------------------------------------------- direct wiring (Prerelease3.1)
+
+    private static final BlockPos SOURCE = new BlockPos(4, 1, 5);
+
+    /** Formed engine with an energy port, a Creative Voltage Source at {@code volts}, + to + and − to − wired. */
+    private static EngineControllerBlockEntity wiredEngine(GameTestHelper helper, float volts) {
+        EngineControllerBlockEntity controller = EngineGameTests.buildAndForm(helper, h -> h.setBlock(PORT, port(EnginePortMode.ENERGY_INPUT)));
+        var level = helper.getLevel();
+        helper.assertTrue(net.alexthecreator.immersive_engines.compat.powergrid.PowerGridTestSupport.isWireablePort(level, helper.absolutePos(PORT)),
+                "engine port is not the wireable Power Grid variant");
+        helper.assertTrue(net.alexthecreator.immersive_engines.compat.powergrid.PowerGridTestSupport.hasTerminal(level, helper.absolutePos(PORT), 0)
+                && net.alexthecreator.immersive_engines.compat.powergrid.PowerGridTestSupport.hasTerminal(level, helper.absolutePos(PORT), 1),
+                "energy port offers no terminals");
+        net.alexthecreator.immersive_engines.compat.powergrid.PowerGridTestSupport.placeCreativeVoltageSource(level, helper.absolutePos(SOURCE), volts);
+        helper.assertTrue(net.alexthecreator.immersive_engines.compat.powergrid.PowerGridTestSupport.wire(level, helper.absolutePos(SOURCE), 0, helper.absolutePos(PORT), 0),
+                "could not wire + terminal");
+        helper.assertTrue(net.alexthecreator.immersive_engines.compat.powergrid.PowerGridTestSupport.wire(level, helper.absolutePos(SOURCE), 1, helper.absolutePos(PORT), 1),
+                "could not wire - terminal");
+        return controller;
+    }
+
+    @GameTest(template = TEMPLATE, timeoutTicks = 200)
+    public static void directlyWiredPortAt12VoltsChargesTheStarterBuffer(GameTestHelper helper) {
+        if (skip(helper, "directlyWiredPortAt12VoltsChargesTheStarterBuffer")) {
+            return;
+        }
+        EngineControllerBlockEntity controller = wiredEngine(helper, 12);
+        helper.succeedWhen(() -> {
+            int stored = controller.energyStorage().getEnergyStored();
+            helper.assertTrue(stored >= 10_000, "starter buffer only at " + stored + " FE");
+            float t = net.alexthecreator.immersive_engines.compat.powergrid.PowerGridTestSupport.temperature(helper.getLevel(), helper.absolutePos(PORT));
+            helper.assertTrue(Float.isNaN(t) || t < 100, "port too hot at rated voltage: " + t);
+        });
+    }
+
+    @GameTest(template = TEMPLATE, timeoutTicks = 200)
+    public static void directlyWiredPortIgnoresTooLowVoltage(GameTestHelper helper) {
+        if (skip(helper, "directlyWiredPortIgnoresTooLowVoltage")) {
+            return;
+        }
+        EngineControllerBlockEntity controller = wiredEngine(helper, 6);
+        helper.runAfterDelay(60, () -> {
+            helper.assertTrue(controller.energyStorage().getEnergyStored() == 0, "6 V charged the buffer");
+            helper.assertTrue(Boolean.FALSE.equals(net.alexthecreator.immersive_engines.compat.powergrid.PowerGridTestSupport
+                    .relayClosed(helper.getLevel(), helper.absolutePos(PORT))), "relay closed at 6 V");
+            helper.succeed();
+        });
+    }
+
+    @GameTest(template = TEMPLATE, timeoutTicks = 300)
+    public static void directlyWiredPortOverheatsAtFarTooHighVoltage(GameTestHelper helper) {
+        if (skip(helper, "directlyWiredPortOverheatsAtFarTooHighVoltage")) {
+            return;
+        }
+        wiredEngine(helper, 1000);
+        helper.succeedWhen(() -> helper.assertBlockNotPresent(IEBlocks.ENGINE_PORT.get(), PORT));
+    }
 }

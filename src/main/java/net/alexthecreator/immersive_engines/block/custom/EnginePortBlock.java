@@ -55,7 +55,21 @@ public class EnginePortBlock extends MultiblockPartBlock implements net.minecraf
     /** Data-less block entity so Create pipes connect (see {@link net.alexthecreator.immersive_engines.block.entity.EnginePortBlockEntity}). */
     @Override
     public net.minecraft.world.level.block.entity.BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
-        return new net.alexthecreator.immersive_engines.block.entity.EnginePortBlockEntity(pos, state);
+        return net.alexthecreator.immersive_engines.block.entity.IEBlockEntities.ENGINE_PORT.get().create(pos, state);
+    }
+
+    /** Ticks only with Create: Power Grid installed (its electric/thermal behaviours); otherwise the port never ticks. */
+    @Override
+    public <T extends net.minecraft.world.level.block.entity.BlockEntity> @Nullable net.minecraft.world.level.block.entity.BlockEntityTicker<T> getTicker(
+            Level level, BlockState state, net.minecraft.world.level.block.entity.BlockEntityType<T> type) {
+        if (!net.alexthecreator.immersive_engines.compat.powergrid.PowerGridCompat.isLoaded()) {
+            return null;
+        }
+        return (lvl, pos, st, be) -> {
+            if (be instanceof com.simibubi.create.foundation.blockEntity.SmartBlockEntity smart) {
+                smart.tick();
+            }
+        };
     }
 
     public static boolean isGearboxPiece(BlockState state) {
@@ -89,6 +103,21 @@ public class EnginePortBlock extends MultiblockPartBlock implements net.minecraf
         }
         return MultiblockFormation.findOwner(level, pos, state, null) instanceof MultiblockFormation.OwnerLookup.Found found
                 && found.controller() instanceof EngineControllerBlockEntity engine ? engine : null;
+    }
+
+    /** World direction of a formed engine port's outer (connection) face, or null if it has no formed engine. */
+    public static @Nullable Direction outerFace(Level level, BlockPos pos, BlockState state) {
+        EngineControllerBlockEntity engine = owner(level, pos, state);
+        if (engine == null) {
+            return null;
+        }
+        for (net.alexthecreator.immersive_engines.multiblock.IEMultiblocks.PortSlot slot
+                : net.alexthecreator.immersive_engines.multiblock.IEMultiblocks.portSlots(engine.definition())) {
+            if (net.alexthecreator.immersive_engines.multiblock.StructureOrientation.toWorld(engine.getBlockPos(), engine.facing(), slot.offset()).equals(pos)) {
+                return slot.outward().resolve(engine.facing());
+            }
+        }
+        return null;
     }
 
     /** The formed gearbox this port is the input or output of, or null. */

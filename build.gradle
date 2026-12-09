@@ -163,9 +163,12 @@ dependencies {
     if (project.findProperty("ie_cc_runtime") != "false") {
         localRuntime("cc.tweaked:cc-tweaked-${minecraft_version}-forge:${cc_tweaked_version}")
     }
-    // Optional: Create: Power Grid (+ its required Architectury API), dev runtime only, never compiled against or
-    // bundled: its Device Connector uses the Engine Port's FE capability as is (see compat/powergrid). Disable with
-    // -Pie_powergrid_runtime=false to test without it.
+    // Optional: Create: Power Grid (+ its required Architectury API). Compiled against (compileOnly, never bundled or
+    // published) only for compat/powergrid, whose classes load only when Power Grid is installed: the wireable Engine
+    // Port. Its Device Connector also works through the port's FE capability. Dev runtime includes it unless
+    // -Pie_powergrid_runtime=false (used to verify the mod loads without it).
+    compileOnly("maven.modrinth:power-grid:${powergrid_modrinth_version}") { transitive = false }
+    compileOnly("maven.modrinth:architectury-api:${architectury_modrinth_version}") { transitive = false }
     if (project.findProperty("ie_powergrid_runtime") != "false") {
         localRuntime("maven.modrinth:power-grid:${powergrid_modrinth_version}")
         localRuntime("maven.modrinth:architectury-api:${architectury_modrinth_version}")

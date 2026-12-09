@@ -49,8 +49,10 @@ crash-reports/
 run-*/
 runs/
 
-### Claude project files (instructions, spec, progress, prompts, archive; see claude_data/PROGRESS.md) ###
-claude_data/
+### Claude project files: local only, except the handover docs PROGRESS.md and SPEC.md (user decision 2026-12-09) ###
+claude_data/*
+!claude_data/PROGRESS.md
+!claude_data/SPEC.md
 /CLAUDE.md
 .claude/
 

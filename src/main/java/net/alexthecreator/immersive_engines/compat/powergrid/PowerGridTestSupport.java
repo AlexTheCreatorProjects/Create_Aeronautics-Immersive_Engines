@@ -37,7 +37,12 @@ public final class PowerGridTestSupport {
 
     /** Runs a copper wire between two block terminals the way the wire item does (no player: nothing is consumed). */
     public static boolean wire(ServerLevel level, BlockPos a, int terminalA, BlockPos b, int terminalB) {
-        ItemStack stack = new ItemStack(BuiltInRegistries.ITEM.get(ResourceLocation.fromNamespaceAndPath(PowerGridCompat.MOD_ID, "wire")), 64);
+        return wire(level, a, terminalA, b, terminalB, "wire");
+    }
+
+    /** As above with another Power Grid wire item, e.g. "iron_wire" (heavy, 160 A). */
+    public static boolean wire(ServerLevel level, BlockPos a, int terminalA, BlockPos b, int terminalB, String wireItem) {
+        ItemStack stack = new ItemStack(BuiltInRegistries.ITEM.get(ResourceLocation.fromNamespaceAndPath(PowerGridCompat.MOD_ID, wireItem)), 64);
         InteractionResult result = WireItem.connect(level, stack, null,
                 new BlockWireEndpoint(a, terminalA), new BlockWireEndpoint(b, terminalB)).getResult();
         return result.consumesAction();
@@ -69,5 +74,30 @@ public final class PowerGridTestSupport {
 
     public static float temperature(ServerLevel level, BlockPos port) {
         return level.getBlockEntity(port) instanceof ElectricEnginePortBlockEntity electric ? electric.temperature() : Float.NaN;
+    }
+
+    // ---------------------------------------------------------------- alternator
+
+    /** Places Power Grid's Creative Resistor (terminals 0 / 1) with the given resistance. */
+    public static void placeCreativeResistor(ServerLevel level, BlockPos pos, double ohms) {
+        Block block = BuiltInRegistries.BLOCK.get(ResourceLocation.fromNamespaceAndPath(PowerGridCompat.MOD_ID, "creative_resistor"));
+        level.setBlockAndUpdate(pos, block.defaultBlockState());
+        if (!(level.getBlockEntity(pos) instanceof org.patryk3211.powergrid.electricity.resistor.ResistorBlockEntity resistor)) {
+            throw new IllegalStateException("no resistor block entity at " + pos);
+        }
+        resistor.setValue(ohms);
+    }
+
+    /**
+     * Alternator readings: {rpm, output current A, terminal voltage V, load W, mechanical W, load torque N·m,
+     * conducting 1/0}, or null if there is no alternator.
+     */
+    public static double[] alternator(ServerLevel level, BlockPos pos) {
+        if (!(level.getBlockEntity(pos) instanceof AlternatorBlockEntity alternator)) {
+            return null;
+        }
+        return new double[]{alternator.rpm(), alternator.outputCurrent(), alternator.terminalVoltage(),
+                alternator.powers().loadW(), alternator.powers().mechanicalW(), alternator.loadTorqueNm(),
+                alternator.isConducting() ? 1 : 0};
     }
 }

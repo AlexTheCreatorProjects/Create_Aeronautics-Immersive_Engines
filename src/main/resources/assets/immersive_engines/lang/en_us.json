@@ -5,6 +5,7 @@
   "advancement.immersive_engines.root.title": "Immersive Engines",
 
   "block.immersive_engines.advanced_gearbox_controller": "Advanced Gearbox Controller",
+  "block.immersive_engines.alternator": "Alternator",
   "block.immersive_engines.creative_dynamometer": "Creative Dynamometer",
   "block.immersive_engines.creative_energy_source": "Creative Energy Source",
   "block.immersive_engines.engine_casing": "Engine Casing",
@@ -139,6 +140,11 @@
 
   "item.immersive_engines.gigantic_rotor_16": "Gigantic Rotor (16-Block Radius)",
   "item.immersive_engines.gigantic_rotor_8": "Gigantic Rotor (8-Block Radius)",
+  "message.immersive_engines.alternator.blocking": "Rectifier blocking (EMF below the network voltage)",
+  "message.immersive_engines.alternator.conducting": "Rectifier conducting",
+  "message.immersive_engines.alternator.output": "Output: %1$s V, %2$s A, %3$s W",
+  "message.immersive_engines.alternator.shaft": "Shaft load: %1$s N·m (%2$s W)",
+  "message.immersive_engines.alternator.temperature": "Temperature: %1$s °C",
   "message.immersive_engines.analyzer.network": "Network: %1$s parts, %2$s engines/consumers",
   "message.immersive_engines.analyzer.none": "Not part of a high-speed drivetrain.",
   "message.immersive_engines.analyzer.overspeed": "OVERSPEED",
@@ -257,6 +263,7 @@
   "subtitles.immersive_engines.service_oil": "Oil pours",
   "subtitles.immersive_engines.service_repair": "Wrench clicks",
 
+  "tooltip.immersive_engines.alternator": "Turns drivetrain power into 14 V electricity for Create: Power Grid (max 1.5 kW). Shaft in at the back, wires on the front",
   "tooltip.immersive_engines.drivetrain_analyzer": "Provides valuable Information about a High-Speed Part on Right Click",
   "tooltip.immersive_engines.engine_controller.faulted": " Overheated: let it cool before starting",
   "tooltip.immersive_engines.engine_controller.new": "New engine",

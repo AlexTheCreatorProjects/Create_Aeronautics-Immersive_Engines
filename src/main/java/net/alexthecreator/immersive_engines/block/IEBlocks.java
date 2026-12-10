@@ -80,6 +80,11 @@ public class IEBlocks {
     public static final DeferredBlock<GiganticPropellerCasingBlock> GIGANTIC_PROPELLER_CASING =
             registerBlock("gigantic_propeller_casing", () -> new GiganticPropellerCasingBlock(metal()));
 
+    // --- Create: Power Grid only (null without it: not registered, no item, never referenced) ---
+    public static final DeferredBlock<AlternatorBlock> ALTERNATOR =
+            net.alexthecreator.immersive_engines.compat.powergrid.PowerGridCompat.isLoaded()
+                    ? registerBlock("alternator", () -> new AlternatorBlock(metal())) : null;
+
     // --- Creative / testing ---
     public static final DeferredBlock<CreativeEnergySourceBlock> CREATIVE_ENERGY_SOURCE =
             registerBlock("creative_energy_source", () -> new CreativeEnergySourceBlock(metal()));

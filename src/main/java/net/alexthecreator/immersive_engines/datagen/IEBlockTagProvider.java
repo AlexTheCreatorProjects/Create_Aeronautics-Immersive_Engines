@@ -1,6 +1,8 @@
 package net.alexthecreator.immersive_engines.datagen;
 
 import net.alexthecreator.immersive_engines.ImmersiveEngines;
+import net.minecraft.resources.ResourceLocation;
+import net.alexthecreator.immersive_engines.ImmersiveEngines;
 import net.alexthecreator.immersive_engines.block.IEBlocks;
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderLookup;
@@ -33,12 +35,18 @@ public class IEBlockTagProvider extends BlockTagsProvider {
         // All current blocks are machined metal parts with requiresCorrectToolForDrops():
         // mined with a pickaxe, iron tier or better.
         Block[] metalParts = IEBlocks.BLOCKS.getEntries().stream().map(Holder::value)
-                .filter(block -> !(block instanceof LiquidBlock) && block != IEBlocks.GEARBOX_CASING.get()).toArray(Block[]::new);
+                .filter(block -> !(block instanceof LiquidBlock) && block != IEBlocks.GEARBOX_CASING.get()
+                        && (IEBlocks.ALTERNATOR == null || block != IEBlocks.ALTERNATOR.get())).toArray(Block[]::new);
         // Gearbox Casing behaves like Create's Andesite Casing: axe or pickaxe, any tier.
         tag(BlockTags.MINEABLE_WITH_AXE).add(IEBlocks.GEARBOX_CASING.get());
         tag(BlockTags.MINEABLE_WITH_PICKAXE).add(IEBlocks.GEARBOX_CASING.get());
         tag(BlockTags.MINEABLE_WITH_PICKAXE).add(metalParts);
         tag(BlockTags.NEEDS_IRON_TOOL).add(metalParts);
+        // Alternator exists only with Create: Power Grid: optional entries ("required": false), otherwise a world
+        // without Power Grid would drop these whole tags (and every block in them would lose its tool tags).
+        ResourceLocation alternator = ResourceLocation.fromNamespaceAndPath(ImmersiveEngines.MOD_ID, "alternator");
+        tag(BlockTags.MINEABLE_WITH_PICKAXE).addOptional(alternator);
+        tag(BlockTags.NEEDS_IRON_TOOL).addOptional(alternator);
 
         // Ship mass (Sable / Create Aeronautics): Sable's own mass tags, 1 kpg = one default block (untagged blocks
         // weigh 1). Solid machined steel and cast-iron parts are heavy (2 kpg), the gigantic hub with its reduction gear

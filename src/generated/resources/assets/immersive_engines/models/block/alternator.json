@@ -1,0 +1,12 @@
+{
+  "parent": "minecraft:block/cube",
+  "textures": {
+    "down": "immersive_engines:block/high_speed_converter_side",
+    "east": "immersive_engines:block/high_speed_converter_side",
+    "north": "immersive_engines:block/engine_port_energy",
+    "particle": "immersive_engines:block/high_speed_converter_side",
+    "south": "immersive_engines:block/high_speed_converter_back",
+    "up": "immersive_engines:block/high_speed_converter_side",
+    "west": "immersive_engines:block/high_speed_converter_side"
+  }
+}

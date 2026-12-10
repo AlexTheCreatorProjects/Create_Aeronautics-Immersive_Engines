@@ -19,6 +19,10 @@
     "immersive_engines:gigantic_propeller_controller",
     "immersive_engines:gigantic_propeller_casing",
     "immersive_engines:creative_energy_source",
-    "immersive_engines:creative_dynamometer"
+    "immersive_engines:creative_dynamometer",
+    {
+      "id": "immersive_engines:alternator",
+      "required": false
+    }
   ]
 }

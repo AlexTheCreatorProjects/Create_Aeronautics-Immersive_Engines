@@ -29,7 +29,10 @@ public class IEBlockLootTableProvider extends BlockLootSubProvider {
                 CopyComponentsFunction.copyComponents(CopyComponentsFunction.Source.BLOCK_ENTITY)
                         .include(IEDataComponents.ENGINE_STATE.get())));
         for (Block block : getKnownBlocks()) {
-            if (block == IEBlocks.GEARBOX_CASING.get() || block == IEBlocks.SIMPLE_4_STROKE_I4_GASOLINE_ENGINE_CONTROLLER.get()) {
+            // Alternator (Power Grid only): hand-written conditional loot table in src/main/resources, so it is not an
+            // unknown-item error without Power Grid.
+            if (block == IEBlocks.GEARBOX_CASING.get() || block == IEBlocks.SIMPLE_4_STROKE_I4_GASOLINE_ENGINE_CONTROLLER.get()
+                    || (IEBlocks.ALTERNATOR != null && block == IEBlocks.ALTERNATOR.get())) {
                 continue;
             }
             if (block.getLootTable() != BuiltInLootTables.EMPTY) { // e.g. the gasoline fluid block has no loot table
@@ -40,6 +43,8 @@ public class IEBlockLootTableProvider extends BlockLootSubProvider {
 
     @Override
     protected Iterable<Block> getKnownBlocks() {
-        return IEBlocks.BLOCKS.getEntries().stream().map(Holder::value)::iterator;
+        // The Alternator (Power Grid only) has a hand-written conditional loot table in src/main/resources.
+        return IEBlocks.BLOCKS.getEntries().stream().map(Holder::value)
+                .filter(block -> IEBlocks.ALTERNATOR == null || block != IEBlocks.ALTERNATOR.get())::iterator;
     }
 }

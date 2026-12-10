@@ -18,7 +18,7 @@ import org.jetbrains.annotations.Nullable;
  * <p><b>This class references no Power Grid class</b> (it is loaded with or without Power Grid). Two ways in:
  * <ol>
  *   <li><b>Direct wiring (Prerelease3.1):</b> with Power Grid the Engine Port block entity type creates
- *       {@link ElectricEnginePortBlockEntity} (through {@link #newEnginePort} → {@code ElectricEnginePorts}, so that class
+ *       {@link ElectricEnginePortBlockEntity} (through {@link #newEnginePort} → {@code PowerGridBlockEntityFactory}, so that class
  *       and its Power Grid interfaces load only when Power Grid is present): two light-wire terminals on the outer face
  *       of a formed port in energy mode, a 12 V starter circuit ({@code simulation/electric/StarterCircuit}) and Power
  *       Grid's thermal behaviour.</li>
@@ -56,7 +56,12 @@ public final class PowerGridCompat {
 
     /** Called only when {@link #isLoaded()}: the wireable port. Indirect so no Power Grid type is verified here. */
     public static net.alexthecreator.immersive_engines.block.entity.EnginePortBlockEntity newEnginePort(BlockPos pos, BlockState state) {
-        return ElectricEnginePorts.create(pos, state);
+        return PowerGridBlockEntityFactory.enginePort(pos, state);
+    }
+
+    /** Called only when {@link #isLoaded()} (the alternator is only registered then). */
+    public static com.simibubi.create.foundation.blockEntity.SmartBlockEntity newAlternator(BlockPos pos, BlockState state) {
+        return PowerGridBlockEntityFactory.alternator(pos, state);
     }
 
     public static boolean isDeviceConnector(BlockState state) {

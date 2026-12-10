@@ -69,6 +69,9 @@ public class IEBlockStateProvider extends BlockStateProvider {
         axisWithItem(IEBlocks.HIGH_SPEED_AUTOMATIC_CLUTCH, tex("high_speed_automatic_clutch_side"), tex("high_speed_clutch_end"));
         // Converter: front (FACING) = Create shaft side, back = high-speed port (see HighSpeedConverterBlock).
         converter();
+        if (IEBlocks.ALTERNATOR != null) { // registered only with Create: Power Grid (datagen runs with it)
+            alternator();
+        }
 
         // Propeller
         facingWithItem(IEBlocks.HIGH_SPEED_LARGE_PROPELLER, tex("high_speed_large_propeller_side"),
@@ -123,6 +126,25 @@ public class IEBlockStateProvider extends BlockStateProvider {
      * High-Speed Converter: body 12 px deep (model authored with FACING = up), so the rotating Create half shaft drawn
      * by the renderer/visual is visible in the open 4 px on the Create side. directionalBlock rotates up to FACING.
      */
+    /**
+     * TEMPORARY placeholder look for the Alternator (Power Grid only): existing textures, terminal face = energy-port
+     * texture on the front (north), shaft side = converter back. The user makes the real model.
+     */
+    private void alternator() {
+        String name = name(IEBlocks.ALTERNATOR);
+        BlockModelBuilder model = models().getBuilder(name)
+                .parent(models().getExistingFile(mcLoc("block/cube")))
+                .texture("particle", tex("high_speed_converter_side"))
+                .texture("north", tex("engine_port_energy"))
+                .texture("south", tex("high_speed_converter_back"))
+                .texture("east", tex("high_speed_converter_side"))
+                .texture("west", tex("high_speed_converter_side"))
+                .texture("up", tex("high_speed_converter_side"))
+                .texture("down", tex("high_speed_converter_side"));
+        horizontalBlock(IEBlocks.ALTERNATOR.get(), model);
+        simpleBlockItem(IEBlocks.ALTERNATOR.get(), model);
+    }
+
     private void converter() {
         String name = name(IEBlocks.HIGH_SPEED_CONVERTER);
         BlockModelBuilder model = models().getBuilder(name)

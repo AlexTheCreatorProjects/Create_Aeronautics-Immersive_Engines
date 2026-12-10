@@ -38,6 +38,11 @@ public class IEBlockEntities {
             BLOCK_ENTITY_TYPES.register("creative_dynamometer", () -> BlockEntityType.Builder.of(
                     CreativeDynamometerBlockEntity::new, IEBlocks.CREATIVE_DYNAMOMETER.get()).build(null));
 
+    /** Create: Power Grid only (null without it). The class implements Power Grid interfaces, so it is created through compat. */
+    public static final Supplier<BlockEntityType<com.simibubi.create.foundation.blockEntity.SmartBlockEntity>> ALTERNATOR =
+            PowerGridCompat.isLoaded() ? BLOCK_ENTITY_TYPES.register("alternator", () -> BlockEntityType.Builder.of(
+                    PowerGridCompat::newAlternator, IEBlocks.ALTERNATOR.get()).build(null)) : null;
+
     /** Create kinetic block entity (Create is a required dependency; the class lives in compat/create). */
     public static final Supplier<BlockEntityType<HighSpeedConverterBlockEntity>> HIGH_SPEED_CONVERTER =
             BLOCK_ENTITY_TYPES.register("high_speed_converter", () -> BlockEntityType.Builder.of(

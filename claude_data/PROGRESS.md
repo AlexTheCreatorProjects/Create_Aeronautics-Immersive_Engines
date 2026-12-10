@@ -783,4 +783,4 @@ User confirmed Prerelease3.2 works in game, asked for the alternator (architectu
 
 ## Next action
 
-Stage Prerelease4 (Alternator) committed and pushed. User should check with Power Grid: craft/place the Alternator, shaft into its back, wire its front terminals to an acid battery (charges above ≈ 1350 RPM), check the analyzer readout, load slows the engine, heavy short burns copper wire / overheats the alternator. Then: user model for the alternator, or Stage 12 (wait for the user). Suggested first action: `git log -3`, this file.
+Stage Prerelease4 (Alternator) committed (`1cae16f`) and pushed. User should check with Power Grid: craft/place the Alternator, shaft into its back, wire its front terminals to an acid battery (charges above ≈ 1350 RPM), check the analyzer readout, load slows the engine, heavy short burns copper wire / overheats the alternator. Then: user model for the alternator, or Stage 12 (wait for the user). Suggested first action: `git log -3`, this file.

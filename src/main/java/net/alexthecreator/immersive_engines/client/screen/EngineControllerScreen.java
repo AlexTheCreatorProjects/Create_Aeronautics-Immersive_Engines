@@ -34,11 +34,14 @@ public class EngineControllerScreen extends AbstractContainerScreen<EngineContro
     /** Left edge of the value column; leaves room for the longest label ("Combustion torque"). */
     private static final int VALUE_X = 124;
 
-    /** Page 0 = live control, page 1 = telemetry (diagnostics only, no controls). */
+    /** Page 0 = live control, 1 = telemetry (diagnostics only), 2 = upgrades (slots + inventory). */
     private int page;
     private final List<Button> controlButtons = new ArrayList<>();
     private Button controlTab;
     private Button telemetryTab;
+    private Button upgradesTab;
+    /** Page buttons sit left of the panel, outside its bounds. */
+    private static final int TAB_WIDTH = 62;
 
     public EngineControllerScreen(EngineControllerMenu menu, Inventory playerInventory, Component title) {
         super(menu, playerInventory, title);
@@ -55,10 +58,13 @@ public class EngineControllerScreen extends AbstractContainerScreen<EngineContro
         controlButtons.add(addRenderableWidget(button("stop", EngineControllerBlockEntity.BUTTON_STOP, leftPos + 62, y, 50)));
         controlButtons.add(addRenderableWidget(button("throttle_down", EngineControllerBlockEntity.BUTTON_THROTTLE_DOWN, leftPos + imageWidth - 80, y, 34)));
         controlButtons.add(addRenderableWidget(button("throttle_up", EngineControllerBlockEntity.BUTTON_THROTTLE_UP, leftPos + imageWidth - 42, y, 34)));
+        int tabX = leftPos - TAB_WIDTH - 4;
         controlTab = addRenderableWidget(Button.builder(Component.translatable(KEY + "page.control"), b -> setPage(0))
-                .bounds(leftPos + imageWidth - 128, topPos + 3, 60, 14).build());
+                .bounds(tabX, topPos + 4, TAB_WIDTH, 16).build());
         telemetryTab = addRenderableWidget(Button.builder(Component.translatable(KEY + "page.telemetry"), b -> setPage(1))
-                .bounds(leftPos + imageWidth - 66, topPos + 3, 60, 14).build());
+                .bounds(tabX, topPos + 22, TAB_WIDTH, 16).build());
+        upgradesTab = addRenderableWidget(Button.builder(Component.translatable(KEY + "page.upgrades"), b -> setPage(2))
+                .bounds(tabX, topPos + 40, TAB_WIDTH, 16).build());
         setPage(page);
     }
 
@@ -69,6 +75,8 @@ public class EngineControllerScreen extends AbstractContainerScreen<EngineContro
         }
         controlTab.active = page != 0;
         telemetryTab.active = page != 1;
+        upgradesTab.active = page != 2;
+        menu.setUpgradesPageVisible(page == 2);
     }
 
     @Override
@@ -95,6 +103,15 @@ public class EngineControllerScreen extends AbstractContainerScreen<EngineContro
     protected void renderBg(GuiGraphics graphics, float partialTick, int mouseX, int mouseY) {
         graphics.fill(leftPos - 1, topPos - 1, leftPos + imageWidth + 1, topPos + imageHeight + 1, BORDER);
         graphics.fill(leftPos, topPos, leftPos + imageWidth, topPos + imageHeight, PANEL);
+        if (page == 2) {
+            for (net.minecraft.world.inventory.Slot slot : menu.slots) {
+                int x = leftPos + slot.x - 1;
+                int y = topPos + slot.y - 1;
+                graphics.fill(x, y, x + 18, y + 18, BORDER);
+                graphics.fill(x + 1, y + 1, x + 17, y + 17, 0xFF101214);
+            }
+            return;
+        }
         if (page != 0) {
             return;
         }
@@ -116,6 +133,10 @@ public class EngineControllerScreen extends AbstractContainerScreen<EngineContro
     @Override
     protected void renderLabels(GuiGraphics graphics, int mouseX, int mouseY) {
         graphics.drawString(font, title, 8, 6, TEXT, false);
+        if (page == 2) {
+            renderUpgrades(graphics);
+            return;
+        }
         if (page == 1) {
             renderTelemetry(graphics);
             return;
@@ -154,6 +175,41 @@ public class EngineControllerScreen extends AbstractContainerScreen<EngineContro
                 8, 126, DIM, false);
         graphics.drawString(font, Component.translatable(KEY + (menu.isThrottleRedstoneControlled() ? "throttle_redstone" : "throttle_label")),
                 imageWidth - 80, imageHeight - 36, menu.isThrottleRedstoneControlled() ? WARN : DIM, false);
+    }
+
+    /** Upgrades page: three slots (one type each), what the installed set does, and the player inventory. */
+    private void renderUpgrades(GuiGraphics graphics) {
+        String u = KEY + "upgrades.";
+        graphics.drawString(font, Component.translatable(u + "slots"), EngineControllerMenu.UPGRADE_SLOT_X - 1,
+                EngineControllerMenu.UPGRADE_SLOT_Y - 11, DIM, false);
+        var up = menu.installedUpgrades();
+        List<Component> effects = new ArrayList<>();
+        if (up.insulation() > 0) {
+            effects.add(Component.translatable(u + "insulation", up.insulation(), pct(up.soundFactor()),
+                    pct(1 - net.alexthecreator.immersive_engines.simulation.engine.EngineUpgrades.INSULATION_COOLING_LOSS * up.insulation())));
+        }
+        if (up.airCooling()) {
+            effects.add(Component.translatable(u + "air_cooling"));
+        }
+        if (up.turbocharger()) {
+            effects.add(Component.translatable(u + "turbocharger"));
+        }
+        if (up.alternator()) {
+            effects.add(Component.translatable(u + "alternator"));
+        }
+        if (effects.isEmpty()) {
+            effects.add(Component.translatable(u + "none"));
+        }
+        int y = EngineControllerMenu.UPGRADE_SLOT_Y + 22;
+        for (Component effect : effects) {
+            graphics.drawString(font, effect, 8, y, up.equals(net.alexthecreator.immersive_engines.simulation.engine.EngineUpgrades.NONE) ? DIM : TEXT, false);
+            y += 10;
+        }
+        graphics.drawString(font, playerInventoryTitle, EngineControllerMenu.INVENTORY_X - 1, EngineControllerMenu.INVENTORY_Y - 11, DIM, false);
+    }
+
+    private static String pct(double factor) {
+        return String.format(Locale.ROOT, "%.0f", factor * 100);
     }
 
     /** Telemetry page: stable diagnostics, no controls. */

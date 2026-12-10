@@ -38,6 +38,10 @@ public abstract class EngineController {
 
     protected final EngineDefinition definition;
     private final EngineMaintenance maintenance = new EngineMaintenance();
+    /** Installed upgrades (Prerelease5); set by the block entity, not part of the snapshot. */
+    private EngineUpgrades upgrades = EngineUpgrades.NONE;
+    /** Fractional FE of the built-in alternator not yet delivered. */
+    private double alternatorCarryFe;
 
     private EngineState state = EngineState.STOPPED;
     private EngineNotice notice = EngineNotice.NONE;
@@ -66,6 +70,8 @@ public abstract class EngineController {
     private double subCombustionNm;
     private double subPumpingNm;
     private double subWearFrictionNm;
+    private double subAlternatorNm;
+    private double stepAlternatorJ;
     private double stepWearFrictionJ;
     private double lastFuelRateMlPerSec;
 
@@ -121,6 +127,15 @@ public abstract class EngineController {
             state = EngineState.STOPPING;
             setNotice(EngineNotice.NONE);
         }
+    }
+
+    /** Installed upgrades (see {@link EngineUpgrades}); the block entity sets this whenever its upgrade slots change. */
+    public void setUpgrades(EngineUpgrades upgrades) {
+        this.upgrades = upgrades == null ? EngineUpgrades.NONE : upgrades;
+    }
+
+    public EngineUpgrades upgrades() {
+        return upgrades;
     }
 
     public void setThrottle(double throttle) {
@@ -247,6 +262,7 @@ public abstract class EngineController {
         stepPumpingSum = 0;
         stepShaftSum = 0;
         stepWearFrictionJ = 0;
+        stepAlternatorJ = 0;
         stepSubsteps = 0;
     }
 
@@ -262,13 +278,15 @@ public abstract class EngineController {
         subPumpingNm = pumpingTorque(currentRpm);
         double baseFriction = definition.frictionTorque(currentRpm);
         subWearFrictionNm = baseFriction * (maintenance.frictionFactor() - 1.0);
-        return baseFriction + subWearFrictionNm + subPumpingNm;
+        subAlternatorNm = state == EngineState.RUNNING ? upgrades.alternatorTorqueNm(currentRpm, definition.idleRpm()) : 0;
+        return baseFriction + subWearFrictionNm + subPumpingNm + subAlternatorNm;
     }
 
     /** End of a sub-step: accounts combustion work at the new speed and the torque delivered to the shaft. */
     public void stepAfterSubstep(double rpmAfter, double dtSeconds, double shaftTorqueNm) {
         stepCombustionWorkJ += subCombustionNm * EngineUnits.rpmToRadPerSec(rpmAfter) * dtSeconds;
         stepWearFrictionJ += subWearFrictionNm * EngineUnits.rpmToRadPerSec(rpmAfter) * dtSeconds;
+        stepAlternatorJ += subAlternatorNm * EngineUnits.rpmToRadPerSec(rpmAfter) * dtSeconds;
         stepCombustionSum += subCombustionNm;
         stepPumpingSum += subPumpingNm;
         stepShaftSum += shaftTorqueNm;
@@ -294,7 +312,9 @@ public abstract class EngineController {
         consumeFuel(env, stepCombustionWorkJ);
         updateTemperature(env.ambientTemperatureC(), (stepCombustionWorkJ / EngineUnits.SECONDS_PER_TICK),
                 stepWearFrictionJ / EngineUnits.SECONDS_PER_TICK);
-        maintenance.update(EngineUnits.SECONDS_PER_TICK, rpm, lastCombustionTorqueNm / definition.peakTorqueNm(), temperatureC, definition);
+        maintenance.update(EngineUnits.SECONDS_PER_TICK, rpm, lastCombustionTorqueNm / definition.peakTorqueNm(), temperatureC, definition,
+                upgrades.wearFactor());
+        chargeFromAlternator(env);
         updateState(stepStarterPowered, stepFueled);
     }
 
@@ -304,7 +324,8 @@ public abstract class EngineController {
             return 0;
         }
         double throttleEff = definition.cylinderFill(throttleOpening(currentRpm), currentRpm) * definition.limiterFactor(currentRpm);
-        return throttleEff * definition.peakTorqueNm() * definition.torqueCurve(currentRpm) * maintenance.torqueFactor();
+        return throttleEff * definition.peakTorqueNm() * definition.torqueCurve(currentRpm) * maintenance.torqueFactor()
+                * upgrades.torqueFactor(currentRpm, definition.redlineRpm());
     }
 
     /**
@@ -332,7 +353,7 @@ public abstract class EngineController {
     }
 
     private void consumeFuel(EngineEnvironment env, double combustionWorkJ) {
-        double ml = definition.fuelMlForWork(combustionWorkJ);
+        double ml = definition.fuelMlForWork(combustionWorkJ) * upgrades.fuelFactor(lastCombustionTorqueNm / definition.peakTorqueNm());
         lastFuelRateMlPerSec = ml / EngineUnits.SECONDS_PER_TICK;
         fuelDebtMl += ml;
         int whole = (int) Math.floor(fuelDebtMl);
@@ -346,9 +367,22 @@ public abstract class EngineController {
         }
     }
 
+    /** Built-in alternator upgrade: the shaft work it took this tick, × efficiency, into the starter buffer. */
+    private void chargeFromAlternator(EngineEnvironment env) {
+        if (stepAlternatorJ <= 0) {
+            return;
+        }
+        alternatorCarryFe += stepAlternatorJ * EngineUpgrades.ALTERNATOR_EFFICIENCY / EngineUpgrades.JOULES_PER_FE;
+        int whole = (int) Math.floor(alternatorCarryFe);
+        if (whole > 0) {
+            env.receiveStarterEnergy(whole); // a full buffer simply refuses: the load stays (constant alternator load)
+            alternatorCarryFe -= whole;
+        }
+    }
+
     private void updateTemperature(double ambient, double combustionPowerW, double wearFrictionPowerW) {
-        double heatIn = definition.heatToCoolantFraction() * combustionPowerW + wearFrictionPowerW;
-        double heatOut = definition.coolingWattsPerKelvin() * coolingFlowFactor(rpm) * (temperatureC - ambient);
+        double heatIn = definition.heatToCoolantFraction() * combustionPowerW * upgrades.heatFactor() + wearFrictionPowerW;
+        double heatOut = definition.coolingWattsPerKelvin() * upgrades.coolingFactor() * coolingFlowFactor(rpm) * (temperatureC - ambient);
         temperatureC += (heatIn - heatOut) / definition.heatCapacityJoulesPerKelvin() * EngineUnits.SECONDS_PER_TICK;
     }
 

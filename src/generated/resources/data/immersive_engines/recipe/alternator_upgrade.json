@@ -1,0 +1,33 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "immersive_engines:recipe_enabled",
+      "key": "alternator_upgrade"
+    }
+  ],
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "A": {
+      "item": "create:andesite_alloy"
+    },
+    "C": {
+      "item": "minecraft:copper_ingot"
+    },
+    "E": {
+      "item": "create:electron_tube"
+    },
+    "R": {
+      "item": "minecraft:redstone"
+    }
+  },
+  "pattern": [
+    " E ",
+    "CAC",
+    " R "
+  ],
+  "result": {
+    "count": 1,
+    "id": "immersive_engines:alternator_upgrade"
+  }
+}

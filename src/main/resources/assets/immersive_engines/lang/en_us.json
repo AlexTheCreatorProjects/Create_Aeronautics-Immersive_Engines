@@ -71,6 +71,7 @@
   "gui.immersive_engines.engine.notice.too_hot_to_start": "Too hot to restart - let it cool down",
   "gui.immersive_engines.engine.page.control": "Control",
   "gui.immersive_engines.engine.page.telemetry": "Telemetry",
+  "gui.immersive_engines.engine.page.upgrades": "Upgrades",
   "gui.immersive_engines.engine.power": "Combustion power",
   "gui.immersive_engines.engine.rpm": "Speed (RPM)",
   "gui.immersive_engines.engine.state": "State",
@@ -103,6 +104,12 @@
   "gui.immersive_engines.engine.throttle": "Throttle",
   "gui.immersive_engines.engine.throttle_label": "Throttle",
   "gui.immersive_engines.engine.throttle_redstone": "Throttle: redstone",
+  "gui.immersive_engines.engine.upgrades.air_cooling": "Air Cooling: cooling +50 %%",
+  "gui.immersive_engines.engine.upgrades.alternator": "Built-In Alternator: 120 W load, starter +8 FE/t",
+  "gui.immersive_engines.engine.upgrades.insulation": "Insulation x%1$s: sound %2$s %%, cooling %3$s %%",
+  "gui.immersive_engines.engine.upgrades.none": "No upgrades installed",
+  "gui.immersive_engines.engine.upgrades.slots": "Upgrade slots (one type per slot)",
+  "gui.immersive_engines.engine.upgrades.turbocharger": "Turbocharger: +22 %% torque at idle, fuel -12..+25 %%, hotter, more wear",
   "gui.immersive_engines.engine.torque": "Combustion torque",
   "gui.immersive_engines.engine.warning.oil": "Oil change due (Maintenance Hatch)",
   "gui.immersive_engines.engine.warning.worn": "Engine worn - repair at the Maintenance Hatch",
@@ -133,6 +140,8 @@
   "gui.immersive_engines.gigantic_propeller.rotor": "Rotor",
   "gui.immersive_engines.gigantic_propeller.rotor_speed": "Rotor speed",
   "gui.immersive_engines.gigantic_propeller.thrust": "Thrust",
+  "item.immersive_engines.air_cooling_upgrade": "Air Cooling Upgrade",
+  "item.immersive_engines.alternator_upgrade": "Built-In Alternator Upgrade",
   "item.immersive_engines.drivetrain_analyzer": "Drivetrain Analyzer",
   "item.immersive_engines.engine_oil": "Engine Oil",
   "item.immersive_engines.engine_repair_kit": "Engine Repair Kit",
@@ -140,6 +149,8 @@
 
   "item.immersive_engines.gigantic_rotor_16": "Gigantic Rotor (16-Block Radius)",
   "item.immersive_engines.gigantic_rotor_8": "Gigantic Rotor (8-Block Radius)",
+  "item.immersive_engines.insulation_upgrade": "Insulation Upgrade",
+  "item.immersive_engines.turbocharger_upgrade": "Turbocharger Upgrade",
   "message.immersive_engines.alternator.blocking": "Rectifier blocking (EMF below the network voltage)",
   "message.immersive_engines.alternator.conducting": "Rectifier conducting",
   "message.immersive_engines.alternator.emf": "EMF: %1$s V at %2$s RPM (full 14 V from %3$s RPM)",
@@ -277,5 +288,10 @@
 
   "tooltip.immersive_engines.hold_shift": "§7Hold §6[Shift]§7 for more§r",
 
-  "tooltip.immersive_engines.shift": "§eHold §6[Shift]§e for more§r"
+  "tooltip.immersive_engines.shift": "§eHold §6[Shift]§e for more§r",
+  "tooltip.immersive_engines.upgrade.air_cooling": "Engine upgrade: 50 %% stronger passive cooling",
+  "tooltip.immersive_engines.upgrade.alternator": "Engine upgrade: a small constant load (120 W) that slowly recharges the starter while running",
+  "tooltip.immersive_engines.upgrade.insulation": "Engine upgrade: 15 %% quieter per upgrade (stacks to 4); traps a little heat",
+  "tooltip.immersive_engines.upgrade.limit": "Up to %1$s per engine (one slot per upgrade type)",
+  "tooltip.immersive_engines.upgrade.turbocharger": "Engine upgrade: more torque at low RPM, saves fuel at part load but burns more at full load; runs hotter and wears faster"
 }

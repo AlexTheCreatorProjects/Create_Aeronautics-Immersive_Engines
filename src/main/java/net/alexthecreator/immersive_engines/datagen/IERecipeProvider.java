@@ -31,6 +31,44 @@ public class IERecipeProvider extends RecipeProvider implements IConditionBuilde
 
     @Override
     protected void buildRecipes(RecipeOutput recipeOutput) {
+        // Engine upgrades (Prerelease5). TEMPORARY balance: user may retune.
+        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, IEItems.INSULATION_UPGRADE.get())
+                .pattern(" W ")
+                .pattern("WSW")
+                .pattern(" W ")
+                .define('W', ItemTags.WOOL)
+                .define('S', AllItems.IRON_SHEET.get())
+                .unlockedBy("has_iron_sheet", has(AllItems.IRON_SHEET.get()))
+                .save(recipeOutput.withConditions(new RecipeEnabledCondition("insulation_upgrade")));
+        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, IEItems.AIR_COOLING_UPGRADE.get())
+                .pattern("SPS")
+                .pattern("SAS")
+                .pattern("SSS")
+                .define('S', AllItems.COPPER_SHEET.get())
+                .define('P', AllItems.PROPELLER.get())
+                .define('A', AllItems.ANDESITE_ALLOY.get())
+                .unlockedBy("has_propeller", has(AllItems.PROPELLER.get()))
+                .save(recipeOutput.withConditions(new RecipeEnabledCondition("air_cooling_upgrade")));
+        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, IEItems.TURBOCHARGER_UPGRADE.get())
+                .pattern(" M ")
+                .pattern("SPS")
+                .pattern(" S ")
+                .define('M', AllItems.PRECISION_MECHANISM.get())
+                .define('P', AllItems.PROPELLER.get())
+                .define('S', AllItems.IRON_SHEET.get())
+                .unlockedBy("has_precision_mechanism", has(AllItems.PRECISION_MECHANISM.get()))
+                .save(recipeOutput.withConditions(new RecipeEnabledCondition("turbocharger_upgrade")));
+        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, IEItems.ALTERNATOR_UPGRADE.get())
+                .pattern(" E ")
+                .pattern("CAC")
+                .pattern(" R ")
+                .define('E', AllItems.ELECTRON_TUBE.get())
+                .define('C', Items.COPPER_INGOT)
+                .define('A', AllItems.ANDESITE_ALLOY.get())
+                .define('R', Items.REDSTONE)
+                .unlockedBy("has_electron_tube", has(AllItems.ELECTRON_TUBE.get()))
+                .save(recipeOutput.withConditions(new RecipeEnabledCondition("alternator_upgrade")));
+
         ShapedRecipeBuilder.shaped(RecipeCategory.TOOLS, IEItems.DRIVETRAIN_ANALYZER.get())
                 .pattern(" T ")
                 .pattern("SRS")

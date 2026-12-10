@@ -60,18 +60,24 @@ public final class EngineMaintenance {
      * @param loadFraction combustion torque / peak torque, clamped to [0, 1]
      */
     public void update(double dtSeconds, double rpm, double loadFraction, double temperatureC, EngineDefinition def) {
+        update(dtSeconds, rpm, loadFraction, temperatureC, def, 1.0);
+    }
+
+    /** As above with a wear multiplier (upgrades, e.g. the turbocharger), applied to wear and oil use. */
+    public void update(double dtSeconds, double rpm, double loadFraction, double temperatureC, EngineDefinition def,
+                       double wearFactor) {
         if (!(rpm > 0) || !(dtSeconds > 0)) {
             return;
         }
         double load = Math.max(0, Math.min(1, loadFraction));
         double duty = (0.25 + 0.75 * load) * Math.max(0.2, Math.min(1.6, rpm / def.peakTorqueRpm()));
         double heatFactor = 1 + HEAT_WEAR_PER_K * Math.max(0, temperatureC - HOT_C);
-        double wear = WEAR_PER_HOUR / 3600.0 * duty * oilWearFactor() * heatFactor;
+        double wear = WEAR_PER_HOUR / 3600.0 * duty * oilWearFactor() * heatFactor * wearFactor;
         if (rpm > def.redlineRpm()) {
             wear += OVERSPEED_WEAR_PER_SECOND * (rpm / def.redlineRpm() - 1) / 0.1;
         }
         condition = Math.max(0, condition - wear * dtSeconds);
-        double oilUse = OIL_PER_HOUR / 3600.0 * duty * (temperatureC > HOT_C ? 2 : 1);
+        double oilUse = OIL_PER_HOUR / 3600.0 * duty * (temperatureC > HOT_C ? 2 : 1) * wearFactor;
         oilLife = Math.max(0, oilLife - oilUse * dtSeconds);
     }
 

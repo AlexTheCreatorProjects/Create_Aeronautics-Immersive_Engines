@@ -1,0 +1,30 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "immersive_engines:recipe_enabled",
+      "key": "turbocharger_upgrade"
+    }
+  ],
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "M": {
+      "item": "create:precision_mechanism"
+    },
+    "P": {
+      "item": "create:propeller"
+    },
+    "S": {
+      "item": "create:iron_sheet"
+    }
+  },
+  "pattern": [
+    " M ",
+    "SPS",
+    " S "
+  ],
+  "result": {
+    "count": 1,
+    "id": "immersive_engines:turbocharger_upgrade"
+  }
+}

@@ -28,6 +28,10 @@ public final class IEConfig {
     public static final ModConfigSpec.BooleanValue RECIPE_ADVANCED_GEARBOX;
     public static final ModConfigSpec.BooleanValue RECIPE_ENGINE_OIL;
     public static final ModConfigSpec.BooleanValue RECIPE_ENGINE_REPAIR_KIT;
+    public static final ModConfigSpec.BooleanValue RECIPE_INSULATION_UPGRADE;
+    public static final ModConfigSpec.BooleanValue RECIPE_AIR_COOLING_UPGRADE;
+    public static final ModConfigSpec.BooleanValue RECIPE_TURBOCHARGER_UPGRADE;
+    public static final ModConfigSpec.BooleanValue RECIPE_ALTERNATOR_UPGRADE;
 
     public static final ModConfigSpec.BooleanValue PERIODIC_NETWORK_VALIDATION;
     public static final ModConfigSpec.IntValue NETWORK_VALIDATION_INTERVAL_TICKS;
@@ -50,6 +54,10 @@ public final class IEConfig {
         RECIPE_ADVANCED_GEARBOX = b.define("advancedGearbox", true);
         RECIPE_ENGINE_OIL = b.define("engineOil", true);
         RECIPE_ENGINE_REPAIR_KIT = b.define("engineRepairKit", true);
+        RECIPE_INSULATION_UPGRADE = b.define("insulationUpgrade", true);
+        RECIPE_AIR_COOLING_UPGRADE = b.define("airCoolingUpgrade", true);
+        RECIPE_TURBOCHARGER_UPGRADE = b.define("turbochargerUpgrade", true);
+        RECIPE_ALTERNATOR_UPGRADE = b.define("alternatorUpgrade", true);
         b.pop();
 
         b.comment("Periodic backstop checks. Block/connection changes are always handled immediately, whatever is set here.")
@@ -83,7 +91,11 @@ public final class IEConfig {
                 "mechanical_gearbox", RECIPE_MECHANICAL_GEARBOX,
                 "advanced_gearbox", RECIPE_ADVANCED_GEARBOX,
                 "engine_oil", RECIPE_ENGINE_OIL,
-                "engine_repair_kit", RECIPE_ENGINE_REPAIR_KIT);
+                "engine_repair_kit", RECIPE_ENGINE_REPAIR_KIT,
+                "insulation_upgrade", RECIPE_INSULATION_UPGRADE,
+                "air_cooling_upgrade", RECIPE_AIR_COOLING_UPGRADE,
+                "turbocharger_upgrade", RECIPE_TURBOCHARGER_UPGRADE,
+                "alternator_upgrade", RECIPE_ALTERNATOR_UPGRADE);
     }
 
     private IEConfig() {

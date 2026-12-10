@@ -16,6 +16,11 @@ public interface EngineEnvironment {
     /** Extracts up to {@code amountFe} for the electric starter; same contract as {@link #drainFuel}. */
     int extractStarterEnergy(int amountFe, boolean simulate);
 
+    /** Puts energy into the starter buffer (built-in alternator upgrade); returns what was accepted. */
+    default int receiveStarterEnergy(int amountFe) {
+        return 0;
+    }
+
     /** Ambient temperature for cooling. */
     double ambientTemperatureC();
 }

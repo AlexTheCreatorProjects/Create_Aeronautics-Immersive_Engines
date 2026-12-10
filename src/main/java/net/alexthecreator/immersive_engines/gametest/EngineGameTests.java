@@ -83,21 +83,14 @@ public class EngineGameTests {
     }
 
     /**
-     * The controller's FE input as a cable sees it. With Create: Power Grid installed (default config) plain FE is
-     * refused on purpose (only a Device Connector may feed engines, see PowerGridGameTests), so these tests, which only
-     * need a charged engine, use the starter buffer directly; without Power Grid the capability path is tested.
+     * The starter buffer itself. Since Prerelease5 the controller accepts no energy from outside (only an energy port,
+     * Power Grid wiring or the built-in alternator feed it — tested elsewhere); these tests only need a charged engine.
      */
     private static IEnergyStorage energy(GameTestHelper helper) {
-        if (net.alexthecreator.immersive_engines.compat.powergrid.PowerGridCompat.isLoaded()
-                && !net.alexthecreator.immersive_engines.config.IEConfig.powerGridAllowsPlainFe()) {
-            return helper.<EngineControllerBlockEntity>getBlockEntity(CONTROLLER).energyStorage();
-        }
-        IEnergyStorage storage = helper.getLevel().getCapability(Capabilities.EnergyStorage.BLOCK, helper.absolutePos(CONTROLLER), Direction.UP);
-        helper.assertTrue(storage != null, "controller exposes no energy capability");
-        return storage;
+        return helper.<EngineControllerBlockEntity>getBlockEntity(CONTROLLER).energyStorage();
     }
 
-    /** Inserts energy through the capability in steps (the buffer accepts at most 1000 FE per insert, like a per-tick rate). */
+    /** Fills the starter buffer in steps (it accepts at most 1000 FE per insert, like a per-tick rate). */
     static int charge(GameTestHelper helper, int amount) {
         IEnergyStorage storage = energy(helper);
         int inserted = 0;
@@ -153,14 +146,21 @@ public class EngineGameTests {
         });
     }
 
+    /** Prerelease5: the controller itself takes no energy; a creative source must sit on an energy port. */
     @GameTest(template = TEMPLATE)
-    public static void creativeEnergySourceChargesAdjacentController(GameTestHelper helper) {
-        EngineControllerBlockEntity controller = buildAndForm(helper);
-        helper.setBlock(CONTROLLER.relative(FACING.getClockWise()), IEBlocks.CREATIVE_ENERGY_SOURCE.get());
-        helper.runAfterDelay(10, () -> {
-            helper.assertTrue(controller.energyStorage().getEnergyStored() > 0, "controller was not charged");
-            helper.succeed();
-        });
+    public static void controllerRefusesEnergyButAnEnergyPortTakesIt(GameTestHelper helper) {
+        BlockPos energyPort = new BlockPos(3, 1, 2); // side port slot; its outer face points EAST to (4,1,2)
+        EngineControllerBlockEntity controller = buildAndForm(helper, h -> h.setBlock(energyPort,
+                IEBlocks.ENGINE_PORT.get().defaultBlockState().setValue(
+                        net.alexthecreator.immersive_engines.block.custom.EnginePortBlock.MODE,
+                        net.alexthecreator.immersive_engines.block.custom.EnginePortMode.ENERGY_INPUT)));
+        for (Direction side : Direction.values()) {
+            helper.assertTrue(helper.getLevel().getCapability(Capabilities.EnergyStorage.BLOCK, helper.absolutePos(CONTROLLER), side) == null,
+                    "controller still accepts energy from " + side);
+        }
+        helper.setBlock(energyPort.east(), IEBlocks.CREATIVE_ENERGY_SOURCE.get());
+        helper.succeedWhen(() -> helper.assertTrue(controller.energyStorage().getEnergyStored() > 0,
+                "creative source on the energy port did not charge the starter buffer"));
     }
 
     @GameTest(template = TEMPLATE)

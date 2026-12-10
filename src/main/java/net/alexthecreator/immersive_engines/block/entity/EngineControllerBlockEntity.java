@@ -4,6 +4,7 @@ import net.alexthecreator.immersive_engines.ImmersiveEngines;
 import net.alexthecreator.immersive_engines.block.custom.EnginePortBlock;
 import net.alexthecreator.immersive_engines.block.custom.EnginePortMode;
 import net.alexthecreator.immersive_engines.block.custom.FuelTankBlock;
+import net.alexthecreator.immersive_engines.simulation.engine.EngineUpgrades;
 import net.alexthecreator.immersive_engines.simulation.engine.*;
 import net.alexthecreator.immersive_engines.menu.EngineControllerMenu;
 import net.alexthecreator.immersive_engines.multiblock.*;
@@ -87,6 +88,8 @@ public class EngineControllerBlockEntity extends BlockEntity implements Multiblo
 
     private final EngineController engine;
     private final EngineEnergyStorage energy = new EngineEnergyStorage(ENERGY_CAPACITY_FE, ENERGY_MAX_INPUT_FE_PER_TICK, this::setChanged);
+    /** Upgrade slots (Prerelease5); saved with the engine, so they travel with the controller item. */
+    private final EngineUpgradeInventory upgrades = new EngineUpgradeInventory(this::onUpgradesChanged);
     private final Environment environment = new Environment();
 
     /** Own re-validation (first tick after load, recovery while unavailable, optional periodic backstop). */
@@ -119,6 +122,8 @@ public class EngineControllerBlockEntity extends BlockEntity implements Multiblo
     private EngineState clientState = EngineState.STOPPED;
     private double clientRpm;
     private double clientLoad;
+    /** Client: installed insulation upgrades (engine sound volume). */
+    private int clientInsulation;
     private double crankAngle;
     private double previousCrankAngle;
     /** Client ticks since {@link #clientState} last changed (for state-dependent animations, e.g. a starter engaging). */
@@ -446,6 +451,11 @@ public class EngineControllerBlockEntity extends BlockEntity implements Multiblo
                 fuelUsedMb += drained;
             }
             return drained;
+        }
+
+        @Override
+        public int receiveStarterEnergy(int amountFe) {
+            return energy.receiveEnergy(amountFe, false);
         }
 
         @Override
@@ -786,11 +796,16 @@ public class EngineControllerBlockEntity extends BlockEntity implements Multiblo
         t.putLong("FuelUsedMb", fuelUsedMb);
         t.putInt("StartStopSignal", startStopEdge.last());
         tag.put("Telemetry", t);
+        tag.put("Upgrades", upgrades.serializeNBT(registries));
     }
 
     @Override
     protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.loadAdditional(tag, registries);
+        if (tag.contains("Upgrades")) {
+            upgrades.deserializeNBT(registries, tag.getCompound("Upgrades"));
+        }
+        engine.setUpgrades(upgrades.upgrades());
         if (tag.contains("Energy")) {
             energy.deserializeNBT(registries, tag.get("Energy"));
         }
@@ -863,6 +878,7 @@ public class EngineControllerBlockEntity extends BlockEntity implements Multiblo
         tag.putInt("SyncState", engine.state().ordinal());
         tag.putFloat("SyncRpm", (float) engine.rpm());
         tag.putFloat("SyncLoad", (float) loadFraction());
+        tag.putInt("SyncInsulation", upgrades.upgrades().insulation());
         return tag;
     }
 
@@ -878,6 +894,7 @@ public class EngineControllerBlockEntity extends BlockEntity implements Multiblo
             setClientState(ordinal >= 0 && ordinal < states.length ? states[ordinal] : EngineState.STOPPED);
             clientRpm = tag.getFloat("SyncRpm");
             clientLoad = tag.getFloat("SyncLoad");
+            clientInsulation = tag.getInt("SyncInsulation");
         }
     }
 
@@ -939,6 +956,23 @@ public class EngineControllerBlockEntity extends BlockEntity implements Multiblo
     }
 
     /** Client: last synced load fraction (combustion torque / peak), 0..1. */
+    /** Client: engine sound multiplier from installed insulation upgrades. */
+    public double getClientSoundFactor() {
+        return new EngineUpgrades(clientInsulation, false, false, false).soundFactor();
+    }
+
+    // ---------------------------------------------------------------- upgrades
+
+    public EngineUpgradeInventory upgradeInventory() {
+        return upgrades;
+    }
+
+    private void onUpgradesChanged() {
+        engine.setUpgrades(upgrades.upgrades());
+        setChanged();
+        forceSync(); // insulation changes the engine sound on clients
+    }
+
     public double getClientLoad() {
         return clientLoad;
     }

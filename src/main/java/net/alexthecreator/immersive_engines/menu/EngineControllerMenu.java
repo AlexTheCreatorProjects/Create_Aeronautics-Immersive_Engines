@@ -65,25 +65,51 @@ public class EngineControllerMenu extends AbstractContainerMenu {
 
     private static final double MAX_USE_DISTANCE_SQ = 8.0 * 8.0;
 
+    // Upgrades page (Prerelease5): slot positions inside the 244×184 panel.
+    public static final int UPGRADE_SLOT_X = 12;
+    public static final int UPGRADE_SLOT_Y = 30;
+    public static final int UPGRADE_SLOT_STEP = 24;
+    public static final int INVENTORY_X = 42;
+    public static final int INVENTORY_Y = 102;
+    private static final int UPGRADE_SLOTS = net.alexthecreator.immersive_engines.simulation.engine.EngineUpgrades.SLOTS;
+    private static final int PLAYER_SLOTS = 36;
+
+    /** Client only: the screen shows the upgrades page (slots are inactive on the other pages). */
+    private boolean upgradesPageVisible;
+
     private final ContainerLevelAccess access;
     private final ContainerData data;
 
     /** Client constructor (from the open-menu packet). */
     public EngineControllerMenu(int containerId, Inventory playerInventory, RegistryFriendlyByteBuf extraData) {
-        this(containerId, playerInventory, extraData.readBlockPos(), new SimpleContainerData(DATA_COUNT));
+        this(containerId, playerInventory, extraData.readBlockPos(), new SimpleContainerData(DATA_COUNT),
+                new net.alexthecreator.immersive_engines.block.entity.EngineUpgradeInventory(() -> {
+                }));
     }
 
     /** Server constructor. */
     public EngineControllerMenu(int containerId, Inventory playerInventory, EngineControllerBlockEntity controller, ContainerData data) {
-        this(containerId, playerInventory, controller.getBlockPos(), data);
+        this(containerId, playerInventory, controller.getBlockPos(), data, controller.upgradeInventory());
     }
 
-    private EngineControllerMenu(int containerId, Inventory playerInventory, BlockPos pos, ContainerData data) {
+    private EngineControllerMenu(int containerId, Inventory playerInventory, BlockPos pos, ContainerData data,
+                                 net.neoforged.neoforge.items.IItemHandler upgrades) {
         super(IEMenuTypes.ENGINE_CONTROLLER.get(), containerId);
         checkContainerDataCount(data, DATA_COUNT);
         this.access = ContainerLevelAccess.create(playerInventory.player.level(), pos);
         this.data = data;
         addDataSlots(data);
+        for (int i = 0; i < UPGRADE_SLOTS; i++) {
+            addSlot(new PageSlot(upgrades, i, UPGRADE_SLOT_X + i * UPGRADE_SLOT_STEP, UPGRADE_SLOT_Y));
+        }
+        for (int row = 0; row < 3; row++) {
+            for (int col = 0; col < 9; col++) {
+                addSlot(new PlayerPageSlot(playerInventory, col + row * 9 + 9, INVENTORY_X + col * 18, INVENTORY_Y + row * 18));
+            }
+        }
+        for (int col = 0; col < 9; col++) {
+            addSlot(new PlayerPageSlot(playerInventory, col, INVENTORY_X + col * 18, INVENTORY_Y + 58));
+        }
     }
 
     @Override
@@ -101,7 +127,65 @@ public class EngineControllerMenu extends AbstractContainerMenu {
 
     @Override
     public ItemStack quickMoveStack(Player player, int index) {
-        return ItemStack.EMPTY; // no slots
+        net.minecraft.world.inventory.Slot slot = slots.get(index);
+        if (!slot.hasItem()) {
+            return ItemStack.EMPTY;
+        }
+        ItemStack stack = slot.getItem();
+        ItemStack original = stack.copy();
+        if (index < UPGRADE_SLOTS) {
+            if (!moveItemStackTo(stack, UPGRADE_SLOTS, UPGRADE_SLOTS + PLAYER_SLOTS, true)) {
+                return ItemStack.EMPTY;
+            }
+        } else if (!moveItemStackTo(stack, 0, UPGRADE_SLOTS, false)) {
+            return ItemStack.EMPTY;
+        }
+        if (stack.isEmpty()) {
+            slot.setByPlayer(ItemStack.EMPTY);
+        } else {
+            slot.setChanged();
+        }
+        return original;
+    }
+
+    // ---------------------------------------------------------------- upgrades page slots
+
+    /** Upgrades currently in the upgrade slots (client: as synced). */
+    public net.alexthecreator.immersive_engines.simulation.engine.EngineUpgrades installedUpgrades() {
+        java.util.List<ItemStack> stacks = new java.util.ArrayList<>();
+        for (int i = 0; i < UPGRADE_SLOTS; i++) {
+            stacks.add(slots.get(i).getItem());
+        }
+        return net.alexthecreator.immersive_engines.block.entity.EngineUpgradeInventory.summarize(stacks);
+    }
+
+    /** Client: called by the screen when the page changes. */
+    public void setUpgradesPageVisible(boolean visible) {
+        upgradesPageVisible = visible;
+    }
+
+    /** An upgrade slot: rules (type, per-type limit, no duplicate types) come from the EngineUpgradeInventory. */
+    private final class PageSlot extends net.neoforged.neoforge.items.SlotItemHandler {
+        PageSlot(net.neoforged.neoforge.items.IItemHandler handler, int index, int x, int y) {
+            super(handler, index, x, y);
+        }
+
+        @Override
+        public boolean isActive() {
+            return upgradesPageVisible;
+        }
+    }
+
+    /** Player inventory slot, shown only on the upgrades page. */
+    private final class PlayerPageSlot extends net.minecraft.world.inventory.Slot {
+        PlayerPageSlot(Inventory inventory, int index, int x, int y) {
+            super(inventory, index, x, y);
+        }
+
+        @Override
+        public boolean isActive() {
+            return upgradesPageVisible;
+        }
     }
 
     // ---------------------------------------------------------------- client-side accessors (decoded units)

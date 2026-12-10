@@ -15,14 +15,14 @@ import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
 /**
  * NeoForge capabilities exposed by this mod (common side):
  * <ul>
- *   <li>FE input ({@code Capabilities.EnergyStorage.BLOCK}) on the engine controller, all sides — feeds the electric
- *       starter; insert-only.</li>
+ *   <li>The engine controller accepts no energy (Prerelease5): FE reaches the starter buffer only through an Engine
+ *       Port in ENERGY_INPUT mode (or Power Grid wiring / the built-in alternator upgrade).</li>
  *   <li>Fluid handler ({@code Capabilities.FluidHandler.BLOCK}) on the Engine Fuel Tank, all sides — gasoline only.</li>
  *   <li>Engine Port, all sides, only while its engine is formed: FUEL_INPUT mode → the engine's fuel tank handler;
  *       ENERGY_INPUT mode → the controller's starter buffer. The port invalidates its capability cache whenever its
  *       mode or formed state changes.</li>
  * </ul>
- * Both FE inputs go through {@code PowerGridCompat.mayOfferEnergy}: without Create: Power Grid (or with its
+ * The port's FE input goes through {@code PowerGridCompat.mayOfferEnergy}: without Create: Power Grid (or with its
  * {@code powerGrid.allowPlainFe} config) they answer every side as before; with it they answer only towards this mod's
  * Creative Energy Source: electricity comes by wiring the energy port directly (compat/powergrid).
  */
@@ -37,9 +37,6 @@ public final class IECapabilities {
         if (ModList.get().isLoaded(ComputerCraftCompat.MOD_ID)) {
             ComputerCraftCompat.registerCapabilities(event);
         }
-        event.registerBlockEntity(Capabilities.EnergyStorage.BLOCK, IEBlockEntities.ENGINE_CONTROLLER.get(),
-                (controller, side) -> PowerGridCompat.mayOfferEnergy(controller.getLevel(), controller.getBlockPos(), side)
-                        ? controller.energyStorage() : null);
         event.registerBlockEntity(Capabilities.FluidHandler.BLOCK, IEBlockEntities.FUEL_TANK.get(),
                 (tank, side) -> tank.fluidHandler());
         event.registerBlock(Capabilities.FluidHandler.BLOCK, (level, pos, state, be, side) -> {

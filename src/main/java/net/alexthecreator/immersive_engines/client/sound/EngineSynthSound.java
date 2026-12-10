@@ -77,7 +77,7 @@ final class EngineSynthSound extends AbstractTickableSoundInstance {
     }
 
     private float targetVolume() {
-        return (float) (EngineSounds.distanceGain(engine) * IEClientConfig.engineVolume());
+        return (float) (EngineSounds.distanceGain(engine) * IEClientConfig.engineVolume() * engine.getClientSoundFactor()); // insulation upgrades
     }
 
     /**

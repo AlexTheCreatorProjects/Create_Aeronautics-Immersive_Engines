@@ -39,6 +39,22 @@ public class IEItems {
     public static final DeferredItem<GiganticRotorItem> GIGANTIC_ROTOR_16 = ITEMS.register("gigantic_rotor_16",
             () -> new GiganticRotorItem(new Item.Properties(), GiganticRotor.RADIUS_16));
 
+    /** Engine upgrades (Prerelease5), see simulation/engine/EngineUpgrades. */
+    public static final DeferredItem<net.alexthecreator.immersive_engines.item.custom.EngineUpgradeItem> INSULATION_UPGRADE = upgrade(
+            net.alexthecreator.immersive_engines.simulation.engine.EngineUpgrade.INSULATION);
+    public static final DeferredItem<net.alexthecreator.immersive_engines.item.custom.EngineUpgradeItem> AIR_COOLING_UPGRADE = upgrade(
+            net.alexthecreator.immersive_engines.simulation.engine.EngineUpgrade.AIR_COOLING);
+    public static final DeferredItem<net.alexthecreator.immersive_engines.item.custom.EngineUpgradeItem> TURBOCHARGER_UPGRADE = upgrade(
+            net.alexthecreator.immersive_engines.simulation.engine.EngineUpgrade.TURBOCHARGER);
+    public static final DeferredItem<net.alexthecreator.immersive_engines.item.custom.EngineUpgradeItem> ALTERNATOR_UPGRADE = upgrade(
+            net.alexthecreator.immersive_engines.simulation.engine.EngineUpgrade.ALTERNATOR);
+
+    private static DeferredItem<net.alexthecreator.immersive_engines.item.custom.EngineUpgradeItem> upgrade(
+            net.alexthecreator.immersive_engines.simulation.engine.EngineUpgrade type) {
+        return ITEMS.register(type.id() + "_upgrade",
+                () -> new net.alexthecreator.immersive_engines.item.custom.EngineUpgradeItem(new Item.Properties(), type));
+    }
+
     public static void register(IEventBus eventBus) {
         ITEMS.register(eventBus);
     }

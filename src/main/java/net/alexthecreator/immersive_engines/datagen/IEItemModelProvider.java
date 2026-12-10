@@ -21,6 +21,11 @@ public class IEItemModelProvider extends ItemModelProvider {
         basicItem(IEItems.DRIVETRAIN_ANALYZER.get()); // TEMPORARY placeholder texture
         basicItem(IEItems.ENGINE_OIL.get()); // TEMPORARY placeholder texture
         basicItem(IEItems.ENGINE_REPAIR_KIT.get()); // TEMPORARY placeholder texture
+        // Engine upgrades (Prerelease5): TEMPORARY placeholder textures (generated plates with a symbol).
+        basicItem(IEItems.INSULATION_UPGRADE.get());
+        basicItem(IEItems.AIR_COOLING_UPGRADE.get());
+        basicItem(IEItems.TURBOCHARGER_UPGRADE.get());
+        basicItem(IEItems.ALTERNATOR_UPGRADE.get());
         // TEMPORARY: rotor items show the propeller side texture.
         for (var rotor : java.util.List.of(IEItems.GIGANTIC_ROTOR_8, IEItems.GIGANTIC_ROTOR_16)) {
             withExistingParent(rotor.getId().getPath(), mcLoc("item/generated"))

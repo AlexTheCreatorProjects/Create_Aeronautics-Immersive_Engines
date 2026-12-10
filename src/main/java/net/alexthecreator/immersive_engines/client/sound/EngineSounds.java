@@ -142,7 +142,7 @@ public final class EngineSounds {
         if (event != null && gain > 0.01 && engine.getLevel() != null) {
             BlockPos pos = engine.getBlockPos();
             engine.getLevel().playLocalSound(pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, event.get(),
-                    SoundSource.BLOCKS, (float) (0.6 * gain * IEClientConfig.engineVolume()), 1F, false);
+                    SoundSource.BLOCKS, (float) (0.6 * gain * IEClientConfig.engineVolume() * engine.getClientSoundFactor()), 1F, false);
         }
     }
 

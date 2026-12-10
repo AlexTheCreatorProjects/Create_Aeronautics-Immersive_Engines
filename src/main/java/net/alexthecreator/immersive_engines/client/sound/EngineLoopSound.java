@@ -74,7 +74,8 @@ public class EngineLoopSound extends AbstractTickableSoundInstance {
     }
 
     private float outputGain() {
-        return (float) (EngineSounds.distanceGain(engine) * net.alexthecreator.immersive_engines.config.IEClientConfig.engineVolume());
+        return (float) (EngineSounds.distanceGain(engine) * net.alexthecreator.immersive_engines.config.IEClientConfig.engineVolume()
+                * engine.getClientSoundFactor()); // insulation upgrades
     }
 
     /** Stops the loop now (engine removed or unloaded). */

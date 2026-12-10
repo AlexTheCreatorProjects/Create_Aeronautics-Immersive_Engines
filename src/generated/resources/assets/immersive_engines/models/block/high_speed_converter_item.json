@@ -1,0 +1,78 @@
+{
+  "parent": "minecraft:block/block",
+  "elements": [
+    {
+      "faces": {
+        "down": {
+          "cullface": "down",
+          "texture": "#back"
+        },
+        "east": {
+          "texture": "#side"
+        },
+        "north": {
+          "texture": "#side"
+        },
+        "south": {
+          "texture": "#side"
+        },
+        "up": {
+          "texture": "#front"
+        },
+        "west": {
+          "texture": "#side"
+        }
+      },
+      "from": [
+        0,
+        0,
+        0
+      ],
+      "to": [
+        16,
+        12,
+        16
+      ]
+    },
+    {
+      "faces": {
+        "down": {
+          "texture": "#axis_top"
+        },
+        "east": {
+          "texture": "#axis"
+        },
+        "north": {
+          "texture": "#axis"
+        },
+        "south": {
+          "texture": "#axis"
+        },
+        "up": {
+          "texture": "#axis_top"
+        },
+        "west": {
+          "texture": "#axis"
+        }
+      },
+      "from": [
+        6,
+        8,
+        6
+      ],
+      "to": [
+        10,
+        16,
+        10
+      ]
+    }
+  ],
+  "textures": {
+    "axis": "create:block/axis",
+    "axis_top": "create:block/axis_top",
+    "back": "immersive_engines:block/high_speed_converter_back",
+    "front": "immersive_engines:block/high_speed_converter_front",
+    "particle": "immersive_engines:block/high_speed_converter_side",
+    "side": "immersive_engines:block/high_speed_converter_side"
+  }
+}

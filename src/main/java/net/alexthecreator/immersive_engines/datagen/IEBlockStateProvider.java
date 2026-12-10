@@ -147,8 +147,28 @@ public class IEBlockStateProvider extends BlockStateProvider {
 
     private void converter() {
         String name = name(IEBlocks.HIGH_SPEED_CONVERTER);
-        BlockModelBuilder model = models().getBuilder(name)
-                .parent(models().getExistingFile(mcLoc("block/block")))
+        // Block: body only. The Create-side half shaft is Create's rotating SHAFT_HALF partial (Flywheel visual /
+        // renderer), drawn for placed blocks only.
+        BlockModelBuilder model = converterBody(models().getBuilder(name));
+        directionalBlock(IEBlocks.HIGH_SPEED_CONVERTER.get(), model);
+        // Item: the same body plus a static copy of Create's half shaft (create:block/shaft_half geometry: centre to
+        // the face, 4×4 px), on the Create side = the model's UP face, so the item looks like the placed block.
+        BlockModelBuilder item = converterBody(models().getBuilder(name + "_item"))
+                .texture("axis", ResourceLocation.fromNamespaceAndPath("create", "block/axis"))
+                .texture("axis_top", ResourceLocation.fromNamespaceAndPath("create", "block/axis_top"));
+        item.element().from(6, 8, 6).to(10, 16, 10)
+                .face(Direction.NORTH).texture("#axis").uvs(6, 0, 10, 8).end()
+                .face(Direction.SOUTH).texture("#axis").uvs(6, 0, 10, 8).end()
+                .face(Direction.EAST).texture("#axis").uvs(6, 0, 10, 8).end()
+                .face(Direction.WEST).texture("#axis").uvs(6, 0, 10, 8).end()
+                .face(Direction.UP).texture("#axis_top").uvs(6, 6, 10, 10).end()
+                .face(Direction.DOWN).texture("#axis_top").uvs(6, 6, 10, 10).end();
+        simpleBlockItem(IEBlocks.HIGH_SPEED_CONVERTER.get(), item);
+    }
+
+    /** The converter's 12 px body, Create side (front) up, IE side (back) down. */
+    private BlockModelBuilder converterBody(BlockModelBuilder model) {
+        model.parent(models().getExistingFile(mcLoc("block/block")))
                 .texture("particle", tex("high_speed_converter_side"))
                 .texture("side", tex("high_speed_converter_side"))
                 .texture("back", tex("high_speed_converter_back"))
@@ -156,8 +176,7 @@ public class IEBlockStateProvider extends BlockStateProvider {
         box(model, 0, 0, 0, 16, 12, 16, "#side")
                 .face(Direction.UP).texture("#front").end()
                 .face(Direction.DOWN).texture("#back").cullface(Direction.DOWN).end();
-        directionalBlock(IEBlocks.HIGH_SPEED_CONVERTER.get(), model);
-        simpleBlockItem(IEBlocks.HIGH_SPEED_CONVERTER.get(), model);
+        return model;
     }
 
     /** Gearbox controllers and the hidden Gearbox Casing. TEMPORARY placeholder look for the controllers. */

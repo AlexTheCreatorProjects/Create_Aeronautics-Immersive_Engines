@@ -170,6 +170,16 @@ public class EngineControllerMenu extends AbstractContainerMenu {
             super(handler, index, x, y);
         }
 
+        /**
+         * Per-type limit (Insulation 4, others 1). NeoForge 21.1.265's SlotItemHandler only uses the handler's slot limit
+         * here (4 for every slot), which let the GUI put 4 of any upgrade in (user report, Prerelease5.1).
+         */
+        @Override
+        public int getMaxStackSize(ItemStack stack) {
+            return Math.min(super.getMaxStackSize(stack),
+                    net.alexthecreator.immersive_engines.block.entity.EngineUpgradeInventory.maxCount(stack));
+        }
+
         @Override
         public boolean isActive() {
             return upgradesPageVisible;

@@ -61,6 +61,7 @@ All paths in this file use the current layout (old names were rewritten in Prere
 | Prerelease3.2 (Power Grid feedback: explosions, wires, no-energy start, balancing) | **Implemented; 143 unit tests + 75 GameTests pass with and without Power Grid** | Device Connector now refused by default. 10 V observation not reproduced. Not seen in game. |
 | Prerelease4 (Alternator, Power Grid only) | **Implemented; 149 unit tests + 78 GameTests pass with and without Power Grid; client reached resource load** | Placeholder model/recipe. Not seen in game. |
 | Prerelease5 (engine upgrades, no power into controllers; user list "Prerelease4") | **Implemented; 155 unit tests + 82 GameTests pass with and without Power Grid; client reached resource load** | Placeholder icons/recipes. GUI not seen in game. |
+| Prerelease5.1 (upgrade GUI limit fix, text wrap) | **Implemented; 155 unit + 83 GameTests pass with and without Power Grid** | Not seen in game. |
 | 12 (`prompts/new/12`) | Not started | Old `prompts/old/06–08` are superseded; do not use. |
 
 ## User decisions
@@ -764,6 +765,13 @@ Before: user confirmed the alternator works (a 120 V bulb is just a tiny load: G
 - **Items**: `insulation_upgrade`, `air_cooling_upgrade`, `turbocharger_upgrade`, `alternator_upgrade` (`item/custom/EngineUpgradeItem`, tooltip via appendHoverText), TEMPORARY generated placeholder textures, recipes from Create parts with config switches (`recipes.insulationUpgrade` …).
 - **No power into controllers**: the engine controller's FE capability is gone (gearbox/gigantic controllers never had one). The starter buffer is fed only by an energy-mode Engine Port (FE, Power Grid wiring, Creative Energy Source next to the port) or the built-in alternator. Test `controllerRefusesEnergyButAnEnergyPortTakesIt` replaces the old controller-charging test.
 - **Results:** `runData --offline` (4 item models, 4 recipes + advancements); `build --offline` **155/155** unit tests; `runGameTestServer --offline` **with Power Grid 82/82**, **without 82/82** (new `EngineUpgradeGameTests`: slot rules, persistence, built-in alternator recharges 2 500–3 500 FE over 400 running ticks); `runClient --offline` reached the block atlas without errors (closed). **GUI page, sound reduction and upgrade feel not seen in game by Claude.**
+
+## Stage Prerelease5.1 (upgrade feedback) — 2026-12-10
+
+- **4 of every upgrade fit through the GUI:** NeoForge 21.1.265's `SlotItemHandler.getMaxStackSize(stack)` is `min(item stack size, handler.getSlotLimit(slot))` and ignores `getStackLimit`, so the GUI used the slot limit 4 for every type (only automated `insertItem` respected the per-type limit — that is all the earlier GameTest checked). The menu's upgrade slot now overrides `getMaxStackSize(stack)` with `EngineUpgradeInventory.maxCount(stack)`. New GameTest `guiUpgradeSlotsEnforcePerTypeLimits` goes through the real menu slots (`safeInsert`): 6 insulation → 4, 4 turbos → 1, no second turbo slot.
+- **Turbo stats ran past the GUI:** effect lines now wrap at the panel width (9 px rows) and the turbo text is shorter.
+- **Side question (not changed):** the High-Speed Converter's Create shaft is not part of its block model — it is Create's rotating `SHAFT_HALF` partial drawn by the Flywheel visual / block-entity renderer for placed blocks only, so the item (block model) shows no shaft. Fix if wanted: an item model combining the converter model with Create's shaft (NeoForge composite model).
+- Results: `build --offline` **155/155**; `runGameTestServer --offline` **83/83 with and without Power Grid**. Not seen in game by Claude.
 
 ## Verified results (2026-11-29, Stage 2)
 

@@ -37,6 +37,11 @@ public class EngineUpgradeInventory extends ItemStackHandler {
 
     @Override
     protected int getStackLimit(int slot, @NotNull ItemStack stack) {
+        return maxCount(stack);
+    }
+
+    /** How many of this stack one upgrade slot may hold (0 for non-upgrades). Menu slots must use this too. */
+    public static int maxCount(ItemStack stack) {
         EngineUpgrade type = EngineUpgradeItem.typeOf(stack);
         return type == null ? 0 : Math.min(type.maxCount(), stack.getMaxStackSize());
     }

@@ -109,7 +109,7 @@
   "gui.immersive_engines.engine.upgrades.insulation": "Insulation x%1$s: sound %2$s %%, cooling %3$s %%",
   "gui.immersive_engines.engine.upgrades.none": "No upgrades installed",
   "gui.immersive_engines.engine.upgrades.slots": "Upgrade slots (one type per slot)",
-  "gui.immersive_engines.engine.upgrades.turbocharger": "Turbocharger: +22 %% torque at idle, fuel -12..+25 %%, hotter, more wear",
+  "gui.immersive_engines.engine.upgrades.turbocharger": "Turbo: low-RPM torque +22 %%, fuel -12 to +25 %%, hotter, more wear",
   "gui.immersive_engines.engine.torque": "Combustion torque",
   "gui.immersive_engines.engine.warning.oil": "Oil change due (Maintenance Hatch)",
   "gui.immersive_engines.engine.warning.worn": "Engine worn - repair at the Maintenance Hatch",

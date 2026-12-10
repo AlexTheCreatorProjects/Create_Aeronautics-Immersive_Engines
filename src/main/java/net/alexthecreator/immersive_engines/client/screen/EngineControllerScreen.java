@@ -200,10 +200,15 @@ public class EngineControllerScreen extends AbstractContainerScreen<EngineContro
         if (effects.isEmpty()) {
             effects.add(Component.translatable(u + "none"));
         }
-        int y = EngineControllerMenu.UPGRADE_SLOT_Y + 22;
+        // Effects wrap at the panel width (long lines like the turbocharger's ran past the GUI, Prerelease5.1); 9 px rows
+        // keep up to five rows above the inventory label.
+        int y = EngineControllerMenu.UPGRADE_SLOT_Y + 20;
+        int color = up.equals(net.alexthecreator.immersive_engines.simulation.engine.EngineUpgrades.NONE) ? DIM : TEXT;
         for (Component effect : effects) {
-            graphics.drawString(font, effect, 8, y, up.equals(net.alexthecreator.immersive_engines.simulation.engine.EngineUpgrades.NONE) ? DIM : TEXT, false);
-            y += 10;
+            for (net.minecraft.util.FormattedCharSequence row : font.split(effect, imageWidth - 16)) {
+                graphics.drawString(font, row, 8, y, color, false);
+                y += 9;
+            }
         }
         graphics.drawString(font, playerInventoryTitle, EngineControllerMenu.INVENTORY_X - 1, EngineControllerMenu.INVENTORY_Y - 11, DIM, false);
     }

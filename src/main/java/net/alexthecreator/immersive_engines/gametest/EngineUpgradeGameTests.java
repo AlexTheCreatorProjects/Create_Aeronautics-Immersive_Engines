@@ -75,4 +75,23 @@ public class EngineUpgradeGameTests {
             helper.succeed();
         });
     }
+
+    /** Prerelease5.1 (user report: 4 of every upgrade fit through the GUI): the menu's upgrade slots enforce the limits. */
+    @GameTest(template = TEMPLATE)
+    public static void guiUpgradeSlotsEnforcePerTypeLimits(GameTestHelper helper) {
+        EngineControllerBlockEntity controller = EngineGameTests.buildAndForm(helper);
+        var player = net.neoforged.neoforge.common.util.FakePlayerFactory.getMinecraft(helper.getLevel());
+        var menu = controller.createMenu(0, player.getInventory(), player);
+        helper.assertTrue(menu != null, "no menu");
+        var insulationSlot = menu.slots.get(0);
+        var turboSlot = menu.slots.get(1);
+        ItemStack rest = insulationSlot.safeInsert(new ItemStack(IEItems.INSULATION_UPGRADE.get(), 6), 6);
+        helper.assertTrue(insulationSlot.getItem().getCount() == 4 && rest.getCount() == 2, "insulation slot holds " + insulationSlot.getItem().getCount());
+        rest = turboSlot.safeInsert(new ItemStack(IEItems.TURBOCHARGER_UPGRADE.get(), 4), 4);
+        helper.assertTrue(turboSlot.getItem().getCount() == 1 && rest.getCount() == 3, "turbo slot holds " + turboSlot.getItem().getCount());
+        helper.assertTrue(!menu.slots.get(2).mayPlace(new ItemStack(IEItems.TURBOCHARGER_UPGRADE.get())), "second turbo slot allowed");
+        helper.assertTrue(controller.engine().upgrades().equals(new EngineUpgrades(4, false, true, false)),
+                "simulation sees " + controller.engine().upgrades());
+        helper.succeed();
+    }
 }

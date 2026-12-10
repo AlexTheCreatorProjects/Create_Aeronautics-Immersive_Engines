@@ -232,13 +232,20 @@ public class AlternatorBlockEntity extends SmartBlockEntity implements Drivetrai
 
     @Override
     public void addAnalyzerLines(List<Component> lines) {
-        lines.add(Component.translatable(KEY + "output", fmt(terminalVoltage), fmt(outputCurrent), fmt(powers.loadW())));
+        lines.add(Component.translatable(KEY + "emf", fmt(AlternatorModel.emf(rpm)), Math.round(rpm),
+                Math.round(AlternatorModel.REGULATION_RPM)));
+        lines.add(Component.translatable(KEY + "output", fmt(terminalVoltage), fmtSmall(outputCurrent), fmtSmall(powers.loadW())));
         lines.add(Component.translatable(KEY + "shaft", fmt(loadTorqueNm), fmt(powers.mechanicalW())));
         lines.add(Component.translatable(conducting ? KEY + "conducting" : KEY + "blocking"));
         float t = temperature();
         if (!Float.isNaN(t)) {
             lines.add(Component.translatable(KEY + "temperature", fmt(t)));
         }
+    }
+
+    /** Small values (a 120 V bulb on 14 V draws ≈ 0.03 A) get more decimals so they do not read as 0.0. */
+    private static String fmtSmall(double value) {
+        return String.format(Locale.ROOT, Math.abs(value) < 1 ? "%.3f" : "%.1f", value);
     }
 
     private static String fmt(double value) {

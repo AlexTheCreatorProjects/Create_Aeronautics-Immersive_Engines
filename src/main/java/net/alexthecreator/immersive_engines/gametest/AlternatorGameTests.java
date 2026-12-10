@@ -172,4 +172,27 @@ public class AlternatorGameTests {
             helper.succeed();
         });
     }
+
+    /** User report (Prerelease4): a light bulb on the alternator read 0 A. Normal (120 V) bulb on the 14 V alternator. */
+    @GameTest(template = TEMPLATE, timeoutTicks = 400)
+    public static void alternatorLightsALightBulb(GameTestHelper helper) {
+        if (skip(helper, "alternatorLightsALightBulb")) {
+            return;
+        }
+        EngineControllerBlockEntity controller = engineDrivingAlternator(helper);
+        PowerGridTestSupport.placeLightFixture(helper.getLevel(), helper.absolutePos(LOAD), "light_bulb");
+        wire(helper, LOAD);
+        helper.runAfterDelay(2, () -> {
+            helper.assertTrue(controller.start() == EngineNotice.NONE, "start refused: " + controller.engine().notice());
+            controller.engine().setThrottle(0.5);
+        });
+        helper.runAfterDelay(300, () -> {
+            double[] r = readings(helper);
+            double filament = PowerGridTestSupport.filamentCurrent(helper.getLevel(), helper.absolutePos(LOAD));
+            LOGGER.info("Light bulb on the alternator: alternator {}, filament current {} A", java.util.Arrays.toString(r), filament);
+            helper.assertTrue(r[0] > AlternatorModel.REGULATION_RPM, "alternator not driven: " + java.util.Arrays.toString(r));
+            helper.assertTrue(r[1] > 0.01, "no current into the bulb: alternator " + java.util.Arrays.toString(r) + ", filament " + filament);
+            helper.succeed();
+        });
+    }
 }

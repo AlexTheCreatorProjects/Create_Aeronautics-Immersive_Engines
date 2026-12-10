@@ -100,4 +100,26 @@ public final class PowerGridTestSupport {
                 alternator.powers().loadW(), alternator.powers().mechanicalW(), alternator.loadTorqueNm(),
                 alternator.isConducting() ? 1 : 0};
     }
+
+    /** Places Power Grid's Light Fixture and screws in a bulb item (e.g. "light_bulb", "lv_light_bulb"). */
+    public static void placeLightFixture(ServerLevel level, BlockPos pos, String bulbItem) {
+        Block block = BuiltInRegistries.BLOCK.get(ResourceLocation.fromNamespaceAndPath(PowerGridCompat.MOD_ID, "light_fixture"));
+        level.setBlockAndUpdate(pos, block.defaultBlockState());
+        if (!(level.getBlockEntity(pos) instanceof org.patryk3211.powergrid.electricity.light.fixture.AbstractLightFixtureBlockEntity fixture)) {
+            throw new IllegalStateException("no light fixture block entity at " + pos);
+        }
+        var player = net.neoforged.neoforge.common.util.FakePlayerFactory.getMinecraft(level);
+        ItemStack bulb = new ItemStack(BuiltInRegistries.ITEM.get(ResourceLocation.fromNamespaceAndPath(PowerGridCompat.MOD_ID, bulbItem)));
+        player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, bulb);
+        fixture.replaceBulb(player, net.minecraft.world.InteractionHand.MAIN_HAND, bulb);
+    }
+
+    /** Current through a light fixture's filament (A), or NaN. */
+    public static double filamentCurrent(ServerLevel level, BlockPos pos) {
+        if (level.getBlockEntity(pos) instanceof org.patryk3211.powergrid.electricity.light.fixture.LightFixtureBlockEntity fixture
+                && fixture.getFilament() != null) {
+            return fixture.getFilament().current();
+        }
+        return Double.NaN;
+    }
 }

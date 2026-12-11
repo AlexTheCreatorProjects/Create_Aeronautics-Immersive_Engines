@@ -19,6 +19,8 @@ public class EngineCasingBlock extends MultiblockPartBlock implements SlottedMul
     public static final int PIECE_SIDE = 0;
     /** Formed look: lower engine block under the cylinders (where the crankcase used to be). */
     public static final int PIECE_LOWER = 1;
+    /** Formed look: a cell of the Radiator (external cooling multiblock, Prerelease6). */
+    public static final int PIECE_RADIATOR = 2;
 
     public EngineCasingBlock(Properties properties) {
         super(properties);

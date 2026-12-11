@@ -1,0 +1,10 @@
+# TEMPORARY placeholder materials; #name = texture variable of models/block/formed/radiator/radiator.json
+newmtl casing
+map_Kd #casing
+
+newmtl grille
+map_Kd #grille
+
+newmtl panel
+map_Kd #panel
+

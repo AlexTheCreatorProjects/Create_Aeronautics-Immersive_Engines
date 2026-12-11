@@ -74,6 +74,7 @@ public class EngineControllerBlockEntity extends BlockEntity implements Multiblo
 
     /** Starter energy buffer. Values stay below 32767 so they fit the GUI's 16-bit data slots. */
     public static final int ENERGY_CAPACITY_FE = 20_000;
+    public static final int COOLANT_CAPACITY_MB = 1000;
     public static final int ENERGY_MAX_INPUT_FE_PER_TICK = 1_000;
     /** Fixed ambient temperature for now (biome/altitude effects are a later refinement). */
     private static final double AMBIENT_C = 20.0;
@@ -90,6 +91,10 @@ public class EngineControllerBlockEntity extends BlockEntity implements Multiblo
     private final EngineEnergyStorage energy = new EngineEnergyStorage(ENERGY_CAPACITY_FE, ENERGY_MAX_INPUT_FE_PER_TICK, this::setChanged);
     /** Upgrade slots (Prerelease5); saved with the engine, so they travel with the controller item. */
     private final EngineUpgradeInventory upgrades = new EngineUpgradeInventory(this::onUpgradesChanged);
+    /** External cooling (Prerelease6): Coolant in (COOLANT_COLD_IN ports) → Hot Coolant out (COOLANT_HOT_OUT ports). */
+    private final CoolantLoop coolant = new CoolantLoop(COOLANT_CAPACITY_MB,
+            net.alexthecreator.immersive_engines.fluid.IEFluids.COOLANT, net.alexthecreator.immersive_engines.fluid.IEFluids.HOT_COOLANT,
+            this::setChanged);
     private final Environment environment = new Environment();
 
     /** Own re-validation (first tick after load, recovery while unavailable, optional periodic backstop). */
@@ -454,6 +459,11 @@ public class EngineControllerBlockEntity extends BlockEntity implements Multiblo
         }
 
         @Override
+        public int circulateCoolant(int amountMb) {
+            return coolant.transfer(amountMb);
+        }
+
+        @Override
         public int receiveStarterEnergy(int amountFe) {
             return energy.receiveEnergy(amountFe, false);
         }
@@ -485,6 +495,20 @@ public class EngineControllerBlockEntity extends BlockEntity implements Multiblo
             }
         }
         return tanks;
+    }
+
+    /** Coolant input for Engine Ports in COOLANT_COLD_IN mode (fill only). */
+    public IFluidHandler coolantInputHandler() {
+        return coolant.inputHandler();
+    }
+
+    /** Hot Coolant output for Engine Ports in COOLANT_HOT_OUT mode (drain only). */
+    public IFluidHandler coolantOutputHandler() {
+        return coolant.outputHandler();
+    }
+
+    public CoolantLoop coolantLoop() {
+        return coolant;
     }
 
     /** Fluid input for Engine Ports in FUEL_INPUT mode: the first fuel tank of the structure, or null. */
@@ -715,6 +739,9 @@ public class EngineControllerBlockEntity extends BlockEntity implements Multiblo
                 case EngineControllerMenu.DATA_RS_OUTPUT_PORTS -> redstoneOutputPorts;
                 case EngineControllerMenu.DATA_CONDITION_PERMILLE -> toShort(engine.maintenance().condition() * 1000);
                 case EngineControllerMenu.DATA_OIL_PERMILLE -> toShort(engine.maintenance().oilLife() * 1000);
+                case EngineControllerMenu.DATA_COOLANT_IN_MB -> coolant.inputMb();
+                case EngineControllerMenu.DATA_COOLANT_OUT_MB -> coolant.outputMb();
+                case EngineControllerMenu.DATA_EXT_COOLING_DECA_W -> toShort(engine.externalCoolingW() / 10);
                 default -> 0;
             };
         }
@@ -797,11 +824,15 @@ public class EngineControllerBlockEntity extends BlockEntity implements Multiblo
         t.putInt("StartStopSignal", startStopEdge.last());
         tag.put("Telemetry", t);
         tag.put("Upgrades", upgrades.serializeNBT(registries));
+        tag.put("Coolant", coolant.save(registries));
     }
 
     @Override
     protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.loadAdditional(tag, registries);
+        if (tag.contains("Coolant")) {
+            coolant.load(tag.getCompound("Coolant"), registries);
+        }
         if (tag.contains("Upgrades")) {
             upgrades.deserializeNBT(registries, tag.getCompound("Upgrades"));
         }

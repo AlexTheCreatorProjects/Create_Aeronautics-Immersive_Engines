@@ -6,8 +6,9 @@ import java.util.Locale;
 
 /**
  * What an Engine Port does (blockstate {@code mode}). Ports only act while their engine is formed.
- * Modes are grouped: right-click cycles the {@link Group} (power → fuel → energy → redstone control → redstone output),
- * sneak + right-click cycles the sub-mode inside the two redstone groups. The serialized names are blockstate values;
+ * Modes are grouped: right-click cycles the {@link Group} (power → fuel → energy → external cooling → redstone control
+ * → redstone output),
+ * sneak + right-click cycles the sub-mode inside the cooling and the two redstone groups. The serialized names are blockstate values;
  * never rename them (saved worlds).
  */
 public enum EnginePortMode implements StringRepresentable {
@@ -17,6 +18,10 @@ public enum EnginePortMode implements StringRepresentable {
     FUEL_INPUT(Group.FUEL),
     /** FE input (energy capability) into the engine controller's starter buffer. */
     ENERGY_INPUT(Group.ENERGY),
+    /** External cooling (Prerelease6): hot coolant leaves the engine here (drain only), e.g. pumped to a Radiator. */
+    COOLANT_HOT_OUT(Group.COOLANT),
+    /** External cooling: cold coolant enters the engine here (fill only). */
+    COOLANT_COLD_IN(Group.COOLANT),
     /** Redstone on the outer face: rising edge = start, falling edge = stop. */
     REDSTONE_START_STOP(Group.REDSTONE_CONTROL),
     /** Redstone on the outer face sets the throttle: signal / 15 (level-based). */
@@ -33,10 +38,10 @@ public enum EnginePortMode implements StringRepresentable {
     REDSTONE_OUTPUT_FUEL(Group.REDSTONE_OUTPUT);
 
     public enum Group {
-        POWER, FUEL, ENERGY, REDSTONE_CONTROL, REDSTONE_OUTPUT;
+        POWER, FUEL, ENERGY, COOLANT, REDSTONE_CONTROL, REDSTONE_OUTPUT;
 
         public boolean hasSubModes() {
-            return this == REDSTONE_CONTROL || this == REDSTONE_OUTPUT;
+            return this == COOLANT || this == REDSTONE_CONTROL || this == REDSTONE_OUTPUT;
         }
     }
 

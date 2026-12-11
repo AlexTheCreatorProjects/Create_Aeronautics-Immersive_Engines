@@ -49,8 +49,11 @@ public class EnginePortBlock extends MultiblockPartBlock implements net.minecraf
     public static final int PIECE_ENGINE = 0;
     public static final int PIECE_GEARBOX_INPUT = 1;
     public static final int PIECE_GEARBOX_OUTPUT = 2;
+    /** Formed into a Radiator (Prerelease6): fixed role by position (hot coolant in / cold coolant out); mode ignored. */
+    public static final int PIECE_RADIATOR = 3;
     public static final String MSG_NOT_ASSEMBLED = "message." + ImmersiveEngines.MOD_ID + ".engine_port.not_assembled";
     public static final String MSG_GEARBOX = "message." + ImmersiveEngines.MOD_ID + ".engine_port.gearbox";
+    public static final String MSG_RADIATOR = "message." + ImmersiveEngines.MOD_ID + ".engine_port.radiator";
 
     /** Data-less block entity so Create pipes connect (see {@link net.alexthecreator.immersive_engines.block.entity.EnginePortBlockEntity}). */
     @Override
@@ -70,6 +73,10 @@ public class EnginePortBlock extends MultiblockPartBlock implements net.minecraf
                 smart.tick();
             }
         };
+    }
+
+    public static boolean isRadiatorPiece(BlockState state) {
+        return MultiblockFormation.isFormed(state) && state.getValue(MultiblockFormation.PIECE) == PIECE_RADIATOR;
     }
 
     public static boolean isGearboxPiece(BlockState state) {
@@ -133,6 +140,10 @@ public class EnginePortBlock extends MultiblockPartBlock implements net.minecraf
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hitResult) {
         if (!level.isClientSide) {
             // Modes only mean something on an assembled engine; a gearbox port always connects.
+            if (isRadiatorPiece(state)) {
+                player.displayClientMessage(Component.translatable(MSG_RADIATOR), true);
+                return InteractionResult.SUCCESS;
+            }
             if (isGearboxPiece(state)) {
                 player.displayClientMessage(Component.translatable(MSG_GEARBOX), true);
                 return InteractionResult.SUCCESS;

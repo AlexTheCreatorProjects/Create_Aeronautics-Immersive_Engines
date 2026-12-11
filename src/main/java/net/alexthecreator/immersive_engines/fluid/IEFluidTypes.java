@@ -24,6 +24,26 @@ public class IEFluidTypes {
                     .sound(SoundActions.BUCKET_FILL, SoundEvents.BUCKET_FILL)
                     .sound(SoundActions.BUCKET_EMPTY, SoundEvents.BUCKET_EMPTY)));
 
+    /** Coolant (Prerelease6): water-glycol-like, cold side of the external cooling loop. */
+    public static final Supplier<FluidType> COOLANT = FLUID_TYPES.register("coolant", () -> new FluidType(
+            FluidType.Properties.create()
+                    .descriptionId("fluid_type." + ImmersiveEngines.MOD_ID + ".coolant")
+                    .density(1070)
+                    .viscosity(1400)
+                    .temperature(303)
+                    .sound(SoundActions.BUCKET_FILL, SoundEvents.BUCKET_FILL)
+                    .sound(SoundActions.BUCKET_EMPTY, SoundEvents.BUCKET_EMPTY)));
+
+    /** Hot Coolant: the same coolant after it took up an engine's heat (≈ 90 °C); a Radiator cools it back. */
+    public static final Supplier<FluidType> HOT_COOLANT = FLUID_TYPES.register("hot_coolant", () -> new FluidType(
+            FluidType.Properties.create()
+                    .descriptionId("fluid_type." + ImmersiveEngines.MOD_ID + ".hot_coolant")
+                    .density(1040)
+                    .viscosity(900)
+                    .temperature(363)
+                    .sound(SoundActions.BUCKET_FILL, SoundEvents.BUCKET_FILL)
+                    .sound(SoundActions.BUCKET_EMPTY, SoundEvents.BUCKET_EMPTY)));
+
     public static void register(IEventBus eventBus) {
         FLUID_TYPES.register(eventBus);
     }

@@ -42,6 +42,9 @@ public abstract class EngineController {
     private EngineUpgrades upgrades = EngineUpgrades.NONE;
     /** Fractional FE of the built-in alternator not yet delivered. */
     private double alternatorCarryFe;
+    /** Fractional coolant (mB) the external cooling loop still owes; and the heat it took last tick (W). */
+    private double coolantCarryMb;
+    private double lastExternalCoolingW;
 
     private EngineState state = EngineState.STOPPED;
     private EngineNotice notice = EngineNotice.NONE;
@@ -315,6 +318,7 @@ public abstract class EngineController {
         maintenance.update(EngineUnits.SECONDS_PER_TICK, rpm, lastCombustionTorqueNm / definition.peakTorqueNm(), temperatureC, definition,
                 upgrades.wearFactor());
         chargeFromAlternator(env);
+        coolExternally(env);
         updateState(stepStarterPowered, stepFueled);
     }
 
@@ -365,6 +369,30 @@ public abstract class EngineController {
                 fuelDebtMl = 0;
             }
         }
+    }
+
+    /**
+     * External cooling loop ({@link ExternalCooling}): takes Coolant in and gives Hot Coolant back through the
+     * environment (the engine's coolant ports); the heat it carries off is what the moved coolant can hold.
+     */
+    private void coolExternally(EngineEnvironment env) {
+        if (!Double.isFinite(temperatureC)) {
+            lastExternalCoolingW = 0;
+            return;
+        }
+        double demandJ = ExternalCooling.engineDemandW(temperatureC, env.ambientTemperatureC()) * EngineUnits.SECONDS_PER_TICK;
+        coolantCarryMb += ExternalCooling.coolantMbFor(demandJ);
+        int whole = (int) Math.floor(coolantCarryMb);
+        int moved = whole > 0 ? env.circulateCoolant(whole) : 0;
+        coolantCarryMb = moved < whole ? 0 : coolantCarryMb - whole; // starved: do not build up a debt
+        double removedJ = moved * ExternalCooling.JOULES_PER_MB;
+        temperatureC -= removedJ / definition.heatCapacityJoulesPerKelvin();
+        lastExternalCoolingW = removedJ / EngineUnits.SECONDS_PER_TICK;
+    }
+
+    /** Heat the external cooling loop took last tick, W (0 without coolant / ports). */
+    public double externalCoolingW() {
+        return lastExternalCoolingW;
     }
 
     /** Built-in alternator upgrade: the shaft work it took this tick, × efficiency, into the starter buffer. */

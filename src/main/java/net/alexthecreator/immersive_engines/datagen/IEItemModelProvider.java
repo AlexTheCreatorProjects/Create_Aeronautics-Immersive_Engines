@@ -36,5 +36,14 @@ public class IEItemModelProvider extends ItemModelProvider {
                 .parent(new ModelFile.UncheckedModelFile(ResourceLocation.fromNamespaceAndPath("neoforge", "item/bucket")))
                 .customLoader(DynamicFluidContainerModelBuilder::begin)
                 .fluid(IEFluids.GASOLINE.get());
+        // Coolant buckets (Prerelease6): same dynamic bucket model.
+        getBuilder(IEItems.COOLANT_BUCKET.getId().getPath())
+                .parent(new ModelFile.UncheckedModelFile(ResourceLocation.fromNamespaceAndPath("neoforge", "item/bucket")))
+                .customLoader(DynamicFluidContainerModelBuilder::begin)
+                .fluid(IEFluids.COOLANT.get());
+        getBuilder(IEItems.HOT_COOLANT_BUCKET.getId().getPath())
+                .parent(new ModelFile.UncheckedModelFile(ResourceLocation.fromNamespaceAndPath("neoforge", "item/bucket")))
+                .customLoader(DynamicFluidContainerModelBuilder::begin)
+                .fluid(IEFluids.HOT_COOLANT.get());
     }
 }

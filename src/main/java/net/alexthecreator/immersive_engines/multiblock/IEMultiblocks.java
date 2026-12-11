@@ -109,7 +109,47 @@ public final class IEMultiblocks {
      */
     public static final MultiblockDefinition GIGANTIC_PROPELLER = giganticPropeller();
 
-    private static final List<MultiblockDefinition> ALL = List.of(SIMPLE_4_STROKE_I4_GASOLINE_ENGINE, MECHANICAL_GEARBOX, ADVANCED_GEARBOX, GIGANTIC_PROPELLER);
+    /**
+     * Radiator (external cooling, Prerelease6) — a solid 3×3×3 cube: the Radiator Controller in the centre of the front
+     * face (local (0,0,0)), the cube behind it (right −1..1, up −1..1, back 0..2), two Engine Ports in the centres of the
+     * side faces with fixed roles — {@link #RADIATOR_INPUT} (left, Hot Coolant in) and {@link #RADIATOR_OUTPUT} (right,
+     * Coolant out) — and 24 Engine Casings (formed piece {@code PIECE_RADIATOR}: a cell of the split radiator model).
+     * <pre>
+     *   Top view of the middle layer (up=0), controller front at the bottom:
+     *   back=2   E E E
+     *   back=1   I E O     I = input port (hot coolant in), O = output port (coolant out)
+     *   back=0   E K E     K = Radiator Controller
+     *   right=  -1 0 1
+     * </pre>
+     */
+    public static final Vec3i RADIATOR_INPUT = new Vec3i(-1, 0, 1);
+    public static final Vec3i RADIATOR_OUTPUT = new Vec3i(1, 0, 1);
+    public static final MultiblockDefinition RADIATOR = radiator();
+
+    private static final List<MultiblockDefinition> ALL = List.of(SIMPLE_4_STROKE_I4_GASOLINE_ENGINE, MECHANICAL_GEARBOX, ADVANCED_GEARBOX,
+            GIGANTIC_PROPELLER, RADIATOR);
+
+    private static MultiblockDefinition radiator() {
+        List<MultiblockMember> members = new ArrayList<>();
+        for (int right = -1; right <= 1; right++) {
+            for (int up = -1; up <= 1; up++) {
+                for (int back = 0; back <= 2; back++) {
+                    Vec3i offset = new Vec3i(right, up, back);
+                    if (offset.equals(Vec3i.ZERO)) {
+                        continue; // controller
+                    }
+                    if (offset.equals(RADIATOR_INPUT) || offset.equals(RADIATOR_OUTPUT)) {
+                        members.add(new MultiblockMember(right, up, back, IEBlocks.ENGINE_PORT).withPiece(EnginePortBlock.PIECE_RADIATOR));
+                    } else {
+                        members.add(new MultiblockMember(right, up, back, IEBlocks.ENGINE_CASING)
+                                .withPiece(net.alexthecreator.immersive_engines.block.custom.EngineCasingBlock.PIECE_RADIATOR));
+                    }
+                }
+            }
+        }
+        return new MultiblockDefinition(ResourceLocation.fromNamespaceAndPath(ImmersiveEngines.MOD_ID, "radiator"),
+                IEBlocks.RADIATOR_CONTROLLER, members);
+    }
 
     /** Create's Andesite Casing, resolved lazily (Create registers it). A method, not a field: static init order. */
     private static Block andesiteCasing() {

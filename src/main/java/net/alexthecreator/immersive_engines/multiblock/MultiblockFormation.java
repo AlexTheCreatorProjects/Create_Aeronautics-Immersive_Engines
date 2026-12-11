@@ -34,7 +34,7 @@ public final class MultiblockFormation {
     /** Optional formed-model variant of a member block (see {@link MultiblockMember#piece}); 0 when not formed. */
     public static final IntegerProperty PIECE = IntegerProperty.create("piece", 0, MAX_PIECE);
     /** Highest {@link #SLOT} value; a definition may hold at most MAX_SLOT + 1 members of one slotted block type. */
-    public static final int MAX_SLOT = 15;
+    public static final int MAX_SLOT = 31; // 15 until Prerelease6: the Radiator has 24 Engine Casings
     /**
      * Which of the structure's positions for its block type a formed {@link SlottedMultiblockPart} fills (see
      * {@link MultiblockDefinition#slotOf}); selects its cell of a split engine model. 0 when not formed.

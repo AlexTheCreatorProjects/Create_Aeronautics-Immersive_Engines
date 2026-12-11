@@ -61,7 +61,11 @@ public class EngineControllerMenu extends AbstractContainerMenu {
     public static final int DATA_CONDITION_PERMILLE = 24;
     /** Oil life, 0..1000 (‰). */
     public static final int DATA_OIL_PERMILLE = 25;
-    public static final int DATA_COUNT = 26;
+    /** External cooling (Prerelease6): coolant tank mB, hot coolant tank mB, heat carried off in daW. */
+    public static final int DATA_COOLANT_IN_MB = 26;
+    public static final int DATA_COOLANT_OUT_MB = 27;
+    public static final int DATA_EXT_COOLING_DECA_W = 28;
+    public static final int DATA_COUNT = 29;
 
     private static final double MAX_USE_DISTANCE_SQ = 8.0 * 8.0;
 

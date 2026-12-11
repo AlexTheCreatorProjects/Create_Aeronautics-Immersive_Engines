@@ -1,5 +1,7 @@
 package net.alexthecreator.immersive_engines.datagen;
 
+import net.minecraft.world.level.block.state.BlockState;
+import net.alexthecreator.immersive_engines.block.custom.EngineCasingBlock;
 import net.alexthecreator.immersive_engines.ImmersiveEngines;
 import net.alexthecreator.immersive_engines.block.IEBlocks;
 import net.alexthecreator.immersive_engines.block.custom.EnginePortBlock;
@@ -55,6 +57,9 @@ public class IEBlockStateProvider extends BlockStateProvider {
                 models().orientable(name(IEBlocks.ENGINE_MAINTENANCE_HATCH), casingTex, tex("engine_maintenance_hatch_front"), casingTex),
                 true);
         splitPart(IEBlocks.ENGINE_FUEL_TANK, cubeAll(IEBlocks.ENGINE_FUEL_TANK.get()), false);
+        // Radiator (Prerelease6): controller unformed = casing cube with its panel; formed = its cell of the radiator model.
+        splitPart(IEBlocks.RADIATOR_CONTROLLER,
+                models().orientable(name(IEBlocks.RADIATOR_CONTROLLER), casingTex, tex("radiator_controller_front"), casingTex), true);
 
         gearboxes();
 
@@ -86,6 +91,8 @@ public class IEBlockStateProvider extends BlockStateProvider {
 
         // Gasoline world block: fluids are rendered by the fluid renderer; the model only provides the particle texture.
         simpleBlock(IEBlocks.GASOLINE.get(), models().getBuilder("gasoline").texture("particle", mcLoc("block/water_still")));
+        simpleBlock(IEBlocks.COOLANT.get(), models().getBuilder("coolant").texture("particle", mcLoc("block/water_still")));
+        simpleBlock(IEBlocks.HOT_COOLANT.get(), models().getBuilder("hot_coolant").texture("particle", mcLoc("block/water_still")));
     }
 
     /**
@@ -214,6 +221,7 @@ public class IEBlockStateProvider extends BlockStateProvider {
         ModelFile fuelPipe = models().getExistingFile(modLoc("block/formed/i4/side_port_fuel_pipe"));
         ModelFile gearboxInput = gearboxPortModel("port_input", Direction.EAST);
         ModelFile gearboxOutput = gearboxPortModel("port_output", Direction.WEST);
+        ModelFile radiatorPort = radiatorPortModel();
         getVariantBuilder(IEBlocks.ENGINE_PORT.get()).forAllStatesExcept(state -> {
             FormedState formed = state.getValue(MultiblockFormation.FORMED);
             if (!formed.isFormed()) {
@@ -221,10 +229,13 @@ public class IEBlockStateProvider extends BlockStateProvider {
             }
             int piece = state.getValue(MultiblockFormation.PIECE);
             EnginePortMode.Group group = state.getValue(EnginePortBlock.MODE).group();
-            boolean pipe = piece != EnginePortBlock.PIECE_GEARBOX_INPUT && piece != EnginePortBlock.PIECE_GEARBOX_OUTPUT
-                    && group == EnginePortMode.Group.FUEL;
+            boolean onEngine = piece != EnginePortBlock.PIECE_GEARBOX_INPUT && piece != EnginePortBlock.PIECE_GEARBOX_OUTPUT
+                    && piece != EnginePortBlock.PIECE_RADIATOR;
+            // Fluid modes (fuel, external cooling) show a Create pipe instead of the shaft stub.
+            boolean pipe = onEngine && (group == EnginePortMode.Group.FUEL || group == EnginePortMode.Group.COOLANT);
             ModelFile model = piece == EnginePortBlock.PIECE_GEARBOX_INPUT ? gearboxInput
                     : piece == EnginePortBlock.PIECE_GEARBOX_OUTPUT ? gearboxOutput
+                    : piece == EnginePortBlock.PIECE_RADIATOR ? radiatorPort
                     : pipe ? fuelPipe : engineByGroup.get(group);
             return ConfiguredModel.builder().modelFile(model).rotationY((yRotation(formed.facing()) + (pipe ? 90 : 0)) % 360).build();
         }, EnginePortBlock.POWER);
@@ -253,30 +264,50 @@ public class IEBlockStateProvider extends BlockStateProvider {
         return model;
     }
 
-    /** Hand-written whole-engine model (src/main/resources/.../models/block/formed/i4/engine.json; OBJ). */
+    /** Hand-written whole-structure models (src/main/resources/.../models/block/formed/<dir>/*.json; OBJ). */
     private static final String I4_ENGINE_MODEL = "block/formed/i4/engine";
-    private final Map<Vec3i, ModelFile> i4Cells = new HashMap<>();
+    private static final String RADIATOR_MODEL = "block/formed/radiator/radiator";
+
+    /** A split whole-structure model: its definition, model and the folder its cell models go to. */
+    private record SplitModel(MultiblockDefinition def, String model, String dir) {
+    }
+
+    private static final SplitModel I4_SPLIT = new SplitModel(IEMultiblocks.SIMPLE_4_STROKE_I4_GASOLINE_ENGINE, I4_ENGINE_MODEL, "i4");
+    private static final SplitModel RADIATOR_SPLIT = new SplitModel(IEMultiblocks.RADIATOR, RADIATOR_MODEL, "radiator");
+    private final Map<String, ModelFile> splitCells = new HashMap<>();
+
+    /** The split model a formed state shows: Radiator Controller and Engine Casing with the radiator piece → radiator. */
+    private static SplitModel splitFor(BlockState state) {
+        if (state.is(IEBlocks.RADIATOR_CONTROLLER.get())) {
+            return RADIATOR_SPLIT;
+        }
+        if (state.is(IEBlocks.ENGINE_CASING.get()) && state.getValue(MultiblockFormation.PIECE) == EngineCasingBlock.PIECE_RADIATOR) {
+            return RADIATOR_SPLIT;
+        }
+        return I4_SPLIT;
+    }
 
     /**
-     * Blockstates for an I4 member shown as its cell of the whole engine model: {@code formed=none} uses the normal
-     * model (rotated by its own FACING if {@code horizontal}); {@code formed=<dir>} uses the cell of the layout
-     * position its {@code slot} names (the controller: cell 0,0,0), rotated to the engine facing.
+     * Blockstates for a member shown as its cell of a whole-structure model (I4 or Radiator, see {@link #splitFor}):
+     * {@code formed=none} uses the normal model (rotated by its own FACING if {@code horizontal}); {@code formed=<dir>}
+     * uses the cell of the layout position its {@code slot} names (the controller: cell 0,0,0), rotated to the facing.
      */
     private void splitPart(DeferredBlock<? extends Block> block, ModelFile unformed, boolean horizontal) {
-        MultiblockDefinition i4 = IEMultiblocks.SIMPLE_4_STROKE_I4_GASOLINE_ENGINE;
         getVariantBuilder(block.get()).forAllStates(state -> {
             FormedState formed = state.getValue(MultiblockFormation.FORMED);
             if (formed.isFormed()) {
+                SplitModel split = splitFor(state);
+                MultiblockDefinition def = split.def();
                 Vec3i cell = Vec3i.ZERO;
-                if (!state.is(i4.controller().get())) {
+                if (!state.is(def.controller().get())) {
                     int slot = state.hasProperty(MultiblockFormation.SLOT) ? state.getValue(MultiblockFormation.SLOT) : 0;
-                    MultiblockMember member = i4.memberForSlot(state.getBlock(), slot);
+                    MultiblockMember member = def.memberForSlot(state.getBlock(), slot);
                     if (member == null) {
-                        member = i4.memberForSlot(state.getBlock(), 0); // slot unused by this layout: never formed so
+                        member = def.memberForSlot(state.getBlock(), 0); // slot unused by this layout: never formed so
                     }
                     cell = member.offset();
                 }
-                return ConfiguredModel.builder().modelFile(i4Cell(cell)).rotationY(yRotation(formed.facing())).build();
+                return ConfiguredModel.builder().modelFile(splitCell(split, cell)).rotationY(yRotation(formed.facing())).build();
             }
             ConfiguredModel.Builder<?> builder = ConfiguredModel.builder().modelFile(unformed);
             if (horizontal) {
@@ -287,10 +318,10 @@ public class IEBlockStateProvider extends BlockStateProvider {
         simpleBlockItem(block.get(), unformed);
     }
 
-    private ModelFile i4Cell(Vec3i cell) {
-        return i4Cells.computeIfAbsent(cell, c -> models()
-                .getBuilder("block/formed/i4/cell/" + cellName(c.getX()) + "_" + cellName(c.getY()) + "_" + cellName(c.getZ()))
-                .customLoader(SplitCellLoaderBuilder::new).model(modLoc(I4_ENGINE_MODEL)).cell(c).end());
+    private ModelFile splitCell(SplitModel split, Vec3i c) {
+        String path = "block/formed/" + split.dir() + "/cell/" + cellName(c.getX()) + "_" + cellName(c.getY()) + "_" + cellName(c.getZ());
+        return splitCells.computeIfAbsent(path, p -> models().getBuilder(p)
+                .customLoader(SplitCellLoaderBuilder::new).model(modLoc(split.model())).cell(c).end());
     }
 
     private static String cellName(int v) {
@@ -319,6 +350,22 @@ public class IEBlockStateProvider extends BlockStateProvider {
     /** Blockstate y-rotation for a model authored facing north (same convention as {@code horizontalBlock}). */
     private static int yRotation(Direction facing) {
         return ((int) facing.toYRot() + 180) % 360;
+    }
+
+    /**
+     * Radiator port (Prerelease6, TEMPORARY look): a full Engine Casing cube with a coolant stub, 1 px proud, on both
+     * side faces (east and west of a controller facing north). The ports sit in the middle of the radiator's left and
+     * right faces, so one stub faces out (where the pipe connects) and the other is hidden inside the cube.
+     */
+    private ModelFile radiatorPortModel() {
+        BlockModelBuilder model = formedPiece("radiator/port", tex("engine_casing"))
+                .texture("stub", tex("engine_port_coolant"));
+        model.element().from(0, 0, 0).to(16, 16, 16).allFaces((dir, f) -> f.texture("#casing").cullface(dir).uvs(0, 0, 16, 16));
+        for (boolean east : new boolean[]{true, false}) {
+            model.element().from(east ? 16 : -1, 4, 4).to(east ? 17 : 0, 12, 12)
+                    .allFaces((dir, f) -> f.texture("#stub").uvs(4, 4, 12, 12));
+        }
+        return model;
     }
 
     private BlockModelBuilder formedPiece(String name, ResourceLocation casing) {

@@ -40,11 +40,25 @@ public final class IECapabilities {
         event.registerBlockEntity(Capabilities.FluidHandler.BLOCK, IEBlockEntities.FUEL_TANK.get(),
                 (tank, side) -> tank.fluidHandler());
         event.registerBlock(Capabilities.FluidHandler.BLOCK, (level, pos, state, be, side) -> {
-            if (state.getValue(EnginePortBlock.MODE) != EnginePortMode.FUEL_INPUT) {
+            // Radiator port (Prerelease6): its role comes from its position (input: Hot Coolant in, output: Coolant out).
+            if (EnginePortBlock.isRadiatorPiece(state)) {
+                return net.alexthecreator.immersive_engines.multiblock.MultiblockFormation.findOwner(level, pos, state, null)
+                        instanceof net.alexthecreator.immersive_engines.multiblock.MultiblockFormation.OwnerLookup.Found found
+                        && found.controller() instanceof RadiatorControllerBlockEntity radiator ? radiator.portHandler(pos) : null;
+            }
+            EnginePortMode mode = state.getValue(EnginePortBlock.MODE);
+            if (mode != EnginePortMode.FUEL_INPUT && mode != EnginePortMode.COOLANT_COLD_IN && mode != EnginePortMode.COOLANT_HOT_OUT) {
                 return null;
             }
             EngineControllerBlockEntity owner = EnginePortBlock.owner(level, pos, state);
-            return owner == null ? null : owner.fuelInputHandler();
+            if (owner == null) {
+                return null;
+            }
+            return switch (mode) {
+                case COOLANT_COLD_IN -> owner.coolantInputHandler();
+                case COOLANT_HOT_OUT -> owner.coolantOutputHandler();
+                default -> owner.fuelInputHandler();
+            };
         }, IEBlocks.ENGINE_PORT.get());
         event.registerBlock(Capabilities.EnergyStorage.BLOCK, (level, pos, state, be, side) -> {
             if (state.getValue(EnginePortBlock.MODE) != EnginePortMode.ENERGY_INPUT) {

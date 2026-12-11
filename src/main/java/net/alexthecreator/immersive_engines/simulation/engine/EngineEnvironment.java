@@ -21,6 +21,14 @@ public interface EngineEnvironment {
         return 0;
     }
 
+    /**
+     * External cooling (Prerelease6): takes up to {@code amountMb} of Coolant from the engine's cold side and puts the
+     * same amount of Hot Coolant into its hot side; returns how much moved (limited by Coolant and Hot Coolant room).
+     */
+    default int circulateCoolant(int amountMb) {
+        return 0;
+    }
+
     /** Ambient temperature for cooling. */
     double ambientTemperatureC();
 }

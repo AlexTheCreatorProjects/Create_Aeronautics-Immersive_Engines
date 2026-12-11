@@ -38,6 +38,10 @@ public class IEBlockEntities {
             BLOCK_ENTITY_TYPES.register("creative_dynamometer", () -> BlockEntityType.Builder.of(
                     CreativeDynamometerBlockEntity::new, IEBlocks.CREATIVE_DYNAMOMETER.get()).build(null));
 
+    public static final Supplier<BlockEntityType<RadiatorControllerBlockEntity>> RADIATOR_CONTROLLER =
+            BLOCK_ENTITY_TYPES.register("radiator_controller", () -> BlockEntityType.Builder.of(
+                    RadiatorControllerBlockEntity::new, IEBlocks.RADIATOR_CONTROLLER.get()).build(null));
+
     /** Create: Power Grid only (null without it). The class implements Power Grid interfaces, so it is created through compat. */
     public static final Supplier<BlockEntityType<com.simibubi.create.foundation.blockEntity.SmartBlockEntity>> ALTERNATOR =
             PowerGridCompat.isLoaded() ? BLOCK_ENTITY_TYPES.register("alternator", () -> BlockEntityType.Builder.of(

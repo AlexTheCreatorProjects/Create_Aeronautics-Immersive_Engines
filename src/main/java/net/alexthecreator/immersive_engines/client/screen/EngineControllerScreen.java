@@ -263,6 +263,11 @@ public class EngineControllerScreen extends AbstractContainerScreen<EngineContro
         telemetryLine(graphics, 14, Component.translatable(t + "structure"),
                 Component.translatable(t + (!formed ? "structure.not_formed" : available ? "structure.ok" : "structure.unavailable")),
                 !formed ? BAD : available ? GOOD : WARN);
+        // External cooling (Prerelease6): heat the loop carries off, and both coolant tanks.
+        telemetryLine(graphics, 15, Component.translatable(t + "cooling"), Component.translatable(t + "cooling.value",
+                        fmt(menu.value(EngineControllerMenu.DATA_EXT_COOLING_DECA_W) / 100.0),
+                        menu.value(EngineControllerMenu.DATA_COOLANT_IN_MB), menu.value(EngineControllerMenu.DATA_COOLANT_OUT_MB)),
+                menu.value(EngineControllerMenu.DATA_EXT_COOLING_DECA_W) > 0 ? GOOD : DIM);
     }
 
     private static Component signal(int value) {

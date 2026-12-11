@@ -80,6 +80,10 @@ public class IEBlocks {
     public static final DeferredBlock<GiganticPropellerCasingBlock> GIGANTIC_PROPELLER_CASING =
             registerBlock("gigantic_propeller_casing", () -> new GiganticPropellerCasingBlock(metal()));
 
+    // --- External cooling (Prerelease6) ---
+    public static final DeferredBlock<RadiatorControllerBlock> RADIATOR_CONTROLLER =
+            registerBlock("radiator_controller", () -> new RadiatorControllerBlock(metal()));
+
     // --- Create: Power Grid only (null without it: not registered, no item, never referenced) ---
     public static final DeferredBlock<AlternatorBlock> ALTERNATOR =
             net.alexthecreator.immersive_engines.compat.powergrid.PowerGridCompat.isLoaded()
@@ -92,6 +96,10 @@ public class IEBlocks {
             registerBlock("creative_dynamometer", () -> new CreativeDynamometerBlock(metal()));
 
     // --- Fluids (no block item; the bucket is registered in IEItems) ---
+    public static final DeferredBlock<LiquidBlock> COOLANT = BLOCKS.register("coolant",
+            () -> new LiquidBlock(IEFluids.COOLANT.get(), BlockBehaviour.Properties.ofFullCopy(Blocks.WATER).mapColor(MapColor.COLOR_CYAN)));
+    public static final DeferredBlock<LiquidBlock> HOT_COOLANT = BLOCKS.register("hot_coolant",
+            () -> new LiquidBlock(IEFluids.HOT_COOLANT.get(), BlockBehaviour.Properties.ofFullCopy(Blocks.WATER).mapColor(MapColor.COLOR_ORANGE)));
     public static final DeferredBlock<LiquidBlock> GASOLINE = BLOCKS.register("gasoline",
             () -> new LiquidBlock(IEFluids.GASOLINE.get(), BlockBehaviour.Properties.ofFullCopy(Blocks.WATER).mapColor(MapColor.COLOR_YELLOW)));
 

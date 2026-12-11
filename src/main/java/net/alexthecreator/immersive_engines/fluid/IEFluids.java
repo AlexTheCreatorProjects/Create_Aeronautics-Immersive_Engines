@@ -28,6 +28,27 @@ public class IEFluids {
                 .block(IEBlocks.GASOLINE);
     }
 
+    public static final DeferredHolder<Fluid, BaseFlowingFluid.Source> COOLANT =
+            FLUIDS.register("coolant", () -> new BaseFlowingFluid.Source(IEFluids.coolantProperties()));
+    public static final DeferredHolder<Fluid, BaseFlowingFluid.Flowing> FLOWING_COOLANT =
+            FLUIDS.register("flowing_coolant", () -> new BaseFlowingFluid.Flowing(IEFluids.coolantProperties()));
+    public static final DeferredHolder<Fluid, BaseFlowingFluid.Source> HOT_COOLANT =
+            FLUIDS.register("hot_coolant", () -> new BaseFlowingFluid.Source(IEFluids.hotCoolantProperties()));
+    public static final DeferredHolder<Fluid, BaseFlowingFluid.Flowing> FLOWING_HOT_COOLANT =
+            FLUIDS.register("flowing_hot_coolant", () -> new BaseFlowingFluid.Flowing(IEFluids.hotCoolantProperties()));
+
+    private static BaseFlowingFluid.Properties coolantProperties() {
+        return new BaseFlowingFluid.Properties(IEFluidTypes.COOLANT, COOLANT, FLOWING_COOLANT)
+                .bucket(IEItems.COOLANT_BUCKET)
+                .block(IEBlocks.COOLANT);
+    }
+
+    private static BaseFlowingFluid.Properties hotCoolantProperties() {
+        return new BaseFlowingFluid.Properties(IEFluidTypes.HOT_COOLANT, HOT_COOLANT, FLOWING_HOT_COOLANT)
+                .bucket(IEItems.HOT_COOLANT_BUCKET)
+                .block(IEBlocks.HOT_COOLANT);
+    }
+
     public static void register(IEventBus eventBus) {
         FLUIDS.register(eventBus);
     }

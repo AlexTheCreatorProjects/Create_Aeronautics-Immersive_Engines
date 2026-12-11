@@ -20,6 +20,10 @@ public class IEItems {
     public static final DeferredItem<DrivetrainAnalyzerItem> DRIVETRAIN_ANALYZER = ITEMS.register("drivetrain_analyzer",
             () -> new DrivetrainAnalyzerItem(new Item.Properties().stacksTo(1)));
 
+    public static final DeferredItem<BucketItem> COOLANT_BUCKET = ITEMS.register("coolant_bucket",
+            () -> new BucketItem(IEFluids.COOLANT.get(), new Item.Properties().craftRemainder(Items.BUCKET).stacksTo(1)));
+    public static final DeferredItem<BucketItem> HOT_COOLANT_BUCKET = ITEMS.register("hot_coolant_bucket",
+            () -> new BucketItem(IEFluids.HOT_COOLANT.get(), new Item.Properties().craftRemainder(Items.BUCKET).stacksTo(1)));
     public static final DeferredItem<BucketItem> GASOLINE_BUCKET = ITEMS.register("gasoline_bucket",
             () -> new BucketItem(IEFluids.GASOLINE.get(), new Item.Properties().craftRemainder(Items.BUCKET).stacksTo(1)));
 

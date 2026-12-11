@@ -13,6 +13,7 @@
   "block.immersive_engines.engine_cylinder_head": "Engine Cylinder Head",
   "block.immersive_engines.engine_fuel_tank": "Engine Fuel Tank",
   "block.immersive_engines.engine_maintenance_hatch": "Engine Maintenance Hatch",
+  "block.immersive_engines.coolant": "Coolant",
   "block.immersive_engines.engine_port": "Engine Port",
   "block.immersive_engines.gasoline": "Gasoline",
   "block.immersive_engines.gearbox_casing": "Gearbox Casing",
@@ -25,7 +26,9 @@
   "block.immersive_engines.high_speed_large_propeller": "High-Speed Large Propeller",
   "block.immersive_engines.high_speed_shaft": "High-Speed Shaft",
   "block.immersive_engines.large_propeller_mount": "Large Propeller Mount",
+  "block.immersive_engines.hot_coolant": "Hot Coolant",
   "block.immersive_engines.mechanical_gearbox_controller": "Mechanical Gearbox Controller",
+  "block.immersive_engines.radiator_controller": "Radiator Controller",
   "block.immersive_engines.simple_4_stroke_i4_gasoline_engine_controller": "Simple 4 Stroke I4 gasoline Engine Controller",
 
   "container.immersive_engines.advanced_gearbox": "Advanced Gearbox (CVT)",
@@ -39,7 +42,9 @@
 
   "creativetab.immersive_engines": "Create Aero.: Immersive Engines",
 
+  "fluid_type.immersive_engines.coolant": "Coolant",
   "fluid_type.immersive_engines.gasoline": "Gasoline",
+  "fluid_type.immersive_engines.hot_coolant": "Hot Coolant",
 
   "gui.immersive_engines.automatic_clutch.apply": "Apply",
   "gui.immersive_engines.automatic_clutch.disengaged": "Disengaged",
@@ -96,6 +101,8 @@
   "gui.immersive_engines.engine.telemetry.run_time.value": "%1$s h %2$s min",
   "gui.immersive_engines.engine.telemetry.sfc": "Specific fuel use",
   "gui.immersive_engines.engine.telemetry.starts": "Successful starts",
+  "gui.immersive_engines.engine.telemetry.cooling": "External cooling",
+  "gui.immersive_engines.engine.telemetry.cooling.value": "%1$s kW (coolant %2$s / hot %3$s mB)",
   "gui.immersive_engines.engine.telemetry.structure": "Structure",
   "gui.immersive_engines.engine.telemetry.structure.not_formed": "not formed",
   "gui.immersive_engines.engine.telemetry.structure.ok": "complete",
@@ -141,6 +148,7 @@
   "gui.immersive_engines.gigantic_propeller.rotor_speed": "Rotor speed",
   "gui.immersive_engines.gigantic_propeller.thrust": "Thrust",
   "item.immersive_engines.air_cooling_upgrade": "Air Cooling Upgrade",
+  "item.immersive_engines.coolant_bucket": "Coolant Bucket",
   "item.immersive_engines.alternator_upgrade": "Built-In Alternator Upgrade",
   "item.immersive_engines.drivetrain_analyzer": "Drivetrain Analyzer",
   "item.immersive_engines.engine_oil": "Engine Oil",
@@ -149,6 +157,7 @@
 
   "item.immersive_engines.gigantic_rotor_16": "Gigantic Rotor (16-Block Radius)",
   "item.immersive_engines.gigantic_rotor_8": "Gigantic Rotor (8-Block Radius)",
+  "item.immersive_engines.hot_coolant_bucket": "Hot Coolant Bucket",
   "item.immersive_engines.insulation_upgrade": "Insulation Upgrade",
   "item.immersive_engines.turbocharger_upgrade": "Turbocharger Upgrade",
   "message.immersive_engines.alternator.blocking": "Rectifier blocking (EMF below the network voltage)",
@@ -186,6 +195,8 @@
   "message.immersive_engines.dynamometer.reading": "Brake: %1$s N·m | %2$s RPM | absorbing %3$s kW",
 
   "message.immersive_engines.engine_port.gearbox": "Gearbox port: always connects, the mode does not matter",
+  "message.immersive_engines.engine_port.mode.coolant_cold_in": "External cooling: cold coolant in",
+  "message.immersive_engines.engine_port.mode.coolant_hot_out": "External cooling: hot coolant out",
   "message.immersive_engines.engine_port.mode": "Port mode: %1$s",
   "message.immersive_engines.engine_port.mode.energy_input": "Starter energy input",
   "message.immersive_engines.engine_port.mode.fuel_input": "Fuel input",
@@ -198,6 +209,7 @@
   "message.immersive_engines.engine_port.mode.redstone_start_stop": "Redstone control: start/stop",
   "message.immersive_engines.engine_port.mode.redstone_throttle": "Redstone control: throttle",
   "message.immersive_engines.engine_port.not_assembled": "Assemble the engine first to change the port mode",
+  "message.immersive_engines.engine_port.radiator": "Radiator port: seen from the controller, the left port takes Hot Coolant in, the right port gives Coolant out",
 
   "message.immersive_engines.gearbox.already_formed": "Gearbox structure is formed and complete.",
   "message.immersive_engines.gearbox.analyzer.clutch": "Clutch: %1$s, %2$s N·m",
@@ -254,6 +266,15 @@
   "message.immersive_engines.propeller.static_thrust": "Thrust with the ship standing still: %1$s (less while it moves along the thrust axis; bigger rotors push slower air)",
   "message.immersive_engines.propeller.thrust": "Thrust: %1$s, %2$s",
 
+  "message.immersive_engines.radiator.analyzer.cooling": "Cooling: %1$s kW (max %2$s kW)",
+  "message.immersive_engines.radiator.analyzer.tanks": "Hot Coolant in: %1$s mB, Coolant out: %2$s mB (of %3$s mB each)",
+  "message.immersive_engines.radiator.broken": "Radiator structure broken!",
+  "message.immersive_engines.radiator.formed": "Radiator structure formed.",
+  "message.immersive_engines.radiator.in_use": "Cannot form the radiator: the block at %1$s, %2$s, %3$s already belongs to the multiblock at %4$s, %5$s, %6$s.",
+  "message.immersive_engines.radiator.mismatch": "Incomplete radiator: expected %1$s at %2$s, %3$s, %4$s (found %5$s).",
+  "message.immersive_engines.radiator.status": "Radiator: Hot Coolant %1$s mB, Coolant %2$s mB (of %3$s mB each)",
+  "message.immersive_engines.radiator.status_unavailable": "Radiator is formed, but part of it is in an unloaded area. Hot Coolant %1$s mB, Coolant %2$s mB (of %3$s mB each)",
+  "message.immersive_engines.radiator.unloaded": "Cannot form the radiator: position %1$s, %2$s, %3$s is in an unloaded area.",
   "message.immersive_engines.service.advice.oil": " | Oil change due",
   "message.immersive_engines.service.advice.repair": " | Worn: repair soon",
   "message.immersive_engines.service.advice.seized": " | Seized: repair it before starting",

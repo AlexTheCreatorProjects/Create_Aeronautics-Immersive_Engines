@@ -65,10 +65,16 @@ public final class IEClientEvents {
         RotorModels.registerAdditional(event);
     }
 
-    /** Gasoline reuses the vanilla water textures, tinted amber (TEMPORARY; swap for own textures later). */
+    /** Fluids reuse the vanilla water textures, tinted (TEMPORARY; swap for own textures later). */
     @SubscribeEvent
     public static void registerClientExtensions(RegisterClientExtensionsEvent event) {
-        event.registerFluidType(new IClientFluidTypeExtensions() {
+        event.registerFluidType(tintedWater(0xD0E0B040), IEFluidTypes.GASOLINE.get());
+        event.registerFluidType(tintedWater(0xD040D0C8), IEFluidTypes.COOLANT.get()); // Prerelease6
+        event.registerFluidType(tintedWater(0xD0E06A30), IEFluidTypes.HOT_COOLANT.get());
+    }
+
+    private static IClientFluidTypeExtensions tintedWater(int argb) {
+        return new IClientFluidTypeExtensions() {
             @Override
             public ResourceLocation getStillTexture() {
                 return ResourceLocation.withDefaultNamespace("block/water_still");
@@ -81,8 +87,8 @@ public final class IEClientEvents {
 
             @Override
             public int getTintColor() {
-                return 0xD0E0B040;
+                return argb;
             }
-        }, IEFluidTypes.GASOLINE.get());
+        };
     }
 }

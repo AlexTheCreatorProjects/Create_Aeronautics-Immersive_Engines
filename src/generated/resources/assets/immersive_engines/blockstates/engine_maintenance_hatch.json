@@ -32,11 +32,75 @@
       "model": "immersive_engines:block/formed/i4/cell/0_0_5",
       "y": 90
     },
+    "facing=east,formed=down,slot=16": {
+      "model": "immersive_engines:block/formed/i4/cell/0_0_5",
+      "y": 90
+    },
+    "facing=east,formed=down,slot=17": {
+      "model": "immersive_engines:block/formed/i4/cell/0_0_5",
+      "y": 90
+    },
+    "facing=east,formed=down,slot=18": {
+      "model": "immersive_engines:block/formed/i4/cell/0_0_5",
+      "y": 90
+    },
+    "facing=east,formed=down,slot=19": {
+      "model": "immersive_engines:block/formed/i4/cell/0_0_5",
+      "y": 90
+    },
     "facing=east,formed=down,slot=2": {
       "model": "immersive_engines:block/formed/i4/cell/0_0_5",
       "y": 90
     },
+    "facing=east,formed=down,slot=20": {
+      "model": "immersive_engines:block/formed/i4/cell/0_0_5",
+      "y": 90
+    },
+    "facing=east,formed=down,slot=21": {
+      "model": "immersive_engines:block/formed/i4/cell/0_0_5",
+      "y": 90
+    },
+    "facing=east,formed=down,slot=22": {
+      "model": "immersive_engines:block/formed/i4/cell/0_0_5",
+      "y": 90
+    },
+    "facing=east,formed=down,slot=23": {
+      "model": "immersive_engines:block/formed/i4/cell/0_0_5",
+      "y": 90
+    },
+    "facing=east,formed=down,slot=24": {
+      "model": "immersive_engines:block/formed/i4/cell/0_0_5",
+      "y": 90
+    },
+    "facing=east,formed=down,slot=25": {
+      "model": "immersive_engines:block/formed/i4/cell/0_0_5",
+      "y": 90
+    },
+    "facing=east,formed=down,slot=26": {
+      "model": "immersive_engines:block/formed/i4/cell/0_0_5",
+      "y": 90
+    },
+    "facing=east,formed=down,slot=27": {
+      "model": "immersive_engines:block/formed/i4/cell/0_0_5",
+      "y": 90
+    },
+    "facing=east,formed=down,slot=28": {
+      "model": "immersive_engines:block/formed/i4/cell/0_0_5",
+      "y": 90
+    },
+    "facing=east,formed=down,slot=29": {
+      "model": "immersive_engines:block/formed/i4/cell/0_0_5",
+      "y": 90
+    },
     "facing=east,formed=down,slot=3": {
+      "model": "immersive_engines:block/formed/i4/cell/0_0_5",
+      "y": 90
+    },
+    "facing=east,formed=down,slot=30": {
+      "model": "immersive_engines:block/formed/i4/cell/0_0_5",
+      "y": 90
+    },
+    "facing=east,formed=down,slot=31": {
       "model": "immersive_engines:block/formed/i4/cell/0_0_5",
       "y": 90
     },
@@ -96,11 +160,75 @@
       "model": "immersive_engines:block/formed/i4/cell/0_0_5",
       "y": 90
     },
+    "facing=east,formed=east,slot=16": {
+      "model": "immersive_engines:block/formed/i4/cell/0_0_5",
+      "y": 90
+    },
+    "facing=east,formed=east,slot=17": {
+      "model": "immersive_engines:block/formed/i4/cell/0_0_5",
+      "y": 90
+    },
+    "facing=east,formed=east,slot=18": {
+      "model": "immersive_engines:block/formed/i4/cell/0_0_5",
+      "y": 90
+    },
+    "facing=east,formed=east,slot=19": {
+      "model": "immersive_engines:block/formed/i4/cell/0_0_5",
+      "y": 90
+    },
     "facing=east,formed=east,slot=2": {
       "model": "immersive_engines:block/formed/i4/cell/0_0_5",
       "y": 90
     },
+    "facing=east,formed=east,slot=20": {
+      "model": "immersive_engines:block/formed/i4/cell/0_0_5",
+      "y": 90
+    },
+    "facing=east,formed=east,slot=21": {
+      "model": "immersive_engines:block/formed/i4/cell/0_0_5",
+      "y": 90
+    },
+    "facing=east,formed=east,slot=22": {
+      "model": "immersive_engines:block/formed/i4/cell/0_0_5",
+      "y": 90
+    },
+    "facing=east,formed=east,slot=23": {
+      "model": "immersive_engines:block/formed/i4/cell/0_0_5",
+      "y": 90
+    },
+    "facing=east,formed=east,slot=24": {
+      "model": "immersive_engines:block/formed/i4/cell/0_0_5",
+      "y": 90
+    },
+    "facing=east,formed=east,slot=25": {
+      "model": "immersive_engines:block/formed/i4/cell/0_0_5",
+      "y": 90
+    },
+    "facing=east,formed=east,slot=26": {
+      "model": "immersive_engines:block/formed/i4/cell/0_0_5",
+      "y": 90
+    },
+    "facing=east,formed=east,slot=27": {
+      "model": "immersive_engines:block/formed/i4/cell/0_0_5",
+      "y": 90
+    },
+    "facing=east,formed=east,slot=28": {
+      "model": "immersive_engines:block/formed/i4/cell/0_0_5",
+      "y": 90
+    },
+    "facing=east,formed=east,slot=29": {
+      "model": "immersive_engines:block/formed/i4/cell/0_0_5",
+      "y": 90
+    },
     "facing=east,formed=east,slot=3": {
+      "model": "immersive_engines:block/formed/i4/cell/0_0_5",
+      "y": 90
+    },
+    "facing=east,formed=east,slot=30": {
+      "model": "immersive_engines:block/formed/i4/cell/0_0_5",
+      "y": 90
+    },
+    "facing=east,formed=east,slot=31": {
       "model": "immersive_engines:block/formed/i4/cell/0_0_5",
       "y": 90
     },
@@ -160,11 +288,75 @@
       "model": "immersive_engines:block/engine_maintenance_hatch",
       "y": 90
     },
+    "facing=east,formed=none,slot=16": {
+      "model": "immersive_engines:block/engine_maintenance_hatch",
+      "y": 90
+    },
+    "facing=east,formed=none,slot=17": {
+      "model": "immersive_engines:block/engine_maintenance_hatch",
+      "y": 90
+    },
+    "facing=east,formed=none,slot=18": {
+      "model": "immersive_engines:block/engine_maintenance_hatch",
+      "y": 90
+    },
+    "facing=east,formed=none,slot=19": {
+      "model": "immersive_engines:block/engine_maintenance_hatch",
+      "y": 90
+    },
     "facing=east,formed=none,slot=2": {
       "model": "immersive_engines:block/engine_maintenance_hatch",
       "y": 90
     },
+    "facing=east,formed=none,slot=20": {
+      "model": "immersive_engines:block/engine_maintenance_hatch",
+      "y": 90
+    },
+    "facing=east,formed=none,slot=21": {
+      "model": "immersive_engines:block/engine_maintenance_hatch",
+      "y": 90
+    },
+    "facing=east,formed=none,slot=22": {
+      "model": "immersive_engines:block/engine_maintenance_hatch",
+      "y": 90
+    },
+    "facing=east,formed=none,slot=23": {
+      "model": "immersive_engines:block/engine_maintenance_hatch",
+      "y": 90
+    },
+    "facing=east,formed=none,slot=24": {
+      "model": "immersive_engines:block/engine_maintenance_hatch",
+      "y": 90
+    },
+    "facing=east,formed=none,slot=25": {
+      "model": "immersive_engines:block/engine_maintenance_hatch",
+      "y": 90
+    },
+    "facing=east,formed=none,slot=26": {
+      "model": "immersive_engines:block/engine_maintenance_hatch",
+      "y": 90
+    },
+    "facing=east,formed=none,slot=27": {
+      "model": "immersive_engines:block/engine_maintenance_hatch",
+      "y": 90
+    },
+    "facing=east,formed=none,slot=28": {
+      "model": "immersive_engines:block/engine_maintenance_hatch",
+      "y": 90
+    },
+    "facing=east,formed=none,slot=29": {
+      "model": "immersive_engines:block/engine_maintenance_hatch",
+      "y": 90
+    },
     "facing=east,formed=none,slot=3": {
+      "model": "immersive_engines:block/engine_maintenance_hatch",
+      "y": 90
+    },
+    "facing=east,formed=none,slot=30": {
+      "model": "immersive_engines:block/engine_maintenance_hatch",
+      "y": 90
+    },
+    "facing=east,formed=none,slot=31": {
       "model": "immersive_engines:block/engine_maintenance_hatch",
       "y": 90
     },
@@ -216,10 +408,58 @@
     "facing=east,formed=north,slot=15": {
       "model": "immersive_engines:block/formed/i4/cell/0_0_5"
     },
+    "facing=east,formed=north,slot=16": {
+      "model": "immersive_engines:block/formed/i4/cell/0_0_5"
+    },
+    "facing=east,formed=north,slot=17": {
+      "model": "immersive_engines:block/formed/i4/cell/0_0_5"
+    },
+    "facing=east,formed=north,slot=18": {
+      "model": "immersive_engines:block/formed/i4/cell/0_0_5"
+    },
+    "facing=east,formed=north,slot=19": {
+      "model": "immersive_engines:block/formed/i4/cell/0_0_5"
+    },
     "facing=east,formed=north,slot=2": {
       "model": "immersive_engines:block/formed/i4/cell/0_0_5"
     },
+    "facing=east,formed=north,slot=20": {
+      "model": "immersive_engines:block/formed/i4/cell/0_0_5"
+    },
+    "facing=east,formed=north,slot=21": {
+      "model": "immersive_engines:block/formed/i4/cell/0_0_5"
+    },
+    "facing=east,formed=north,slot=22": {
+      "model": "immersive_engines:block/formed/i4/cell/0_0_5"
+    },
+    "facing=east,formed=north,slot=23": {
+      "model": "immersive_engines:block/formed/i4/cell/0_0_5"
+    },
+    "facing=east,formed=north,slot=24": {
+      "model": "immersive_engines:block/formed/i4/cell/0_0_5"
+    },
+    "facing=east,formed=north,slot=25": {
+      "model": "immersive_engines:block/formed/i4/cell/0_0_5"
+    },
+    "facing=east,formed=north,slot=26": {
+      "model": "immersive_engines:block/formed/i4/cell/0_0_5"
+    },
+    "facing=east,formed=north,slot=27": {
+      "model": "immersive_engines:block/formed/i4/cell/0_0_5"
+    },
+    "facing=east,formed=north,slot=28": {
+      "model": "immersive_engines:block/formed/i4/cell/0_0_5"
+    },
+    "facing=east,formed=north,slot=29": {
+      "model": "immersive_engines:block/formed/i4/cell/0_0_5"
+    },
     "facing=east,formed=north,slot=3": {
+      "model": "immersive_engines:block/formed/i4/cell/0_0_5"
+    },
+    "facing=east,formed=north,slot=30": {
+      "model": "immersive_engines:block/formed/i4/cell/0_0_5"
+    },
+    "facing=east,formed=north,slot=31": {
       "model": "immersive_engines:block/formed/i4/cell/0_0_5"
     },
     "facing=east,formed=north,slot=4": {
@@ -272,11 +512,75 @@
       "model": "immersive_engines:block/formed/i4/cell/0_0_5",
       "y": 180
     },
+    "facing=east,formed=south,slot=16": {
+      "model": "immersive_engines:block/formed/i4/cell/0_0_5",
+      "y": 180
+    },
+    "facing=east,formed=south,slot=17": {
+      "model": "immersive_engines:block/formed/i4/cell/0_0_5",
+      "y": 180
+    },
+    "facing=east,formed=south,slot=18": {
+      "model": "immersive_engines:block/formed/i4/cell/0_0_5",
+      "y": 180
+    },
+    "facing=east,formed=south,slot=19": {
+      "model": "immersive_engines:block/formed/i4/cell/0_0_5",
+      "y": 180
+    },
     "facing=east,formed=south,slot=2": {
       "model": "immersive_engines:block/formed/i4/cell/0_0_5",
       "y": 180
     },
+    "facing=east,formed=south,slot=20": {
+      "model": "immersive_engines:block/formed/i4/cell/0_0_5",
+      "y": 180
+    },
+    "facing=east,formed=south,slot=21": {
+      "model": "immersive_engines:block/formed/i4/cell/0_0_5",
+      "y": 180
+    },
+    "facing=east,formed=south,slot=22": {
+      "model": "immersive_engines:block/formed/i4/cell/0_0_5",
+      "y": 180
+    },
+    "facing=east,formed=south,slot=23": {
+      "model": "immersive_engines:block/formed/i4/cell/0_0_5",
+      "y": 180
+    },
+    "facing=east,formed=south,slot=24": {
+      "model": "immersive_engines:block/formed/i4/cell/0_0_5",
+      "y": 180
+    },
+    "facing=east,formed=south,slot=25": {
+      "model": "immersive_engines:block/formed/i4/cell/0_0_5",
+      "y": 180
+    },
+    "facing=east,formed=south,slot=26": {
+      "model": "immersive_engines:block/formed/i4/cell/0_0_5",
+      "y": 180
+    },
+    "facing=east,formed=south,slot=27": {
+      "model": "immersive_engines:block/formed/i4/cell/0_0_5",
+      "y": 180
+    },
+    "facing=east,formed=south,slot=28": {
+      "model": "immersive_engines:block/formed/i4/cell/0_0_5",
+      "y": 180
+    },
+    "facing=east,formed=south,slot=29": {
+      "model": "immersive_engines:block/formed/i4/cell/0_0_5",
+      "y": 180
+    },
     "facing=east,formed=south,slot=3": {
+      "model": "immersive_engines:block/formed/i4/cell/0_0_5",
+      "y": 180
+    },
+    "facing=east,formed=south,slot=30": {
+      "model": "immersive_engines:block/formed/i4/cell/0_0_5",
+      "y": 180
+    },
+    "facing=east,formed=south,slot=31": {
       "model": "immersive_engines:block/formed/i4/cell/0_0_5",
       "y": 180
     },
@@ -336,11 +640,75 @@
       "model": "immersive_engines:block/formed/i4/cell/0_0_5",
       "y": 90
     },
+    "facing=east,formed=up,slot=16": {
+      "model": "immersive_engines:block/formed/i4/cell/0_0_5",
+      "y": 90
+    },
+    "facing=east,formed=up,slot=17": {
+      "model": "immersive_engines:block/formed/i4/cell/0_0_5",
+      "y": 90
+    },
+    "facing=east,formed=up,slot=18": {
+      "model": "immersive_engines:block/formed/i4/cell/0_0_5",
+      "y": 90
+    },
+    "facing=east,formed=up,slot=19": {
+      "model": "immersive_engines:block/formed/i4/cell/0_0_5",
+      "y": 90
+    },
     "facing=east,formed=up,slot=2": {
       "model": "immersive_engines:block/formed/i4/cell/0_0_5",
       "y": 90
     },
+    "facing=east,formed=up,slot=20": {
+      "model": "immersive_engines:block/formed/i4/cell/0_0_5",
+      "y": 90
+    },
+    "facing=east,formed=up,slot=21": {
+      "model": "immersive_engines:block/formed/i4/cell/0_0_5",
+      "y": 90
+    },
+    "facing=east,formed=up,slot=22": {
+      "model": "immersive_engines:block/formed/i4/cell/0_0_5",
+      "y": 90
+    },
+    "facing=east,formed=up,slot=23": {
+      "model": "immersive_engines:block/formed/i4/cell/0_0_5",
+      "y": 90
+    },
+    "facing=east,formed=up,slot=24": {
+      "model": "immersive_engines:block/formed/i4/cell/0_0_5",
+      "y": 90
+    },
+    "facing=east,formed=up,slot=25": {
+      "model": "immersive_engines:block/formed/i4/cell/0_0_5",
+      "y": 90
+    },
+    "facing=east,formed=up,slot=26": {
+      "model": "immersive_engines:block/formed/i4/cell/0_0_5",
+      "y": 90
+    },
+    "facing=east,formed=up,slot=27": {
+      "model": "immersive_engines:block/formed/i4/cell/0_0_5",
+      "y": 90
+    },
+    "facing=east,formed=up,slot=28": {
+      "model": "immersive_engines:block/formed/i4/cell/0_0_5",
+      "y": 90
+    },
+    "facing=east,formed=up,slot=29": {
+      "model": "immersive_engines:block/formed/i4/cell/0_0_5",
+      "y": 90
+    },
     "facing=east,formed=up,slot=3": {
+      "model": "immersive_engines:block/formed/i4/cell/0_0_5",
+      "y": 90
+    },
+    "facing=east,formed=up,slot=30": {
+      "model": "immersive_engines:block/formed/i4/cell/0_0_5",
+      "y": 90
+    },
+    "facing=east,formed=up,slot=31": {
       "model": "immersive_engines:block/formed/i4/cell/0_0_5",
       "y": 90
     },
@@ -400,11 +768,75 @@
       "model": "immersive_engines:block/formed/i4/cell/0_0_5",
       "y": 270
     },
+    "facing=east,formed=west,slot=16": {
+      "model": "immersive_engines:block/formed/i4/cell/0_0_5",
+      "y": 270
+    },
+    "facing=east,formed=west,slot=17": {
+      "model": "immersive_engines:block/formed/i4/cell/0_0_5",
+      "y": 270
+    },
+    "facing=east,formed=west,slot=18": {
+      "model": "immersive_engines:block/formed/i4/cell/0_0_5",
+      "y": 270
+    },
+    "facing=east,formed=west,slot=19": {
+      "model": "immersive_engines:block/formed/i4/cell/0_0_5",
+      "y": 270
+    },
     "facing=east,formed=west,slot=2": {
       "model": "immersive_engines:block/formed/i4/cell/0_0_5",
       "y": 270
     },
+    "facing=east,formed=west,slot=20": {
+      "model": "immersive_engines:block/formed/i4/cell/0_0_5",
+      "y": 270
+    },
+    "facing=east,formed=west,slot=21": {
+      "model": "immersive_engines:block/formed/i4/cell/0_0_5",
+      "y": 270
+    },
+    "facing=east,formed=west,slot=22": {
+      "model": "immersive_engines:block/formed/i4/cell/0_0_5",
+      "y": 270
+    },
+    "facing=east,formed=west,slot=23": {
+      "model": "immersive_engines:block/formed/i4/cell/0_0_5",
+      "y": 270
+    },
+    "facing=east,formed=west,slot=24": {
+      "model": "immersive_engines:block/formed/i4/cell/0_0_5",
+      "y": 270
+    },
+    "facing=east,formed=west,slot=25": {
+      "model": "immersive_engines:block/formed/i4/cell/0_0_5",
+      "y": 270
+    },
+    "facing=east,formed=west,slot=26": {
+      "model": "immersive_engines:block/formed/i4/cell/0_0_5",
+      "y": 270
+    },
+    "facing=east,formed=west,slot=27": {
+      "model": "immersive_engines:block/formed/i4/cell/0_0_5",
+      "y": 270
+    },
+    "facing=east,formed=west,slot=28": {
+      "model": "immersive_engines:block/formed/i4/cell/0_0_5",
+      "y": 270
+    },
+    "facing=east,formed=west,slot=29": {
+      "model": "immersive_engines:block/formed/i4/cell/0_0_5",
+      "y": 270
+    },
     "facing=east,formed=west,slot=3": {
+      "model": "immersive_engines:block/formed/i4/cell/0_0_5",
+      "y": 270
+    },
+    "facing=east,formed=west,slot=30": {
+      "model": "immersive_engines:block/formed/i4/cell/0_0_5",
+      "y": 270
+    },
+    "facing=east,formed=west,slot=31": {
       "model": "immersive_engines:block/formed/i4/cell/0_0_5",
       "y": 270
     },
@@ -464,11 +896,75 @@
       "model": "immersive_engines:block/formed/i4/cell/0_0_5",
       "y": 90
     },
+    "facing=north,formed=down,slot=16": {
+      "model": "immersive_engines:block/formed/i4/cell/0_0_5",
+      "y": 90
+    },
+    "facing=north,formed=down,slot=17": {
+      "model": "immersive_engines:block/formed/i4/cell/0_0_5",
+      "y": 90
+    },
+    "facing=north,formed=down,slot=18": {
+      "model": "immersive_engines:block/formed/i4/cell/0_0_5",
+      "y": 90
+    },
+    "facing=north,formed=down,slot=19": {
+      "model": "immersive_engines:block/formed/i4/cell/0_0_5",
+      "y": 90
+    },
     "facing=north,formed=down,slot=2": {
       "model": "immersive_engines:block/formed/i4/cell/0_0_5",
       "y": 90
     },
+    "facing=north,formed=down,slot=20": {
+      "model": "immersive_engines:block/formed/i4/cell/0_0_5",
+      "y": 90
+    },
+    "facing=north,formed=down,slot=21": {
+      "model": "immersive_engines:block/formed/i4/cell/0_0_5",
+      "y": 90
+    },
+    "facing=north,formed=down,slot=22": {
+      "model": "immersive_engines:block/formed/i4/cell/0_0_5",
+      "y": 90
+    },
+    "facing=north,formed=down,slot=23": {
+      "model": "immersive_engines:block/formed/i4/cell/0_0_5",
+      "y": 90
+    },
+    "facing=north,formed=down,slot=24": {
+      "model": "immersive_engines:block/formed/i4/cell/0_0_5",
+      "y": 90
+    },
+    "facing=north,formed=down,slot=25": {
+      "model": "immersive_engines:block/formed/i4/cell/0_0_5",
+      "y": 90
+    },
+    "facing=north,formed=down,slot=26": {
+      "model": "immersive_engines:block/formed/i4/cell/0_0_5",
+      "y": 90
+    },
+    "facing=north,formed=down,slot=27": {
+      "model": "immersive_engines:block/formed/i4/cell/0_0_5",
+      "y": 90
+    },
+    "facing=north,formed=down,slot=28": {
+      "model": "immersive_engines:block/formed/i4/cell/0_0_5",
+      "y": 90
+    },
+    "facing=north,formed=down,slot=29": {
+      "model": "immersive_engines:block/formed/i4/cell/0_0_5",
+      "y": 90
+    },
     "facing=north,formed=down,slot=3": {
+      "model": "immersive_engines:block/formed/i4/cell/0_0_5",
+      "y": 90
+    },
+    "facing=north,formed=down,slot=30": {
+      "model": "immersive_engines:block/formed/i4/cell/0_0_5",
+      "y": 90
+    },
+    "facing=north,formed=down,slot=31": {
       "model": "immersive_engines:block/formed/i4/cell/0_0_5",
       "y": 90
     },
@@ -528,11 +1024,75 @@
       "model": "immersive_engines:block/formed/i4/cell/0_0_5",
       "y": 90
     },
+    "facing=north,formed=east,slot=16": {
+      "model": "immersive_engines:block/formed/i4/cell/0_0_5",
+      "y": 90
+    },
+    "facing=north,formed=east,slot=17": {
+      "model": "immersive_engines:block/formed/i4/cell/0_0_5",
+      "y": 90
+    },
+    "facing=north,formed=east,slot=18": {
+      "model": "immersive_engines:block/formed/i4/cell/0_0_5",
+      "y": 90
+    },
+    "facing=north,formed=east,slot=19": {
+      "model": "immersive_engines:block/formed/i4/cell/0_0_5",
+      "y": 90
+    },
     "facing=north,formed=east,slot=2": {
       "model": "immersive_engines:block/formed/i4/cell/0_0_5",
       "y": 90
     },
+    "facing=north,formed=east,slot=20": {
+      "model": "immersive_engines:block/formed/i4/cell/0_0_5",
+      "y": 90
+    },
+    "facing=north,formed=east,slot=21": {
+      "model": "immersive_engines:block/formed/i4/cell/0_0_5",
+      "y": 90
+    },
+    "facing=north,formed=east,slot=22": {
+      "model": "immersive_engines:block/formed/i4/cell/0_0_5",
+      "y": 90
+    },
+    "facing=north,formed=east,slot=23": {
+      "model": "immersive_engines:block/formed/i4/cell/0_0_5",
+      "y": 90
+    },
+    "facing=north,formed=east,slot=24": {
+      "model": "immersive_engines:block/formed/i4/cell/0_0_5",
+      "y": 90
+    },
+    "facing=north,formed=east,slot=25": {
+      "model": "immersive_engines:block/formed/i4/cell/0_0_5",
+      "y": 90
+    },
+    "facing=north,formed=east,slot=26": {
+      "model": "immersive_engines:block/formed/i4/cell/0_0_5",
+      "y": 90
+    },
+    "facing=north,formed=east,slot=27": {
+      "model": "immersive_engines:block/formed/i4/cell/0_0_5",
+      "y": 90
+    },
+    "facing=north,formed=east,slot=28": {
+      "model": "immersive_engines:block/formed/i4/cell/0_0_5",
+      "y": 90
+    },
+    "facing=north,formed=east,slot=29": {
+      "model": "immersive_engines:block/formed/i4/cell/0_0_5",
+      "y": 90
+    },
     "facing=north,formed=east,slot=3": {
+      "model": "immersive_engines:block/formed/i4/cell/0_0_5",
+      "y": 90
+    },
+    "facing=north,formed=east,slot=30": {
+      "model": "immersive_engines:block/formed/i4/cell/0_0_5",
+      "y": 90
+    },
+    "facing=north,formed=east,slot=31": {
       "model": "immersive_engines:block/formed/i4/cell/0_0_5",
       "y": 90
     },
@@ -584,10 +1144,58 @@
     "facing=north,formed=none,slot=15": {
       "model": "immersive_engines:block/engine_maintenance_hatch"
     },
+    "facing=north,formed=none,slot=16": {
+      "model": "immersive_engines:block/engine_maintenance_hatch"
+    },
+    "facing=north,formed=none,slot=17": {
+      "model": "immersive_engines:block/engine_maintenance_hatch"
+    },
+    "facing=north,formed=none,slot=18": {
+      "model": "immersive_engines:block/engine_maintenance_hatch"
+    },
+    "facing=north,formed=none,slot=19": {
+      "model": "immersive_engines:block/engine_maintenance_hatch"
+    },
     "facing=north,formed=none,slot=2": {
       "model": "immersive_engines:block/engine_maintenance_hatch"
     },
+    "facing=north,formed=none,slot=20": {
+      "model": "immersive_engines:block/engine_maintenance_hatch"
+    },
+    "facing=north,formed=none,slot=21": {
+      "model": "immersive_engines:block/engine_maintenance_hatch"
+    },
+    "facing=north,formed=none,slot=22": {
+      "model": "immersive_engines:block/engine_maintenance_hatch"
+    },
+    "facing=north,formed=none,slot=23": {
+      "model": "immersive_engines:block/engine_maintenance_hatch"
+    },
+    "facing=north,formed=none,slot=24": {
+      "model": "immersive_engines:block/engine_maintenance_hatch"
+    },
+    "facing=north,formed=none,slot=25": {
+      "model": "immersive_engines:block/engine_maintenance_hatch"
+    },
+    "facing=north,formed=none,slot=26": {
+      "model": "immersive_engines:block/engine_maintenance_hatch"
+    },
+    "facing=north,formed=none,slot=27": {
+      "model": "immersive_engines:block/engine_maintenance_hatch"
+    },
+    "facing=north,formed=none,slot=28": {
+      "model": "immersive_engines:block/engine_maintenance_hatch"
+    },
+    "facing=north,formed=none,slot=29": {
+      "model": "immersive_engines:block/engine_maintenance_hatch"
+    },
     "facing=north,formed=none,slot=3": {
+      "model": "immersive_engines:block/engine_maintenance_hatch"
+    },
+    "facing=north,formed=none,slot=30": {
+      "model": "immersive_engines:block/engine_maintenance_hatch"
+    },
+    "facing=north,formed=none,slot=31": {
       "model": "immersive_engines:block/engine_maintenance_hatch"
     },
     "facing=north,formed=none,slot=4": {
@@ -632,10 +1240,58 @@
     "facing=north,formed=north,slot=15": {
       "model": "immersive_engines:block/formed/i4/cell/0_0_5"
     },
+    "facing=north,formed=north,slot=16": {
+      "model": "immersive_engines:block/formed/i4/cell/0_0_5"
+    },
+    "facing=north,formed=north,slot=17": {
+      "model": "immersive_engines:block/formed/i4/cell/0_0_5"
+    },
+    "facing=north,formed=north,slot=18": {
+      "model": "immersive_engines:block/formed/i4/cell/0_0_5"
+    },
+    "facing=north,formed=north,slot=19": {
+      "model": "immersive_engines:block/formed/i4/cell/0_0_5"
+    },
     "facing=north,formed=north,slot=2": {
       "model": "immersive_engines:block/formed/i4/cell/0_0_5"
     },
+    "facing=north,formed=north,slot=20": {
+      "model": "immersive_engines:block/formed/i4/cell/0_0_5"
+    },
+    "facing=north,formed=north,slot=21": {
+      "model": "immersive_engines:block/formed/i4/cell/0_0_5"
+    },
+    "facing=north,formed=north,slot=22": {
+      "model": "immersive_engines:block/formed/i4/cell/0_0_5"
+    },
+    "facing=north,formed=north,slot=23": {
+      "model": "immersive_engines:block/formed/i4/cell/0_0_5"
+    },
+    "facing=north,formed=north,slot=24": {
+      "model": "immersive_engines:block/formed/i4/cell/0_0_5"
+    },
+    "facing=north,formed=north,slot=25": {
+      "model": "immersive_engines:block/formed/i4/cell/0_0_5"
+    },
+    "facing=north,formed=north,slot=26": {
+      "model": "immersive_engines:block/formed/i4/cell/0_0_5"
+    },
+    "facing=north,formed=north,slot=27": {
+      "model": "immersive_engines:block/formed/i4/cell/0_0_5"
+    },
+    "facing=north,formed=north,slot=28": {
+      "model": "immersive_engines:block/formed/i4/cell/0_0_5"
+    },
+    "facing=north,formed=north,slot=29": {
+      "model": "immersive_engines:block/formed/i4/cell/0_0_5"
+    },
     "facing=north,formed=north,slot=3": {
+      "model": "immersive_engines:block/formed/i4/cell/0_0_5"
+    },
+    "facing=north,formed=north,slot=30": {
+      "model": "immersive_engines:block/formed/i4/cell/0_0_5"
+    },
+    "facing=north,formed=north,slot=31": {
       "model": "immersive_engines:block/formed/i4/cell/0_0_5"
     },
     "facing=north,formed=north,slot=4": {
@@ -688,11 +1344,75 @@
       "model": "immersive_engines:block/formed/i4/cell/0_0_5",
       "y": 180
     },
+    "facing=north,formed=south,slot=16": {
+      "model": "immersive_engines:block/formed/i4/cell/0_0_5",
+      "y": 180
+    },
+    "facing=north,formed=south,slot=17": {
+      "model": "immersive_engines:block/formed/i4/cell/0_0_5",
+      "y": 180
+    },
+    "facing=north,formed=south,slot=18": {
+      "model": "immersive_engines:block/formed/i4/cell/0_0_5",
+      "y": 180
+    },
+    "facing=north,formed=south,slot=19": {
+      "model": "immersive_engines:block/formed/i4/cell/0_0_5",
+      "y": 180
+    },
     "facing=north,formed=south,slot=2": {
       "model": "immersive_engines:block/formed/i4/cell/0_0_5",
       "y": 180
     },
+    "facing=north,formed=south,slot=20": {
+      "model": "immersive_engines:block/formed/i4/cell/0_0_5",
+      "y": 180
+    },
+    "facing=north,formed=south,slot=21": {
+      "model": "immersive_engines:block/formed/i4/cell/0_0_5",
+      "y": 180
+    },
+    "facing=north,formed=south,slot=22": {
+      "model": "immersive_engines:block/formed/i4/cell/0_0_5",
+      "y": 180
+    },
+    "facing=north,formed=south,slot=23": {
+      "model": "immersive_engines:block/formed/i4/cell/0_0_5",
+      "y": 180
+    },
+    "facing=north,formed=south,slot=24": {
+      "model": "immersive_engines:block/formed/i4/cell/0_0_5",
+      "y": 180
+    },
+    "facing=north,formed=south,slot=25": {
+      "model": "immersive_engines:block/formed/i4/cell/0_0_5",
+      "y": 180
+    },
+    "facing=north,formed=south,slot=26": {
+      "model": "immersive_engines:block/formed/i4/cell/0_0_5",
+      "y": 180
+    },
+    "facing=north,formed=south,slot=27": {
+      "model": "immersive_engines:block/formed/i4/cell/0_0_5",
+      "y": 180
+    },
+    "facing=north,formed=south,slot=28": {
+      "model": "immersive_engines:block/formed/i4/cell/0_0_5",
+      "y": 180
+    },
+    "facing=north,formed=south,slot=29": {
+      "model": "immersive_engines:block/formed/i4/cell/0_0_5",
+      "y": 180
+    },
     "facing=north,formed=south,slot=3": {
+      "model": "immersive_engines:block/formed/i4/cell/0_0_5",
+      "y": 180
+    },
+    "facing=north,formed=south,slot=30": {
+      "model": "immersive_engines:block/formed/i4/cell/0_0_5",
+      "y": 180
+    },
+    "facing=north,formed=south,slot=31": {
       "model": "immersive_engines:block/formed/i4/cell/0_0_5",
       "y": 180
     },
@@ -752,11 +1472,75 @@
       "model": "immersive_engines:block/formed/i4/cell/0_0_5",
       "y": 90
     },
+    "facing=north,formed=up,slot=16": {
+      "model": "immersive_engines:block/formed/i4/cell/0_0_5",
+      "y": 90
+    },
+    "facing=north,formed=up,slot=17": {
+      "model": "immersive_engines:block/formed/i4/cell/0_0_5",
+      "y": 90
+    },
+    "facing=north,formed=up,slot=18": {
+      "model": "immersive_engines:block/formed/i4/cell/0_0_5",
+      "y": 90
+    },
+    "facing=north,formed=up,slot=19": {
+      "model": "immersive_engines:block/formed/i4/cell/0_0_5",
+      "y": 90
+    },
     "facing=north,formed=up,slot=2": {
       "model": "immersive_engines:block/formed/i4/cell/0_0_5",
       "y": 90
     },
+    "facing=north,formed=up,slot=20": {
+      "model": "immersive_engines:block/formed/i4/cell/0_0_5",
+      "y": 90
+    },
+    "facing=north,formed=up,slot=21": {
+      "model": "immersive_engines:block/formed/i4/cell/0_0_5",
+      "y": 90
+    },
+    "facing=north,formed=up,slot=22": {
+      "model": "immersive_engines:block/formed/i4/cell/0_0_5",
+      "y": 90
+    },
+    "facing=north,formed=up,slot=23": {
+      "model": "immersive_engines:block/formed/i4/cell/0_0_5",
+      "y": 90
+    },
+    "facing=north,formed=up,slot=24": {
+      "model": "immersive_engines:block/formed/i4/cell/0_0_5",
+      "y": 90
+    },
+    "facing=north,formed=up,slot=25": {
+      "model": "immersive_engines:block/formed/i4/cell/0_0_5",
+      "y": 90
+    },
+    "facing=north,formed=up,slot=26": {
+      "model": "immersive_engines:block/formed/i4/cell/0_0_5",
+      "y": 90
+    },
+    "facing=north,formed=up,slot=27": {
+      "model": "immersive_engines:block/formed/i4/cell/0_0_5",
+      "y": 90
+    },
+    "facing=north,formed=up,slot=28": {
+      "model": "immersive_engines:block/formed/i4/cell/0_0_5",
+      "y": 90
+    },
+    "facing=north,formed=up,slot=29": {
+      "model": "immersive_engines:block/formed/i4/cell/0_0_5",
+      "y": 90
+    },
     "facing=north,formed=up,slot=3": {
+      "model": "immersive_engines:block/formed/i4/cell/0_0_5",
+      "y": 90
+    },
+    "facing=north,formed=up,slot=30": {
+      "model": "immersive_engines:block/formed/i4/cell/0_0_5",
+      "y": 90
+    },
+    "facing=north,formed=up,slot=31": {
       "model": "immersive_engines:block/formed/i4/cell/0_0_5",
       "y": 90
     },
@@ -816,11 +1600,75 @@
       "model": "immersive_engines:block/formed/i4/cell/0_0_5",
       "y": 270
     },
+    "facing=north,formed=west,slot=16": {
+      "model": "immersive_engines:block/formed/i4/cell/0_0_5",
+      "y": 270
+    },
+    "facing=north,formed=west,slot=17": {
+      "model": "immersive_engines:block/formed/i4/cell/0_0_5",
+      "y": 270
+    },
+    "facing=north,formed=west,slot=18": {
+      "model": "immersive_engines:block/formed/i4/cell/0_0_5",
+      "y": 270
+    },
+    "facing=north,formed=west,slot=19": {
+      "model": "immersive_engines:block/formed/i4/cell/0_0_5",
+      "y": 270
+    },
     "facing=north,formed=west,slot=2": {
       "model": "immersive_engines:block/formed/i4/cell/0_0_5",
       "y": 270
     },
+    "facing=north,formed=west,slot=20": {
+      "model": "immersive_engines:block/formed/i4/cell/0_0_5",
+      "y": 270
+    },
+    "facing=north,formed=west,slot=21": {
+      "model": "immersive_engines:block/formed/i4/cell/0_0_5",
+      "y": 270
+    },
+    "facing=north,formed=west,slot=22": {
+      "model": "immersive_engines:block/formed/i4/cell/0_0_5",
+      "y": 270
+    },
+    "facing=north,formed=west,slot=23": {
+      "model": "immersive_engines:block/formed/i4/cell/0_0_5",
+      "y": 270
+    },
+    "facing=north,formed=west,slot=24": {
+      "model": "immersive_engines:block/formed/i4/cell/0_0_5",
+      "y": 270
+    },
+    "facing=north,formed=west,slot=25": {
+      "model": "immersive_engines:block/formed/i4/cell/0_0_5",
+      "y": 270
+    },
+    "facing=north,formed=west,slot=26": {
+      "model": "immersive_engines:block/formed/i4/cell/0_0_5",
+      "y": 270
+    },
+    "facing=north,formed=west,slot=27": {
+      "model": "immersive_engines:block/formed/i4/cell/0_0_5",
+      "y": 270
+    },
+    "facing=north,formed=west,slot=28": {
+      "model": "immersive_engines:block/formed/i4/cell/0_0_5",
+      "y": 270
+    },
+    "facing=north,formed=west,slot=29": {
+      "model": "immersive_engines:block/formed/i4/cell/0_0_5",
+      "y": 270
+    },
     "facing=north,formed=west,slot=3": {
+      "model": "immersive_engines:block/formed/i4/cell/0_0_5",
+      "y": 270
+    },
+    "facing=north,formed=west,slot=30": {
+      "model": "immersive_engines:block/formed/i4/cell/0_0_5",
+      "y": 270
+    },
+    "facing=north,formed=west,slot=31": {
       "model": "immersive_engines:block/formed/i4/cell/0_0_5",
       "y": 270
     },
@@ -880,11 +1728,75 @@
       "model": "immersive_engines:block/formed/i4/cell/0_0_5",
       "y": 90
     },
+    "facing=south,formed=down,slot=16": {
+      "model": "immersive_engines:block/formed/i4/cell/0_0_5",
+      "y": 90
+    },
+    "facing=south,formed=down,slot=17": {
+      "model": "immersive_engines:block/formed/i4/cell/0_0_5",
+      "y": 90
+    },
+    "facing=south,formed=down,slot=18": {
+      "model": "immersive_engines:block/formed/i4/cell/0_0_5",
+      "y": 90
+    },
+    "facing=south,formed=down,slot=19": {
+      "model": "immersive_engines:block/formed/i4/cell/0_0_5",
+      "y": 90
+    },
     "facing=south,formed=down,slot=2": {
       "model": "immersive_engines:block/formed/i4/cell/0_0_5",
       "y": 90
     },
+    "facing=south,formed=down,slot=20": {
+      "model": "immersive_engines:block/formed/i4/cell/0_0_5",
+      "y": 90
+    },
+    "facing=south,formed=down,slot=21": {
+      "model": "immersive_engines:block/formed/i4/cell/0_0_5",
+      "y": 90
+    },
+    "facing=south,formed=down,slot=22": {
+      "model": "immersive_engines:block/formed/i4/cell/0_0_5",
+      "y": 90
+    },
+    "facing=south,formed=down,slot=23": {
+      "model": "immersive_engines:block/formed/i4/cell/0_0_5",
+      "y": 90
+    },
+    "facing=south,formed=down,slot=24": {
+      "model": "immersive_engines:block/formed/i4/cell/0_0_5",
+      "y": 90
+    },
+    "facing=south,formed=down,slot=25": {
+      "model": "immersive_engines:block/formed/i4/cell/0_0_5",
+      "y": 90
+    },
+    "facing=south,formed=down,slot=26": {
+      "model": "immersive_engines:block/formed/i4/cell/0_0_5",
+      "y": 90
+    },
+    "facing=south,formed=down,slot=27": {
+      "model": "immersive_engines:block/formed/i4/cell/0_0_5",
+      "y": 90
+    },
+    "facing=south,formed=down,slot=28": {
+      "model": "immersive_engines:block/formed/i4/cell/0_0_5",
+      "y": 90
+    },
+    "facing=south,formed=down,slot=29": {
+      "model": "immersive_engines:block/formed/i4/cell/0_0_5",
+      "y": 90
+    },
     "facing=south,formed=down,slot=3": {
+      "model": "immersive_engines:block/formed/i4/cell/0_0_5",
+      "y": 90
+    },
+    "facing=south,formed=down,slot=30": {
+      "model": "immersive_engines:block/formed/i4/cell/0_0_5",
+      "y": 90
+    },
+    "facing=south,formed=down,slot=31": {
       "model": "immersive_engines:block/formed/i4/cell/0_0_5",
       "y": 90
     },
@@ -944,11 +1856,75 @@
       "model": "immersive_engines:block/formed/i4/cell/0_0_5",
       "y": 90
     },
+    "facing=south,formed=east,slot=16": {
+      "model": "immersive_engines:block/formed/i4/cell/0_0_5",
+      "y": 90
+    },
+    "facing=south,formed=east,slot=17": {
+      "model": "immersive_engines:block/formed/i4/cell/0_0_5",
+      "y": 90
+    },
+    "facing=south,formed=east,slot=18": {
+      "model": "immersive_engines:block/formed/i4/cell/0_0_5",
+      "y": 90
+    },
+    "facing=south,formed=east,slot=19": {
+      "model": "immersive_engines:block/formed/i4/cell/0_0_5",
+      "y": 90
+    },
     "facing=south,formed=east,slot=2": {
       "model": "immersive_engines:block/formed/i4/cell/0_0_5",
       "y": 90
     },
+    "facing=south,formed=east,slot=20": {
+      "model": "immersive_engines:block/formed/i4/cell/0_0_5",
+      "y": 90
+    },
+    "facing=south,formed=east,slot=21": {
+      "model": "immersive_engines:block/formed/i4/cell/0_0_5",
+      "y": 90
+    },
+    "facing=south,formed=east,slot=22": {
+      "model": "immersive_engines:block/formed/i4/cell/0_0_5",
+      "y": 90
+    },
+    "facing=south,formed=east,slot=23": {
+      "model": "immersive_engines:block/formed/i4/cell/0_0_5",
+      "y": 90
+    },
+    "facing=south,formed=east,slot=24": {
+      "model": "immersive_engines:block/formed/i4/cell/0_0_5",
+      "y": 90
+    },
+    "facing=south,formed=east,slot=25": {
+      "model": "immersive_engines:block/formed/i4/cell/0_0_5",
+      "y": 90
+    },
+    "facing=south,formed=east,slot=26": {
+      "model": "immersive_engines:block/formed/i4/cell/0_0_5",
+      "y": 90
+    },
+    "facing=south,formed=east,slot=27": {
+      "model": "immersive_engines:block/formed/i4/cell/0_0_5",
+      "y": 90
+    },
+    "facing=south,formed=east,slot=28": {
+      "model": "immersive_engines:block/formed/i4/cell/0_0_5",
+      "y": 90
+    },
+    "facing=south,formed=east,slot=29": {
+      "model": "immersive_engines:block/formed/i4/cell/0_0_5",
+      "y": 90
+    },
     "facing=south,formed=east,slot=3": {
+      "model": "immersive_engines:block/formed/i4/cell/0_0_5",
+      "y": 90
+    },
+    "facing=south,formed=east,slot=30": {
+      "model": "immersive_engines:block/formed/i4/cell/0_0_5",
+      "y": 90
+    },
+    "facing=south,formed=east,slot=31": {
       "model": "immersive_engines:block/formed/i4/cell/0_0_5",
       "y": 90
     },
@@ -1008,11 +1984,75 @@
       "model": "immersive_engines:block/engine_maintenance_hatch",
       "y": 180
     },
+    "facing=south,formed=none,slot=16": {
+      "model": "immersive_engines:block/engine_maintenance_hatch",
+      "y": 180
+    },
+    "facing=south,formed=none,slot=17": {
+      "model": "immersive_engines:block/engine_maintenance_hatch",
+      "y": 180
+    },
+    "facing=south,formed=none,slot=18": {
+      "model": "immersive_engines:block/engine_maintenance_hatch",
+      "y": 180
+    },
+    "facing=south,formed=none,slot=19": {
+      "model": "immersive_engines:block/engine_maintenance_hatch",
+      "y": 180
+    },
     "facing=south,formed=none,slot=2": {
       "model": "immersive_engines:block/engine_maintenance_hatch",
       "y": 180
     },
+    "facing=south,formed=none,slot=20": {
+      "model": "immersive_engines:block/engine_maintenance_hatch",
+      "y": 180
+    },
+    "facing=south,formed=none,slot=21": {
+      "model": "immersive_engines:block/engine_maintenance_hatch",
+      "y": 180
+    },
+    "facing=south,formed=none,slot=22": {
+      "model": "immersive_engines:block/engine_maintenance_hatch",
+      "y": 180
+    },
+    "facing=south,formed=none,slot=23": {
+      "model": "immersive_engines:block/engine_maintenance_hatch",
+      "y": 180
+    },
+    "facing=south,formed=none,slot=24": {
+      "model": "immersive_engines:block/engine_maintenance_hatch",
+      "y": 180
+    },
+    "facing=south,formed=none,slot=25": {
+      "model": "immersive_engines:block/engine_maintenance_hatch",
+      "y": 180
+    },
+    "facing=south,formed=none,slot=26": {
+      "model": "immersive_engines:block/engine_maintenance_hatch",
+      "y": 180
+    },
+    "facing=south,formed=none,slot=27": {
+      "model": "immersive_engines:block/engine_maintenance_hatch",
+      "y": 180
+    },
+    "facing=south,formed=none,slot=28": {
+      "model": "immersive_engines:block/engine_maintenance_hatch",
+      "y": 180
+    },
+    "facing=south,formed=none,slot=29": {
+      "model": "immersive_engines:block/engine_maintenance_hatch",
+      "y": 180
+    },
     "facing=south,formed=none,slot=3": {
+      "model": "immersive_engines:block/engine_maintenance_hatch",
+      "y": 180
+    },
+    "facing=south,formed=none,slot=30": {
+      "model": "immersive_engines:block/engine_maintenance_hatch",
+      "y": 180
+    },
+    "facing=south,formed=none,slot=31": {
       "model": "immersive_engines:block/engine_maintenance_hatch",
       "y": 180
     },
@@ -1064,10 +2104,58 @@
     "facing=south,formed=north,slot=15": {
       "model": "immersive_engines:block/formed/i4/cell/0_0_5"
     },
+    "facing=south,formed=north,slot=16": {
+      "model": "immersive_engines:block/formed/i4/cell/0_0_5"
+    },
+    "facing=south,formed=north,slot=17": {
+      "model": "immersive_engines:block/formed/i4/cell/0_0_5"
+    },
+    "facing=south,formed=north,slot=18": {
+      "model": "immersive_engines:block/formed/i4/cell/0_0_5"
+    },
+    "facing=south,formed=north,slot=19": {
+      "model": "immersive_engines:block/formed/i4/cell/0_0_5"
+    },
     "facing=south,formed=north,slot=2": {
       "model": "immersive_engines:block/formed/i4/cell/0_0_5"
     },
+    "facing=south,formed=north,slot=20": {
+      "model": "immersive_engines:block/formed/i4/cell/0_0_5"
+    },
+    "facing=south,formed=north,slot=21": {
+      "model": "immersive_engines:block/formed/i4/cell/0_0_5"
+    },
+    "facing=south,formed=north,slot=22": {
+      "model": "immersive_engines:block/formed/i4/cell/0_0_5"
+    },
+    "facing=south,formed=north,slot=23": {
+      "model": "immersive_engines:block/formed/i4/cell/0_0_5"
+    },
+    "facing=south,formed=north,slot=24": {
+      "model": "immersive_engines:block/formed/i4/cell/0_0_5"
+    },
+    "facing=south,formed=north,slot=25": {
+      "model": "immersive_engines:block/formed/i4/cell/0_0_5"
+    },
+    "facing=south,formed=north,slot=26": {
+      "model": "immersive_engines:block/formed/i4/cell/0_0_5"
+    },
+    "facing=south,formed=north,slot=27": {
+      "model": "immersive_engines:block/formed/i4/cell/0_0_5"
+    },
+    "facing=south,formed=north,slot=28": {
+      "model": "immersive_engines:block/formed/i4/cell/0_0_5"
+    },
+    "facing=south,formed=north,slot=29": {
+      "model": "immersive_engines:block/formed/i4/cell/0_0_5"
+    },
     "facing=south,formed=north,slot=3": {
+      "model": "immersive_engines:block/formed/i4/cell/0_0_5"
+    },
+    "facing=south,formed=north,slot=30": {
+      "model": "immersive_engines:block/formed/i4/cell/0_0_5"
+    },
+    "facing=south,formed=north,slot=31": {
       "model": "immersive_engines:block/formed/i4/cell/0_0_5"
     },
     "facing=south,formed=north,slot=4": {
@@ -1120,11 +2208,75 @@
       "model": "immersive_engines:block/formed/i4/cell/0_0_5",
       "y": 180
     },
+    "facing=south,formed=south,slot=16": {
+      "model": "immersive_engines:block/formed/i4/cell/0_0_5",
+      "y": 180
+    },
+    "facing=south,formed=south,slot=17": {
+      "model": "immersive_engines:block/formed/i4/cell/0_0_5",
+      "y": 180
+    },
+    "facing=south,formed=south,slot=18": {
+      "model": "immersive_engines:block/formed/i4/cell/0_0_5",
+      "y": 180
+    },
+    "facing=south,formed=south,slot=19": {
+      "model": "immersive_engines:block/formed/i4/cell/0_0_5",
+      "y": 180
+    },
     "facing=south,formed=south,slot=2": {
       "model": "immersive_engines:block/formed/i4/cell/0_0_5",
       "y": 180
     },
+    "facing=south,formed=south,slot=20": {
+      "model": "immersive_engines:block/formed/i4/cell/0_0_5",
+      "y": 180
+    },
+    "facing=south,formed=south,slot=21": {
+      "model": "immersive_engines:block/formed/i4/cell/0_0_5",
+      "y": 180
+    },
+    "facing=south,formed=south,slot=22": {
+      "model": "immersive_engines:block/formed/i4/cell/0_0_5",
+      "y": 180
+    },
+    "facing=south,formed=south,slot=23": {
+      "model": "immersive_engines:block/formed/i4/cell/0_0_5",
+      "y": 180
+    },
+    "facing=south,formed=south,slot=24": {
+      "model": "immersive_engines:block/formed/i4/cell/0_0_5",
+      "y": 180
+    },
+    "facing=south,formed=south,slot=25": {
+      "model": "immersive_engines:block/formed/i4/cell/0_0_5",
+      "y": 180
+    },
+    "facing=south,formed=south,slot=26": {
+      "model": "immersive_engines:block/formed/i4/cell/0_0_5",
+      "y": 180
+    },
+    "facing=south,formed=south,slot=27": {
+      "model": "immersive_engines:block/formed/i4/cell/0_0_5",
+      "y": 180
+    },
+    "facing=south,formed=south,slot=28": {
+      "model": "immersive_engines:block/formed/i4/cell/0_0_5",
+      "y": 180
+    },
+    "facing=south,formed=south,slot=29": {
+      "model": "immersive_engines:block/formed/i4/cell/0_0_5",
+      "y": 180
+    },
     "facing=south,formed=south,slot=3": {
+      "model": "immersive_engines:block/formed/i4/cell/0_0_5",
+      "y": 180
+    },
+    "facing=south,formed=south,slot=30": {
+      "model": "immersive_engines:block/formed/i4/cell/0_0_5",
+      "y": 180
+    },
+    "facing=south,formed=south,slot=31": {
       "model": "immersive_engines:block/formed/i4/cell/0_0_5",
       "y": 180
     },
@@ -1184,11 +2336,75 @@
       "model": "immersive_engines:block/formed/i4/cell/0_0_5",
       "y": 90
     },
+    "facing=south,formed=up,slot=16": {
+      "model": "immersive_engines:block/formed/i4/cell/0_0_5",
+      "y": 90
+    },
+    "facing=south,formed=up,slot=17": {
+      "model": "immersive_engines:block/formed/i4/cell/0_0_5",
+      "y": 90
+    },
+    "facing=south,formed=up,slot=18": {
+      "model": "immersive_engines:block/formed/i4/cell/0_0_5",
+      "y": 90
+    },
+    "facing=south,formed=up,slot=19": {
+      "model": "immersive_engines:block/formed/i4/cell/0_0_5",
+      "y": 90
+    },
     "facing=south,formed=up,slot=2": {
       "model": "immersive_engines:block/formed/i4/cell/0_0_5",
       "y": 90
     },
+    "facing=south,formed=up,slot=20": {
+      "model": "immersive_engines:block/formed/i4/cell/0_0_5",
+      "y": 90
+    },
+    "facing=south,formed=up,slot=21": {
+      "model": "immersive_engines:block/formed/i4/cell/0_0_5",
+      "y": 90
+    },
+    "facing=south,formed=up,slot=22": {
+      "model": "immersive_engines:block/formed/i4/cell/0_0_5",
+      "y": 90
+    },
+    "facing=south,formed=up,slot=23": {
+      "model": "immersive_engines:block/formed/i4/cell/0_0_5",
+      "y": 90
+    },
+    "facing=south,formed=up,slot=24": {
+      "model": "immersive_engines:block/formed/i4/cell/0_0_5",
+      "y": 90
+    },
+    "facing=south,formed=up,slot=25": {
+      "model": "immersive_engines:block/formed/i4/cell/0_0_5",
+      "y": 90
+    },
+    "facing=south,formed=up,slot=26": {
+      "model": "immersive_engines:block/formed/i4/cell/0_0_5",
+      "y": 90
+    },
+    "facing=south,formed=up,slot=27": {
+      "model": "immersive_engines:block/formed/i4/cell/0_0_5",
+      "y": 90
+    },
+    "facing=south,formed=up,slot=28": {
+      "model": "immersive_engines:block/formed/i4/cell/0_0_5",
+      "y": 90
+    },
+    "facing=south,formed=up,slot=29": {
+      "model": "immersive_engines:block/formed/i4/cell/0_0_5",
+      "y": 90
+    },
     "facing=south,formed=up,slot=3": {
+      "model": "immersive_engines:block/formed/i4/cell/0_0_5",
+      "y": 90
+    },
+    "facing=south,formed=up,slot=30": {
+      "model": "immersive_engines:block/formed/i4/cell/0_0_5",
+      "y": 90
+    },
+    "facing=south,formed=up,slot=31": {
       "model": "immersive_engines:block/formed/i4/cell/0_0_5",
       "y": 90
     },
@@ -1248,11 +2464,75 @@
       "model": "immersive_engines:block/formed/i4/cell/0_0_5",
       "y": 270
     },
+    "facing=south,formed=west,slot=16": {
+      "model": "immersive_engines:block/formed/i4/cell/0_0_5",
+      "y": 270
+    },
+    "facing=south,formed=west,slot=17": {
+      "model": "immersive_engines:block/formed/i4/cell/0_0_5",
+      "y": 270
+    },
+    "facing=south,formed=west,slot=18": {
+      "model": "immersive_engines:block/formed/i4/cell/0_0_5",
+      "y": 270
+    },
+    "facing=south,formed=west,slot=19": {
+      "model": "immersive_engines:block/formed/i4/cell/0_0_5",
+      "y": 270
+    },
     "facing=south,formed=west,slot=2": {
       "model": "immersive_engines:block/formed/i4/cell/0_0_5",
       "y": 270
     },
+    "facing=south,formed=west,slot=20": {
+      "model": "immersive_engines:block/formed/i4/cell/0_0_5",
+      "y": 270
+    },
+    "facing=south,formed=west,slot=21": {
+      "model": "immersive_engines:block/formed/i4/cell/0_0_5",
+      "y": 270
+    },
+    "facing=south,formed=west,slot=22": {
+      "model": "immersive_engines:block/formed/i4/cell/0_0_5",
+      "y": 270
+    },
+    "facing=south,formed=west,slot=23": {
+      "model": "immersive_engines:block/formed/i4/cell/0_0_5",
+      "y": 270
+    },
+    "facing=south,formed=west,slot=24": {
+      "model": "immersive_engines:block/formed/i4/cell/0_0_5",
+      "y": 270
+    },
+    "facing=south,formed=west,slot=25": {
+      "model": "immersive_engines:block/formed/i4/cell/0_0_5",
+      "y": 270
+    },
+    "facing=south,formed=west,slot=26": {
+      "model": "immersive_engines:block/formed/i4/cell/0_0_5",
+      "y": 270
+    },
+    "facing=south,formed=west,slot=27": {
+      "model": "immersive_engines:block/formed/i4/cell/0_0_5",
+      "y": 270
+    },
+    "facing=south,formed=west,slot=28": {
+      "model": "immersive_engines:block/formed/i4/cell/0_0_5",
+      "y": 270
+    },
+    "facing=south,formed=west,slot=29": {
+      "model": "immersive_engines:block/formed/i4/cell/0_0_5",
+      "y": 270
+    },
     "facing=south,formed=west,slot=3": {
+      "model": "immersive_engines:block/formed/i4/cell/0_0_5",
+      "y": 270
+    },
+    "facing=south,formed=west,slot=30": {
+      "model": "immersive_engines:block/formed/i4/cell/0_0_5",
+      "y": 270
+    },
+    "facing=south,formed=west,slot=31": {
       "model": "immersive_engines:block/formed/i4/cell/0_0_5",
       "y": 270
     },
@@ -1312,11 +2592,75 @@
       "model": "immersive_engines:block/formed/i4/cell/0_0_5",
       "y": 90
     },
+    "facing=west,formed=down,slot=16": {
+      "model": "immersive_engines:block/formed/i4/cell/0_0_5",
+      "y": 90
+    },
+    "facing=west,formed=down,slot=17": {
+      "model": "immersive_engines:block/formed/i4/cell/0_0_5",
+      "y": 90
+    },
+    "facing=west,formed=down,slot=18": {
+      "model": "immersive_engines:block/formed/i4/cell/0_0_5",
+      "y": 90
+    },
+    "facing=west,formed=down,slot=19": {
+      "model": "immersive_engines:block/formed/i4/cell/0_0_5",
+      "y": 90
+    },
     "facing=west,formed=down,slot=2": {
       "model": "immersive_engines:block/formed/i4/cell/0_0_5",
       "y": 90
     },
+    "facing=west,formed=down,slot=20": {
+      "model": "immersive_engines:block/formed/i4/cell/0_0_5",
+      "y": 90
+    },
+    "facing=west,formed=down,slot=21": {
+      "model": "immersive_engines:block/formed/i4/cell/0_0_5",
+      "y": 90
+    },
+    "facing=west,formed=down,slot=22": {
+      "model": "immersive_engines:block/formed/i4/cell/0_0_5",
+      "y": 90
+    },
+    "facing=west,formed=down,slot=23": {
+      "model": "immersive_engines:block/formed/i4/cell/0_0_5",
+      "y": 90
+    },
+    "facing=west,formed=down,slot=24": {
+      "model": "immersive_engines:block/formed/i4/cell/0_0_5",
+      "y": 90
+    },
+    "facing=west,formed=down,slot=25": {
+      "model": "immersive_engines:block/formed/i4/cell/0_0_5",
+      "y": 90
+    },
+    "facing=west,formed=down,slot=26": {
+      "model": "immersive_engines:block/formed/i4/cell/0_0_5",
+      "y": 90
+    },
+    "facing=west,formed=down,slot=27": {
+      "model": "immersive_engines:block/formed/i4/cell/0_0_5",
+      "y": 90
+    },
+    "facing=west,formed=down,slot=28": {
+      "model": "immersive_engines:block/formed/i4/cell/0_0_5",
+      "y": 90
+    },
+    "facing=west,formed=down,slot=29": {
+      "model": "immersive_engines:block/formed/i4/cell/0_0_5",
+      "y": 90
+    },
     "facing=west,formed=down,slot=3": {
+      "model": "immersive_engines:block/formed/i4/cell/0_0_5",
+      "y": 90
+    },
+    "facing=west,formed=down,slot=30": {
+      "model": "immersive_engines:block/formed/i4/cell/0_0_5",
+      "y": 90
+    },
+    "facing=west,formed=down,slot=31": {
       "model": "immersive_engines:block/formed/i4/cell/0_0_5",
       "y": 90
     },
@@ -1376,11 +2720,75 @@
       "model": "immersive_engines:block/formed/i4/cell/0_0_5",
       "y": 90
     },
+    "facing=west,formed=east,slot=16": {
+      "model": "immersive_engines:block/formed/i4/cell/0_0_5",
+      "y": 90
+    },
+    "facing=west,formed=east,slot=17": {
+      "model": "immersive_engines:block/formed/i4/cell/0_0_5",
+      "y": 90
+    },
+    "facing=west,formed=east,slot=18": {
+      "model": "immersive_engines:block/formed/i4/cell/0_0_5",
+      "y": 90
+    },
+    "facing=west,formed=east,slot=19": {
+      "model": "immersive_engines:block/formed/i4/cell/0_0_5",
+      "y": 90
+    },
     "facing=west,formed=east,slot=2": {
       "model": "immersive_engines:block/formed/i4/cell/0_0_5",
       "y": 90
     },
+    "facing=west,formed=east,slot=20": {
+      "model": "immersive_engines:block/formed/i4/cell/0_0_5",
+      "y": 90
+    },
+    "facing=west,formed=east,slot=21": {
+      "model": "immersive_engines:block/formed/i4/cell/0_0_5",
+      "y": 90
+    },
+    "facing=west,formed=east,slot=22": {
+      "model": "immersive_engines:block/formed/i4/cell/0_0_5",
+      "y": 90
+    },
+    "facing=west,formed=east,slot=23": {
+      "model": "immersive_engines:block/formed/i4/cell/0_0_5",
+      "y": 90
+    },
+    "facing=west,formed=east,slot=24": {
+      "model": "immersive_engines:block/formed/i4/cell/0_0_5",
+      "y": 90
+    },
+    "facing=west,formed=east,slot=25": {
+      "model": "immersive_engines:block/formed/i4/cell/0_0_5",
+      "y": 90
+    },
+    "facing=west,formed=east,slot=26": {
+      "model": "immersive_engines:block/formed/i4/cell/0_0_5",
+      "y": 90
+    },
+    "facing=west,formed=east,slot=27": {
+      "model": "immersive_engines:block/formed/i4/cell/0_0_5",
+      "y": 90
+    },
+    "facing=west,formed=east,slot=28": {
+      "model": "immersive_engines:block/formed/i4/cell/0_0_5",
+      "y": 90
+    },
+    "facing=west,formed=east,slot=29": {
+      "model": "immersive_engines:block/formed/i4/cell/0_0_5",
+      "y": 90
+    },
     "facing=west,formed=east,slot=3": {
+      "model": "immersive_engines:block/formed/i4/cell/0_0_5",
+      "y": 90
+    },
+    "facing=west,formed=east,slot=30": {
+      "model": "immersive_engines:block/formed/i4/cell/0_0_5",
+      "y": 90
+    },
+    "facing=west,formed=east,slot=31": {
       "model": "immersive_engines:block/formed/i4/cell/0_0_5",
       "y": 90
     },
@@ -1440,11 +2848,75 @@
       "model": "immersive_engines:block/engine_maintenance_hatch",
       "y": 270
     },
+    "facing=west,formed=none,slot=16": {
+      "model": "immersive_engines:block/engine_maintenance_hatch",
+      "y": 270
+    },
+    "facing=west,formed=none,slot=17": {
+      "model": "immersive_engines:block/engine_maintenance_hatch",
+      "y": 270
+    },
+    "facing=west,formed=none,slot=18": {
+      "model": "immersive_engines:block/engine_maintenance_hatch",
+      "y": 270
+    },
+    "facing=west,formed=none,slot=19": {
+      "model": "immersive_engines:block/engine_maintenance_hatch",
+      "y": 270
+    },
     "facing=west,formed=none,slot=2": {
       "model": "immersive_engines:block/engine_maintenance_hatch",
       "y": 270
     },
+    "facing=west,formed=none,slot=20": {
+      "model": "immersive_engines:block/engine_maintenance_hatch",
+      "y": 270
+    },
+    "facing=west,formed=none,slot=21": {
+      "model": "immersive_engines:block/engine_maintenance_hatch",
+      "y": 270
+    },
+    "facing=west,formed=none,slot=22": {
+      "model": "immersive_engines:block/engine_maintenance_hatch",
+      "y": 270
+    },
+    "facing=west,formed=none,slot=23": {
+      "model": "immersive_engines:block/engine_maintenance_hatch",
+      "y": 270
+    },
+    "facing=west,formed=none,slot=24": {
+      "model": "immersive_engines:block/engine_maintenance_hatch",
+      "y": 270
+    },
+    "facing=west,formed=none,slot=25": {
+      "model": "immersive_engines:block/engine_maintenance_hatch",
+      "y": 270
+    },
+    "facing=west,formed=none,slot=26": {
+      "model": "immersive_engines:block/engine_maintenance_hatch",
+      "y": 270
+    },
+    "facing=west,formed=none,slot=27": {
+      "model": "immersive_engines:block/engine_maintenance_hatch",
+      "y": 270
+    },
+    "facing=west,formed=none,slot=28": {
+      "model": "immersive_engines:block/engine_maintenance_hatch",
+      "y": 270
+    },
+    "facing=west,formed=none,slot=29": {
+      "model": "immersive_engines:block/engine_maintenance_hatch",
+      "y": 270
+    },
     "facing=west,formed=none,slot=3": {
+      "model": "immersive_engines:block/engine_maintenance_hatch",
+      "y": 270
+    },
+    "facing=west,formed=none,slot=30": {
+      "model": "immersive_engines:block/engine_maintenance_hatch",
+      "y": 270
+    },
+    "facing=west,formed=none,slot=31": {
       "model": "immersive_engines:block/engine_maintenance_hatch",
       "y": 270
     },
@@ -1496,10 +2968,58 @@
     "facing=west,formed=north,slot=15": {
       "model": "immersive_engines:block/formed/i4/cell/0_0_5"
     },
+    "facing=west,formed=north,slot=16": {
+      "model": "immersive_engines:block/formed/i4/cell/0_0_5"
+    },
+    "facing=west,formed=north,slot=17": {
+      "model": "immersive_engines:block/formed/i4/cell/0_0_5"
+    },
+    "facing=west,formed=north,slot=18": {
+      "model": "immersive_engines:block/formed/i4/cell/0_0_5"
+    },
+    "facing=west,formed=north,slot=19": {
+      "model": "immersive_engines:block/formed/i4/cell/0_0_5"
+    },
     "facing=west,formed=north,slot=2": {
       "model": "immersive_engines:block/formed/i4/cell/0_0_5"
     },
+    "facing=west,formed=north,slot=20": {
+      "model": "immersive_engines:block/formed/i4/cell/0_0_5"
+    },
+    "facing=west,formed=north,slot=21": {
+      "model": "immersive_engines:block/formed/i4/cell/0_0_5"
+    },
+    "facing=west,formed=north,slot=22": {
+      "model": "immersive_engines:block/formed/i4/cell/0_0_5"
+    },
+    "facing=west,formed=north,slot=23": {
+      "model": "immersive_engines:block/formed/i4/cell/0_0_5"
+    },
+    "facing=west,formed=north,slot=24": {
+      "model": "immersive_engines:block/formed/i4/cell/0_0_5"
+    },
+    "facing=west,formed=north,slot=25": {
+      "model": "immersive_engines:block/formed/i4/cell/0_0_5"
+    },
+    "facing=west,formed=north,slot=26": {
+      "model": "immersive_engines:block/formed/i4/cell/0_0_5"
+    },
+    "facing=west,formed=north,slot=27": {
+      "model": "immersive_engines:block/formed/i4/cell/0_0_5"
+    },
+    "facing=west,formed=north,slot=28": {
+      "model": "immersive_engines:block/formed/i4/cell/0_0_5"
+    },
+    "facing=west,formed=north,slot=29": {
+      "model": "immersive_engines:block/formed/i4/cell/0_0_5"
+    },
     "facing=west,formed=north,slot=3": {
+      "model": "immersive_engines:block/formed/i4/cell/0_0_5"
+    },
+    "facing=west,formed=north,slot=30": {
+      "model": "immersive_engines:block/formed/i4/cell/0_0_5"
+    },
+    "facing=west,formed=north,slot=31": {
       "model": "immersive_engines:block/formed/i4/cell/0_0_5"
     },
     "facing=west,formed=north,slot=4": {
@@ -1552,11 +3072,75 @@
       "model": "immersive_engines:block/formed/i4/cell/0_0_5",
       "y": 180
     },
+    "facing=west,formed=south,slot=16": {
+      "model": "immersive_engines:block/formed/i4/cell/0_0_5",
+      "y": 180
+    },
+    "facing=west,formed=south,slot=17": {
+      "model": "immersive_engines:block/formed/i4/cell/0_0_5",
+      "y": 180
+    },
+    "facing=west,formed=south,slot=18": {
+      "model": "immersive_engines:block/formed/i4/cell/0_0_5",
+      "y": 180
+    },
+    "facing=west,formed=south,slot=19": {
+      "model": "immersive_engines:block/formed/i4/cell/0_0_5",
+      "y": 180
+    },
     "facing=west,formed=south,slot=2": {
       "model": "immersive_engines:block/formed/i4/cell/0_0_5",
       "y": 180
     },
+    "facing=west,formed=south,slot=20": {
+      "model": "immersive_engines:block/formed/i4/cell/0_0_5",
+      "y": 180
+    },
+    "facing=west,formed=south,slot=21": {
+      "model": "immersive_engines:block/formed/i4/cell/0_0_5",
+      "y": 180
+    },
+    "facing=west,formed=south,slot=22": {
+      "model": "immersive_engines:block/formed/i4/cell/0_0_5",
+      "y": 180
+    },
+    "facing=west,formed=south,slot=23": {
+      "model": "immersive_engines:block/formed/i4/cell/0_0_5",
+      "y": 180
+    },
+    "facing=west,formed=south,slot=24": {
+      "model": "immersive_engines:block/formed/i4/cell/0_0_5",
+      "y": 180
+    },
+    "facing=west,formed=south,slot=25": {
+      "model": "immersive_engines:block/formed/i4/cell/0_0_5",
+      "y": 180
+    },
+    "facing=west,formed=south,slot=26": {
+      "model": "immersive_engines:block/formed/i4/cell/0_0_5",
+      "y": 180
+    },
+    "facing=west,formed=south,slot=27": {
+      "model": "immersive_engines:block/formed/i4/cell/0_0_5",
+      "y": 180
+    },
+    "facing=west,formed=south,slot=28": {
+      "model": "immersive_engines:block/formed/i4/cell/0_0_5",
+      "y": 180
+    },
+    "facing=west,formed=south,slot=29": {
+      "model": "immersive_engines:block/formed/i4/cell/0_0_5",
+      "y": 180
+    },
     "facing=west,formed=south,slot=3": {
+      "model": "immersive_engines:block/formed/i4/cell/0_0_5",
+      "y": 180
+    },
+    "facing=west,formed=south,slot=30": {
+      "model": "immersive_engines:block/formed/i4/cell/0_0_5",
+      "y": 180
+    },
+    "facing=west,formed=south,slot=31": {
       "model": "immersive_engines:block/formed/i4/cell/0_0_5",
       "y": 180
     },
@@ -1616,11 +3200,75 @@
       "model": "immersive_engines:block/formed/i4/cell/0_0_5",
       "y": 90
     },
+    "facing=west,formed=up,slot=16": {
+      "model": "immersive_engines:block/formed/i4/cell/0_0_5",
+      "y": 90
+    },
+    "facing=west,formed=up,slot=17": {
+      "model": "immersive_engines:block/formed/i4/cell/0_0_5",
+      "y": 90
+    },
+    "facing=west,formed=up,slot=18": {
+      "model": "immersive_engines:block/formed/i4/cell/0_0_5",
+      "y": 90
+    },
+    "facing=west,formed=up,slot=19": {
+      "model": "immersive_engines:block/formed/i4/cell/0_0_5",
+      "y": 90
+    },
     "facing=west,formed=up,slot=2": {
       "model": "immersive_engines:block/formed/i4/cell/0_0_5",
       "y": 90
     },
+    "facing=west,formed=up,slot=20": {
+      "model": "immersive_engines:block/formed/i4/cell/0_0_5",
+      "y": 90
+    },
+    "facing=west,formed=up,slot=21": {
+      "model": "immersive_engines:block/formed/i4/cell/0_0_5",
+      "y": 90
+    },
+    "facing=west,formed=up,slot=22": {
+      "model": "immersive_engines:block/formed/i4/cell/0_0_5",
+      "y": 90
+    },
+    "facing=west,formed=up,slot=23": {
+      "model": "immersive_engines:block/formed/i4/cell/0_0_5",
+      "y": 90
+    },
+    "facing=west,formed=up,slot=24": {
+      "model": "immersive_engines:block/formed/i4/cell/0_0_5",
+      "y": 90
+    },
+    "facing=west,formed=up,slot=25": {
+      "model": "immersive_engines:block/formed/i4/cell/0_0_5",
+      "y": 90
+    },
+    "facing=west,formed=up,slot=26": {
+      "model": "immersive_engines:block/formed/i4/cell/0_0_5",
+      "y": 90
+    },
+    "facing=west,formed=up,slot=27": {
+      "model": "immersive_engines:block/formed/i4/cell/0_0_5",
+      "y": 90
+    },
+    "facing=west,formed=up,slot=28": {
+      "model": "immersive_engines:block/formed/i4/cell/0_0_5",
+      "y": 90
+    },
+    "facing=west,formed=up,slot=29": {
+      "model": "immersive_engines:block/formed/i4/cell/0_0_5",
+      "y": 90
+    },
     "facing=west,formed=up,slot=3": {
+      "model": "immersive_engines:block/formed/i4/cell/0_0_5",
+      "y": 90
+    },
+    "facing=west,formed=up,slot=30": {
+      "model": "immersive_engines:block/formed/i4/cell/0_0_5",
+      "y": 90
+    },
+    "facing=west,formed=up,slot=31": {
       "model": "immersive_engines:block/formed/i4/cell/0_0_5",
       "y": 90
     },
@@ -1680,11 +3328,75 @@
       "model": "immersive_engines:block/formed/i4/cell/0_0_5",
       "y": 270
     },
+    "facing=west,formed=west,slot=16": {
+      "model": "immersive_engines:block/formed/i4/cell/0_0_5",
+      "y": 270
+    },
+    "facing=west,formed=west,slot=17": {
+      "model": "immersive_engines:block/formed/i4/cell/0_0_5",
+      "y": 270
+    },
+    "facing=west,formed=west,slot=18": {
+      "model": "immersive_engines:block/formed/i4/cell/0_0_5",
+      "y": 270
+    },
+    "facing=west,formed=west,slot=19": {
+      "model": "immersive_engines:block/formed/i4/cell/0_0_5",
+      "y": 270
+    },
     "facing=west,formed=west,slot=2": {
       "model": "immersive_engines:block/formed/i4/cell/0_0_5",
       "y": 270
     },
+    "facing=west,formed=west,slot=20": {
+      "model": "immersive_engines:block/formed/i4/cell/0_0_5",
+      "y": 270
+    },
+    "facing=west,formed=west,slot=21": {
+      "model": "immersive_engines:block/formed/i4/cell/0_0_5",
+      "y": 270
+    },
+    "facing=west,formed=west,slot=22": {
+      "model": "immersive_engines:block/formed/i4/cell/0_0_5",
+      "y": 270
+    },
+    "facing=west,formed=west,slot=23": {
+      "model": "immersive_engines:block/formed/i4/cell/0_0_5",
+      "y": 270
+    },
+    "facing=west,formed=west,slot=24": {
+      "model": "immersive_engines:block/formed/i4/cell/0_0_5",
+      "y": 270
+    },
+    "facing=west,formed=west,slot=25": {
+      "model": "immersive_engines:block/formed/i4/cell/0_0_5",
+      "y": 270
+    },
+    "facing=west,formed=west,slot=26": {
+      "model": "immersive_engines:block/formed/i4/cell/0_0_5",
+      "y": 270
+    },
+    "facing=west,formed=west,slot=27": {
+      "model": "immersive_engines:block/formed/i4/cell/0_0_5",
+      "y": 270
+    },
+    "facing=west,formed=west,slot=28": {
+      "model": "immersive_engines:block/formed/i4/cell/0_0_5",
+      "y": 270
+    },
+    "facing=west,formed=west,slot=29": {
+      "model": "immersive_engines:block/formed/i4/cell/0_0_5",
+      "y": 270
+    },
     "facing=west,formed=west,slot=3": {
+      "model": "immersive_engines:block/formed/i4/cell/0_0_5",
+      "y": 270
+    },
+    "facing=west,formed=west,slot=30": {
+      "model": "immersive_engines:block/formed/i4/cell/0_0_5",
+      "y": 270
+    },
+    "facing=west,formed=west,slot=31": {
       "model": "immersive_engines:block/formed/i4/cell/0_0_5",
       "y": 270
     },

@@ -31,6 +31,17 @@ public class IERecipeProvider extends RecipeProvider implements IConditionBuilde
 
     @Override
     protected void buildRecipes(RecipeOutput recipeOutput) {
+        // Radiator Controller (Prerelease6, TEMPORARY): Engine Casing core, copper sheets (heat exchanger), iron bars (grille).
+        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, IEBlocks.RADIATOR_CONTROLLER.get())
+                .pattern("SBS")
+                .pattern("BCB")
+                .pattern("SBS")
+                .define('S', AllItems.COPPER_SHEET.get())
+                .define('B', Items.IRON_BARS)
+                .define('C', IEBlocks.ENGINE_CASING.get())
+                .unlockedBy("has_engine_casing", has(IEBlocks.ENGINE_CASING.get()))
+                .save(recipeOutput.withConditions(new RecipeEnabledCondition("radiator_controller")));
+
         // Engine upgrades (Prerelease5). TEMPORARY balance: user may retune.
         ShapedRecipeBuilder.shaped(RecipeCategory.MISC, IEItems.INSULATION_UPGRADE.get())
                 .pattern(" W ")

@@ -32,6 +32,7 @@ public final class IEConfig {
     public static final ModConfigSpec.BooleanValue RECIPE_AIR_COOLING_UPGRADE;
     public static final ModConfigSpec.BooleanValue RECIPE_TURBOCHARGER_UPGRADE;
     public static final ModConfigSpec.BooleanValue RECIPE_ALTERNATOR_UPGRADE;
+    public static final ModConfigSpec.BooleanValue RECIPE_RADIATOR_CONTROLLER;
 
     public static final ModConfigSpec.BooleanValue PERIODIC_NETWORK_VALIDATION;
     public static final ModConfigSpec.IntValue NETWORK_VALIDATION_INTERVAL_TICKS;
@@ -58,6 +59,7 @@ public final class IEConfig {
         RECIPE_AIR_COOLING_UPGRADE = b.define("airCoolingUpgrade", true);
         RECIPE_TURBOCHARGER_UPGRADE = b.define("turbochargerUpgrade", true);
         RECIPE_ALTERNATOR_UPGRADE = b.define("alternatorUpgrade", true);
+        RECIPE_RADIATOR_CONTROLLER = b.define("radiatorController", true);
         b.pop();
 
         b.comment("Periodic backstop checks. Block/connection changes are always handled immediately, whatever is set here.")
@@ -95,7 +97,8 @@ public final class IEConfig {
                 "insulation_upgrade", RECIPE_INSULATION_UPGRADE,
                 "air_cooling_upgrade", RECIPE_AIR_COOLING_UPGRADE,
                 "turbocharger_upgrade", RECIPE_TURBOCHARGER_UPGRADE,
-                "alternator_upgrade", RECIPE_ALTERNATOR_UPGRADE);
+                "alternator_upgrade", RECIPE_ALTERNATOR_UPGRADE,
+                "radiator_controller", RECIPE_RADIATOR_CONTROLLER);
     }
 
     private IEConfig() {

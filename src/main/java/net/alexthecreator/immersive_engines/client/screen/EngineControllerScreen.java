@@ -82,9 +82,43 @@ public class EngineControllerScreen extends AbstractContainerScreen<EngineContro
     @Override
     protected void containerTick() {
         super.containerTick();
+        smoothCoolant();
         boolean redstoneThrottle = menu.isThrottleRedstoneControlled();
         controlButtons.get(2).active = !redstoneThrottle;
         controlButtons.get(3).active = !redstoneThrottle;
+    }
+
+    /*
+     * Coolant readout: pipes move fluid in bursts, so the raw tank levels flicker (e.g. 990 ↔ 1000 mB every tick).
+     * Average over about a second and show it in steps of COOLANT_STEP_MB.
+     */
+    private static final int COOLANT_STEP_MB = 10;
+    private double avgColdMb = Double.NaN;
+    private double avgHotMb;
+    private int shownColdMb;
+    private int shownHotMb;
+
+    private void smoothCoolant() {
+        int cold = menu.value(EngineControllerMenu.DATA_COOLANT_IN_MB);
+        int hot = menu.value(EngineControllerMenu.DATA_COOLANT_OUT_MB);
+        if (Double.isNaN(avgColdMb)) {
+            avgColdMb = shownColdMb = cold;
+            avgHotMb = shownHotMb = hot;
+            return;
+        }
+        avgColdMb += 0.15 * (cold - avgColdMb);
+        avgHotMb += 0.15 * (hot - avgHotMb);
+        shownColdMb = steadied(shownColdMb, avgColdMb, cold);
+        shownHotMb = steadied(shownHotMb, avgHotMb, hot);
+    }
+
+    private static int steadied(int shown, double average, int raw) {
+        if (raw == 0 && average < COOLANT_STEP_MB) {
+            return 0; // empty is empty
+        }
+        int target = (int) (Math.round(average / COOLANT_STEP_MB) * COOLANT_STEP_MB);
+        // Hysteresis: an average hovering between two steps (e.g. 995 for 990 ↔ 1000) keeps the shown value.
+        return target != shown && Math.abs(average - shown) > 0.7 * COOLANT_STEP_MB ? target : shown;
     }
 
     private Button button(String key, int id, int x, int y, int width) {
@@ -260,14 +294,15 @@ public class EngineControllerScreen extends AbstractContainerScreen<EngineContro
 
         boolean formed = menu.isFormed();
         boolean available = menu.isStructureAvailable();
-        telemetryLine(graphics, 14, Component.translatable(t + "structure"),
+        telemetryLine(graphics, 13, Component.translatable(t + "structure"),
                 Component.translatable(t + (!formed ? "structure.not_formed" : available ? "structure.ok" : "structure.unavailable")),
                 !formed ? BAD : available ? GOOD : WARN);
-        // External cooling (Prerelease6): heat the loop carries off, and both coolant tanks.
-        telemetryLine(graphics, 15, Component.translatable(t + "cooling"), Component.translatable(t + "cooling.value",
-                        fmt(menu.value(EngineControllerMenu.DATA_EXT_COOLING_DECA_W) / 100.0),
-                        menu.value(EngineControllerMenu.DATA_COOLANT_IN_MB), menu.value(EngineControllerMenu.DATA_COOLANT_OUT_MB)),
-                menu.value(EngineControllerMenu.DATA_EXT_COOLING_DECA_W) > 0 ? GOOD : DIM);
+        // External cooling (Prerelease6, two rows since Prerelease7): heat the loop carries off, and both tanks.
+        int coolingDecaW = menu.value(EngineControllerMenu.DATA_EXT_COOLING_DECA_W);
+        telemetryLine(graphics, 14, Component.translatable(t + "cooling"),
+                Component.literal(fmt(coolingDecaW / 100.0) + " kW"), coolingDecaW > 0 ? GOOD : DIM);
+        telemetryLine(graphics, 15, Component.translatable(t + "coolant"),
+                Component.translatable(t + "coolant.value", shownColdMb, shownHotMb), TEXT);
     }
 
     private static Component signal(int value) {

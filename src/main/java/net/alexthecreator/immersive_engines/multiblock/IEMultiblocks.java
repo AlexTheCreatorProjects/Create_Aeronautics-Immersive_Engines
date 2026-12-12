@@ -110,20 +110,20 @@ public final class IEMultiblocks {
     public static final MultiblockDefinition GIGANTIC_PROPELLER = giganticPropeller();
 
     /**
-     * Radiator (external cooling, Prerelease6) — a solid 3×3×3 cube: the Radiator Controller in the centre of the front
-     * face (local (0,0,0)), the cube behind it (right −1..1, up −1..1, back 0..2), two Engine Ports in the centres of the
-     * side faces with fixed roles — {@link #RADIATOR_INPUT} (left, Hot Coolant in) and {@link #RADIATOR_OUTPUT} (right,
-     * Coolant out) — and 24 Engine Casings (formed piece {@code PIECE_RADIATOR}: a cell of the split radiator model).
+     * Radiator (external cooling, Prerelease6; ports moved in Prerelease7) — a solid 3×3×3 cube: the Radiator Controller
+     * in the centre of the front face (local (0,0,0)), the cube behind it (right −1..1, up −1..1, back 0..2), two Engine
+     * Ports on the back face with fixed roles — {@link #RADIATOR_INPUT} (top centre, Hot Coolant in) and
+     * {@link #RADIATOR_OUTPUT} (bottom centre, Coolant out) — and 24 Engine Casings (formed piece {@code PIECE_RADIATOR}:
+     * a cell of the split radiator model).
      * <pre>
-     *   Top view of the middle layer (up=0), controller front at the bottom:
-     *   back=2   E E E
-     *   back=1   I E O     I = input port (hot coolant in), O = output port (coolant out)
-     *   back=0   E K E     K = Radiator Controller
-     *   right=  -1 0 1
+     *   Back face (back=2) seen from behind the cube, like slots 1–9 of a crafting grid (slot 2 = I, slot 8 = O):
+     *   up=1     E I E     I = input port (Hot Coolant in)
+     *   up=0     E E E
+     *   up=-1    E O E     O = output port (Coolant out)
      * </pre>
      */
-    public static final Vec3i RADIATOR_INPUT = new Vec3i(-1, 0, 1);
-    public static final Vec3i RADIATOR_OUTPUT = new Vec3i(1, 0, 1);
+    public static final Vec3i RADIATOR_INPUT = new Vec3i(0, 1, 2);
+    public static final Vec3i RADIATOR_OUTPUT = new Vec3i(0, -1, 2);
     public static final MultiblockDefinition RADIATOR = radiator();
 
     private static final List<MultiblockDefinition> ALL = List.of(SIMPLE_4_STROKE_I4_GASOLINE_ENGINE, MECHANICAL_GEARBOX, ADVANCED_GEARBOX,

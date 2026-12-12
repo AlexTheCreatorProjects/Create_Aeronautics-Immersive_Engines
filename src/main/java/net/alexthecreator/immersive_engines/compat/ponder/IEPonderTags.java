@@ -2,17 +2,34 @@ package net.alexthecreator.immersive_engines.compat.ponder;
 
 import net.alexthecreator.immersive_engines.ImmersiveEngines;
 import net.alexthecreator.immersive_engines.block.IEBlocks;
+import net.alexthecreator.immersive_engines.item.IEItems;
 import net.createmod.ponder.api.registration.PonderTagRegistrationHelper;
 import net.minecraft.resources.ResourceLocation;
 
 public class IEPonderTags {
-    public static final ResourceLocation IMMERSIVE_ENGINES_TAG = ResourceLocation.fromNamespaceAndPath(ImmersiveEngines.MOD_ID, "engine");
+    public static final ResourceLocation BUILDING_IMMERSIVE_ENGINES_TAG = ResourceLocation.fromNamespaceAndPath(ImmersiveEngines.MOD_ID, "engine/building");
+    public static final ResourceLocation USING_IMMERSIVE_ENGINES_TAG = ResourceLocation.fromNamespaceAndPath(ImmersiveEngines.MOD_ID, "engine/operation");
+    public static final ResourceLocation HIGH_SPEED_IMMERSIVE_ENGINES_TAG = ResourceLocation.fromNamespaceAndPath(ImmersiveEngines.MOD_ID, "engine/high_speed_components");
 
     public static void register(final PonderTagRegistrationHelper<ResourceLocation> helper) {
-        helper.registerTag(IMMERSIVE_ENGINES_TAG)
+        helper.registerTag(BUILDING_IMMERSIVE_ENGINES_TAG)
                 .item(IEBlocks.SIMPLE_4_STROKE_I4_GASOLINE_ENGINE_CONTROLLER.get())
-                .title("Immersive Engines")
-                .description("How to build and use Engines from the Immersive Engines Mod")
+                .title("Building Immersive Engines")
+                .description("Blocks that make up an engine")
+                .addToIndex()
+                .register();
+
+        helper.registerTag(USING_IMMERSIVE_ENGINES_TAG)
+                .item(IEItems.ENGINE_OIL.get())
+                .title("Using Immersive Engines")
+                .description("How to run and maintain your engine")
+                .addToIndex()
+                .register();
+
+        helper.registerTag(HIGH_SPEED_IMMERSIVE_ENGINES_TAG)
+                .item(IEBlocks.MECHANICAL_GEARBOX_CONTROLLER.get())
+                .title("The High-Speed Drivetrain")
+                .description("Components of the high-speed drivetrain")
                 .addToIndex()
                 .register();
     }

@@ -29,6 +29,14 @@ public interface EngineEnvironment {
         return 0;
     }
 
+    /**
+     * Air speed past the engine, m/s (Prerelease7): on a moving Sable sub-level its speed relative to the air, else 0.
+     * Multiplies the engine's own (air-side) cooling via {@link ExternalCooling#airflowFactor}.
+     */
+    default double airSpeedMs() {
+        return 0;
+    }
+
     /** Ambient temperature for cooling. */
     double ambientTemperatureC();
 }

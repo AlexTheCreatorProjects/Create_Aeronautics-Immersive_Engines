@@ -51,25 +51,19 @@
           ]
         },
         "east": {
-          "texture": "#stub"
+          "texture": "#stub",
+          "uv": [
+            4.0,
+            4.0,
+            12.0,
+            12.0
+          ]
         },
         "north": {
-          "texture": "#stub",
-          "uv": [
-            4.0,
-            4.0,
-            12.0,
-            12.0
-          ]
+          "texture": "#stub"
         },
         "south": {
-          "texture": "#stub",
-          "uv": [
-            4.0,
-            4.0,
-            12.0,
-            12.0
-          ]
+          "texture": "#stub"
         },
         "up": {
           "texture": "#stub",
@@ -81,74 +75,24 @@
           ]
         },
         "west": {
-          "texture": "#stub"
+          "texture": "#stub",
+          "uv": [
+            4.0,
+            4.0,
+            12.0,
+            12.0
+          ]
         }
       },
       "from": [
-        16,
         4,
-        4
+        4,
+        16
       ],
       "to": [
-        17,
         12,
-        12
-      ]
-    },
-    {
-      "faces": {
-        "down": {
-          "texture": "#stub",
-          "uv": [
-            4.0,
-            4.0,
-            12.0,
-            12.0
-          ]
-        },
-        "east": {
-          "texture": "#stub"
-        },
-        "north": {
-          "texture": "#stub",
-          "uv": [
-            4.0,
-            4.0,
-            12.0,
-            12.0
-          ]
-        },
-        "south": {
-          "texture": "#stub",
-          "uv": [
-            4.0,
-            4.0,
-            12.0,
-            12.0
-          ]
-        },
-        "up": {
-          "texture": "#stub",
-          "uv": [
-            4.0,
-            4.0,
-            12.0,
-            12.0
-          ]
-        },
-        "west": {
-          "texture": "#stub"
-        }
-      },
-      "from": [
-        -1,
-        4,
-        4
-      ],
-      "to": [
-        0,
         12,
-        12
+        17
       ]
     }
   ],

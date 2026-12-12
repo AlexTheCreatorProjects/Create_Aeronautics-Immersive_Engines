@@ -55,7 +55,7 @@ public class EngineScenes {
         Selection enginePorts = util.select().fromTo(3, 2, 2, 3, 2, 4);
 
         // Setup
-        scene.title("building_simple_4s_i4_gas", "Building a Simple 4 Stroke I4 Gasoline Engine");
+        scene.title("building_simple_4s_i4_gas", "Building a Simple 4-Stroke I4 Gasoline Engine");
         scene.configureBasePlate(0,0, 9);
 
         scene.showBasePlate();
@@ -94,7 +94,7 @@ public class EngineScenes {
         scene.idle(20);
         scene.rotateCameraY(-90f);
         scene.overlay().showOutlineWithText(util.select().position(4, 1, 6), 40)
-                .text("Engine Maintenance Hatch")
+                .text("The Maintenance Hatch: change the oil and repair the engine here")
                 .placeNearTarget()
                 .colored(PonderPalette.GREEN);
         scene.idle(50);
@@ -115,8 +115,8 @@ public class EngineScenes {
                 List.of(new BlockPos(3, 2, 2), new BlockPos(3, 2, 4)));
 
         // Finalizing
-        scene.idle(20);
         scene.addKeyframe();
+        scene.idle(20);
         scene.markAsFinished();
     }
 }

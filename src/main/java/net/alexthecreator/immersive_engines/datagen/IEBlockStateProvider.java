@@ -361,10 +361,8 @@ public class IEBlockStateProvider extends BlockStateProvider {
         BlockModelBuilder model = formedPiece("radiator/port", tex("engine_casing"))
                 .texture("stub", tex("engine_port_coolant"));
         model.element().from(0, 0, 0).to(16, 16, 16).allFaces((dir, f) -> f.texture("#casing").cullface(dir).uvs(0, 0, 16, 16));
-        for (boolean east : new boolean[]{true, false}) {
-            model.element().from(east ? 16 : -1, 4, 4).to(east ? 17 : 0, 12, 12)
-                    .allFaces((dir, f) -> f.texture("#stub").uvs(4, 4, 12, 12));
-        }
+        // Authored for a controller facing north: the ports sit on the back face, so the pipe stub points south (+Z).
+        model.element().from(4, 4, 16).to(12, 12, 17).allFaces((dir, f) -> f.texture("#stub").uvs(4, 4, 12, 12));
         return model;
     }
 

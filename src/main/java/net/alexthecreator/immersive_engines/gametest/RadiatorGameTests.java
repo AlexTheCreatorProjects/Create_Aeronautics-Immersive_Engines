@@ -15,11 +15,14 @@ import net.alexthecreator.immersive_engines.multiblock.StructureOrientation;
 import net.alexthecreator.immersive_engines.simulation.engine.EngineController;
 import net.alexthecreator.immersive_engines.simulation.engine.EngineNotice;
 import net.alexthecreator.immersive_engines.simulation.engine.EngineState;
+import com.simibubi.create.AllBlocks;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.world.level.block.PipeBlock;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.fluids.FluidStack;
@@ -77,8 +80,8 @@ public class RadiatorGameTests {
 
         helper.runAfterDelay(100, () -> {
             int cooled = radiator.loop().outputMb();
-            // 2.5 mB/tick ≈ 250 mB in 100 ticks (minus the first ticks)
-            helper.assertTrue(cooled >= 200 && cooled <= 260, "radiator cooled " + cooled + " mB in 100 ticks");
+            // 2.625 mB/tick (21 kW at 20 °C, still air) ≈ 262 mB in 100 ticks (minus the first ticks)
+            helper.assertTrue(cooled >= 220 && cooled <= 265, "radiator cooled " + cooled + " mB in 100 ticks");
             helper.assertTrue(radiator.loop().inputMb() + cooled == 1000, "coolant not conserved");
             FluidStack drained = out.drain(1000, IFluidHandler.FluidAction.EXECUTE);
             helper.assertTrue(drained.getFluid() == IEFluids.COOLANT.get() && drained.getAmount() == cooled, "output drain " + drained.getAmount());
@@ -132,10 +135,40 @@ public class RadiatorGameTests {
             int total = engine.coolantLoop().inputMb() + engine.coolantLoop().outputMb()
                     + radiator.loop().inputMb() + radiator.loop().outputMb();
             helper.assertTrue(total == 1000, "coolant lost or created in the loop: " + total + " mB");
-            // Own cooling alone (stopped): 100 → ≈ 92 °C in 30 s; with the loop ≈ 85 °C (ExternalCoolingTest).
-            helper.assertTrue(temp < 88, "engine still at " + temp + " °C after 30 s in the loop");
+            // Own cooling alone (stopped): 100 → ≈ 92 °C in 30 s; the loop (400 W/K) takes far more.
+            helper.assertTrue(temp < 80, "engine still at " + temp + " °C after 30 s in the loop");
             helper.assertTrue(temp < at200[0], "engine not cooling");
             helper.succeed();
         });
+    }
+
+    /**
+     * Prerelease7 fix: a Create pipe running past a radiator port connects to it when the radiator forms (members are
+     * formed before the controller, so the port's own neighbour updates came too early; forming now refreshes them).
+     */
+    @GameTest(template = TEMPLATE, timeoutTicks = 40)
+    public static void formingConnectsAdjacentCreatePipes(GameTestHelper helper) {
+        BlockPos controller = new BlockPos(2, 2, 1);
+        helper.setBlock(controller, IEBlocks.RADIATOR_CONTROLLER.get().defaultBlockState()
+                .setValue(BlockStateProperties.HORIZONTAL_FACING, FACING));
+        for (MultiblockMember member : IEMultiblocks.RADIATOR.members()) {
+            helper.setBlock(StructureOrientation.toWorld(controller, FACING, member.offset()), member.block().get().defaultBlockState());
+        }
+        BlockPos port = at(controller, IEMultiblocks.RADIATOR_INPUT);
+        BlockPos pipe = at(controller, new net.minecraft.core.Vec3i(0, 1, 3)); // just behind the input port
+        Direction towardsPort = Direction.fromDelta(port.getX() - pipe.getX(), port.getY() - pipe.getY(), port.getZ() - pipe.getZ());
+        Direction along = towardsPort.getClockWise();
+        // A straight pipe passing the port sideways: pipe - pipe - pipe.
+        helper.setBlock(pipe.relative(along), AllBlocks.FLUID_PIPE.getDefaultState());
+        helper.setBlock(pipe.relative(along.getOpposite()), AllBlocks.FLUID_PIPE.getDefaultState());
+        helper.setBlock(pipe, AllBlocks.FLUID_PIPE.get().updateBlockState(AllBlocks.FLUID_PIPE.getDefaultState(), along, null,
+                helper.getLevel(), helper.absolutePos(pipe)));
+        BooleanProperty side = PipeBlock.PROPERTY_BY_DIRECTION.get(towardsPort); // test structures are not rotated
+        helper.assertFalse(helper.getBlockState(pipe).getValue(side), "pipe connected to an unformed port");
+
+        MultiblockFormation.FormResult result = MultiblockFormation.tryForm(helper.getLevel(), helper.absolutePos(controller), IEMultiblocks.RADIATOR);
+        helper.assertTrue(result instanceof MultiblockFormation.FormResult.Formed, "radiator did not form: " + result);
+        helper.assertTrue(helper.getBlockState(pipe).getValue(side), "pipe did not connect to the formed port: " + helper.getBlockState(pipe));
+        helper.succeed();
     }
 }

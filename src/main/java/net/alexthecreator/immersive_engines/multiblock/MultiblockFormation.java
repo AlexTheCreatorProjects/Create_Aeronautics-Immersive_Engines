@@ -34,7 +34,7 @@ public final class MultiblockFormation {
     /** Optional formed-model variant of a member block (see {@link MultiblockMember#piece}); 0 when not formed. */
     public static final IntegerProperty PIECE = IntegerProperty.create("piece", 0, MAX_PIECE);
     /** Highest {@link #SLOT} value; a definition may hold at most MAX_SLOT + 1 members of one slotted block type. */
-    public static final int MAX_SLOT = 31; // 15 until Prerelease6: the Radiator has 24 Engine Casings
+    public static final int MAX_SLOT = 127; // 15 until Prerelease6 (Radiator: 24 Engine Casings), 31 until Prerelease7 (larger engines)
     /**
      * Which of the structure's positions for its block type a formed {@link SlottedMultiblockPart} fills (see
      * {@link MultiblockDefinition#slotOf}); selects its cell of a split engine model. 0 when not formed.
@@ -194,7 +194,27 @@ public final class MultiblockFormation {
             setFormed(level, pos, FormedState.of(facing), member.piece(), def.slotOf(i, level.getBlockState(pos).getBlock()));
         }
         setFormed(level, origin, FormedState.of(facing), 0, 0);
+        refreshMembers(level, origin, facing, def);
         return new FormResult.Formed();
+    }
+
+    /**
+     * Members are formed before the controller, so their neighbour updates ran while no formed owner existed yet: a
+     * Create pipe next to a port then saw no fluid capability and stayed unconnected (Prerelease7 fix). Once the
+     * controller is formed, refresh capability caches and neighbours (pipe rims via shape updates, flows via neighbour
+     * updates) around every member that has a block entity (only those carry capabilities).
+     */
+    private static void refreshMembers(Level level, BlockPos origin, Direction facing, MultiblockDefinition def) {
+        for (MultiblockMember member : def.members()) {
+            BlockPos pos = StructureOrientation.toWorld(origin, facing, member.offset());
+            BlockState state = level.getBlockState(pos);
+            if (!state.hasBlockEntity()) {
+                continue;
+            }
+            level.invalidateCapabilities(pos);
+            state.updateNeighbourShapes(level, pos, Block.UPDATE_ALL);
+            level.updateNeighborsAt(pos, state.getBlock());
+        }
     }
 
     // ---------------------------------------------------------------- releasing

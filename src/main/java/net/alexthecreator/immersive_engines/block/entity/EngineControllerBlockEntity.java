@@ -76,8 +76,8 @@ public class EngineControllerBlockEntity extends BlockEntity implements Multiblo
     public static final int ENERGY_CAPACITY_FE = 20_000;
     public static final int COOLANT_CAPACITY_MB = 1000;
     public static final int ENERGY_MAX_INPUT_FE_PER_TICK = 1_000;
-    /** Fixed ambient temperature for now (biome/altitude effects are a later refinement). */
-    private static final double AMBIENT_C = 20.0;
+    /** Fixed ambient temperature for now (biome/altitude effects are a later refinement); also the Radiator's. */
+    public static final double AMBIENT_C = 20.0;
     private static final double THROTTLE_STEP = 0.1;
 
     /** Client sync: send when RPM changed by more than this fraction/absolute amount, at most every N ticks. */
@@ -92,6 +92,7 @@ public class EngineControllerBlockEntity extends BlockEntity implements Multiblo
     /** Upgrade slots (Prerelease5); saved with the engine, so they travel with the controller item. */
     private final EngineUpgradeInventory upgrades = new EngineUpgradeInventory(this::onUpgradesChanged);
     /** External cooling (Prerelease6): Coolant in (COOLANT_COLD_IN ports) → Hot Coolant out (COOLANT_HOT_OUT ports). */
+    private final net.alexthecreator.immersive_engines.compat.sable.AirSpeedSampler airSpeed = new net.alexthecreator.immersive_engines.compat.sable.AirSpeedSampler();
     private final CoolantLoop coolant = new CoolantLoop(COOLANT_CAPACITY_MB,
             net.alexthecreator.immersive_engines.fluid.IEFluids.COOLANT, net.alexthecreator.immersive_engines.fluid.IEFluids.HOT_COOLANT,
             this::setChanged);
@@ -471,6 +472,11 @@ public class EngineControllerBlockEntity extends BlockEntity implements Multiblo
         @Override
         public int extractStarterEnergy(int amountFe, boolean simulate) {
             return energy.consume(amountFe, simulate);
+        }
+
+        @Override
+        public double airSpeedMs() {
+            return level == null ? 0 : airSpeed.sample(level, worldPosition);
         }
 
         @Override

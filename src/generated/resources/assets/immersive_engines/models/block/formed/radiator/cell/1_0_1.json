@@ -1,8 +1,8 @@
 {
   "cell": [
+    1,
     0,
-    -1,
-    2
+    1
   ],
   "loader": "immersive_engines:split_cell",
   "model": "immersive_engines:block/formed/radiator/radiator"

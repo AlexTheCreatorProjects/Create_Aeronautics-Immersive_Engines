@@ -313,8 +313,8 @@ public abstract class EngineController {
         lastShaftTorqueNm = stepShaftSum / n;
 
         consumeFuel(env, stepCombustionWorkJ);
-        updateTemperature(env.ambientTemperatureC(), (stepCombustionWorkJ / EngineUnits.SECONDS_PER_TICK),
-                stepWearFrictionJ / EngineUnits.SECONDS_PER_TICK);
+        updateTemperature(env.ambientTemperatureC(), ExternalCooling.airflowFactor(env.airSpeedMs()),
+                (stepCombustionWorkJ / EngineUnits.SECONDS_PER_TICK), stepWearFrictionJ / EngineUnits.SECONDS_PER_TICK);
         maintenance.update(EngineUnits.SECONDS_PER_TICK, rpm, lastCombustionTorqueNm / definition.peakTorqueNm(), temperatureC, definition,
                 upgrades.wearFactor());
         chargeFromAlternator(env);
@@ -387,10 +387,13 @@ public abstract class EngineController {
         coolantCarryMb = moved < whole ? 0 : coolantCarryMb - whole; // starved: do not build up a debt
         double removedJ = moved * ExternalCooling.JOULES_PER_MB;
         temperatureC -= removedJ / definition.heatCapacityJoulesPerKelvin();
-        lastExternalCoolingW = removedJ / EngineUnits.SECONDS_PER_TICK;
+        // Whole mB per tick: smooth over ~1 s so the readout does not jump between e.g. 1 and 2 mB worth.
+        double instantW = removedJ / EngineUnits.SECONDS_PER_TICK;
+        // Starved (no Coolant or no room for Hot Coolant): show 0 at once.
+        lastExternalCoolingW = whole > 0 && moved == 0 ? 0 : lastExternalCoolingW + 0.1 * (instantW - lastExternalCoolingW);
     }
 
-    /** Heat the external cooling loop took last tick, W (0 without coolant / ports). */
+    /** Heat the external cooling loop takes, W, averaged over about a second (0 without coolant / ports). */
     public double externalCoolingW() {
         return lastExternalCoolingW;
     }
@@ -408,9 +411,11 @@ public abstract class EngineController {
         }
     }
 
-    private void updateTemperature(double ambient, double combustionPowerW, double wearFrictionPowerW) {
+    /** @param airflow air-side cooling factor from the ship's speed ({@link ExternalCooling#airflowFactor}), 1 at rest */
+    private void updateTemperature(double ambient, double airflow, double combustionPowerW, double wearFrictionPowerW) {
         double heatIn = definition.heatToCoolantFraction() * combustionPowerW * upgrades.heatFactor() + wearFrictionPowerW;
-        double heatOut = definition.coolingWattsPerKelvin() * upgrades.coolingFactor() * coolingFlowFactor(rpm) * (temperatureC - ambient);
+        double heatOut = definition.coolingWattsPerKelvin() * upgrades.coolingFactor() * coolingFlowFactor(rpm) * airflow
+                * (temperatureC - ambient);
         temperatureC += (heatIn - heatOut) / definition.heatCapacityJoulesPerKelvin() * EngineUnits.SECONDS_PER_TICK;
     }
 

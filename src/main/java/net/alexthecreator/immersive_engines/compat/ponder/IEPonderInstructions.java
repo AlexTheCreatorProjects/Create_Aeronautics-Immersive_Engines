@@ -30,7 +30,7 @@ import net.minecraft.world.level.block.state.BlockState;
  * IEPonderInstructions.setDrivetrainSpeed(scene, util.select().fromTo(4, 1, 1, 4, 1, 8), 0); // stop
  * }</pre>
  */
-public final class IEPonderInstructions {
+public final class  IEPonderInstructions {
     /** Create's default {@code maxRotationSpeed}; the Ponder world has no server config to read. */
     private static final int PONDER_MAX_CREATE_RPM = 256;
 

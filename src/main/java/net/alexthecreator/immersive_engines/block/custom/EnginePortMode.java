@@ -6,8 +6,8 @@ import java.util.Locale;
 
 /**
  * What an Engine Port does (blockstate {@code mode}). Ports only act while their engine is formed.
- * Modes are grouped: right-click cycles the {@link Group} (power → fuel → energy → external cooling → redstone control
- * → redstone output),
+ * Modes are grouped: right-click cycles the {@link Group} (power → fuel → energy → redstone control → redstone output
+ * → external cooling),
  * sneak + right-click cycles the sub-mode inside the cooling and the two redstone groups. The serialized names are blockstate values;
  * never rename them (saved worlds).
  */
@@ -38,7 +38,8 @@ public enum EnginePortMode implements StringRepresentable {
     REDSTONE_OUTPUT_FUEL(Group.REDSTONE_OUTPUT);
 
     public enum Group {
-        POWER, FUEL, ENERGY, COOLANT, REDSTONE_CONTROL, REDSTONE_OUTPUT;
+        // External cooling last (Prerelease7), so the cycle the Ponder scenes show stays the same.
+        POWER, FUEL, ENERGY, REDSTONE_CONTROL, REDSTONE_OUTPUT, COOLANT;
 
         public boolean hasSubModes() {
             return this == COOLANT || this == REDSTONE_CONTROL || this == REDSTONE_OUTPUT;

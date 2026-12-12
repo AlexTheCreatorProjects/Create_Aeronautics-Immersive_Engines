@@ -1,6 +1,8 @@
 package net.alexthecreator.immersive_engines.block.entity;
 
+import com.simibubi.create.api.equipment.goggles.IHaveGoggleInformation;
 import net.alexthecreator.immersive_engines.ImmersiveEngines;
+import net.alexthecreator.immersive_engines.compat.sable.AirSpeedSampler;
 import net.alexthecreator.immersive_engines.fluid.IEFluids;
 import net.alexthecreator.immersive_engines.multiblock.FormFeedback;
 import net.alexthecreator.immersive_engines.multiblock.IEMultiblocks;
@@ -17,7 +19,11 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.protocol.Packet;
+import net.minecraft.network.protocol.game.ClientGamePacketListener;
+import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.HorizontalDirectionalBlock;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
@@ -25,22 +31,35 @@ import net.neoforged.neoforge.fluids.capability.IFluidHandler;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
+import java.util.Locale;
 
 /**
  * Radiator Controller block entity (Prerelease6): owns the Radiator's two tanks ({@link CoolantLoop}: Hot Coolant in →
- * Coolant out) and cools up to {@link ExternalCooling#RADIATOR_W} of hot coolant back every tick while the structure is
- * formed and complete. The input port (left) takes Hot Coolant, the output port (right) gives Coolant.
+ * Coolant out) and cools hot coolant back every tick while the structure is formed and complete, at
+ * {@link ExternalCooling#radiatorW} (scaled by the ambient temperature and, on a moving Sable ship, the airflow).
+ * The input port (back face, top centre) takes Hot Coolant, the output port (back face, bottom centre) gives Coolant.
+ *
+ * <p>Prerelease7: tank levels and cooling power are synced to the client for Create's goggle overlay (here and on the
+ * two ports); a formed right-click only shows a short status in the action bar.
  */
-public class RadiatorControllerBlockEntity extends BlockEntity implements MultiblockController, AnalyzerInfoProvider {
+public class RadiatorControllerBlockEntity extends BlockEntity implements MultiblockController, AnalyzerInfoProvider, IHaveGoggleInformation {
     private static final String MSG = "message." + ImmersiveEngines.MOD_ID + ".radiator.";
     private static final double BROKEN_MESSAGE_RANGE = 16.0;
+    private static final int SYNC_INTERVAL_TICKS = 10;
     public static final int CAPACITY_MB = 2000;
 
     private final CoolantLoop loop = new CoolantLoop(CAPACITY_MB, IEFluids.HOT_COOLANT, IEFluids.COOLANT, this::setChanged);
     private final StructureCheckSchedule checks = new StructureCheckSchedule();
+    private final AirSpeedSampler airSpeed = new AirSpeedSampler();
     private boolean structureAvailable;
     private double carryMb;
     private int lastCooledMb;
+    /** Heat rejected, W, averaged over about a second (whole mB per tick would make it jump). Synced. */
+    private double coolingW;
+    /** Air speed (m/s) last used; synced for the goggles. */
+    private double airSpeedMs;
+    private int syncCountdown;
+    private int lastSyncedHash;
 
     public RadiatorControllerBlockEntity(BlockPos pos, BlockState state) {
         super(IEBlockEntities.RADIATOR_CONTROLLER.get(), pos, state);
@@ -67,10 +86,27 @@ public class RadiatorControllerBlockEntity extends BlockEntity implements Multib
         return lastCooledMb;
     }
 
+    /** Heat rejected, W (averaged); on the client the last synced value. */
+    public double coolingW() {
+        return coolingW;
+    }
+
+    /** What this radiator could reject right now, W. */
+    public double capacityW() {
+        return ExternalCooling.radiatorW(EngineControllerBlockEntity.AMBIENT_C, ExternalCooling.airflowFactor(airSpeedMs));
+    }
+
     public void serverTick() {
+        tickCooling();
+        if (--syncCountdown <= 0) {
+            syncCountdown = SYNC_INTERVAL_TICKS;
+            syncIfChanged();
+        }
+    }
+
+    private void tickCooling() {
         if (!isFormed()) {
-            structureAvailable = false;
-            lastCooledMb = 0;
+            stopCooling();
             return;
         }
         if (checks.tick(structureAvailable)) {
@@ -80,13 +116,37 @@ public class RadiatorControllerBlockEntity extends BlockEntity implements Multib
             }
         }
         if (!structureAvailable) {
-            lastCooledMb = 0;
+            stopCooling();
             return;
         }
-        carryMb += ExternalCooling.radiatorMbPerTick();
+        airSpeedMs = airSpeed.sample(level, worldPosition);
+        carryMb += ExternalCooling.radiatorMbPerTick(EngineControllerBlockEntity.AMBIENT_C, ExternalCooling.airflowFactor(airSpeedMs));
         int whole = (int) Math.floor(carryMb);
         lastCooledMb = whole > 0 ? loop.transfer(whole) : 0;
         carryMb = lastCooledMb < whole ? Math.min(carryMb - lastCooledMb, 1.0) : carryMb - whole;
+        double instantW = lastCooledMb * ExternalCooling.JOULES_PER_MB * 20;
+        coolingW += 0.1 * (instantW - coolingW);
+        if (coolingW < 1) {
+            coolingW = 0;
+        }
+    }
+
+    private void stopCooling() {
+        structureAvailable = false;
+        lastCooledMb = 0;
+        coolingW = 0;
+    }
+
+    /** Sends tanks / cooling to clients (goggles) when they changed, at most every {@value #SYNC_INTERVAL_TICKS} ticks. */
+    private void syncIfChanged() {
+        if (level == null || level.isClientSide) {
+            return;
+        }
+        int hash = java.util.Objects.hash(loop.inputMb(), loop.outputMb(), (int) (coolingW / 100), (int) airSpeedMs, structureAvailable);
+        if (hash != lastSyncedHash) {
+            lastSyncedHash = hash;
+            level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), Block.UPDATE_CLIENTS);
+        }
     }
 
     /** Fluid handler for a formed radiator port at {@code portPos}: input (Hot Coolant in) or output (Coolant out). */
@@ -94,13 +154,24 @@ public class RadiatorControllerBlockEntity extends BlockEntity implements Multib
         if (!isFormed()) {
             return null;
         }
+        return switch (portRole(portPos)) {
+            case INPUT -> loop.inputHandler();
+            case OUTPUT -> loop.outputHandler();
+            case NONE -> null;
+        };
+    }
+
+    public enum PortRole { INPUT, OUTPUT, NONE }
+
+    /** Which of this radiator's ports is at {@code portPos} (works on the client too). */
+    public PortRole portRole(BlockPos portPos) {
         if (portPos.equals(StructureOrientation.toWorld(worldPosition, facing(), IEMultiblocks.RADIATOR_INPUT))) {
-            return loop.inputHandler();
+            return PortRole.INPUT;
         }
         if (portPos.equals(StructureOrientation.toWorld(worldPosition, facing(), IEMultiblocks.RADIATOR_OUTPUT))) {
-            return loop.outputHandler();
+            return PortRole.OUTPUT;
         }
-        return null;
+        return PortRole.NONE;
     }
 
     // ---------------------------------------------------------------- structure
@@ -132,8 +203,7 @@ public class RadiatorControllerBlockEntity extends BlockEntity implements Multib
 
     @Override
     public void onUnformed() {
-        structureAvailable = false;
-        lastCooledMb = 0;
+        stopCooling();
         checks.requestNow();
         if (level != null && !level.isClientSide) {
             invalidatePorts();
@@ -149,8 +219,9 @@ public class RadiatorControllerBlockEntity extends BlockEntity implements Multib
 
     public void onUse(Player player) {
         if (isFormed()) {
+            // Short status in the action bar (Create goggles show the details without clicking).
             player.displayClientMessage(Component.translatable(MSG + (structureAvailable ? "status" : "status_unavailable"),
-                    loop.inputMb(), loop.outputMb(), CAPACITY_MB), false);
+                    loop.inputMb(), loop.outputMb(), CAPACITY_MB), true);
             return;
         }
         MultiblockFormation.FormResult result = MultiblockFormation.tryForm(level, worldPosition, IEMultiblocks.RADIATOR);
@@ -180,17 +251,51 @@ public class RadiatorControllerBlockEntity extends BlockEntity implements Multib
         player.displayClientMessage(message, false);
     }
 
-    // ---------------------------------------------------------------- analyzer
+    // ---------------------------------------------------------------- goggles / analyzer
+
+    @Override
+    public boolean addToGoggleTooltip(List<Component> tooltip, boolean isPlayerSneaking) {
+        GoggleLines.title(tooltip, getBlockState().getBlock().getName());
+        if (!isFormed()) {
+            GoggleLines.line(tooltip, 1, Component.translatable(GoggleLines.KEY + "radiator.not_formed"), ChatFormatting.GRAY);
+            return true;
+        }
+        if (!structureAvailable) {
+            GoggleLines.line(tooltip, 1, Component.translatable(GoggleLines.KEY + "radiator.unavailable"), ChatFormatting.GOLD);
+        }
+        addCoolingLines(tooltip);
+        addTankLine(tooltip, PortRole.INPUT);
+        addTankLine(tooltip, PortRole.OUTPUT);
+        return true;
+    }
+
+    void addCoolingLines(List<Component> tooltip) {
+        GoggleLines.line(tooltip, 1, Component.translatable(GoggleLines.KEY + "radiator.cooling", kw(coolingW), kw(capacityW())),
+                coolingW > 0 ? ChatFormatting.AQUA : ChatFormatting.GRAY);
+        if (airSpeedMs >= 1) {
+            GoggleLines.line(tooltip, 1, Component.translatable(GoggleLines.KEY + "radiator.airflow",
+                    String.format(Locale.ROOT, "%.0f", airSpeedMs), String.format(Locale.ROOT, "%.1f", ExternalCooling.airflowFactor(airSpeedMs))),
+                    ChatFormatting.GRAY);
+        }
+    }
+
+    void addTankLine(List<Component> tooltip, PortRole role) {
+        boolean input = role == PortRole.INPUT;
+        GoggleLines.line(tooltip, 1, Component.translatable(GoggleLines.KEY + (input ? "radiator.hot" : "radiator.cold"),
+                input ? loop.inputMb() : loop.outputMb(), CAPACITY_MB), input ? ChatFormatting.GOLD : ChatFormatting.AQUA);
+    }
+
+    private static String kw(double watts) {
+        return String.format(Locale.ROOT, "%.1f", watts / 1000.0);
+    }
 
     @Override
     public void addAnalyzerLines(List<Component> lines) {
         lines.add(Component.translatable(MSG + "analyzer.tanks", loop.inputMb(), loop.outputMb(), CAPACITY_MB).withStyle(ChatFormatting.GRAY));
-        lines.add(Component.translatable(MSG + "analyzer.cooling",
-                String.format(java.util.Locale.ROOT, "%.1f", lastCooledMb * ExternalCooling.JOULES_PER_MB * 20 / 1000.0),
-                String.format(java.util.Locale.ROOT, "%.0f", ExternalCooling.RADIATOR_W / 1000.0)).withStyle(ChatFormatting.GRAY));
+        lines.add(Component.translatable(MSG + "analyzer.cooling", kw(coolingW), kw(capacityW())).withStyle(ChatFormatting.GRAY));
     }
 
-    // ---------------------------------------------------------------- persistence
+    // ---------------------------------------------------------------- persistence / sync
 
     @Override
     protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
@@ -204,5 +309,25 @@ public class RadiatorControllerBlockEntity extends BlockEntity implements Multib
         if (tag.contains("Coolant")) {
             loop.load(tag.getCompound("Coolant"), registries);
         }
+        if (tag.contains("CoolingW")) { // client sync only
+            coolingW = tag.getDouble("CoolingW");
+            airSpeedMs = tag.getDouble("AirSpeed");
+            structureAvailable = tag.getBoolean("Available");
+        }
+    }
+
+    @Override
+    public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
+        CompoundTag tag = super.getUpdateTag(registries);
+        tag.put("Coolant", loop.save(registries));
+        tag.putDouble("CoolingW", coolingW);
+        tag.putDouble("AirSpeed", airSpeedMs);
+        tag.putBoolean("Available", structureAvailable);
+        return tag;
+    }
+
+    @Override
+    public @Nullable Packet<ClientGamePacketListener> getUpdatePacket() {
+        return ClientboundBlockEntityDataPacket.create(this);
     }
 }

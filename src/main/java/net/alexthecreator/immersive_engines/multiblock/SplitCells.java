@@ -42,4 +42,34 @@ public final class SplitCells {
         cz = cz / z.length - nz * INSET;
         return new Vec3i((int) Math.floor(cx), (int) Math.floor(cy), (int) Math.floor(cz));
     }
+
+    /**
+     * {@link #cellOf} for a model whose geometry spans the cells {@code minCell..maxCell} (see {@link #minCell} /
+     * {@link #maxCell}). A face on the model's outer surface that faces <i>inwards</i> (e.g. the underside of a top
+     * grille plane, seen from inside) would go to the cell outside the model, where no block draws it; it goes to the
+     * cell on its other side instead.
+     */
+    public static Vec3i cellOf(float[] x, float[] y, float[] z, float nx, float ny, float nz, Vec3i minCell, Vec3i maxCell) {
+        Vec3i cell = cellOf(x, y, z, nx, ny, nz);
+        if (within(cell, minCell, maxCell)) {
+            return cell;
+        }
+        Vec3i other = cellOf(x, y, z, -nx, -ny, -nz);
+        return within(other, minCell, maxCell) ? other : cell;
+    }
+
+    /** Lowest cell touched by geometry whose smallest coordinates are {@code (x, y, z)} (blocks). */
+    public static Vec3i minCell(float x, float y, float z) {
+        return new Vec3i((int) Math.floor(x + INSET), (int) Math.floor(y + INSET), (int) Math.floor(z + INSET));
+    }
+
+    /** Highest cell touched by geometry whose largest coordinates are {@code (x, y, z)} (blocks). */
+    public static Vec3i maxCell(float x, float y, float z) {
+        return new Vec3i((int) Math.ceil(x - INSET) - 1, (int) Math.ceil(y - INSET) - 1, (int) Math.ceil(z - INSET) - 1);
+    }
+
+    private static boolean within(Vec3i c, Vec3i min, Vec3i max) {
+        return c.getX() >= min.getX() && c.getX() <= max.getX() && c.getY() >= min.getY() && c.getY() <= max.getY()
+                && c.getZ() >= min.getZ() && c.getZ() <= max.getZ();
+    }
 }

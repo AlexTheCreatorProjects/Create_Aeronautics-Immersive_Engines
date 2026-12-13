@@ -41,4 +41,20 @@ class SplitCellsTest {
         float[] z = {0, 3, 3, 0}; // long top face over three cells, centre z = 1.5
         assertEquals(new Vec3i(0, 0, 1), SplitCells.cellOf(x, y, z, 0, 1, 0));
     }
+
+    @Test
+    void inwardFacingFaceOnTheOuterSurfaceStaysInsideTheModel() {
+        // Model spans cells y -1..1 (y = -1 .. 2). A downward-facing plane at the very top (y = 2) would go to cell
+        // y = 2, where there is no block; it belongs to the top cell (y = 1) instead.
+        float[] x = {0.1F, 0.1F, 0.9F, 0.9F};
+        float[] y = {2, 2, 2, 2};
+        float[] z = {0.1F, 0.9F, 0.9F, 0.1F};
+        Vec3i min = SplitCells.minCell(-1, -1, 0);
+        Vec3i max = SplitCells.maxCell(2, 2, 3);
+        assertEquals(new Vec3i(-1, -1, 0), min);
+        assertEquals(new Vec3i(1, 1, 2), max);
+        assertEquals(new Vec3i(0, 2, 0), SplitCells.cellOf(x, y, z, 0, -1, 0), "plain rule: outside the model");
+        assertEquals(new Vec3i(0, 1, 0), SplitCells.cellOf(x, y, z, 0, -1, 0, min, max));
+        assertEquals(new Vec3i(0, 1, 0), SplitCells.cellOf(x, y, z, 0, 1, 0, min, max), "outward top face unchanged");
+    }
 }

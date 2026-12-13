@@ -1,12 +1,13 @@
 {
   "loader": "neoforge:obj",
-  "model": "immersive_engines:models/block/formed/radiator/radiator_placeholder.obj",
+  "model": "immersive_engines:models/block/formed/radiator/radiator.obj",
   "automatic_culling": false,
-  "flip_v": false,
+  "flip_v": true,
+  "transform": {
+    "translation": [0.5, -1, 1.5]
+  },
   "textures": {
-    "particle": "immersive_engines:block/engine_casing",
-    "casing": "immersive_engines:block/engine_casing",
-    "grille": "immersive_engines:block/radiator_grille",
-    "panel": "immersive_engines:block/radiator_controller_front"
+    "particle": "immersive_engines:block/radiator_casing",
+    "radiator": "immersive_engines:block/formed/radiator/radiator"
   }
 }

@@ -69,6 +69,23 @@ public record SplitCellGeometry(ResourceLocation model, Vec3i cell) implements I
         for (Direction side : Direction.values()) {
             all.addAll(whole.getQuads(null, side, random, ModelData.EMPTY, null));
         }
+        // Cells the whole model spans: inward-facing faces on its outer surface are kept inside (SplitCells).
+        float[] lo = {Float.MAX_VALUE, Float.MAX_VALUE, Float.MAX_VALUE};
+        float[] hi = {-Float.MAX_VALUE, -Float.MAX_VALUE, -Float.MAX_VALUE};
+        for (BakedQuad quad : all) {
+            int[] v = quad.getVertices();
+            for (int i = 0; i < 4; i++) {
+                int offset = i * IQuadTransformer.STRIDE + IQuadTransformer.POSITION;
+                for (int a = 0; a < 3; a++) {
+                    float p = Float.intBitsToFloat(v[offset + a]);
+                    lo[a] = Math.min(lo[a], p);
+                    hi[a] = Math.max(hi[a], p);
+                }
+            }
+        }
+        Vec3i minCell = SplitCells.minCell(lo[0], lo[1], lo[2]);
+        Vec3i maxCell = SplitCells.maxCell(hi[0], hi[1], hi[2]);
+
         List<BakedQuad> quads = new ArrayList<>();
         float[] x = new float[4];
         float[] y = new float[4];
@@ -82,7 +99,7 @@ public record SplitCellGeometry(ResourceLocation model, Vec3i cell) implements I
                 z[i] = Float.intBitsToFloat(v[offset + 2]);
             }
             Vec3i normal = quad.getDirection().getNormal();
-            if (!SplitCells.cellOf(x, y, z, normal.getX(), normal.getY(), normal.getZ()).equals(target)) {
+            if (!SplitCells.cellOf(x, y, z, normal.getX(), normal.getY(), normal.getZ(), minCell, maxCell).equals(target)) {
                 continue;
             }
             BakedQuad moved = transformer.process(quad); // copies; the whole model's quads stay untouched

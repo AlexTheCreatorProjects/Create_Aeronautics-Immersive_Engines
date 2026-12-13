@@ -2,6 +2,8 @@ package net.alexthecreator.immersive_engines.block.entity;
 
 import com.simibubi.create.api.equipment.goggles.IHaveGoggleInformation;
 import net.alexthecreator.immersive_engines.ImmersiveEngines;
+import net.alexthecreator.immersive_engines.block.custom.EnginePortBlock;
+import net.alexthecreator.immersive_engines.block.custom.EnginePortMode;
 import net.alexthecreator.immersive_engines.compat.sable.AirSpeedSampler;
 import net.alexthecreator.immersive_engines.fluid.IEFluids;
 import net.alexthecreator.immersive_engines.multiblock.FormFeedback;
@@ -23,6 +25,7 @@ import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientGamePacketListener;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.HorizontalDirectionalBlock;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -47,6 +50,14 @@ public class RadiatorControllerBlockEntity extends BlockEntity implements Multib
     private static final double BROKEN_MESSAGE_RANGE = 16.0;
     private static final int SYNC_INTERVAL_TICKS = 10;
     public static final int CAPACITY_MB = 2000;
+    /*
+     * Radiator ports ignore their mode (their role comes from their position), so the mode only picks the port's look
+     * (Prerelease7.2, no extra block states): the input (top, Hot Coolant in) gets INPUT_PORT_MODE and shows
+     * radiator_port_in, the output (bottom, Coolant out) gets OUTPUT_PORT_MODE and shows radiator_port_out. Reset to
+     * POWER_OUTPUT when the radiator is unformed.
+     */
+    public static final EnginePortMode INPUT_PORT_MODE = EnginePortMode.COOLANT_HOT_OUT;
+    public static final EnginePortMode OUTPUT_PORT_MODE = EnginePortMode.COOLANT_COLD_IN;
 
     private final CoolantLoop loop = new CoolantLoop(CAPACITY_MB, IEFluids.HOT_COOLANT, IEFluids.COOLANT, this::setChanged);
     private final StructureCheckSchedule checks = new StructureCheckSchedule();
@@ -186,11 +197,15 @@ public class RadiatorControllerBlockEntity extends BlockEntity implements Multib
     private void recheck() {
         StructureValidator.Result result = MultiblockFormation.validate(level, worldPosition, facing(), IEMultiblocks.RADIATOR);
         switch (result.outcome()) {
-            case VALID -> structureAvailable = true;
+            case VALID -> {
+                structureAvailable = true;
+                syncPortLooks();
+            }
             case UNKNOWN -> structureAvailable = false;
             case INVALID -> {
                 onUnformed();
                 MultiblockFormation.release(level, worldPosition, facing(), IEMultiblocks.RADIATOR);
+                resetPortLooks(level, worldPosition, facing());
                 Component message = Component.translatable(MSG + "broken");
                 for (Player player : level.players()) {
                     if (player.distanceToSqr(worldPosition.getCenter()) <= BROKEN_MESSAGE_RANGE * BROKEN_MESSAGE_RANGE) {
@@ -209,6 +224,43 @@ public class RadiatorControllerBlockEntity extends BlockEntity implements Multib
             invalidatePorts();
         }
         setChanged();
+    }
+
+    /**
+     * Gives both formed ports the mode that selects their model (see {@link #INPUT_PORT_MODE}). A mode change of a
+     * formed member notifies this controller (one extra structure check that finds nothing to change).
+     */
+    private void syncPortLooks() {
+        if (level == null || level.isClientSide) {
+            return;
+        }
+        setPortMode(level, StructureOrientation.toWorld(worldPosition, facing(), IEMultiblocks.RADIATOR_INPUT), null, INPUT_PORT_MODE, true);
+        setPortMode(level, StructureOrientation.toWorld(worldPosition, facing(), IEMultiblocks.RADIATOR_OUTPUT), null, OUTPUT_PORT_MODE, true);
+    }
+
+    /**
+     * After {@link MultiblockFormation#release}: ports still showing a radiator look go back to POWER_OUTPUT, so a port
+     * reused in an engine does not start in a coolant mode. Runs once the ports are unformed (no controller notified).
+     */
+    public static void resetPortLooks(Level level, BlockPos controllerPos, Direction facing) {
+        setPortMode(level, StructureOrientation.toWorld(controllerPos, facing, IEMultiblocks.RADIATOR_INPUT), INPUT_PORT_MODE, EnginePortMode.POWER_OUTPUT, false);
+        setPortMode(level, StructureOrientation.toWorld(controllerPos, facing, IEMultiblocks.RADIATOR_OUTPUT), OUTPUT_PORT_MODE, EnginePortMode.POWER_OUTPUT, false);
+    }
+
+    /** Sets the port's mode to {@code to} if it is a port in the expected formed state (and in mode {@code from}, if given). */
+    private static void setPortMode(Level level, BlockPos pos, @Nullable EnginePortMode from, EnginePortMode to, boolean formed) {
+        if (!level.isLoaded(pos)) {
+            return;
+        }
+        BlockState state = level.getBlockState(pos);
+        if (!(state.getBlock() instanceof EnginePortBlock) || MultiblockFormation.isFormed(state) != formed
+                || (formed && !EnginePortBlock.isRadiatorPiece(state))) {
+            return;
+        }
+        EnginePortMode mode = state.getValue(EnginePortBlock.MODE);
+        if (mode != to && (from == null || mode == from)) {
+            level.setBlock(pos, state.setValue(EnginePortBlock.MODE, to), Block.UPDATE_ALL);
+        }
     }
 
     /** Pipes cache port capabilities: forming and unforming must refresh them. */
@@ -230,6 +282,7 @@ public class RadiatorControllerBlockEntity extends BlockEntity implements Multib
             case MultiblockFormation.FormResult.Formed formed -> {
                 checks.requestNow();
                 structureAvailable = true;
+                syncPortLooks();
                 invalidatePorts();
                 net.alexthecreator.immersive_engines.advancement.IECriteriaTriggers.multiblockFormed(player, IEMultiblocks.RADIATOR.id());
                 yield Component.translatable(MSG + "formed");

@@ -65,6 +65,7 @@ All paths in this file use the current layout (old names were rewritten in Prere
 | Prerelease6 (external cooling: Radiator, coolant ports, coolant fluids) | **Implemented; 159 unit + 85 GameTests pass with and without Power Grid; client reached resource load** | Placeholder OBJ/textures/recipes. Not seen in a world. Push pending (mobile data). |
 | Prerelease7 (Ponder lang, cooling buff + airflow, goggles, pipe fix, ports moved) | **Implemented; 162 unit + 86 GameTests pass with and without Power Grid; client reached resource load** | Not seen in a world. Push pending (mobile data). |
 | Prerelease7.1 (user Radiator OBJ: flip_v, offset, UV fix) | **Implemented; 163 unit tests; client reached resource load** | Not seen in a world. |
+| Prerelease7.2 (user Radiator port models) | **Implemented; 163 unit + 87 GameTests (with and without Power Grid); client reached resource load** | Not seen in a world. |
 | 12 (`prompts/new/12`) | Not started | Old `prompts/old/06–08` are superseded; do not use. |
 
 ## User decisions
@@ -776,6 +777,14 @@ Before: user confirmed the alternator works (a 120 V bulb is just a tiny load: G
 - **Converter item shows its shaft** (user request): datagen now builds `block/high_speed_converter_item` (the same 12 px body + a static copy of Create's `shaft_half` geometry with `create:block/axis` / `axis_top`, on the Create side = model UP) and the item model points at it; the placed block keeps its shaftless model (its shaft is Create's rotating partial). `runData` wrote only those 2 files; client loaded without missing textures. Not seen in game.
 - Results: `build --offline` **155/155**; `runGameTestServer --offline` **83/83 with and without Power Grid**. Not seen in game by Claude.
 
+## Stage Prerelease7.2 (user's Radiator port models) — 2026-12-13
+
+- **User models** `models/block/formed/radiator/radiator_port_in.json` / `radiator_port_out.json` (Blockbench JSON, Create's `create:block/pipes` + `textures/block/radiator_port_in/out.png`); fixed their particle path (`immersive_engines:block/radiator_casing`). Authored with the pipe pointing north (−Z) → blockstate +180° (ports sit on the back face). Replaces the generated placeholder `formed/radiator/port`.
+- **Which model where:** "in" (red marker, edge highlight and open face on top) = top port = Hot Coolant in; "out" (blue, bottom face) = bottom port = Coolant out — as the ports already worked. The user wrote "in is the bottom one"; the models only fit the other way (an "in" at the bottom would show its top face inside the cube and leave a hole underneath), so the roles were kept. Swapping = exchange `RADIATOR_INPUT` / `RADIATOR_OUTPUT` in `IEMultiblocks`.
+- **No extra block states:** both radiator ports had identical states (piece 3; their mode is ignored), so the radiator now sets the port **mode** as a look selector: input → `COOLANT_HOT_OUT` (`RadiatorControllerBlockEntity.INPUT_PORT_MODE`), output → `COOLANT_COLD_IN` (`OUTPUT_PORT_MODE`); datagen picks "out" for the cold mode, "in" otherwise. Set after forming and on every valid structure check (`syncPortLooks`, so radiators formed earlier fix themselves); reset to POWER_OUTPUT after release (`resetPortLooks`, after release so no controller is notified). Capabilities check the radiator piece before the mode, so the modes change nothing else. (A fifth PIECE value would have cost ≈ 1,000 states.)
+- **Datagen note:** one `runData` failed with an `ExceptionInInitializerError` → Create Registrate "Found unused register callbacks" during parallel mod loading, no frame from this mod; an identical rerun passed. Looks like a startup race in another mod — rerun if it happens.
+- **Results:** `runData --offline` OK (2nd run); `build --offline` 163/163; `runGameTestServer --offline` **87/87 with and without Power Grid** (new: port looks applied after forming; reset to Power Output when broken); client reached resource load, no model errors. Not seen in a world by Claude.
+
 ## Stage Prerelease7.1 (user's Radiator OBJ from Blockbench) — 2026-12-13
 
 - **User model** `models/block/formed/radiator/radiator.obj` + `.mtl`, texture `textures/block/formed/radiator/radiator.png` (128²), particle `radiator_casing`. The old placeholder OBJ is removed.
@@ -842,4 +851,4 @@ User was on mobile data: committed locally only, **push pending**.
 
 ## Next action
 
-Stage Prerelease7.1 (user Radiator OBJ fixes) committed and pushed (user on Wi-Fi 2026-12-13). Also check the Radiator model in game (offset, textures, the fixed fin). User should check: goggles on Engine Ports (mode + sub-mode) and the Radiator (cooling, tanks); Radiator ports now on the back face (top = Hot Coolant in, bottom = Coolant out); pipes connect when forming; telemetry rows 13–15 fit and stop flickering; a turbo I4 stays cool with one radiator; Ponder texts show the English lang entries. Next: wait for the user (planned: a gigantic engine). Suggested first action: `git log -3`, `git status`, this file.
+Stage Prerelease7.2 (user Radiator port models) committed and pushed (user on Wi-Fi 2026-12-13). Check the port models in game (top = in, bottom = out; user had described it the other way round). Also check the Radiator model in game (offset, textures, the fixed fin). User should check: goggles on Engine Ports (mode + sub-mode) and the Radiator (cooling, tanks); Radiator ports now on the back face (top = Hot Coolant in, bottom = Coolant out); pipes connect when forming; telemetry rows 13–15 fit and stop flickering; a turbo I4 stays cool with one radiator; Ponder texts show the English lang entries. Next: wait for the user (planned: a gigantic engine). Suggested first action: `git log -3`, `git status`, this file.

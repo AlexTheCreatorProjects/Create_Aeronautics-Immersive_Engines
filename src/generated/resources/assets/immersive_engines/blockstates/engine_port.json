@@ -13,8 +13,8 @@
       "y": 90
     },
     "formed=down,mode=coolant_cold_in,piece=3": {
-      "model": "immersive_engines:block/formed/radiator/port",
-      "y": 90
+      "model": "immersive_engines:block/formed/radiator/radiator_port_out",
+      "y": 270
     },
     "formed=down,mode=coolant_hot_out,piece=0": {
       "model": "immersive_engines:block/formed/i4/side_port_fuel_pipe",
@@ -29,8 +29,8 @@
       "y": 90
     },
     "formed=down,mode=coolant_hot_out,piece=3": {
-      "model": "immersive_engines:block/formed/radiator/port",
-      "y": 90
+      "model": "immersive_engines:block/formed/radiator/radiator_port_in",
+      "y": 270
     },
     "formed=down,mode=energy_input,piece=0": {
       "model": "immersive_engines:block/formed/i4/side_port_energy",
@@ -45,8 +45,8 @@
       "y": 90
     },
     "formed=down,mode=energy_input,piece=3": {
-      "model": "immersive_engines:block/formed/radiator/port",
-      "y": 90
+      "model": "immersive_engines:block/formed/radiator/radiator_port_in",
+      "y": 270
     },
     "formed=down,mode=fuel_input,piece=0": {
       "model": "immersive_engines:block/formed/i4/side_port_fuel_pipe",
@@ -61,8 +61,8 @@
       "y": 90
     },
     "formed=down,mode=fuel_input,piece=3": {
-      "model": "immersive_engines:block/formed/radiator/port",
-      "y": 90
+      "model": "immersive_engines:block/formed/radiator/radiator_port_in",
+      "y": 270
     },
     "formed=down,mode=power_output,piece=0": {
       "model": "immersive_engines:block/formed/i4/side_port_power",
@@ -77,8 +77,8 @@
       "y": 90
     },
     "formed=down,mode=power_output,piece=3": {
-      "model": "immersive_engines:block/formed/radiator/port",
-      "y": 90
+      "model": "immersive_engines:block/formed/radiator/radiator_port_in",
+      "y": 270
     },
     "formed=down,mode=redstone_output_fuel,piece=0": {
       "model": "immersive_engines:block/formed/i4/side_port_redstone_output",
@@ -93,8 +93,8 @@
       "y": 90
     },
     "formed=down,mode=redstone_output_fuel,piece=3": {
-      "model": "immersive_engines:block/formed/radiator/port",
-      "y": 90
+      "model": "immersive_engines:block/formed/radiator/radiator_port_in",
+      "y": 270
     },
     "formed=down,mode=redstone_output_load,piece=0": {
       "model": "immersive_engines:block/formed/i4/side_port_redstone_output",
@@ -109,8 +109,8 @@
       "y": 90
     },
     "formed=down,mode=redstone_output_load,piece=3": {
-      "model": "immersive_engines:block/formed/radiator/port",
-      "y": 90
+      "model": "immersive_engines:block/formed/radiator/radiator_port_in",
+      "y": 270
     },
     "formed=down,mode=redstone_output_rpm,piece=0": {
       "model": "immersive_engines:block/formed/i4/side_port_redstone_output",
@@ -125,8 +125,8 @@
       "y": 90
     },
     "formed=down,mode=redstone_output_rpm,piece=3": {
-      "model": "immersive_engines:block/formed/radiator/port",
-      "y": 90
+      "model": "immersive_engines:block/formed/radiator/radiator_port_in",
+      "y": 270
     },
     "formed=down,mode=redstone_output_running,piece=0": {
       "model": "immersive_engines:block/formed/i4/side_port_redstone_output",
@@ -141,8 +141,8 @@
       "y": 90
     },
     "formed=down,mode=redstone_output_running,piece=3": {
-      "model": "immersive_engines:block/formed/radiator/port",
-      "y": 90
+      "model": "immersive_engines:block/formed/radiator/radiator_port_in",
+      "y": 270
     },
     "formed=down,mode=redstone_output_temperature,piece=0": {
       "model": "immersive_engines:block/formed/i4/side_port_redstone_output",
@@ -157,8 +157,8 @@
       "y": 90
     },
     "formed=down,mode=redstone_output_temperature,piece=3": {
-      "model": "immersive_engines:block/formed/radiator/port",
-      "y": 90
+      "model": "immersive_engines:block/formed/radiator/radiator_port_in",
+      "y": 270
     },
     "formed=down,mode=redstone_start_stop,piece=0": {
       "model": "immersive_engines:block/formed/i4/side_port_redstone_control",
@@ -173,8 +173,8 @@
       "y": 90
     },
     "formed=down,mode=redstone_start_stop,piece=3": {
-      "model": "immersive_engines:block/formed/radiator/port",
-      "y": 90
+      "model": "immersive_engines:block/formed/radiator/radiator_port_in",
+      "y": 270
     },
     "formed=down,mode=redstone_throttle,piece=0": {
       "model": "immersive_engines:block/formed/i4/side_port_redstone_control",
@@ -189,8 +189,8 @@
       "y": 90
     },
     "formed=down,mode=redstone_throttle,piece=3": {
-      "model": "immersive_engines:block/formed/radiator/port",
-      "y": 90
+      "model": "immersive_engines:block/formed/radiator/radiator_port_in",
+      "y": 270
     },
     "formed=east,mode=coolant_cold_in,piece=0": {
       "model": "immersive_engines:block/formed/i4/side_port_fuel_pipe",
@@ -205,8 +205,8 @@
       "y": 90
     },
     "formed=east,mode=coolant_cold_in,piece=3": {
-      "model": "immersive_engines:block/formed/radiator/port",
-      "y": 90
+      "model": "immersive_engines:block/formed/radiator/radiator_port_out",
+      "y": 270
     },
     "formed=east,mode=coolant_hot_out,piece=0": {
       "model": "immersive_engines:block/formed/i4/side_port_fuel_pipe",
@@ -221,8 +221,8 @@
       "y": 90
     },
     "formed=east,mode=coolant_hot_out,piece=3": {
-      "model": "immersive_engines:block/formed/radiator/port",
-      "y": 90
+      "model": "immersive_engines:block/formed/radiator/radiator_port_in",
+      "y": 270
     },
     "formed=east,mode=energy_input,piece=0": {
       "model": "immersive_engines:block/formed/i4/side_port_energy",
@@ -237,8 +237,8 @@
       "y": 90
     },
     "formed=east,mode=energy_input,piece=3": {
-      "model": "immersive_engines:block/formed/radiator/port",
-      "y": 90
+      "model": "immersive_engines:block/formed/radiator/radiator_port_in",
+      "y": 270
     },
     "formed=east,mode=fuel_input,piece=0": {
       "model": "immersive_engines:block/formed/i4/side_port_fuel_pipe",
@@ -253,8 +253,8 @@
       "y": 90
     },
     "formed=east,mode=fuel_input,piece=3": {
-      "model": "immersive_engines:block/formed/radiator/port",
-      "y": 90
+      "model": "immersive_engines:block/formed/radiator/radiator_port_in",
+      "y": 270
     },
     "formed=east,mode=power_output,piece=0": {
       "model": "immersive_engines:block/formed/i4/side_port_power",
@@ -269,8 +269,8 @@
       "y": 90
     },
     "formed=east,mode=power_output,piece=3": {
-      "model": "immersive_engines:block/formed/radiator/port",
-      "y": 90
+      "model": "immersive_engines:block/formed/radiator/radiator_port_in",
+      "y": 270
     },
     "formed=east,mode=redstone_output_fuel,piece=0": {
       "model": "immersive_engines:block/formed/i4/side_port_redstone_output",
@@ -285,8 +285,8 @@
       "y": 90
     },
     "formed=east,mode=redstone_output_fuel,piece=3": {
-      "model": "immersive_engines:block/formed/radiator/port",
-      "y": 90
+      "model": "immersive_engines:block/formed/radiator/radiator_port_in",
+      "y": 270
     },
     "formed=east,mode=redstone_output_load,piece=0": {
       "model": "immersive_engines:block/formed/i4/side_port_redstone_output",
@@ -301,8 +301,8 @@
       "y": 90
     },
     "formed=east,mode=redstone_output_load,piece=3": {
-      "model": "immersive_engines:block/formed/radiator/port",
-      "y": 90
+      "model": "immersive_engines:block/formed/radiator/radiator_port_in",
+      "y": 270
     },
     "formed=east,mode=redstone_output_rpm,piece=0": {
       "model": "immersive_engines:block/formed/i4/side_port_redstone_output",
@@ -317,8 +317,8 @@
       "y": 90
     },
     "formed=east,mode=redstone_output_rpm,piece=3": {
-      "model": "immersive_engines:block/formed/radiator/port",
-      "y": 90
+      "model": "immersive_engines:block/formed/radiator/radiator_port_in",
+      "y": 270
     },
     "formed=east,mode=redstone_output_running,piece=0": {
       "model": "immersive_engines:block/formed/i4/side_port_redstone_output",
@@ -333,8 +333,8 @@
       "y": 90
     },
     "formed=east,mode=redstone_output_running,piece=3": {
-      "model": "immersive_engines:block/formed/radiator/port",
-      "y": 90
+      "model": "immersive_engines:block/formed/radiator/radiator_port_in",
+      "y": 270
     },
     "formed=east,mode=redstone_output_temperature,piece=0": {
       "model": "immersive_engines:block/formed/i4/side_port_redstone_output",
@@ -349,8 +349,8 @@
       "y": 90
     },
     "formed=east,mode=redstone_output_temperature,piece=3": {
-      "model": "immersive_engines:block/formed/radiator/port",
-      "y": 90
+      "model": "immersive_engines:block/formed/radiator/radiator_port_in",
+      "y": 270
     },
     "formed=east,mode=redstone_start_stop,piece=0": {
       "model": "immersive_engines:block/formed/i4/side_port_redstone_control",
@@ -365,8 +365,8 @@
       "y": 90
     },
     "formed=east,mode=redstone_start_stop,piece=3": {
-      "model": "immersive_engines:block/formed/radiator/port",
-      "y": 90
+      "model": "immersive_engines:block/formed/radiator/radiator_port_in",
+      "y": 270
     },
     "formed=east,mode=redstone_throttle,piece=0": {
       "model": "immersive_engines:block/formed/i4/side_port_redstone_control",
@@ -381,8 +381,8 @@
       "y": 90
     },
     "formed=east,mode=redstone_throttle,piece=3": {
-      "model": "immersive_engines:block/formed/radiator/port",
-      "y": 90
+      "model": "immersive_engines:block/formed/radiator/radiator_port_in",
+      "y": 270
     },
     "formed=none,mode=coolant_cold_in,piece=0": {
       "model": "immersive_engines:block/engine_port"
@@ -539,7 +539,8 @@
       "model": "immersive_engines:block/formed/gearbox/port_output"
     },
     "formed=north,mode=coolant_cold_in,piece=3": {
-      "model": "immersive_engines:block/formed/radiator/port"
+      "model": "immersive_engines:block/formed/radiator/radiator_port_out",
+      "y": 180
     },
     "formed=north,mode=coolant_hot_out,piece=0": {
       "model": "immersive_engines:block/formed/i4/side_port_fuel_pipe",
@@ -552,7 +553,8 @@
       "model": "immersive_engines:block/formed/gearbox/port_output"
     },
     "formed=north,mode=coolant_hot_out,piece=3": {
-      "model": "immersive_engines:block/formed/radiator/port"
+      "model": "immersive_engines:block/formed/radiator/radiator_port_in",
+      "y": 180
     },
     "formed=north,mode=energy_input,piece=0": {
       "model": "immersive_engines:block/formed/i4/side_port_energy"
@@ -564,7 +566,8 @@
       "model": "immersive_engines:block/formed/gearbox/port_output"
     },
     "formed=north,mode=energy_input,piece=3": {
-      "model": "immersive_engines:block/formed/radiator/port"
+      "model": "immersive_engines:block/formed/radiator/radiator_port_in",
+      "y": 180
     },
     "formed=north,mode=fuel_input,piece=0": {
       "model": "immersive_engines:block/formed/i4/side_port_fuel_pipe",
@@ -577,7 +580,8 @@
       "model": "immersive_engines:block/formed/gearbox/port_output"
     },
     "formed=north,mode=fuel_input,piece=3": {
-      "model": "immersive_engines:block/formed/radiator/port"
+      "model": "immersive_engines:block/formed/radiator/radiator_port_in",
+      "y": 180
     },
     "formed=north,mode=power_output,piece=0": {
       "model": "immersive_engines:block/formed/i4/side_port_power"
@@ -589,7 +593,8 @@
       "model": "immersive_engines:block/formed/gearbox/port_output"
     },
     "formed=north,mode=power_output,piece=3": {
-      "model": "immersive_engines:block/formed/radiator/port"
+      "model": "immersive_engines:block/formed/radiator/radiator_port_in",
+      "y": 180
     },
     "formed=north,mode=redstone_output_fuel,piece=0": {
       "model": "immersive_engines:block/formed/i4/side_port_redstone_output"
@@ -601,7 +606,8 @@
       "model": "immersive_engines:block/formed/gearbox/port_output"
     },
     "formed=north,mode=redstone_output_fuel,piece=3": {
-      "model": "immersive_engines:block/formed/radiator/port"
+      "model": "immersive_engines:block/formed/radiator/radiator_port_in",
+      "y": 180
     },
     "formed=north,mode=redstone_output_load,piece=0": {
       "model": "immersive_engines:block/formed/i4/side_port_redstone_output"
@@ -613,7 +619,8 @@
       "model": "immersive_engines:block/formed/gearbox/port_output"
     },
     "formed=north,mode=redstone_output_load,piece=3": {
-      "model": "immersive_engines:block/formed/radiator/port"
+      "model": "immersive_engines:block/formed/radiator/radiator_port_in",
+      "y": 180
     },
     "formed=north,mode=redstone_output_rpm,piece=0": {
       "model": "immersive_engines:block/formed/i4/side_port_redstone_output"
@@ -625,7 +632,8 @@
       "model": "immersive_engines:block/formed/gearbox/port_output"
     },
     "formed=north,mode=redstone_output_rpm,piece=3": {
-      "model": "immersive_engines:block/formed/radiator/port"
+      "model": "immersive_engines:block/formed/radiator/radiator_port_in",
+      "y": 180
     },
     "formed=north,mode=redstone_output_running,piece=0": {
       "model": "immersive_engines:block/formed/i4/side_port_redstone_output"
@@ -637,7 +645,8 @@
       "model": "immersive_engines:block/formed/gearbox/port_output"
     },
     "formed=north,mode=redstone_output_running,piece=3": {
-      "model": "immersive_engines:block/formed/radiator/port"
+      "model": "immersive_engines:block/formed/radiator/radiator_port_in",
+      "y": 180
     },
     "formed=north,mode=redstone_output_temperature,piece=0": {
       "model": "immersive_engines:block/formed/i4/side_port_redstone_output"
@@ -649,7 +658,8 @@
       "model": "immersive_engines:block/formed/gearbox/port_output"
     },
     "formed=north,mode=redstone_output_temperature,piece=3": {
-      "model": "immersive_engines:block/formed/radiator/port"
+      "model": "immersive_engines:block/formed/radiator/radiator_port_in",
+      "y": 180
     },
     "formed=north,mode=redstone_start_stop,piece=0": {
       "model": "immersive_engines:block/formed/i4/side_port_redstone_control"
@@ -661,7 +671,8 @@
       "model": "immersive_engines:block/formed/gearbox/port_output"
     },
     "formed=north,mode=redstone_start_stop,piece=3": {
-      "model": "immersive_engines:block/formed/radiator/port"
+      "model": "immersive_engines:block/formed/radiator/radiator_port_in",
+      "y": 180
     },
     "formed=north,mode=redstone_throttle,piece=0": {
       "model": "immersive_engines:block/formed/i4/side_port_redstone_control"
@@ -673,7 +684,8 @@
       "model": "immersive_engines:block/formed/gearbox/port_output"
     },
     "formed=north,mode=redstone_throttle,piece=3": {
-      "model": "immersive_engines:block/formed/radiator/port"
+      "model": "immersive_engines:block/formed/radiator/radiator_port_in",
+      "y": 180
     },
     "formed=south,mode=coolant_cold_in,piece=0": {
       "model": "immersive_engines:block/formed/i4/side_port_fuel_pipe",
@@ -688,8 +700,7 @@
       "y": 180
     },
     "formed=south,mode=coolant_cold_in,piece=3": {
-      "model": "immersive_engines:block/formed/radiator/port",
-      "y": 180
+      "model": "immersive_engines:block/formed/radiator/radiator_port_out"
     },
     "formed=south,mode=coolant_hot_out,piece=0": {
       "model": "immersive_engines:block/formed/i4/side_port_fuel_pipe",
@@ -704,8 +715,7 @@
       "y": 180
     },
     "formed=south,mode=coolant_hot_out,piece=3": {
-      "model": "immersive_engines:block/formed/radiator/port",
-      "y": 180
+      "model": "immersive_engines:block/formed/radiator/radiator_port_in"
     },
     "formed=south,mode=energy_input,piece=0": {
       "model": "immersive_engines:block/formed/i4/side_port_energy",
@@ -720,8 +730,7 @@
       "y": 180
     },
     "formed=south,mode=energy_input,piece=3": {
-      "model": "immersive_engines:block/formed/radiator/port",
-      "y": 180
+      "model": "immersive_engines:block/formed/radiator/radiator_port_in"
     },
     "formed=south,mode=fuel_input,piece=0": {
       "model": "immersive_engines:block/formed/i4/side_port_fuel_pipe",
@@ -736,8 +745,7 @@
       "y": 180
     },
     "formed=south,mode=fuel_input,piece=3": {
-      "model": "immersive_engines:block/formed/radiator/port",
-      "y": 180
+      "model": "immersive_engines:block/formed/radiator/radiator_port_in"
     },
     "formed=south,mode=power_output,piece=0": {
       "model": "immersive_engines:block/formed/i4/side_port_power",
@@ -752,8 +760,7 @@
       "y": 180
     },
     "formed=south,mode=power_output,piece=3": {
-      "model": "immersive_engines:block/formed/radiator/port",
-      "y": 180
+      "model": "immersive_engines:block/formed/radiator/radiator_port_in"
     },
     "formed=south,mode=redstone_output_fuel,piece=0": {
       "model": "immersive_engines:block/formed/i4/side_port_redstone_output",
@@ -768,8 +775,7 @@
       "y": 180
     },
     "formed=south,mode=redstone_output_fuel,piece=3": {
-      "model": "immersive_engines:block/formed/radiator/port",
-      "y": 180
+      "model": "immersive_engines:block/formed/radiator/radiator_port_in"
     },
     "formed=south,mode=redstone_output_load,piece=0": {
       "model": "immersive_engines:block/formed/i4/side_port_redstone_output",
@@ -784,8 +790,7 @@
       "y": 180
     },
     "formed=south,mode=redstone_output_load,piece=3": {
-      "model": "immersive_engines:block/formed/radiator/port",
-      "y": 180
+      "model": "immersive_engines:block/formed/radiator/radiator_port_in"
     },
     "formed=south,mode=redstone_output_rpm,piece=0": {
       "model": "immersive_engines:block/formed/i4/side_port_redstone_output",
@@ -800,8 +805,7 @@
       "y": 180
     },
     "formed=south,mode=redstone_output_rpm,piece=3": {
-      "model": "immersive_engines:block/formed/radiator/port",
-      "y": 180
+      "model": "immersive_engines:block/formed/radiator/radiator_port_in"
     },
     "formed=south,mode=redstone_output_running,piece=0": {
       "model": "immersive_engines:block/formed/i4/side_port_redstone_output",
@@ -816,8 +820,7 @@
       "y": 180
     },
     "formed=south,mode=redstone_output_running,piece=3": {
-      "model": "immersive_engines:block/formed/radiator/port",
-      "y": 180
+      "model": "immersive_engines:block/formed/radiator/radiator_port_in"
     },
     "formed=south,mode=redstone_output_temperature,piece=0": {
       "model": "immersive_engines:block/formed/i4/side_port_redstone_output",
@@ -832,8 +835,7 @@
       "y": 180
     },
     "formed=south,mode=redstone_output_temperature,piece=3": {
-      "model": "immersive_engines:block/formed/radiator/port",
-      "y": 180
+      "model": "immersive_engines:block/formed/radiator/radiator_port_in"
     },
     "formed=south,mode=redstone_start_stop,piece=0": {
       "model": "immersive_engines:block/formed/i4/side_port_redstone_control",
@@ -848,8 +850,7 @@
       "y": 180
     },
     "formed=south,mode=redstone_start_stop,piece=3": {
-      "model": "immersive_engines:block/formed/radiator/port",
-      "y": 180
+      "model": "immersive_engines:block/formed/radiator/radiator_port_in"
     },
     "formed=south,mode=redstone_throttle,piece=0": {
       "model": "immersive_engines:block/formed/i4/side_port_redstone_control",
@@ -864,8 +865,7 @@
       "y": 180
     },
     "formed=south,mode=redstone_throttle,piece=3": {
-      "model": "immersive_engines:block/formed/radiator/port",
-      "y": 180
+      "model": "immersive_engines:block/formed/radiator/radiator_port_in"
     },
     "formed=up,mode=coolant_cold_in,piece=0": {
       "model": "immersive_engines:block/formed/i4/side_port_fuel_pipe",
@@ -880,8 +880,8 @@
       "y": 90
     },
     "formed=up,mode=coolant_cold_in,piece=3": {
-      "model": "immersive_engines:block/formed/radiator/port",
-      "y": 90
+      "model": "immersive_engines:block/formed/radiator/radiator_port_out",
+      "y": 270
     },
     "formed=up,mode=coolant_hot_out,piece=0": {
       "model": "immersive_engines:block/formed/i4/side_port_fuel_pipe",
@@ -896,8 +896,8 @@
       "y": 90
     },
     "formed=up,mode=coolant_hot_out,piece=3": {
-      "model": "immersive_engines:block/formed/radiator/port",
-      "y": 90
+      "model": "immersive_engines:block/formed/radiator/radiator_port_in",
+      "y": 270
     },
     "formed=up,mode=energy_input,piece=0": {
       "model": "immersive_engines:block/formed/i4/side_port_energy",
@@ -912,8 +912,8 @@
       "y": 90
     },
     "formed=up,mode=energy_input,piece=3": {
-      "model": "immersive_engines:block/formed/radiator/port",
-      "y": 90
+      "model": "immersive_engines:block/formed/radiator/radiator_port_in",
+      "y": 270
     },
     "formed=up,mode=fuel_input,piece=0": {
       "model": "immersive_engines:block/formed/i4/side_port_fuel_pipe",
@@ -928,8 +928,8 @@
       "y": 90
     },
     "formed=up,mode=fuel_input,piece=3": {
-      "model": "immersive_engines:block/formed/radiator/port",
-      "y": 90
+      "model": "immersive_engines:block/formed/radiator/radiator_port_in",
+      "y": 270
     },
     "formed=up,mode=power_output,piece=0": {
       "model": "immersive_engines:block/formed/i4/side_port_power",
@@ -944,8 +944,8 @@
       "y": 90
     },
     "formed=up,mode=power_output,piece=3": {
-      "model": "immersive_engines:block/formed/radiator/port",
-      "y": 90
+      "model": "immersive_engines:block/formed/radiator/radiator_port_in",
+      "y": 270
     },
     "formed=up,mode=redstone_output_fuel,piece=0": {
       "model": "immersive_engines:block/formed/i4/side_port_redstone_output",
@@ -960,8 +960,8 @@
       "y": 90
     },
     "formed=up,mode=redstone_output_fuel,piece=3": {
-      "model": "immersive_engines:block/formed/radiator/port",
-      "y": 90
+      "model": "immersive_engines:block/formed/radiator/radiator_port_in",
+      "y": 270
     },
     "formed=up,mode=redstone_output_load,piece=0": {
       "model": "immersive_engines:block/formed/i4/side_port_redstone_output",
@@ -976,8 +976,8 @@
       "y": 90
     },
     "formed=up,mode=redstone_output_load,piece=3": {
-      "model": "immersive_engines:block/formed/radiator/port",
-      "y": 90
+      "model": "immersive_engines:block/formed/radiator/radiator_port_in",
+      "y": 270
     },
     "formed=up,mode=redstone_output_rpm,piece=0": {
       "model": "immersive_engines:block/formed/i4/side_port_redstone_output",
@@ -992,8 +992,8 @@
       "y": 90
     },
     "formed=up,mode=redstone_output_rpm,piece=3": {
-      "model": "immersive_engines:block/formed/radiator/port",
-      "y": 90
+      "model": "immersive_engines:block/formed/radiator/radiator_port_in",
+      "y": 270
     },
     "formed=up,mode=redstone_output_running,piece=0": {
       "model": "immersive_engines:block/formed/i4/side_port_redstone_output",
@@ -1008,8 +1008,8 @@
       "y": 90
     },
     "formed=up,mode=redstone_output_running,piece=3": {
-      "model": "immersive_engines:block/formed/radiator/port",
-      "y": 90
+      "model": "immersive_engines:block/formed/radiator/radiator_port_in",
+      "y": 270
     },
     "formed=up,mode=redstone_output_temperature,piece=0": {
       "model": "immersive_engines:block/formed/i4/side_port_redstone_output",
@@ -1024,8 +1024,8 @@
       "y": 90
     },
     "formed=up,mode=redstone_output_temperature,piece=3": {
-      "model": "immersive_engines:block/formed/radiator/port",
-      "y": 90
+      "model": "immersive_engines:block/formed/radiator/radiator_port_in",
+      "y": 270
     },
     "formed=up,mode=redstone_start_stop,piece=0": {
       "model": "immersive_engines:block/formed/i4/side_port_redstone_control",
@@ -1040,8 +1040,8 @@
       "y": 90
     },
     "formed=up,mode=redstone_start_stop,piece=3": {
-      "model": "immersive_engines:block/formed/radiator/port",
-      "y": 90
+      "model": "immersive_engines:block/formed/radiator/radiator_port_in",
+      "y": 270
     },
     "formed=up,mode=redstone_throttle,piece=0": {
       "model": "immersive_engines:block/formed/i4/side_port_redstone_control",
@@ -1056,8 +1056,8 @@
       "y": 90
     },
     "formed=up,mode=redstone_throttle,piece=3": {
-      "model": "immersive_engines:block/formed/radiator/port",
-      "y": 90
+      "model": "immersive_engines:block/formed/radiator/radiator_port_in",
+      "y": 270
     },
     "formed=west,mode=coolant_cold_in,piece=0": {
       "model": "immersive_engines:block/formed/i4/side_port_fuel_pipe"
@@ -1071,8 +1071,8 @@
       "y": 270
     },
     "formed=west,mode=coolant_cold_in,piece=3": {
-      "model": "immersive_engines:block/formed/radiator/port",
-      "y": 270
+      "model": "immersive_engines:block/formed/radiator/radiator_port_out",
+      "y": 90
     },
     "formed=west,mode=coolant_hot_out,piece=0": {
       "model": "immersive_engines:block/formed/i4/side_port_fuel_pipe"
@@ -1086,8 +1086,8 @@
       "y": 270
     },
     "formed=west,mode=coolant_hot_out,piece=3": {
-      "model": "immersive_engines:block/formed/radiator/port",
-      "y": 270
+      "model": "immersive_engines:block/formed/radiator/radiator_port_in",
+      "y": 90
     },
     "formed=west,mode=energy_input,piece=0": {
       "model": "immersive_engines:block/formed/i4/side_port_energy",
@@ -1102,8 +1102,8 @@
       "y": 270
     },
     "formed=west,mode=energy_input,piece=3": {
-      "model": "immersive_engines:block/formed/radiator/port",
-      "y": 270
+      "model": "immersive_engines:block/formed/radiator/radiator_port_in",
+      "y": 90
     },
     "formed=west,mode=fuel_input,piece=0": {
       "model": "immersive_engines:block/formed/i4/side_port_fuel_pipe"
@@ -1117,8 +1117,8 @@
       "y": 270
     },
     "formed=west,mode=fuel_input,piece=3": {
-      "model": "immersive_engines:block/formed/radiator/port",
-      "y": 270
+      "model": "immersive_engines:block/formed/radiator/radiator_port_in",
+      "y": 90
     },
     "formed=west,mode=power_output,piece=0": {
       "model": "immersive_engines:block/formed/i4/side_port_power",
@@ -1133,8 +1133,8 @@
       "y": 270
     },
     "formed=west,mode=power_output,piece=3": {
-      "model": "immersive_engines:block/formed/radiator/port",
-      "y": 270
+      "model": "immersive_engines:block/formed/radiator/radiator_port_in",
+      "y": 90
     },
     "formed=west,mode=redstone_output_fuel,piece=0": {
       "model": "immersive_engines:block/formed/i4/side_port_redstone_output",
@@ -1149,8 +1149,8 @@
       "y": 270
     },
     "formed=west,mode=redstone_output_fuel,piece=3": {
-      "model": "immersive_engines:block/formed/radiator/port",
-      "y": 270
+      "model": "immersive_engines:block/formed/radiator/radiator_port_in",
+      "y": 90
     },
     "formed=west,mode=redstone_output_load,piece=0": {
       "model": "immersive_engines:block/formed/i4/side_port_redstone_output",
@@ -1165,8 +1165,8 @@
       "y": 270
     },
     "formed=west,mode=redstone_output_load,piece=3": {
-      "model": "immersive_engines:block/formed/radiator/port",
-      "y": 270
+      "model": "immersive_engines:block/formed/radiator/radiator_port_in",
+      "y": 90
     },
     "formed=west,mode=redstone_output_rpm,piece=0": {
       "model": "immersive_engines:block/formed/i4/side_port_redstone_output",
@@ -1181,8 +1181,8 @@
       "y": 270
     },
     "formed=west,mode=redstone_output_rpm,piece=3": {
-      "model": "immersive_engines:block/formed/radiator/port",
-      "y": 270
+      "model": "immersive_engines:block/formed/radiator/radiator_port_in",
+      "y": 90
     },
     "formed=west,mode=redstone_output_running,piece=0": {
       "model": "immersive_engines:block/formed/i4/side_port_redstone_output",
@@ -1197,8 +1197,8 @@
       "y": 270
     },
     "formed=west,mode=redstone_output_running,piece=3": {
-      "model": "immersive_engines:block/formed/radiator/port",
-      "y": 270
+      "model": "immersive_engines:block/formed/radiator/radiator_port_in",
+      "y": 90
     },
     "formed=west,mode=redstone_output_temperature,piece=0": {
       "model": "immersive_engines:block/formed/i4/side_port_redstone_output",
@@ -1213,8 +1213,8 @@
       "y": 270
     },
     "formed=west,mode=redstone_output_temperature,piece=3": {
-      "model": "immersive_engines:block/formed/radiator/port",
-      "y": 270
+      "model": "immersive_engines:block/formed/radiator/radiator_port_in",
+      "y": 90
     },
     "formed=west,mode=redstone_start_stop,piece=0": {
       "model": "immersive_engines:block/formed/i4/side_port_redstone_control",
@@ -1229,8 +1229,8 @@
       "y": 270
     },
     "formed=west,mode=redstone_start_stop,piece=3": {
-      "model": "immersive_engines:block/formed/radiator/port",
-      "y": 270
+      "model": "immersive_engines:block/formed/radiator/radiator_port_in",
+      "y": 90
     },
     "formed=west,mode=redstone_throttle,piece=0": {
       "model": "immersive_engines:block/formed/i4/side_port_redstone_control",
@@ -1245,8 +1245,8 @@
       "y": 270
     },
     "formed=west,mode=redstone_throttle,piece=3": {
-      "model": "immersive_engines:block/formed/radiator/port",
-      "y": 270
+      "model": "immersive_engines:block/formed/radiator/radiator_port_in",
+      "y": 90
     }
   }
 }

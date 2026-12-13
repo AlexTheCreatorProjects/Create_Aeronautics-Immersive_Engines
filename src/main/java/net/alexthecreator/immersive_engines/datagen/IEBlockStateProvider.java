@@ -2,6 +2,7 @@ package net.alexthecreator.immersive_engines.datagen;
 
 import net.minecraft.world.level.block.state.BlockState;
 import net.alexthecreator.immersive_engines.block.custom.EngineCasingBlock;
+import net.alexthecreator.immersive_engines.block.entity.RadiatorControllerBlockEntity;
 import net.alexthecreator.immersive_engines.ImmersiveEngines;
 import net.alexthecreator.immersive_engines.block.IEBlocks;
 import net.alexthecreator.immersive_engines.block.custom.EnginePortBlock;
@@ -221,7 +222,11 @@ public class IEBlockStateProvider extends BlockStateProvider {
         ModelFile fuelPipe = models().getExistingFile(modLoc("block/formed/i4/side_port_fuel_pipe"));
         ModelFile gearboxInput = gearboxPortModel("port_input", Direction.EAST);
         ModelFile gearboxOutput = gearboxPortModel("port_output", Direction.WEST);
-        ModelFile radiatorPort = radiatorPortModel();
+        // Radiator ports (user models, Prerelease7.2): authored with the pipe pointing north (-Z) for a controller facing
+        // north; the ports sit on the back face, hence +180. Which port is which comes from the mode the radiator sets
+        // (RadiatorControllerBlockEntity.syncPortLooks): cold side = bottom = "out", anything else = top = "in".
+        ModelFile radiatorPortIn = models().getExistingFile(modLoc("block/formed/radiator/radiator_port_in"));
+        ModelFile radiatorPortOut = models().getExistingFile(modLoc("block/formed/radiator/radiator_port_out"));
         getVariantBuilder(IEBlocks.ENGINE_PORT.get()).forAllStatesExcept(state -> {
             FormedState formed = state.getValue(MultiblockFormation.FORMED);
             if (!formed.isFormed()) {
@@ -235,9 +240,11 @@ public class IEBlockStateProvider extends BlockStateProvider {
             boolean pipe = onEngine && (group == EnginePortMode.Group.FUEL || group == EnginePortMode.Group.COOLANT);
             ModelFile model = piece == EnginePortBlock.PIECE_GEARBOX_INPUT ? gearboxInput
                     : piece == EnginePortBlock.PIECE_GEARBOX_OUTPUT ? gearboxOutput
-                    : piece == EnginePortBlock.PIECE_RADIATOR ? radiatorPort
+                    : piece == EnginePortBlock.PIECE_RADIATOR
+                    ? (state.getValue(EnginePortBlock.MODE) == RadiatorControllerBlockEntity.OUTPUT_PORT_MODE ? radiatorPortOut : radiatorPortIn)
                     : pipe ? fuelPipe : engineByGroup.get(group);
-            return ConfiguredModel.builder().modelFile(model).rotationY((yRotation(formed.facing()) + (pipe ? 90 : 0)) % 360).build();
+            int extra = pipe ? 90 : piece == EnginePortBlock.PIECE_RADIATOR ? 180 : 0;
+            return ConfiguredModel.builder().modelFile(model).rotationY((yRotation(formed.facing()) + extra) % 360).build();
         }, EnginePortBlock.POWER);
         simpleBlockItem(IEBlocks.ENGINE_PORT.get(), plain);
     }
@@ -350,20 +357,6 @@ public class IEBlockStateProvider extends BlockStateProvider {
     /** Blockstate y-rotation for a model authored facing north (same convention as {@code horizontalBlock}). */
     private static int yRotation(Direction facing) {
         return ((int) facing.toYRot() + 180) % 360;
-    }
-
-    /**
-     * Radiator port (Prerelease6, TEMPORARY look): a full Engine Casing cube with a coolant stub, 1 px proud, on both
-     * side faces (east and west of a controller facing north). The ports sit in the middle of the radiator's left and
-     * right faces, so one stub faces out (where the pipe connects) and the other is hidden inside the cube.
-     */
-    private ModelFile radiatorPortModel() {
-        BlockModelBuilder model = formedPiece("radiator/port", tex("engine_casing"))
-                .texture("stub", tex("engine_port_coolant"));
-        model.element().from(0, 0, 0).to(16, 16, 16).allFaces((dir, f) -> f.texture("#casing").cullface(dir).uvs(0, 0, 16, 16));
-        // Authored for a controller facing north: the ports sit on the back face, so the pipe stub points south (+Z).
-        model.element().from(4, 4, 16).to(12, 12, 17).allFaces((dir, f) -> f.texture("#stub").uvs(4, 4, 12, 12));
-        return model;
     }
 
     private BlockModelBuilder formedPiece(String name, ResourceLocation casing) {

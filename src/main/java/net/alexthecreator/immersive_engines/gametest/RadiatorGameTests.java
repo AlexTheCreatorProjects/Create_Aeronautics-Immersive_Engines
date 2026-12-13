@@ -79,6 +79,11 @@ public class RadiatorGameTests {
         helper.assertTrue(in.drain(100, IFluidHandler.FluidAction.SIMULATE).isEmpty(), "input can be drained");
 
         helper.runAfterDelay(100, () -> {
+            // Port looks (Prerelease7.2): the structure check gives the top port the "in" and the bottom port the "out" model.
+            helper.assertTrue(helper.getBlockState(input).getValue(EnginePortBlock.MODE) == RadiatorControllerBlockEntity.INPUT_PORT_MODE,
+                    "input port mode " + helper.getBlockState(input).getValue(EnginePortBlock.MODE));
+            helper.assertTrue(helper.getBlockState(output).getValue(EnginePortBlock.MODE) == RadiatorControllerBlockEntity.OUTPUT_PORT_MODE,
+                    "output port mode " + helper.getBlockState(output).getValue(EnginePortBlock.MODE));
             int cooled = radiator.loop().outputMb();
             // 2.625 mB/tick (21 kW at 20 °C, still air) ≈ 262 mB in 100 ticks (minus the first ticks)
             helper.assertTrue(cooled >= 220 && cooled <= 265, "radiator cooled " + cooled + " mB in 100 ticks");
@@ -170,5 +175,27 @@ public class RadiatorGameTests {
         helper.assertTrue(result instanceof MultiblockFormation.FormResult.Formed, "radiator did not form: " + result);
         helper.assertTrue(helper.getBlockState(pipe).getValue(side), "pipe did not connect to the formed port: " + helper.getBlockState(pipe));
         helper.succeed();
+    }
+
+    /** Prerelease7.2: breaking a formed radiator resets its ports' look modes, so a reused port starts in Power Output. */
+    @GameTest(template = TEMPLATE, timeoutTicks = 100)
+    public static void breakingTheRadiatorResetsPortModes(GameTestHelper helper) {
+        BlockPos controller = new BlockPos(2, 2, 1);
+        buildRadiator(helper, controller);
+        BlockPos input = at(controller, IEMultiblocks.RADIATOR_INPUT);
+        BlockPos output = at(controller, IEMultiblocks.RADIATOR_OUTPUT);
+        helper.runAfterDelay(40, () -> {
+            helper.assertTrue(helper.getBlockState(output).getValue(EnginePortBlock.MODE) == RadiatorControllerBlockEntity.OUTPUT_PORT_MODE,
+                    "looks not applied");
+            helper.setBlock(at(controller, new net.minecraft.core.Vec3i(1, 1, 1)), net.minecraft.world.level.block.Blocks.AIR.defaultBlockState());
+        });
+        helper.runAfterDelay(60, () -> {
+            helper.assertFalse(MultiblockFormation.isFormed(helper.getBlockState(controller)), "radiator still formed");
+            helper.assertTrue(helper.getBlockState(input).getValue(EnginePortBlock.MODE) == EnginePortMode.POWER_OUTPUT,
+                    "input port mode " + helper.getBlockState(input).getValue(EnginePortBlock.MODE));
+            helper.assertTrue(helper.getBlockState(output).getValue(EnginePortBlock.MODE) == EnginePortMode.POWER_OUTPUT,
+                    "output port mode " + helper.getBlockState(output).getValue(EnginePortBlock.MODE));
+            helper.succeed();
+        });
     }
 }

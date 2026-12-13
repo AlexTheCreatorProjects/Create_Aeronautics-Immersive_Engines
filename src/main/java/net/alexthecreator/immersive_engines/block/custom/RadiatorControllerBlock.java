@@ -82,6 +82,7 @@ public class RadiatorControllerBlock extends HorizontalFacingBlock implements En
                 }
                 // Use the OLD facing: that is the orientation the structure was formed with.
                 MultiblockFormation.release(level, pos, state.getValue(FACING), IEMultiblocks.RADIATOR);
+                RadiatorControllerBlockEntity.resetPortLooks(level, pos, state.getValue(FACING));
             }
         }
         super.onRemove(state, level, pos, newState, movedByPiston);

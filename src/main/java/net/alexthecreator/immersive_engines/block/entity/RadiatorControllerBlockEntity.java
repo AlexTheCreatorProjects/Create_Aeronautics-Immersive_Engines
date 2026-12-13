@@ -43,7 +43,7 @@ import java.util.Locale;
  * The input port (back face, top centre) takes Hot Coolant, the output port (back face, bottom centre) gives Coolant.
  *
  * <p>Prerelease7: tank levels and cooling power are synced to the client for Create's goggle overlay (here and on the
- * two ports); a formed right-click only shows a short status in the action bar.
+ * two ports); a formed right-click does nothing (Prerelease8).
  */
 public class RadiatorControllerBlockEntity extends BlockEntity implements MultiblockController, AnalyzerInfoProvider, IHaveGoggleInformation {
     private static final String MSG = "message." + ImmersiveEngines.MOD_ID + ".radiator.";
@@ -271,10 +271,7 @@ public class RadiatorControllerBlockEntity extends BlockEntity implements Multib
 
     public void onUse(Player player) {
         if (isFormed()) {
-            // Short status in the action bar (Create goggles show the details without clicking).
-            player.displayClientMessage(Component.translatable(MSG + (structureAvailable ? "status" : "status_unavailable"),
-                    loop.inputMb(), loop.outputMb(), CAPACITY_MB), true);
-            return;
+            return; // formed: no message (Create goggles show the status)
         }
         MultiblockFormation.FormResult result = MultiblockFormation.tryForm(level, worldPosition, IEMultiblocks.RADIATOR);
         FormFeedback.highlight(player, level, worldPosition, IEMultiblocks.RADIATOR, result instanceof MultiblockFormation.FormResult.Formed);

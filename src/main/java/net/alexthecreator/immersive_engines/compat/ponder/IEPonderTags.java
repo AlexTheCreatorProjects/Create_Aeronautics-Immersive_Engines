@@ -15,21 +15,21 @@ public class IEPonderTags {
         helper.registerTag(BUILDING_IMMERSIVE_ENGINES_TAG)
                 .item(IEBlocks.SIMPLE_4_STROKE_I4_GASOLINE_ENGINE_CONTROLLER.get())
                 .title("Building Immersive Engines")
-                .description("Blocks that make up an engine")
+                .description("Components which are part of an Engine")
                 .addToIndex()
                 .register();
 
         helper.registerTag(USING_IMMERSIVE_ENGINES_TAG)
                 .item(IEItems.ENGINE_OIL.get())
                 .title("Using Immersive Engines")
-                .description("How to run and maintain your engine")
+                .description("How to run and maintain your Engine")
                 .addToIndex()
                 .register();
 
         helper.registerTag(HIGH_SPEED_IMMERSIVE_ENGINES_TAG)
                 .item(IEBlocks.MECHANICAL_GEARBOX_CONTROLLER.get())
                 .title("The High-Speed Drivetrain")
-                .description("Components of the high-speed drivetrain")
+                .description("Components which can be used in a High-Speed Drivetrain")
                 .addToIndex()
                 .register();
     }

@@ -60,7 +60,8 @@ public class IEBlockStateProvider extends BlockStateProvider {
         splitPart(IEBlocks.ENGINE_FUEL_TANK, cubeAll(IEBlocks.ENGINE_FUEL_TANK.get()), false);
         // Radiator (Prerelease6): controller unformed = casing cube with its panel; formed = its cell of the radiator model.
         splitPart(IEBlocks.RADIATOR_CONTROLLER,
-                models().orientable(name(IEBlocks.RADIATOR_CONTROLLER), casingTex, tex("radiator_controller_front"), casingTex), true);
+                models().orientable(name(IEBlocks.RADIATOR_CONTROLLER), tex("radiator_casing"), tex("radiator_controller_front"),
+                        tex("radiator_casing")), true); // all but the front: Radiator Casing (Prerelease8)
 
         gearboxes();
 
@@ -222,8 +223,8 @@ public class IEBlockStateProvider extends BlockStateProvider {
         ModelFile fuelPipe = models().getExistingFile(modLoc("block/formed/i4/side_port_fuel_pipe"));
         ModelFile gearboxInput = gearboxPortModel("port_input", Direction.EAST);
         ModelFile gearboxOutput = gearboxPortModel("port_output", Direction.WEST);
-        // Radiator ports (user models, Prerelease7.2): authored with the pipe pointing north (-Z) for a controller facing
-        // north; the ports sit on the back face, hence +180. Which port is which comes from the mode the radiator sets
+        // Radiator ports (user models): authored with the pipe pointing south (+Z, the back face) for a controller facing
+        // north, so no extra rotation (Prerelease8). Which port is which comes from the mode the radiator sets
         // (RadiatorControllerBlockEntity.syncPortLooks): cold side = bottom = "out", anything else = top = "in".
         ModelFile radiatorPortIn = models().getExistingFile(modLoc("block/formed/radiator/radiator_port_in"));
         ModelFile radiatorPortOut = models().getExistingFile(modLoc("block/formed/radiator/radiator_port_out"));
@@ -243,7 +244,7 @@ public class IEBlockStateProvider extends BlockStateProvider {
                     : piece == EnginePortBlock.PIECE_RADIATOR
                     ? (state.getValue(EnginePortBlock.MODE) == RadiatorControllerBlockEntity.OUTPUT_PORT_MODE ? radiatorPortOut : radiatorPortIn)
                     : pipe ? fuelPipe : engineByGroup.get(group);
-            int extra = pipe ? 90 : piece == EnginePortBlock.PIECE_RADIATOR ? 180 : 0;
+            int extra = pipe ? 90 : 0;
             return ConfiguredModel.builder().modelFile(model).rotationY((yRotation(formed.facing()) + extra) % 360).build();
         }, EnginePortBlock.POWER);
         simpleBlockItem(IEBlocks.ENGINE_PORT.get(), plain);

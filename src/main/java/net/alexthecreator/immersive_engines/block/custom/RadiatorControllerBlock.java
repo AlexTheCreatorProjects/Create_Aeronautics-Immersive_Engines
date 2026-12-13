@@ -65,6 +65,9 @@ public class RadiatorControllerBlock extends HorizontalFacingBlock implements En
 
     @Override
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hitResult) {
+        if (MultiblockFormation.isFormed(state)) {
+            return InteractionResult.PASS; // formed: nothing to do (Create goggles show the status)
+        }
         if (!level.isClientSide && level.getBlockEntity(pos) instanceof RadiatorControllerBlockEntity controller) {
             controller.onUse(player);
         }

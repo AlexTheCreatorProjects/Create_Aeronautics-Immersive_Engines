@@ -66,6 +66,7 @@ All paths in this file use the current layout (old names were rewritten in Prere
 | Prerelease7 (Ponder lang, cooling buff + airflow, goggles, pipe fix, ports moved) | **Implemented; 162 unit + 86 GameTests pass with and without Power Grid; client reached resource load** | Not seen in a world. Push pending (mobile data). |
 | Prerelease7.1 (user Radiator OBJ: flip_v, offset, UV fix) | **Implemented; 163 unit tests; client reached resource load** | Not seen in a world. |
 | Prerelease7.2 (user Radiator port models) | **Implemented; 163 unit + 87 GameTests (with and without Power Grid); client reached resource load** | Not seen in a world. |
+| Prerelease8 (fluids no longer wash blocks away, Radiator click messages removed, port rotation, controller texture, Ponder tag descriptions restored) | **Implemented; 163 unit + 89 GameTests (with and without Power Grid)** | Client not launched; not seen in a world. |
 | 12 (`prompts/new/12`) | Not started | Old `prompts/old/06–08` are superseded; do not use. |
 
 ## User decisions
@@ -777,6 +778,17 @@ Before: user confirmed the alternator works (a 120 V bulb is just a tiny load: G
 - **Converter item shows its shaft** (user request): datagen now builds `block/high_speed_converter_item` (the same 12 px body + a static copy of Create's `shaft_half` geometry with `create:block/axis` / `axis_top`, on the Create side = model UP) and the item model points at it; the placed block keeps its shaftless model (its shaft is Create's rotating partial). `runData` wrote only those 2 files; client loaded without missing textures. Not seen in game.
 - Results: `build --offline` **155/155**; `runGameTestServer --offline` **83/83 with and without Power Grid**. Not seen in game by Claude.
 
+## Stage Prerelease8 (user feedback round) — 2026-12-13
+
+- **Fluids washed blocks away (bug):** vanilla `FlowingFluid.canHoldFluid` replaces any state that is not `blocksMotion()`, and `BlockBehaviour.calculateSolid` says "not solid" for custom/small collision shapes (formed hitboxes, shafts). Fix: `.forceSolidOn()` in `IEBlocks.metal()` and on `GEARBOX_CASING`. Hitboxes unchanged, no new block states (no waterlogging). New `gametest/FluidResistanceGameTests`: every state of every non-fluid block `blocksMotion()`; water in a stone basin spreads but leaves a High-Speed Shaft. **Negative check:** without `forceSolidOn` both fail (formed fuel tank, shaft replaced by water).
+- **Radiator:** formed right-click on the controller and right-click on radiator ports now do nothing (`PASS`; goggles show the status). Removed lang keys `message.immersive_engines.radiator.status`, `status_unavailable`, `message.immersive_engines.engine_port.radiator` and `EnginePortBlock.MSG_RADIATOR`.
+- **Radiator ports:** extra +180° Y rotation removed (the user re-authored the port models with the pipe on +Z / the back).
+- **Radiator Controller (unformed):** every face except the front uses `radiator_casing` (orientable side/top; the parent uses top for the bottom).
+- **Ponder tag descriptions** restored to the pre-Prerelease7 wording (titles unchanged): "Components which are part of an Engine", "How to use and maintain your Engine", "Components which can be used in a High-Speed Drivetrain".
+- **Explained, not changed:** multiblock smooth lighting (formed parts return shade brightness 1.0 / light block 0 / empty occlusion so neighbours do not get dark holes; this also removes AO corner darkening, so formed engines look flat-lit). Immersive Engineering approach to OBJ models with vanilla-looking parts.
+- **Results:** `runData --offline` OK (2 written: `engine_port` blockstate, `radiator_controller` model); `build --offline` **163/163** unit; `runGameTestServer --offline` **89/89 with and without Power Grid**. Client not launched.
+- **Note:** a copy of the port model exists at `models/block/formed/i4/radiator_port_out.json` (user file, untracked, unused; references `immersive_engines:block/pipes`). Not committed.
+
 ## Stage Prerelease7.2 (user's Radiator port models) — 2026-12-13
 
 - **User models** `models/block/formed/radiator/radiator_port_in.json` / `radiator_port_out.json` (Blockbench JSON, Create's `create:block/pipes` + `textures/block/radiator_port_in/out.png`); fixed their particle path (`immersive_engines:block/radiator_casing`). Authored with the pipe pointing north (−Z) → blockstate +180° (ports sit on the back face). Replaces the generated placeholder `formed/radiator/port`.
@@ -851,4 +863,4 @@ User was on mobile data: committed locally only, **push pending**.
 
 ## Next action
 
-Stage Prerelease7.2 (user Radiator port models) committed and pushed (user on Wi-Fi 2026-12-13). Check the port models in game (top = in, bottom = out; user had described it the other way round). Also check the Radiator model in game (offset, textures, the fixed fin). User should check: goggles on Engine Ports (mode + sub-mode) and the Radiator (cooling, tanks); Radiator ports now on the back face (top = Hot Coolant in, bottom = Coolant out); pipes connect when forming; telemetry rows 13–15 fit and stop flickering; a turbo I4 stays cool with one radiator; Ponder texts show the English lang entries. Next: wait for the user (planned: a gigantic engine). Suggested first action: `git log -3`, `git status`, this file.
+Stage Prerelease8 committed and pushed (user on Wi-Fi 2026-12-13). Check in game: water/lava next to formed engines, shafts and converters no longer destroys them; Radiator right-clicks are silent; port pipes point out of the back; controller sides are Radiator Casing. Earlier, still to check: the port models (top = in, bottom = out). Also check the Radiator model in game (offset, textures, the fixed fin). User should check: goggles on Engine Ports (mode + sub-mode) and the Radiator (cooling, tanks); Radiator ports now on the back face (top = Hot Coolant in, bottom = Coolant out); pipes connect when forming; telemetry rows 13–15 fit and stop flickering; a turbo I4 stays cool with one radiator; Ponder texts show the English lang entries. Next: wait for the user (planned: a gigantic engine). Suggested first action: `git log -3`, `git status`, this file.

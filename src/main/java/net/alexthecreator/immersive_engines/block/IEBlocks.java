@@ -67,7 +67,7 @@ public class IEBlocks {
     /** Hidden formed stand-in for Create's Andesite Casing in gearboxes: no item, drops an Andesite Casing. */
     public static final DeferredBlock<GearboxCasingBlock> GEARBOX_CASING = BLOCKS.register("gearbox_casing",
             () -> new GearboxCasingBlock(BlockBehaviour.Properties.ofFullCopy(Blocks.ANDESITE) // like Create's casing
-                    .mapColor(MapColor.PODZOL).sound(SoundType.WOOD)));
+                    .mapColor(MapColor.PODZOL).sound(SoundType.WOOD).forceSolidOn())); // formed hitbox: see metal()
 
     // --- Propeller ---
     public static final DeferredBlock<HighSpeedLargePropellerBlock> HIGH_SPEED_LARGE_PROPELLER =
@@ -103,13 +103,20 @@ public class IEBlocks {
     public static final DeferredBlock<LiquidBlock> GASOLINE = BLOCKS.register("gasoline",
             () -> new LiquidBlock(IEFluids.GASOLINE.get(), BlockBehaviour.Properties.ofFullCopy(Blocks.WATER).mapColor(MapColor.COLOR_YELLOW)));
 
-    /** Shared base properties for machined-metal parts. Returns a fresh instance per call. */
+    /**
+     * Shared base properties for machined-metal parts. Returns a fresh instance per call.
+     *
+     * <p>{@code forceSolidOn} (Prerelease8): vanilla counts a state with a small or custom collision shape (formed
+     * hitboxes, shafts) as "not solid", and flowing fluids then replace it like a torch. Forced solid, fluids stop at
+     * our blocks; the hitboxes are unchanged and no block states are added (waterlogging would double them).
+     */
     private static BlockBehaviour.Properties metal() {
         return BlockBehaviour.Properties.of()
                 .mapColor(MapColor.METAL)
                 .strength(3.5F, 6.0F)
                 .sound(SoundType.METAL)
-                .requiresCorrectToolForDrops();
+                .requiresCorrectToolForDrops()
+                .forceSolidOn();
     }
 
     private static <T extends Block> DeferredBlock<T> registerBlock(String name, Supplier<T> block) {

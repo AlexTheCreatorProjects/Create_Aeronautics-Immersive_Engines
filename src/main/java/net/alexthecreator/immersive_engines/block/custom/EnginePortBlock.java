@@ -53,7 +53,6 @@ public class EnginePortBlock extends MultiblockPartBlock implements net.minecraf
     public static final int PIECE_RADIATOR = 3;
     public static final String MSG_NOT_ASSEMBLED = "message." + ImmersiveEngines.MOD_ID + ".engine_port.not_assembled";
     public static final String MSG_GEARBOX = "message." + ImmersiveEngines.MOD_ID + ".engine_port.gearbox";
-    public static final String MSG_RADIATOR = "message." + ImmersiveEngines.MOD_ID + ".engine_port.radiator";
 
     /** Data-less block entity so Create pipes connect (see {@link net.alexthecreator.immersive_engines.block.entity.EnginePortBlockEntity}). */
     @Override
@@ -138,12 +137,11 @@ public class EnginePortBlock extends MultiblockPartBlock implements net.minecraf
 
     @Override
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hitResult) {
+        if (isRadiatorPiece(state)) {
+            return InteractionResult.PASS; // fixed role (goggles show it); nothing to do on click
+        }
         if (!level.isClientSide) {
             // Modes only mean something on an assembled engine; a gearbox port always connects.
-            if (isRadiatorPiece(state)) {
-                player.displayClientMessage(Component.translatable(MSG_RADIATOR), true);
-                return InteractionResult.SUCCESS;
-            }
             if (isGearboxPiece(state)) {
                 player.displayClientMessage(Component.translatable(MSG_GEARBOX), true);
                 return InteractionResult.SUCCESS;

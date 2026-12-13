@@ -2,7 +2,7 @@
   "parent": "minecraft:block/orientable",
   "textures": {
     "front": "immersive_engines:block/radiator_controller_front",
-    "side": "immersive_engines:block/engine_casing",
-    "top": "immersive_engines:block/engine_casing"
+    "side": "immersive_engines:block/radiator_casing",
+    "top": "immersive_engines:block/radiator_casing"
   }
 }

@@ -67,6 +67,7 @@ All paths in this file use the current layout (old names were rewritten in Prere
 | Prerelease7.1 (user Radiator OBJ: flip_v, offset, UV fix) | **Implemented; 163 unit tests; client reached resource load** | Not seen in a world. |
 | Prerelease7.2 (user Radiator port models) | **Implemented; 163 unit + 87 GameTests (with and without Power Grid); client reached resource load** | Not seen in a world. |
 | Prerelease8 (fluids no longer wash blocks away, Radiator click messages removed, port rotation, controller texture, Ponder tag descriptions restored) | **Implemented; 163 unit + 89 GameTests (with and without Power Grid)** | Client not launched; not seen in a world. |
+| Prerelease10.1 (smooth lighting on formed OBJ multiblocks) | **Implemented; build + 163 unit tests** | Client not launched; lighting not seen in a world. |
 | 12 (`prompts/new/12`) | Not started | Old `prompts/old/06–08` are superseded; do not use. |
 
 ## User decisions
@@ -777,6 +778,15 @@ Before: user confirmed the alternator works (a 120 V bulb is just a tiny load: G
 - **Turbo stats ran past the GUI:** effect lines now wrap at the panel width (9 px rows) and the turbo text is shorter.
 - **Converter item shows its shaft** (user request): datagen now builds `block/high_speed_converter_item` (the same 12 px body + a static copy of Create's `shaft_half` geometry with `create:block/axis` / `axis_top`, on the Create side = model UP) and the item model points at it; the placed block keeps its shaftless model (its shaft is Create's rotating partial). `runData` wrote only those 2 files; client loaded without missing textures. Not seen in game.
 - Results: `build --offline` **155/155**; `runGameTestServer --offline` **83/83 with and without Power Grid**. Not seen in game by Claude.
+
+## Stage Prerelease10.1 (multiblock lighting fix) — 2026-12-14
+
+Part of the user's Prerelease10 request (multiblock rewrite IE-style + "attempt fixing the lighting problem"), split into substages 10.1–10.4.
+
+- **Cause found (NeoForge 21.1.265 sources):** the `neoforge:obj` loader builds quads with `QuadBakingVertexConsumer`, whose `hasAmbientOcclusion` defaults to false and is never set by `ObjModel`. For such quads `ClientHooks.calculateFaceWithoutAO` (called from `ModelBlockRenderer.renderModelFaceAO`) uses one brightness/light value for the whole face → every formed OBJ multiblock (I4 engine, Radiator) was flat-lit like pre-1.8 Minecraft. JSON models were not affected (their quads keep AO).
+- **Fix:** `SplitCellGeometry` re-creates each cell quad with the whole model's AO flag (`whole.useAmbientOcclusion()`; JSON `"ambientocclusion"`, default true). Formed parts still return shade brightness 1.0 (they do not darken each other, so no dark holes); smooth light interpolation and AO from surrounding world blocks now apply.
+- **Known limit:** a face that crosses a cell border is still drawn by one block; vanilla AO extrapolates for vertices outside that block, which can look slightly off — split long faces at block borders in Blockbench.
+- **Results:** `build --offline` passed, **163/163** unit tests. Client not launched; not seen in a world by Claude.
 
 ## Stage Prerelease8 (user feedback round) — 2026-12-13
 

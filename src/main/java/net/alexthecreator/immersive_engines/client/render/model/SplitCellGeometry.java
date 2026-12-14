@@ -103,8 +103,12 @@ public record SplitCellGeometry(ResourceLocation model, Vec3i cell) implements I
                 continue;
             }
             BakedQuad moved = transformer.process(quad); // copies; the whole model's quads stay untouched
+            // Smooth lighting (Prerelease10.1): NeoForge 21.1's OBJ loader bakes every quad with hasAmbientOcclusion =
+            // false (QuadBakingVertexConsumer's default, never set by ObjModel), so ClientHooks.calculateFaceWithoutAO
+            // lit each face flat from one light sample — formed OBJ multiblocks looked like pre-smooth-lighting
+            // Minecraft. The whole model's own AO flag ("ambientocclusion" in its JSON, default true) decides instead.
             quads.add(new BakedQuad(moved.getVertices(), moved.getTintIndex(), toBlock.rotateTransform(quad.getDirection()),
-                    moved.getSprite(), moved.isShade(), moved.hasAmbientOcclusion()));
+                    moved.getSprite(), moved.isShade(), whole.useAmbientOcclusion()));
         }
         return new SplitCellBakedModel(whole, List.copyOf(quads));
     }

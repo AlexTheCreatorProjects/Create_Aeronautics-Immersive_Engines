@@ -62,6 +62,11 @@ public class MultiblockPartBakedModel implements IDynamicBakedModel {
     @Override
     public ModelData getModelData(BlockAndTintGetter level, BlockPos pos, BlockState state, ModelData data) {
         MultiblockPartBlockEntity.PartInfo info = info(data);
+        if (info == null && level.getBlockEntity(pos) instanceof MultiblockPartBlockEntity part) {
+            // Levels without a model data manager (Ponder scenes) pass no block entity data: read it directly.
+            data = part.getModelData();
+            info = info(data);
+        }
         if (info == null || split(info) != null || info.original() == null) {
             return data;
         }

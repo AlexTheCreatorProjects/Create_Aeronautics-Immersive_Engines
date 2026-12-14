@@ -36,8 +36,9 @@ public final class MultiblockMember {
     /**
      * @param state        the blockstate in the structure file, rotated to a controller facing NORTH
      * @param alternatives other blocks accepted here by type alone
-     * @param piece        formed-model variant written to {@link MultiblockFormation#PIECE} on formation (blocks with
-     *                     that property), so one block type can look different in different positions
+     * @param piece        structure piece number: for an Engine Port its
+     *                     {@link net.alexthecreator.immersive_engines.block.custom.EnginePortKind} (stored in its block
+     *                     entity on formation), so one block type can look different in different positions
      */
     public MultiblockMember(Vec3i offset, BlockState state, List<Supplier<? extends Block>> alternatives, int piece) {
         if (piece < 0 || piece > MultiblockFormation.MAX_PIECE) {
@@ -89,7 +90,7 @@ public final class MultiblockMember {
 
     /** Properties ignored by exact matching (runtime state, not placement). */
     private static final class Ignored {
-        static final Set<Property<?>> PROPERTIES = Set.of(MultiblockFormation.FORMED, MultiblockFormation.PIECE,
+        static final Set<Property<?>> PROPERTIES = Set.of(MultiblockFormation.FORMED,
                 EnginePortBlock.MODE, BlockStateProperties.WATERLOGGED, BlockStateProperties.POWERED, BlockStateProperties.ENABLED,
                 BlockStateProperties.LIT);
     }

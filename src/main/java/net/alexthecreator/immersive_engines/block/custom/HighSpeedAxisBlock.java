@@ -13,8 +13,6 @@ import net.minecraft.world.level.block.state.BlockState;
  * Diagnostics are read with the Drivetrain Analyzer item.
  */
 public abstract class HighSpeedAxisBlock extends RotatedPillarBlock implements DrivetrainBlock {
-    /** Safe operating speed of shafts, gearboxes and clutches, IE-RPM (exceeding it is reported; consequences: Stage 7). */
-    public static final double SAFE_RPM = 10_000;
 
     protected HighSpeedAxisBlock(Properties properties) {
         super(properties);

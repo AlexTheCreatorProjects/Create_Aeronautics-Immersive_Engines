@@ -1,14 +1,26 @@
 {
   "variants": {
-    "axis=x": {
+    "axis=x,engaged=false": {
+      "model": "immersive_engines:block/high_speed_clutch_disengaged_horizontal",
+      "x": 90,
+      "y": 90
+    },
+    "axis=x,engaged=true": {
       "model": "immersive_engines:block/high_speed_clutch_horizontal",
       "x": 90,
       "y": 90
     },
-    "axis=y": {
+    "axis=y,engaged=false": {
+      "model": "immersive_engines:block/high_speed_clutch_disengaged"
+    },
+    "axis=y,engaged=true": {
       "model": "immersive_engines:block/high_speed_clutch"
     },
-    "axis=z": {
+    "axis=z,engaged=false": {
+      "model": "immersive_engines:block/high_speed_clutch_disengaged_horizontal",
+      "x": 90
+    },
+    "axis=z,engaged=true": {
       "model": "immersive_engines:block/high_speed_clutch_horizontal",
       "x": 90
     }

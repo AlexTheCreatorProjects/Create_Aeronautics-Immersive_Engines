@@ -41,15 +41,10 @@ public class EnginePortBlock extends FormedMemberBlock implements net.minecraft.
     public static final EnumProperty<EnginePortMode> MODE = EnumProperty.create("mode", EnginePortMode.class);
     /** Redstone output level of an output-mode port (written by the controller; 0 for other modes). */
     public static final IntegerProperty POWER = BlockStateProperties.POWER;
-    /**
-     * Formed look ({@link MultiblockFormation#PIECE}): {@link #PIECE_ENGINE} (engine side skirt), or a gearbox end-face
-     * port in Andesite Casing look connecting through the gearbox's left ({@link #PIECE_GEARBOX_INPUT}) or right
-     * ({@link #PIECE_GEARBOX_OUTPUT}) face.
-     */
+    /** Structure piece numbers of the port kinds ({@link EnginePortKind} ordinals), used in the multiblock definitions. */
     public static final int PIECE_ENGINE = 0;
     public static final int PIECE_GEARBOX_INPUT = 1;
     public static final int PIECE_GEARBOX_OUTPUT = 2;
-    /** Formed into a Radiator (Prerelease6): fixed role by position (hot coolant in / cold coolant out); mode ignored. */
     public static final int PIECE_RADIATOR = 3;
     public static final String MSG_NOT_ASSEMBLED = "message." + ImmersiveEngines.MOD_ID + ".engine_port.not_assembled";
     public static final String MSG_GEARBOX = "message." + ImmersiveEngines.MOD_ID + ".engine_port.gearbox";
@@ -74,21 +69,38 @@ public class EnginePortBlock extends FormedMemberBlock implements net.minecraft.
         };
     }
 
-    public static boolean isRadiatorPiece(BlockState state) {
-        return MultiblockFormation.isFormed(state) && state.getValue(MultiblockFormation.PIECE) == PIECE_RADIATOR;
+    /** What this port is formed into, or null when it is not formed (kind from its block entity, see {@link EnginePortKind}). */
+    public static @Nullable EnginePortKind kind(BlockGetter level, BlockPos pos, BlockState state) {
+        if (!MultiblockFormation.isFormed(state)) {
+            return null;
+        }
+        return level.getBlockEntity(pos) instanceof net.alexthecreator.immersive_engines.block.entity.EnginePortBlockEntity port
+                ? port.kind() : EnginePortKind.ENGINE;
     }
 
-    public static boolean isGearboxPiece(BlockState state) {
-        int piece = state.getValue(MultiblockFormation.PIECE);
-        return MultiblockFormation.isFormed(state) && (piece == PIECE_GEARBOX_INPUT || piece == PIECE_GEARBOX_OUTPUT);
+    public static boolean isRadiatorPiece(BlockGetter level, BlockPos pos, BlockState state) {
+        return kind(level, pos, state) == EnginePortKind.RADIATOR;
+    }
+
+    public static boolean isGearboxPiece(BlockGetter level, BlockPos pos, BlockState state) {
+        EnginePortKind kind = kind(level, pos, state);
+        return kind != null && kind.isGearbox();
+    }
+
+    /** Formed hitbox of its kind (formed_shapes/engine_port.json, keyed by the piece number). */
+    @Override
+    protected net.minecraft.world.phys.shapes.VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos,
+                                                                  net.minecraft.world.phys.shapes.CollisionContext context) {
+        EnginePortKind kind = kind(level, pos, state);
+        var shape = kind == null ? null : net.alexthecreator.immersive_engines.multiblock.FormedShapes.shapeOrNull(state, kind.ordinal());
+        return shape != null ? shape : super.getShape(state, level, pos, context);
     }
     public static final String MSG_MODE = "message." + ImmersiveEngines.MOD_ID + ".engine_port.mode";
     public static final String MODE_KEY = "message." + ImmersiveEngines.MOD_ID + ".engine_port.mode.";
 
     public EnginePortBlock(Properties properties) {
         super(properties);
-        registerDefaultState(defaultBlockState().setValue(MODE, EnginePortMode.POWER_OUTPUT).setValue(POWER, 0)
-                .setValue(MultiblockFormation.PIECE, PIECE_ENGINE));
+        registerDefaultState(defaultBlockState().setValue(MODE, EnginePortMode.POWER_OUTPUT).setValue(POWER, 0));
     }
 
     @Override
@@ -99,7 +111,7 @@ public class EnginePortBlock extends FormedMemberBlock implements net.minecraft.
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
         super.createBlockStateDefinition(builder);
-        builder.add(MODE, POWER, MultiblockFormation.PIECE);
+        builder.add(MODE, POWER);
     }
 
     /** The formed engine this port belongs to, or null. */
@@ -137,12 +149,12 @@ public class EnginePortBlock extends FormedMemberBlock implements net.minecraft.
 
     @Override
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hitResult) {
-        if (isRadiatorPiece(state)) {
+        if (isRadiatorPiece(level, pos, state)) {
             return InteractionResult.PASS; // fixed role (goggles show it); nothing to do on click
         }
         if (!level.isClientSide) {
             // Modes only mean something on an assembled engine; a gearbox port always connects.
-            if (isGearboxPiece(state)) {
+            if (isGearboxPiece(level, pos, state)) {
                 player.displayClientMessage(Component.translatable(MSG_GEARBOX), true);
                 return InteractionResult.SUCCESS;
             }

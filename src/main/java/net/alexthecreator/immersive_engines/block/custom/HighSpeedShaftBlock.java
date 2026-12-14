@@ -13,7 +13,7 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 
 /**
  * High-Speed Shaft: a thin straight box along its AXIS. Connects only through its two end faces (opposite faces along
- * the axis), 1:1, massless and lossless. Safe limit {@link #SAFE_RPM}. No rotation animation by design.
+ * the axis), 1:1, massless and lossless. No speed limit (it cannot overspeed). No rotation animation by design.
  */
 public class HighSpeedShaftBlock extends HighSpeedAxisBlock {
     public static final MapCodec<HighSpeedShaftBlock> CODEC = simpleCodec(HighSpeedShaftBlock::new);
@@ -33,7 +33,7 @@ public class HighSpeedShaftBlock extends HighSpeedAxisBlock {
 
     @Override
     public NetworkTopology.Component drivetrainComponent(BlockState state, BlockPos pos) {
-        return new NetworkTopology.Component(PortLayouts.axial(state.getValue(AXIS), 0, 0), SAFE_RPM, null);
+        return new NetworkTopology.Component(PortLayouts.axial(state.getValue(AXIS), 0, 0), NetworkTopology.NO_LIMIT, null);
     }
 
     @Override

@@ -26,7 +26,10 @@ import java.util.concurrent.ConcurrentHashMap;
  */
 public final class FormedShapes {
     private static final Map<Block, Map<Integer, List<FormedShapeData.Box>>> FILES = new ConcurrentHashMap<>();
-    private static final Map<BlockState, Optional<VoxelShape>> SHAPES = new ConcurrentHashMap<>();
+    private static final Map<Key, Optional<VoxelShape>> SHAPES = new ConcurrentHashMap<>();
+
+    private record Key(BlockState state, int piece) {
+    }
 
     private FormedShapes() {
     }
@@ -34,18 +37,22 @@ public final class FormedShapes {
     /** @return the formed shape, or null to use the block's default shape */
     @Nullable
     public static VoxelShape shapeOrNull(BlockState state) {
+        return shapeOrNull(state, FormedShapeData.DEFAULT);
+    }
+
+    /** Same, for one piece of the block's file (Engine Ports: their {@code EnginePortKind}), falling back to the default. */
+    @Nullable
+    public static VoxelShape shapeOrNull(BlockState state, int piece) {
         if (!MultiblockFormation.isFormed(state)) {
             return null;
         }
-        return SHAPES.computeIfAbsent(state, FormedShapes::build).orElse(null);
+        return SHAPES.computeIfAbsent(new Key(state, piece), FormedShapes::build).orElse(null);
     }
 
-    private static Optional<VoxelShape> build(BlockState state) {
+    private static Optional<VoxelShape> build(Key key) {
+        BlockState state = key.state();
         Map<Integer, List<FormedShapeData.Box>> file = FILES.computeIfAbsent(state.getBlock(), FormedShapes::load);
-        List<FormedShapeData.Box> boxes = null;
-        if (state.hasProperty(MultiblockFormation.PIECE)) {
-            boxes = file.get(state.getValue(MultiblockFormation.PIECE));
-        }
+        List<FormedShapeData.Box> boxes = file.get(key.piece());
         if (boxes == null) {
             boxes = file.get(FormedShapeData.DEFAULT);
         }

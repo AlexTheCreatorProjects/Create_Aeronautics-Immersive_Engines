@@ -1,0 +1,17 @@
+{
+  "kinds": {
+    "engine": {
+      "model": "immersive_engines:block/formed/i4/side_port_redstone_control"
+    },
+    "gearbox_input": {
+      "model": "immersive_engines:block/formed/gearbox/port_input"
+    },
+    "gearbox_output": {
+      "model": "immersive_engines:block/formed/gearbox/port_output"
+    },
+    "radiator": {
+      "model": "immersive_engines:block/formed/radiator/radiator_port_in"
+    }
+  },
+  "loader": "immersive_engines:engine_port"
+}

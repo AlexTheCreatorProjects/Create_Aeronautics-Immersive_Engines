@@ -223,6 +223,7 @@
   "message.immersive_engines.analyzer.port_mode": "Port mode: %1$s",
   "message.immersive_engines.analyzer.side": "%1$s Side",
   "message.immersive_engines.analyzer.speed": "Speed: %1$s RPM (safe limit %2$s)",
+  "message.immersive_engines.analyzer.speed_no_limit": "Speed: %1$s RPM",
   "message.immersive_engines.analyzer.status": "Status: %1$s",
   "message.immersive_engines.analyzer.status.incomplete": "paused (part of it is unloaded)",
   "message.immersive_engines.analyzer.status.jammed": "JAMMED",
@@ -311,9 +312,12 @@
   "message.immersive_engines.multiblock.wrong_orientation": "%1$s at %2$s, %3$s, %4$s is the right part but faces the wrong way: it faces %5$s, it must face %6$s (%7$s).",
 
   "message.immersive_engines.propeller.airflow": "Airflow: %1$s m/s",
-  "message.immersive_engines.propeller.fatigue": "Blade fatigue: %1$s (safe up to %2$s RPM)",
+  "message.immersive_engines.propeller.fatigue": "Blade fatigue: %1$s",
   "message.immersive_engines.propeller.load": "Load on the drivetrain: %1$s N·m (%2$s kW)",
   "message.immersive_engines.propeller.not_on_ship": "Not on a ship: no thrust is applied",
+  "message.immersive_engines.propeller.not_worn": "The blades show no fatigue",
+  "message.immersive_engines.propeller.repair_running": "Stop the propeller first",
+  "message.immersive_engines.propeller.repaired": "Blades repaired - fatigue %s %%",
   "message.immersive_engines.propeller.static_thrust": "Thrust with the ship standing still: %1$s (less while it moves along the thrust axis; bigger rotors push slower air)",
   "message.immersive_engines.propeller.thrust": "Thrust: %1$s, %2$s",
 
@@ -354,7 +358,7 @@
 
   "tooltip.immersive_engines.engine_oil": "Use on an engine's Maintenance Hatch with the engine off to change its oil. Old oil makes the engine wear out much faster.",
 
-  "tooltip.immersive_engines.engine_repair_kit": "Use on an engine's Maintenance Hatch with the engine off and cooled below 60 °C. Restores 25 % engine condition.",
+  "tooltip.immersive_engines.engine_repair_kit": "Use on an engine's Maintenance Hatch with the engine off and cooled below 60 °C. Restores 25 % engine condition. Also use it on a stopped High-Speed Large Propeller to remove 25 % blade fatigue.",
 
   "tooltip.immersive_engines.hold_shift": "§7Hold §6[Shift]§7 for more§r",
 

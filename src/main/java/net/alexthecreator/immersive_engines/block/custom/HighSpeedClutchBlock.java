@@ -59,7 +59,7 @@ public class HighSpeedClutchBlock extends HighSpeedAxisBlock {
     @Override
     public NetworkTopology.Component drivetrainComponent(BlockState state, BlockPos pos) {
         boolean engaged = state.getValue(ENGAGED);
-        return new NetworkTopology.Component(PortLayouts.axial(state.getValue(AXIS), 0, engaged ? 0 : 1), SAFE_RPM, null);
+        return new NetworkTopology.Component(PortLayouts.axial(state.getValue(AXIS), 0, engaged ? 0 : 1), NetworkTopology.NO_LIMIT, null);
     }
 
     @Override

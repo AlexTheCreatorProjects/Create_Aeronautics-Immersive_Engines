@@ -1,8 +1,10 @@
 package net.alexthecreator.immersive_engines.multiblock;
 
 import net.alexthecreator.immersive_engines.block.IEBlocks;
+import net.alexthecreator.immersive_engines.block.custom.EnginePortKind;
 import net.alexthecreator.immersive_engines.block.custom.FormedMemberBlock;
 import net.alexthecreator.immersive_engines.block.custom.MultiblockPartBlock;
+import net.alexthecreator.immersive_engines.block.entity.EnginePortBlockEntity;
 import net.alexthecreator.immersive_engines.block.entity.MultiblockPartBlockEntity;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -15,7 +17,6 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.EnumProperty;
-import net.minecraft.world.level.block.state.properties.IntegerProperty;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
@@ -41,9 +42,8 @@ public final class MultiblockFormation {
 
     /** {@code none}, or the controller facing of the structure this block is formed into. See {@link FormedState}. */
     public static final EnumProperty<FormedState> FORMED = EnumProperty.create("formed", FormedState.class);
-    public static final int MAX_PIECE = 3;
-    /** Formed-model variant of a {@link FormedMemberBlock} (see {@link MultiblockMember#piece}); 0 when not formed. */
-    public static final IntegerProperty PIECE = IntegerProperty.create("piece", 0, MAX_PIECE);
+    /** Highest structure piece number ({@link MultiblockMember#piece}: an Engine Port's {@link EnginePortKind}). */
+    public static final int MAX_PIECE = EnginePortKind.values().length - 1;
 
     /** The controller's front: its HORIZONTAL_FACING, or its 6-way FACING (vertical-capable controllers), or null. */
     @Nullable
@@ -343,10 +343,11 @@ public final class MultiblockFormation {
         if (!state.hasProperty(FORMED)) {
             return;
         }
-        BlockState next = state.setValue(FORMED, formed);
-        if (next.hasProperty(PIECE)) {
-            next = next.setValue(PIECE, piece);
+        if (level.getBlockEntity(pos) instanceof EnginePortBlockEntity port) {
+            // before the state change, whose cache invalidation (capabilities, drivetrain) must already see the kind
+            port.setKind(formed.isFormed() ? EnginePortKind.fromPiece(piece) : EnginePortKind.ENGINE);
         }
+        BlockState next = state.setValue(FORMED, formed);
         if (next != state) {
             level.setBlock(pos, next, Block.UPDATE_ALL);
         }

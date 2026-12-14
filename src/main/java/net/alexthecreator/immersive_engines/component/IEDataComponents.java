@@ -1,8 +1,10 @@
 package net.alexthecreator.immersive_engines.component;
 
+import com.mojang.serialization.Codec;
 import net.alexthecreator.immersive_engines.ImmersiveEngines;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.world.item.component.CustomData;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.registries.DeferredRegister;
@@ -21,6 +23,14 @@ public final class IEDataComponents {
      */
     public static final Supplier<DataComponentType<CustomData>> ENGINE_STATE = DATA_COMPONENTS.register("engine_state",
             () -> DataComponentType.<CustomData>builder().persistent(CustomData.CODEC).networkSynchronized(CustomData.STREAM_CODEC).build());
+
+    /**
+     * Blade fatigue of a dropped High-Speed Large Propeller (0 = new, {@code PropellerMath.FATIGUE_LIMIT} = broken), so
+     * breaking and replacing the propeller does not give new blades. Absent on a new propeller. Written by
+     * {@code HighSpeedLargePropellerBlockEntity#collectImplicitComponents}, copied by the loot table.
+     */
+    public static final Supplier<DataComponentType<Double>> BLADE_FATIGUE = DATA_COMPONENTS.register("blade_fatigue",
+            () -> DataComponentType.<Double>builder().persistent(Codec.DOUBLE).networkSynchronized(ByteBufCodecs.DOUBLE).build());
 
     private IEDataComponents() {
     }

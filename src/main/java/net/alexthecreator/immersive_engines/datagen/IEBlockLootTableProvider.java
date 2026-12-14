@@ -25,10 +25,15 @@ public class IEBlockLootTableProvider extends BlockLootSubProvider {
         add(IEBlocks.SIMPLE_4_STROKE_I4_GASOLINE_ENGINE_CONTROLLER.get(), block -> createSingleItemTable(block).apply(
                 CopyComponentsFunction.copyComponents(CopyComponentsFunction.Source.BLOCK_ENTITY)
                         .include(IEDataComponents.ENGINE_STATE.get())));
+        // The large propeller keeps its blade fatigue on the item.
+        add(IEBlocks.HIGH_SPEED_LARGE_PROPELLER.get(), block -> createSingleItemTable(block).apply(
+                CopyComponentsFunction.copyComponents(CopyComponentsFunction.Source.BLOCK_ENTITY)
+                        .include(IEDataComponents.BLADE_FATIGUE.get())));
         for (Block block : getKnownBlocks()) {
             // Alternator (Power Grid only): hand-written conditional loot table in src/main/resources, so it is not an
             // unknown-item error without Power Grid.
             if (block == IEBlocks.SIMPLE_4_STROKE_I4_GASOLINE_ENGINE_CONTROLLER.get()
+                    || block == IEBlocks.HIGH_SPEED_LARGE_PROPELLER.get()
                     || (IEBlocks.ALTERNATOR != null && block == IEBlocks.ALTERNATOR.get())) {
                 continue;
             }

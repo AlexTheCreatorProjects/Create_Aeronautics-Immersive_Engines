@@ -27,8 +27,6 @@ import java.util.List;
  */
 public class AlternatorBlock extends HorizontalFacingBlock implements EntityBlock, DrivetrainBlock {
     public static final MapCodec<AlternatorBlock> CODEC = simpleCodec(AlternatorBlock::new);
-    /** Shaft speed limit (IE-RPM) before the drivetrain counts it as overspeed. */
-    public static final double SAFE_RPM = 10_000;
 
     public AlternatorBlock(Properties properties) {
         super(properties);
@@ -50,7 +48,7 @@ public class AlternatorBlock extends HorizontalFacingBlock implements EntityBloc
     @Override
     public NetworkTopology.Component drivetrainComponent(BlockState state, BlockPos pos) {
         return new NetworkTopology.Component(List.of(new NetworkTopology.Port(state.getValue(FACING).getOpposite(), 0, 1.0)),
-                SAFE_RPM, pos);
+                NetworkTopology.NO_LIMIT, pos);
     }
 
     @Override

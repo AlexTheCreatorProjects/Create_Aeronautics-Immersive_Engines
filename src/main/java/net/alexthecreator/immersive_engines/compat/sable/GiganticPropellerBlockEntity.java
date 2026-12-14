@@ -432,8 +432,7 @@ public class GiganticPropellerBlockEntity extends BlockEntity implements Multibl
         if (mounted != null) {
             long fatiguePercent = Math.round(100 * rotor.fatigue() / PropellerMath.FATIGUE_LIMIT);
             lines.add(Component.translatable(PROPELLER_KEY + "fatigue",
-                    Component.literal(fatiguePercent + "%").withStyle(PropellerMath.fatigueColor(fatiguePercent)),
-                    Component.literal(Long.toString(Math.round(rotor.spec().safeRpm()))).withStyle(ChatFormatting.WHITE)).withStyle(ChatFormatting.GRAY));
+                    Component.literal(fatiguePercent + "%").withStyle(PropellerMath.fatigueColor(fatiguePercent))).withStyle(ChatFormatting.GRAY));
         }
     }
 

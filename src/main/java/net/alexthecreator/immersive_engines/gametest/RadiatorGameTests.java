@@ -66,7 +66,7 @@ public class RadiatorGameTests {
         helper.assertTrue(casing.is(net.alexthecreator.immersive_engines.block.IEBlocks.MULTIBLOCK_PART.get()), "casing should be a part: " + casing);
         BlockPos input = at(controller, IEMultiblocks.RADIATOR_INPUT);
         BlockPos output = at(controller, IEMultiblocks.RADIATOR_OUTPUT);
-        helper.assertTrue(EnginePortBlock.isRadiatorPiece(helper.getBlockState(input)), "input port piece");
+        helper.assertTrue(EnginePortBlock.isRadiatorPiece(helper.getLevel(), helper.absolutePos(input), helper.getBlockState(input)), "input port kind");
 
         IFluidHandler in = fluid(helper, input);
         IFluidHandler out = fluid(helper, output);

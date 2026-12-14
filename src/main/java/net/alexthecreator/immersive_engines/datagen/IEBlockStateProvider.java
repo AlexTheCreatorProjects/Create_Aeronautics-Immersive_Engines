@@ -5,7 +5,9 @@ import net.alexthecreator.immersive_engines.block.entity.RadiatorControllerBlock
 import net.alexthecreator.immersive_engines.ImmersiveEngines;
 import net.alexthecreator.immersive_engines.block.IEBlocks;
 import net.alexthecreator.immersive_engines.block.custom.EnginePortBlock;
+import net.alexthecreator.immersive_engines.block.custom.EnginePortKind;
 import net.alexthecreator.immersive_engines.block.custom.EnginePortMode;
+import net.alexthecreator.immersive_engines.block.custom.HighSpeedClutchBlock;
 import net.alexthecreator.immersive_engines.multiblock.FormedState;
 import net.alexthecreator.immersive_engines.multiblock.IEMultiblocks;
 import net.alexthecreator.immersive_engines.multiblock.MultiblockDefinition;
@@ -73,8 +75,8 @@ public class IEBlockStateProvider extends BlockStateProvider {
         simpleBlockWithItem(IEBlocks.CREATIVE_ENERGY_SOURCE.get(),
                 models().getExistingFile(modLoc("block/" + name(IEBlocks.CREATIVE_ENERGY_SOURCE))));
         blockWithItem(IEBlocks.CREATIVE_DYNAMOMETER);
-        axisWithItem(IEBlocks.HIGH_SPEED_CLUTCH, tex("high_speed_clutch_side"), tex("high_speed_clutch_end"));
-        axisWithItem(IEBlocks.HIGH_SPEED_AUTOMATIC_CLUTCH, tex("high_speed_automatic_clutch_side"), tex("high_speed_clutch_end"));
+        clutch(IEBlocks.HIGH_SPEED_CLUTCH, "high_speed_clutch_side");
+        clutch(IEBlocks.HIGH_SPEED_AUTOMATIC_CLUTCH, "high_speed_automatic_clutch_side");
         // Converter: front (FACING) = Create shaft side, back = high-speed port (see HighSpeedConverterBlock).
         converter();
         if (IEBlocks.ALTERNATOR != null) { // registered only with Create: Power Grid (datagen runs with it)
@@ -226,24 +228,28 @@ public class IEBlockStateProvider extends BlockStateProvider {
         // (RadiatorControllerBlockEntity.syncPortLooks): cold side = bottom = "out", anything else = top = "in".
         ModelFile radiatorPortIn = models().getExistingFile(modLoc("block/formed/radiator/radiator_port_in"));
         ModelFile radiatorPortOut = models().getExistingFile(modLoc("block/formed/radiator/radiator_port_out"));
+        // Prerelease10.4: what the port is formed into (engine, gearbox input/output, radiator) is in its block entity,
+        // not its blockstate: one model per mode lists the look of every kind (loader immersive_engines:engine_port).
+        Map<EnginePortMode, ModelFile> formedByMode = new EnumMap<>(EnginePortMode.class);
+        for (EnginePortMode mode : EnginePortMode.values()) {
+            EnginePortMode.Group group = mode.group();
+            // Fluid modes (fuel, external cooling) show a Create pipe instead of the shaft stub (authored along Z: +90°).
+            boolean pipe = group == EnginePortMode.Group.FUEL || group == EnginePortMode.Group.COOLANT;
+            formedByMode.put(mode, models().getBuilder("block/formed/port/" + mode.getSerializedName())
+                    .customLoader(EnginePortLoaderBuilder::new)
+                    .kind(EnginePortKind.ENGINE, pipe ? fuelPipe : engineByGroup.get(group), pipe ? 90 : 0)
+                    .kind(EnginePortKind.GEARBOX_INPUT, gearboxInput, 0)
+                    .kind(EnginePortKind.GEARBOX_OUTPUT, gearboxOutput, 0)
+                    .kind(EnginePortKind.RADIATOR, mode == RadiatorControllerBlockEntity.OUTPUT_PORT_MODE ? radiatorPortOut : radiatorPortIn, 0)
+                    .end());
+        }
         getVariantBuilder(IEBlocks.ENGINE_PORT.get()).forAllStatesExcept(state -> {
             FormedState formed = state.getValue(MultiblockFormation.FORMED);
             if (!formed.isFormed()) {
                 return ConfiguredModel.builder().modelFile(plain).build();
             }
-            int piece = state.getValue(MultiblockFormation.PIECE);
-            EnginePortMode.Group group = state.getValue(EnginePortBlock.MODE).group();
-            boolean onEngine = piece != EnginePortBlock.PIECE_GEARBOX_INPUT && piece != EnginePortBlock.PIECE_GEARBOX_OUTPUT
-                    && piece != EnginePortBlock.PIECE_RADIATOR;
-            // Fluid modes (fuel, external cooling) show a Create pipe instead of the shaft stub.
-            boolean pipe = onEngine && (group == EnginePortMode.Group.FUEL || group == EnginePortMode.Group.COOLANT);
-            ModelFile model = piece == EnginePortBlock.PIECE_GEARBOX_INPUT ? gearboxInput
-                    : piece == EnginePortBlock.PIECE_GEARBOX_OUTPUT ? gearboxOutput
-                    : piece == EnginePortBlock.PIECE_RADIATOR
-                    ? (state.getValue(EnginePortBlock.MODE) == RadiatorControllerBlockEntity.OUTPUT_PORT_MODE ? radiatorPortOut : radiatorPortIn)
-                    : pipe ? fuelPipe : engineByGroup.get(group);
-            int extra = pipe ? 90 : 0;
-            return ConfiguredModel.builder().modelFile(model).rotationY((yRotation(formed.facing()) + extra) % 360).build();
+            return ConfiguredModel.builder().modelFile(formedByMode.get(state.getValue(EnginePortBlock.MODE)))
+                    .rotationY(yRotation(formed.facing())).build();
         }, EnginePortBlock.POWER);
         simpleBlockItem(IEBlocks.ENGINE_PORT.get(), plain);
     }
@@ -420,6 +426,29 @@ public class IEBlockStateProvider extends BlockStateProvider {
         ModelFile vertical = models().cubeColumn(name(block), side, end);
         ModelFile horizontal = models().cubeColumnHorizontal(name(block) + "_horizontal", side, end);
         axisBlock(block.get(), vertical, horizontal);
+        simpleBlockItem(block.get(), vertical);
+    }
+
+    /**
+     * Clutch: a column like {@link #axisWithItem}, but disengaged it uses "<side>_disengaged" (a red line splits the
+     * coloured band), so open clutches can be told apart at a glance. The item shows the engaged model.
+     */
+    private void clutch(DeferredBlock<? extends RotatedPillarBlock> block, String side) {
+        ResourceLocation end = tex("high_speed_clutch_end");
+        ModelFile vertical = models().cubeColumn(name(block), tex(side), end);
+        ModelFile horizontal = models().cubeColumnHorizontal(name(block) + "_horizontal", tex(side), end);
+        ModelFile verticalOpen = models().cubeColumn(name(block) + "_disengaged", tex(side + "_disengaged"), end);
+        ModelFile horizontalOpen = models().cubeColumnHorizontal(name(block) + "_disengaged_horizontal", tex(side + "_disengaged"), end);
+        getVariantBuilder(block.get()).forAllStatesExcept(state -> {
+            boolean engaged = state.getValue(HighSpeedClutchBlock.ENGAGED);
+            ModelFile column = engaged ? vertical : verticalOpen;
+            ModelFile lying = engaged ? horizontal : horizontalOpen;
+            return switch (state.getValue(RotatedPillarBlock.AXIS)) { // same rotations as vanilla axisBlock
+                case Y -> ConfiguredModel.builder().modelFile(column).build();
+                case Z -> ConfiguredModel.builder().modelFile(lying).rotationX(90).build();
+                case X -> ConfiguredModel.builder().modelFile(lying).rotationX(90).rotationY(90).build();
+            };
+        }, HighSpeedClutchBlock.MODE);
         simpleBlockItem(block.get(), vertical);
     }
 

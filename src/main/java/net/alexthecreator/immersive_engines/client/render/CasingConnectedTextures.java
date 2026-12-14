@@ -5,7 +5,7 @@ import com.simibubi.create.CreateClient;
 import com.simibubi.create.content.decoration.encasing.EncasedCTBehaviour;
 import com.simibubi.create.foundation.block.connected.CTModel;
 import net.alexthecreator.immersive_engines.block.IEBlocks;
-import net.alexthecreator.immersive_engines.block.custom.EnginePortBlock;
+import net.alexthecreator.immersive_engines.multiblock.MultiblockFormation;
 
 /**
  * CLIENT ONLY. Create's connected textures for the Andesite Casing look of gearboxes, registered exactly like Create
@@ -14,8 +14,9 @@ import net.alexthecreator.immersive_engines.block.custom.EnginePortBlock;
  * {@code CreateClient.CASING_CONNECTIVITY} so the blocks connect with each other and with real Andesite Casings.
  * <ul>
  *   <li>Multiblock Part: connects on every face (only parts that draw an Andesite Casing show it).</li>
- *   <li>Engine Port: only while formed into a gearbox (all faces; its shaft stub is a separate, unchanged element).
- *       Its engine looks contain no Andesite Casing sprite, so the CT wrapper leaves them unchanged.</li>
+ *   <li>Engine Port: while formed (all faces; its shaft stub is a separate, unchanged element). Only gearbox ports draw
+ *       an Andesite Casing; the engine and radiator looks contain none, so the CT wrapper leaves them unchanged (a casing
+ *       next to a formed engine port may still join towards it: cosmetic).</li>
  * </ul>
  */
 public final class CasingConnectedTextures {
@@ -35,6 +36,6 @@ public final class CasingConnectedTextures {
         // Multiblock Parts (Prerelease10.3): a part drawing an Andesite Casing (gearboxes) joins its neighbours like one.
         CreateClient.CASING_CONNECTIVITY.makeCasing(IEBlocks.MULTIBLOCK_PART.get(), AllSpriteShifts.ANDESITE_CASING);
         CreateClient.CASING_CONNECTIVITY.make(IEBlocks.ENGINE_PORT.get(), AllSpriteShifts.ANDESITE_CASING,
-                (state, face) -> EnginePortBlock.isGearboxPiece(state));
+                (state, face) -> MultiblockFormation.isFormed(state)); // the kind is in the block entity, which this test cannot see
     }
 }

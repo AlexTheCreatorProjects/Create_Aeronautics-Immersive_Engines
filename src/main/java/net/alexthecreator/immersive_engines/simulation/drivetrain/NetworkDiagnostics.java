@@ -24,6 +24,8 @@ public final class NetworkDiagnostics {
     public static final String KEY = "message." + ImmersiveEngines.MOD_ID + ".analyzer.";
     public static final String SIDE = KEY + "side";
     public static final String SPEED = KEY + "speed";
+    /** Speed without a safe limit: parts that cannot overspeed (see {@link NetworkTopology#NO_LIMIT}). */
+    public static final String SPEED_NO_LIMIT = KEY + "speed_no_limit";
     public static final String NETWORK = KEY + "network";
     public static final String STATUS_LINE = KEY + "status";
     public static final String OVERSPEED = KEY + "overspeed";
@@ -102,8 +104,9 @@ public final class NetworkDiagnostics {
             double speed = network.speedAt(node) * faceFactor;
             double safe = network.safeRpmAt(node);
             boolean over = speed > safe;
-            MutableComponent speedLine = label(SPEED, value(fmt(speed), over ? ChatFormatting.RED : ChatFormatting.AQUA),
-                    value(fmt(safe), ChatFormatting.DARK_AQUA));
+            Component speedValue = value(fmt(speed), over ? ChatFormatting.RED : ChatFormatting.AQUA);
+            MutableComponent speedLine = Double.isInfinite(safe) ? label(SPEED_NO_LIMIT, speedValue)
+                    : label(SPEED, speedValue, value(fmt(safe), ChatFormatting.DARK_AQUA));
             if (over) {
                 speedLine.append(" ").append(Component.translatable(OVERSPEED).withStyle(ChatFormatting.RED, ChatFormatting.BOLD));
             }
@@ -112,7 +115,7 @@ public final class NetworkDiagnostics {
             player.displayClientMessage(label(STATUS_LINE, status(network.status(), network.wasFrozen())), false);
             return;
         }
-        player.displayClientMessage(label(SPEED, value("0", ChatFormatting.AQUA), value("-", ChatFormatting.DARK_AQUA)), false);
+        player.displayClientMessage(label(SPEED_NO_LIMIT, value("0", ChatFormatting.AQUA)), false);
     }
 
     private static MutableComponent label(String key, Object... args) {

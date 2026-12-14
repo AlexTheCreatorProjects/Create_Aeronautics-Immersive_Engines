@@ -47,7 +47,7 @@ public final class IECapabilities {
         });
         event.registerBlock(Capabilities.FluidHandler.BLOCK, (level, pos, state, be, side) -> {
             // Radiator port (Prerelease6): its role comes from its position (input: Hot Coolant in, output: Coolant out).
-            if (EnginePortBlock.isRadiatorPiece(state)) {
+            if (EnginePortBlock.isRadiatorPiece(level, pos, state)) {
                 return net.alexthecreator.immersive_engines.multiblock.MultiblockFormation.findOwner(level, pos, state, null)
                         instanceof net.alexthecreator.immersive_engines.multiblock.MultiblockFormation.OwnerLookup.Found found
                         && found.controller() instanceof RadiatorControllerBlockEntity radiator ? radiator.portHandler(pos) : null;

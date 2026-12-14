@@ -254,7 +254,7 @@ public class RadiatorControllerBlockEntity extends BlockEntity implements Multib
         }
         BlockState state = level.getBlockState(pos);
         if (!(state.getBlock() instanceof EnginePortBlock) || MultiblockFormation.isFormed(state) != formed
-                || (formed && !EnginePortBlock.isRadiatorPiece(state))) {
+                || (formed && !EnginePortBlock.isRadiatorPiece(level, pos, state))) {
             return;
         }
         EnginePortMode mode = state.getValue(EnginePortBlock.MODE);

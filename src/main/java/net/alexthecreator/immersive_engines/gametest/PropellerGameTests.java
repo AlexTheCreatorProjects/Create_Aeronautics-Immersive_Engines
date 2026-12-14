@@ -31,6 +31,14 @@ import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.level.block.Rotation;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.GameType;
+import net.alexthecreator.immersive_engines.item.IEItems;
+import net.alexthecreator.immersive_engines.item.custom.LargePropellerItem;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.phys.AABB;
@@ -310,5 +318,39 @@ public class PropellerGameTests {
             discard(helper, ship[0]);
             helper.succeed();
         });
+    }
+
+    /** Prerelease10.4: a broken-out propeller keeps its blade fatigue on the item; a repair kit takes off 25 %, only when stopped. */
+    @GameTest(template = TEMPLATE)
+    public static void largePropellerKeepsFatigueOnItsItemAndRepairKitsRepairIt(GameTestHelper helper) {
+        BlockState state = IEBlocks.HIGH_SPEED_LARGE_PROPELLER.get().defaultBlockState().setValue(FacingBlock.FACING, Direction.UP);
+        helper.setBlock(PROPELLER, state);
+        HighSpeedLargePropellerBlockEntity worn = helper.getBlockEntity(PROPELLER);
+        worn.rotor().setFatigue(0.6);
+        List<ItemStack> drops = Block.getDrops(state, helper.getLevel(), helper.absolutePos(PROPELLER), worn);
+        helper.assertTrue(drops.size() == 1 && drops.get(0).is(IEBlocks.HIGH_SPEED_LARGE_PROPELLER.get().asItem()), "drops " + drops);
+        ItemStack item = drops.get(0);
+        helper.assertTrue(Math.abs(LargePropellerItem.fatigueOf(item) - 0.6) < 1e-9, "item fatigue " + LargePropellerItem.fatigueOf(item));
+        helper.assertTrue(item.isBarVisible(), "no fatigue bar on a worn propeller item");
+
+        helper.setBlock(PROPELLER, Blocks.AIR);
+        helper.setBlock(PROPELLER, state);
+        HighSpeedLargePropellerBlockEntity placed = helper.getBlockEntity(PROPELLER);
+        placed.applyComponentsFromItemStack(item);
+        helper.assertTrue(Math.abs(placed.rotor().fatigue() - 0.6) < 1e-9, "placed fatigue " + placed.rotor().fatigue());
+
+        Player mechanic = helper.makeMockPlayer(GameType.SURVIVAL);
+        mechanic.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(IEItems.ENGINE_REPAIR_KIT.get(), 2));
+        helper.useBlock(PROPELLER, mechanic);
+        helper.assertTrue(Math.abs(placed.rotor().fatigue() - 0.35) < 1e-9, "repaired fatigue " + placed.rotor().fatigue());
+        helper.assertTrue(mechanic.getMainHandItem().getCount() == 1, "repair kit not consumed");
+        helper.useBlock(PROPELLER, mechanic);
+        helper.useBlock(PROPELLER, mechanic); // no kit left: nothing happens
+        helper.assertTrue(Math.abs(placed.rotor().fatigue() - 0.1) < 1e-9, "second repair " + placed.rotor().fatigue());
+
+        placed.rotor().setFatigue(0); // an unworn propeller drops a plain item that stacks with new ones
+        ItemStack fresh = Block.getDrops(state, helper.getLevel(), helper.absolutePos(PROPELLER), placed).get(0);
+        helper.assertTrue(ItemStack.isSameItemSameComponents(fresh, new ItemStack(IEBlocks.HIGH_SPEED_LARGE_PROPELLER.get())), "unworn drop " + fresh);
+        helper.succeed();
     }
 }

@@ -5,6 +5,8 @@ import net.alexthecreator.immersive_engines.simulation.gearbox.ClutchCoupling;
 import net.alexthecreator.immersive_engines.ImmersiveEngines;
 import net.alexthecreator.immersive_engines.block.IEBlocks;
 import net.alexthecreator.immersive_engines.block.custom.EnginePortBlock;
+import net.alexthecreator.immersive_engines.block.custom.EnginePortKind;
+import net.alexthecreator.immersive_engines.block.entity.EnginePortBlockEntity;
 import net.alexthecreator.immersive_engines.block.custom.EnginePortMode;
 import net.alexthecreator.immersive_engines.block.entity.CreativeDynamometerBlockEntity;
 import net.alexthecreator.immersive_engines.block.entity.EngineControllerBlockEntity;
@@ -73,6 +75,11 @@ public class DrivetrainControlGameTests {
         }
         MultiblockFormation.tryForm(helper.getLevel(), helper.absolutePos(controller), definition);
         return helper.getBlockEntity(controller);
+    }
+
+    /** Kind stored in the port block entity at an absolute position. */
+    private static EnginePortKind portKind(GameTestHelper helper, BlockPos absolute) {
+        return helper.getLevel().getBlockEntity(absolute) instanceof EnginePortBlockEntity port ? port.kind() : null;
     }
 
     private static CreativeDynamometerBlockEntity dyno(GameTestHelper helper, BlockPos pos) {
@@ -191,10 +198,13 @@ public class DrivetrainControlGameTests {
         engineIntoGearbox(helper);
         GearboxControllerBlockEntity gearbox = buildGearbox(helper, new BlockPos(7, 1, 3), GearboxKind.MECHANICAL);
         helper.assertTrue(helper.getBlockState(new BlockPos(7, 2, 2)).is(IEBlocks.MULTIBLOCK_PART.get()), "casing not turned into a part on formation");
+        helper.assertTrue(portKind(helper, gearbox.inputPos()) == EnginePortKind.GEARBOX_INPUT, "input port kind " + portKind(helper, gearbox.inputPos()));
+        helper.assertTrue(portKind(helper, gearbox.outputPos()) == EnginePortKind.GEARBOX_OUTPUT, "output port kind " + portKind(helper, gearbox.outputPos()));
         helper.runAfterDelay(5, () -> helper.destroyBlock(new BlockPos(7, 2, 2)));
         helper.runAfterDelay(8, () -> { // a part reports its removal: no periodic check needed
             helper.assertFalse(gearbox.isFormed(), "gearbox still formed after losing a casing");
             helper.assertFalse(MultiblockFormation.isFormed(helper.getBlockState(new BlockPos(9, 1, 2))), "output port still formed");
+            helper.assertTrue(portKind(helper, gearbox.outputPos()) == EnginePortKind.ENGINE, "released port kind not reset");
             helper.assertTrue(helper.getBlockState(new BlockPos(7, 0, 2)).is(AllBlocks.ANDESITE_CASING.get()),
                     "released casing not turned back into Andesite Casing: " + helper.getBlockState(new BlockPos(7, 0, 2)));
             helper.succeed();

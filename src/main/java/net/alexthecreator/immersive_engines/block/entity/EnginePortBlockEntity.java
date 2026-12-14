@@ -4,19 +4,24 @@ import com.simibubi.create.api.equipment.goggles.IHaveGoggleInformation;
 import com.simibubi.create.foundation.blockEntity.SmartBlockEntity;
 import com.simibubi.create.foundation.blockEntity.behaviour.BlockEntityBehaviour;
 import net.alexthecreator.immersive_engines.block.custom.EnginePortBlock;
+import net.alexthecreator.immersive_engines.block.custom.EnginePortKind;
 import net.alexthecreator.immersive_engines.block.custom.EnginePortMode;
 import net.alexthecreator.immersive_engines.multiblock.MultiblockFormation;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
+import net.neoforged.neoforge.client.model.data.ModelData;
+import net.neoforged.neoforge.client.model.data.ModelProperty;
 
 import java.util.List;
 import java.util.Locale;
 
 /**
- * Engine Port block entity: holds no data of its own. It exists because Create's fluid pipes only connect to (and
+ * Engine Port block entity: holds the port's {@link EnginePortKind} (what it is formed into). It also exists because Create's fluid pipes only connect to (and
  * pumps only push into) positions that have a block entity ({@code FluidPropagator.hasFluidCapability} in Create
  * 6.0.10); the port's fluid/energy handlers are still the block capabilities in {@link IECapabilities}.
  *
@@ -28,6 +33,11 @@ import java.util.Locale;
  * role and the radiator's tank behind it.
  */
 public class EnginePortBlockEntity extends SmartBlockEntity implements IHaveGoggleInformation {
+    /** Client model data: the port's kind, which picks its formed look (see {@code EnginePortBakedModel}). */
+    public static final ModelProperty<EnginePortKind> KIND = new ModelProperty<>();
+
+    private EnginePortKind kind = EnginePortKind.ENGINE;
+
     public EnginePortBlockEntity(BlockPos pos, BlockState state) {
         this(IEBlockEntities.ENGINE_PORT.get(), pos, state);
     }
@@ -40,6 +50,43 @@ public class EnginePortBlockEntity extends SmartBlockEntity implements IHaveGogg
     public void addBehaviours(List<BlockEntityBehaviour> behaviours) {
     }
 
+    /** What the port is formed into (meaningful only while formed; {@link EnginePortKind#ENGINE} otherwise). */
+    public EnginePortKind kind() {
+        return kind;
+    }
+
+    /** Sets the kind on formation (server); saved, and synced so the client picks the matching formed look. */
+    public void setKind(EnginePortKind kind) {
+        if (this.kind != kind) {
+            this.kind = kind;
+            setChanged();
+            sendData();
+        }
+    }
+
+    @Override
+    protected void write(CompoundTag tag, HolderLookup.Provider registries, boolean clientPacket) {
+        super.write(tag, registries, clientPacket);
+        tag.putString("Kind", kind.getSerializedName());
+    }
+
+    @Override
+    protected void read(CompoundTag tag, HolderLookup.Provider registries, boolean clientPacket) {
+        super.read(tag, registries, clientPacket);
+        EnginePortKind next = EnginePortKind.byName(tag.getString("Kind"));
+        boolean changed = next != kind;
+        kind = next;
+        if (changed && clientPacket && level != null && level.isClientSide) {
+            requestModelDataUpdate();
+            level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), 8);
+        }
+    }
+
+    @Override
+    public ModelData getModelData() {
+        return ModelData.builder().with(KIND, kind).build();
+    }
+
     @Override
     public boolean addToGoggleTooltip(List<Component> tooltip, boolean isPlayerSneaking) {
         BlockState state = getBlockState();
@@ -48,12 +95,11 @@ public class EnginePortBlockEntity extends SmartBlockEntity implements IHaveGogg
             GoggleLines.line(tooltip, 1, Component.translatable(GoggleLines.KEY + "port.not_formed"), ChatFormatting.GRAY);
             return true;
         }
-        int piece = state.getValue(MultiblockFormation.PIECE);
-        if (piece == EnginePortBlock.PIECE_GEARBOX_INPUT || piece == EnginePortBlock.PIECE_GEARBOX_OUTPUT) {
+        if (kind.isGearbox()) {
             GoggleLines.line(tooltip, 1, Component.translatable(GoggleLines.KEY + "port.gearbox"), ChatFormatting.GRAY);
             return true;
         }
-        if (piece == EnginePortBlock.PIECE_RADIATOR) {
+        if (kind == EnginePortKind.RADIATOR) {
             addRadiatorLines(tooltip, state);
             return true;
         }

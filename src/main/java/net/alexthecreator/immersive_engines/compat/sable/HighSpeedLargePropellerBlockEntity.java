@@ -13,6 +13,8 @@ import dev.ryanhcode.sable.api.block.propeller.BlockEntitySubLevelPropellerActor
 import net.alexthecreator.immersive_engines.ImmersiveEngines;
 import net.alexthecreator.immersive_engines.block.IEBlocks;
 import net.alexthecreator.immersive_engines.block.custom.FacingBlock;
+import net.alexthecreator.immersive_engines.component.IEDataComponents;
+import net.alexthecreator.immersive_engines.sound.IESounds;
 import net.alexthecreator.immersive_engines.simulation.engine.EngineUnits;
 import net.alexthecreator.immersive_engines.simulation.drivetrain.*;
 import net.alexthecreator.immersive_engines.simulation.propeller.PropellerMath;
@@ -23,6 +25,9 @@ import net.minecraft.core.Direction;
 import net.minecraft.world.phys.Vec3;
 import net.alexthecreator.immersive_engines.simulation.propeller.PropellerSpec;
 import net.minecraft.core.HolderLookup;
+import net.minecraft.core.component.DataComponentMap;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
@@ -265,8 +270,7 @@ public class HighSpeedLargePropellerBlockEntity extends SmartBlockEntity
                 Component.literal(String.format(Locale.ROOT, "%.1f", kw)).withStyle(ChatFormatting.WHITE)).withStyle(ChatFormatting.GRAY));
         long fatiguePercent = Math.round(100 * rotor.fatigue() / PropellerMath.FATIGUE_LIMIT);
         lines.add(Component.translatable(KEY + "fatigue",
-                Component.literal(fatiguePercent + "%").withStyle(PropellerMath.fatigueColor(fatiguePercent)),
-                Component.literal(Long.toString(Math.round(PropellerMath.SAFE_RPM))).withStyle(ChatFormatting.WHITE)).withStyle(ChatFormatting.GRAY));
+                Component.literal(fatiguePercent + "%").withStyle(PropellerMath.fatigueColor(fatiguePercent))).withStyle(ChatFormatting.GRAY));
     }
 
     /** Ponder: show this speed without a simulation behind it (see {@link DisplayedSpeed}). */
@@ -304,6 +308,57 @@ public class HighSpeedLargePropellerBlockEntity extends SmartBlockEntity
     @Override
     public float rotorAngle(float partialTick) {
         return getBladeAngle(partialTick);
+    }
+
+    // ---------------------------------------------------------------- repair (Engine Repair Kit)
+
+    /** Fatigue one Engine Repair Kit removes: a quarter of the limit, like the 25 % condition it gives an engine. */
+    public static final double REPAIR_KIT_FATIGUE = 0.25 * PropellerMath.FATIGUE_LIMIT;
+
+    /**
+     * Repairs the blades with a kit (server only): only while the propeller stands still and is worn. Consumes the kit
+     * only on success and always tells the player the outcome in the action bar.
+     */
+    public void repair(Player player, ItemStack kit) {
+        if (level == null || level.isClientSide) {
+            return;
+        }
+        if (rotor.isSpinning()) {
+            player.displayClientMessage(Component.translatable(KEY + "repair_running"), true);
+            return;
+        }
+        if (rotor.fatigue() <= 0) {
+            player.displayClientMessage(Component.translatable(KEY + "not_worn"), true);
+            return;
+        }
+        rotor.setFatigue(rotor.fatigue() - REPAIR_KIT_FATIGUE);
+        long percent = Math.round(100 * rotor.fatigue() / PropellerMath.FATIGUE_LIMIT);
+        player.displayClientMessage(Component.translatable(KEY + "repaired", percent), true);
+        if (!player.getAbilities().instabuild) {
+            kit.shrink(1);
+        }
+        level.playSound(null, worldPosition, IESounds.SERVICE_REPAIR.get(), SoundSource.BLOCKS, 1.0F, 1.0F);
+        setChanged();
+    }
+
+    // ---------------------------------------------------------------- item form (kept when the propeller is broken)
+
+    /** A broken-out propeller keeps its blade fatigue on the item ({@link IEDataComponents#BLADE_FATIGUE}). */
+    @Override
+    protected void collectImplicitComponents(DataComponentMap.Builder components) {
+        super.collectImplicitComponents(components);
+        if (rotor.fatigue() > 0) {
+            components.set(IEDataComponents.BLADE_FATIGUE.get(), rotor.fatigue());
+        }
+    }
+
+    @Override
+    protected void applyImplicitComponents(DataComponentInput input) {
+        super.applyImplicitComponents(input);
+        Double fatigue = input.get(IEDataComponents.BLADE_FATIGUE.get());
+        if (fatigue != null) {
+            rotor.setFatigue(fatigue);
+        }
     }
 
     // ---------------------------------------------------------------- persistence / sync

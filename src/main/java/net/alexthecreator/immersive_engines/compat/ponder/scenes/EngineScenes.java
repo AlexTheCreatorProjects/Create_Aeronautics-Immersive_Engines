@@ -23,7 +23,7 @@ public class EngineScenes {
     /**
      * Forms {@code def} like {@link MultiblockFormation#tryForm} does (Prerelease10.3): every member that is not an
      * Engine Port becomes a Multiblock Part (block entity: multiblock + offset, which picks its cell of the split model),
-     * Engine Ports get FORMED and PIECE. {@code extra} are blocks shown elsewhere than their layout position (the ports
+     * Engine Ports get FORMED (their block entity's kind stays ENGINE). {@code extra} are blocks shown elsewhere than their layout position (the ports
      * moved down in this scene): FORMED only.
      */
     private static void transformEngine(SceneBuilder scene, SceneBuildingUtil util, BlockPos controller, Direction facing, MultiblockDefinition def,
@@ -36,8 +36,7 @@ public class EngineScenes {
                 if (MultiblockFormation.becomesPart(state)) {
                     return part;
                 }
-                BlockState next = state.setValue(MultiblockFormation.FORMED, formed);
-                return next.hasProperty(MultiblockFormation.PIECE) ? next.setValue(MultiblockFormation.PIECE, member.piece()) : next;
+                return state.setValue(MultiblockFormation.FORMED, formed); // engine ports: kind ENGINE is the default
             }, true);
             scene.world().modifyBlockEntityNBT(util.select().position(pos), MultiblockPartBlockEntity.class, tag -> {
                 tag.putString("Multiblock", def.id().toString());

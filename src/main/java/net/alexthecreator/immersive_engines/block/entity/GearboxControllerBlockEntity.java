@@ -65,7 +65,6 @@ public class GearboxControllerBlockEntity extends BlockEntity implements Multibl
     public static final double OUTPUT_DRAG_NM = 0.5;
     public static final double OUTPUT_DRAG_NM_PER_KRPM = 0.1;
     private static final double TICK_SECONDS = 0.05;
-    public static final double SAFE_RPM = 10_000;
     private static final double BROKEN_MESSAGE_RANGE = 16.0;
 
     private final GearboxKind kind;

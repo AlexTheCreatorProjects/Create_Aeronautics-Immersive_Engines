@@ -108,7 +108,7 @@ public class ElectricEnginePortBlockEntity extends EnginePortBlockEntity impleme
 
     private boolean usable(BlockState state) {
         return state.getBlock() instanceof EnginePortBlock && MultiblockFormation.isFormed(state)
-                && !EnginePortBlock.isGearboxPiece(state) && state.getValue(EnginePortBlock.MODE) == EnginePortMode.ENERGY_INPUT;
+                && !EnginePortBlock.isGearboxPiece(level, worldPosition, state) && state.getValue(EnginePortBlock.MODE) == EnginePortMode.ENERGY_INPUT;
     }
 
     private void electricalTick() {

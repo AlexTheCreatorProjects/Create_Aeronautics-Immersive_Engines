@@ -3,7 +3,6 @@ package net.alexthecreator.immersive_engines.compat.create;
 import com.simibubi.create.AllShapes;
 import com.simibubi.create.content.kinetics.base.DirectionalKineticBlock;
 import com.simibubi.create.foundation.block.IBE;
-import net.alexthecreator.immersive_engines.block.custom.HighSpeedAxisBlock;
 import net.alexthecreator.immersive_engines.block.entity.IEBlockEntities;
 import net.alexthecreator.immersive_engines.simulation.drivetrain.DrivetrainBlock;
 import net.alexthecreator.immersive_engines.simulation.drivetrain.HighSpeedNetworkManager;
@@ -65,7 +64,7 @@ public class HighSpeedConverterBlock extends DirectionalKineticBlock implements 
     @Override
     public NetworkTopology.Component drivetrainComponent(BlockState state, BlockPos pos) {
         Direction port = state.getValue(FACING).getOpposite();
-        return new NetworkTopology.Component(List.of(new NetworkTopology.Port(port, 0, 1.0)), HighSpeedAxisBlock.SAFE_RPM, pos);
+        return new NetworkTopology.Component(List.of(new NetworkTopology.Port(port, 0, 1.0)), NetworkTopology.NO_LIMIT, pos);
     }
 
     @Override

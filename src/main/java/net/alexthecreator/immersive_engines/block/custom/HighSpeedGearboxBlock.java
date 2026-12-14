@@ -12,7 +12,7 @@ import net.minecraft.world.level.block.state.BlockState;
 
 /**
  * High-Speed Gearbox: like Create's gearbox, a pure power router. Connects on all six faces, one rigid part, 1:1 on
- * every face (no speed change; rotation direction is not modelled in this mod). Safe limit {@link HighSpeedAxisBlock#SAFE_RPM}.
+ * every face (no speed change; rotation direction is not modelled in this mod). No speed limit.
  */
 public class HighSpeedGearboxBlock extends Block implements DrivetrainBlock {
     public static final MapCodec<HighSpeedGearboxBlock> CODEC = simpleCodec(HighSpeedGearboxBlock::new);
@@ -28,7 +28,7 @@ public class HighSpeedGearboxBlock extends Block implements DrivetrainBlock {
 
     @Override
     public NetworkTopology.Component drivetrainComponent(BlockState state, BlockPos pos) {
-        return new NetworkTopology.Component(PortLayouts.allSides(), HighSpeedAxisBlock.SAFE_RPM, null);
+        return new NetworkTopology.Component(PortLayouts.allSides(), NetworkTopology.NO_LIMIT, null);
     }
 
     @Override

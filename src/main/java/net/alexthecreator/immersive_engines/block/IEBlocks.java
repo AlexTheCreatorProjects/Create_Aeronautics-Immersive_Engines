@@ -8,6 +8,7 @@ import net.alexthecreator.immersive_engines.compat.sable.HighSpeedLargePropeller
 import net.alexthecreator.immersive_engines.compat.sable.GiganticPropellerControllerBlock;
 import net.alexthecreator.immersive_engines.fluid.IEFluids;
 import net.alexthecreator.immersive_engines.item.IEItems;
+import net.alexthecreator.immersive_engines.item.custom.LargePropellerItem;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Block;
@@ -37,7 +38,7 @@ public class IEBlocks {
     public static final DeferredBlock<Block> ENGINE_CASING =
             registerBlock("engine_casing", () -> new Block(metal()));
     public static final DeferredBlock<EnginePortBlock> ENGINE_PORT =
-            registerBlock("engine_port", () -> new EnginePortBlock(metal()));
+            registerBlock("engine_port", () -> new EnginePortBlock(metal().dynamicShape())); // shape depends on its block entity (kind)
     public static final DeferredBlock<Block> ENGINE_CYLINDER =
             registerBlock("engine_cylinder", () -> new Block(metal()));
     public static final DeferredBlock<Block> ENGINE_CYLINDER_HEAD =
@@ -71,7 +72,12 @@ public class IEBlocks {
 
     // --- Propeller ---
     public static final DeferredBlock<HighSpeedLargePropellerBlock> HIGH_SPEED_LARGE_PROPELLER =
-            registerBlock("high_speed_large_propeller", () -> new HighSpeedLargePropellerBlock(metal()));
+            BLOCKS.register("high_speed_large_propeller", () -> new HighSpeedLargePropellerBlock(metal()));
+    static {
+        // own item class: shows the blade fatigue a broken-out propeller keeps
+        IEItems.ITEMS.register("high_speed_large_propeller",
+                () -> new LargePropellerItem(HIGH_SPEED_LARGE_PROPELLER.get(), new Item.Properties()));
+    }
     public static final DeferredBlock<LargePropellerMountBlock> LARGE_PROPELLER_MOUNT =
             registerBlock("large_propeller_mount", () -> new LargePropellerMountBlock(metal()));
     /** Gigantic Propeller: 3×3×3 housing (controller + 26 casings), rotor item in the controller (Stage 11). */

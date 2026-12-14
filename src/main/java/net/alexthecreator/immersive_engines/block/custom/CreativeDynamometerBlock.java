@@ -39,7 +39,7 @@ public class CreativeDynamometerBlock extends Block implements EntityBlock, Driv
 
     @Override
     public NetworkTopology.Component drivetrainComponent(BlockState state, BlockPos pos) {
-        return new NetworkTopology.Component(PortLayouts.allSides(), HighSpeedAxisBlock.SAFE_RPM, pos);
+        return new NetworkTopology.Component(PortLayouts.allSides(), NetworkTopology.NO_LIMIT, pos);
     }
 
     @Override

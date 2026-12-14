@@ -39,6 +39,12 @@ public final class IECapabilities {
         }
         event.registerBlockEntity(Capabilities.FluidHandler.BLOCK, IEBlockEntities.FUEL_TANK.get(),
                 (tank, side) -> tank.fluidHandler());
+        // Multiblock Parts (Prerelease10.3): whatever the controller offers there (e.g. the engine fuel at the fuel tank).
+        event.registerBlockEntity(Capabilities.FluidHandler.BLOCK, IEBlockEntities.MULTIBLOCK_PART.get(), (part, side) -> {
+            var controller = part.controller();
+            var original = part.originalState();
+            return controller == null || original == null ? null : controller.partFluidHandler(part.offset(), original, side);
+        });
         event.registerBlock(Capabilities.FluidHandler.BLOCK, (level, pos, state, be, side) -> {
             // Radiator port (Prerelease6): its role comes from its position (input: Hot Coolant in, output: Coolant out).
             if (EnginePortBlock.isRadiatorPiece(state)) {

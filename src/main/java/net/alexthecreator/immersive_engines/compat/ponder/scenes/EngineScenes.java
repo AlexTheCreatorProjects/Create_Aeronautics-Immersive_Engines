@@ -6,6 +6,9 @@ import net.alexthecreator.immersive_engines.multiblock.MultiblockMember;
 import net.alexthecreator.immersive_engines.multiblock.StructureOrientation;
 import net.minecraft.world.level.block.state.BlockState;
 import java.util.List;
+import net.alexthecreator.immersive_engines.block.IEBlocks;
+import net.alexthecreator.immersive_engines.block.custom.MultiblockPartBlock;
+import net.alexthecreator.immersive_engines.block.entity.MultiblockPartBlockEntity;
 import net.alexthecreator.immersive_engines.multiblock.FormedState;
 import net.alexthecreator.immersive_engines.multiblock.MultiblockFormation;
 import net.createmod.catnip.math.Pointing;
@@ -18,28 +21,27 @@ import net.minecraft.core.Direction;
 
 public class EngineScenes {
     /**
-     * Applies the formed blockstates of {@code def} like {@link MultiblockFormation#tryForm} does: FORMED, PIECE and
-     * SLOT (which cell of the split engine model a block shows; without it every casing showed slot 0). {@code extra}
-     * are blocks shown elsewhere than their layout position (the ports moved down in this scene): FORMED only.
+     * Forms {@code def} like {@link MultiblockFormation#tryForm} does (Prerelease10.3): every member that is not an
+     * Engine Port becomes a Multiblock Part (block entity: multiblock + offset, which picks its cell of the split model),
+     * Engine Ports get FORMED and PIECE. {@code extra} are blocks shown elsewhere than their layout position (the ports
+     * moved down in this scene): FORMED only.
      */
-    private static void transformEngine(SceneBuilder scene, BlockPos controller, Direction facing, MultiblockDefinition def,
+    private static void transformEngine(SceneBuilder scene, SceneBuildingUtil util, BlockPos controller, Direction facing, MultiblockDefinition def,
                                         List<BlockPos> extra) {
         FormedState formed = FormedState.of(facing);
-        for (int i = 0; i < def.members().size(); i++) {
-            MultiblockMember member = def.members().get(i);
-            int index = i;
-            scene.world().modifyBlock(StructureOrientation.toWorld(controller, facing, member.offset()), state -> {
-                if (!state.hasProperty(MultiblockFormation.FORMED)) {
-                    return state;
+        BlockState part = IEBlocks.MULTIBLOCK_PART.get().defaultBlockState().setValue(MultiblockPartBlock.FACING, facing);
+        for (MultiblockMember member : def.members()) {
+            BlockPos pos = StructureOrientation.toWorld(controller, facing, member.offset());
+            scene.world().modifyBlock(pos, state -> {
+                if (MultiblockFormation.becomesPart(state)) {
+                    return part;
                 }
                 BlockState next = state.setValue(MultiblockFormation.FORMED, formed);
-                if (next.hasProperty(MultiblockFormation.PIECE)) {
-                    next = next.setValue(MultiblockFormation.PIECE, member.piece());
-                }
-                if (next.hasProperty(MultiblockFormation.SLOT)) {
-                    next = next.setValue(MultiblockFormation.SLOT, def.slotOf(index, state.getBlock()));
-                }
-                return next;
+                return next.hasProperty(MultiblockFormation.PIECE) ? next.setValue(MultiblockFormation.PIECE, member.piece()) : next;
+            }, true);
+            scene.world().modifyBlockEntityNBT(util.select().position(pos), MultiblockPartBlockEntity.class, tag -> {
+                tag.putString("Multiblock", def.id().toString());
+                tag.putIntArray("Offset", new int[]{member.offset().getX(), member.offset().getY(), member.offset().getZ()});
             }, true);
         }
         for (BlockPos pos : extra) {
@@ -111,7 +113,7 @@ public class EngineScenes {
         scene.idle(5);
 
         // Visual assembly
-        transformEngine(scene, new BlockPos(4, 1, 1), Direction.NORTH, IEMultiblocks.SIMPLE_4_STROKE_I4_GASOLINE_ENGINE,
+        transformEngine(scene, util, new BlockPos(4, 1, 1), Direction.NORTH, IEMultiblocks.SIMPLE_4_STROKE_I4_GASOLINE_ENGINE,
                 List.of(new BlockPos(3, 2, 2), new BlockPos(3, 2, 4)));
 
         // Finalizing

@@ -13,7 +13,7 @@ import net.alexthecreator.immersive_engines.block.custom.EnginePortBlock;
  * Create 6.0.10): a {@link CTModel} wrapper through {@code CreateClient.MODEL_SWAPPER}, and an entry in
  * {@code CreateClient.CASING_CONNECTIVITY} so the blocks connect with each other and with real Andesite Casings.
  * <ul>
- *   <li>Gearbox Casing: connects on every face.</li>
+ *   <li>Multiblock Part: connects on every face (only parts that draw an Andesite Casing show it).</li>
  *   <li>Engine Port: only while formed into a gearbox (all faces; its shaft stub is a separate, unchanged element).
  *       Its engine looks contain no Andesite Casing sprite, so the CT wrapper leaves them unchanged.</li>
  * </ul>
@@ -24,7 +24,7 @@ public final class CasingConnectedTextures {
 
     /** From the client mod constructor: before the first model bake (models are looked up by id later). */
     public static void registerModels() {
-        for (var id : java.util.List.of(IEBlocks.GEARBOX_CASING.getId(), IEBlocks.ENGINE_PORT.getId())) {
+        for (var id : java.util.List.of(IEBlocks.ENGINE_PORT.getId())) {
             CreateClient.MODEL_SWAPPER.getCustomBlockModels()
                     .register(id, model -> new CTModel(model, new EncasedCTBehaviour(AllSpriteShifts.ANDESITE_CASING)));
         }
@@ -32,7 +32,8 @@ public final class CasingConnectedTextures {
 
     /** From client setup (needs the registered block instances). */
     public static void registerConnectivity() {
-        CreateClient.CASING_CONNECTIVITY.makeCasing(IEBlocks.GEARBOX_CASING.get(), AllSpriteShifts.ANDESITE_CASING);
+        // Multiblock Parts (Prerelease10.3): a part drawing an Andesite Casing (gearboxes) joins its neighbours like one.
+        CreateClient.CASING_CONNECTIVITY.makeCasing(IEBlocks.MULTIBLOCK_PART.get(), AllSpriteShifts.ANDESITE_CASING);
         CreateClient.CASING_CONNECTIVITY.make(IEBlocks.ENGINE_PORT.get(), AllSpriteShifts.ANDESITE_CASING,
                 (state, face) -> EnginePortBlock.isGearboxPiece(state));
     }

@@ -16,7 +16,6 @@
   "block.immersive_engines.coolant": "Coolant",
   "block.immersive_engines.engine_port": "Engine Port",
   "block.immersive_engines.gasoline": "Gasoline",
-  "block.immersive_engines.gearbox_casing": "Gearbox Casing",
   "block.immersive_engines.gigantic_propeller_casing": "Gigantic Propeller Casing",
   "block.immersive_engines.gigantic_propeller_controller": "Gigantic Propeller Controller",
   "block.immersive_engines.high_speed_automatic_clutch": "High-Speed Automatic Clutch",
@@ -28,6 +27,7 @@
   "block.immersive_engines.large_propeller_mount": "Large Propeller Mount",
   "block.immersive_engines.hot_coolant": "Hot Coolant",
   "block.immersive_engines.mechanical_gearbox_controller": "Mechanical Gearbox Controller",
+  "block.immersive_engines.multiblock_part": "Multiblock Part",
   "block.immersive_engines.radiator_controller": "Radiator Controller",
   "block.immersive_engines.simple_4_stroke_i4_gasoline_engine_controller": "Simple 4 Stroke I4 gasoline Engine Controller",
 

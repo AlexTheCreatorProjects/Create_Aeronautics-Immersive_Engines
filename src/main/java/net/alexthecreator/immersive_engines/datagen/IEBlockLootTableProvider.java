@@ -1,6 +1,5 @@
 package net.alexthecreator.immersive_engines.datagen;
 
-import com.simibubi.create.AllBlocks;
 import net.alexthecreator.immersive_engines.block.IEBlocks;
 import net.alexthecreator.immersive_engines.component.IEDataComponents;
 import net.minecraft.world.level.storage.loot.functions.CopyComponentsFunction;
@@ -22,8 +21,6 @@ public class IEBlockLootTableProvider extends BlockLootSubProvider {
     protected void generate() {
         // Every block currently drops itself. Blocks that later need special drops (e.g. a broken propeller)
         // should be handled explicitly here before this fallback.
-        // Gearbox Casing is a formed Andesite Casing: it gives the casing back.
-        dropOther(IEBlocks.GEARBOX_CASING.get(), AllBlocks.ANDESITE_CASING.get());
         // The engine controller keeps its engine (condition, oil, telemetry) on the item.
         add(IEBlocks.SIMPLE_4_STROKE_I4_GASOLINE_ENGINE_CONTROLLER.get(), block -> createSingleItemTable(block).apply(
                 CopyComponentsFunction.copyComponents(CopyComponentsFunction.Source.BLOCK_ENTITY)
@@ -31,7 +28,7 @@ public class IEBlockLootTableProvider extends BlockLootSubProvider {
         for (Block block : getKnownBlocks()) {
             // Alternator (Power Grid only): hand-written conditional loot table in src/main/resources, so it is not an
             // unknown-item error without Power Grid.
-            if (block == IEBlocks.GEARBOX_CASING.get() || block == IEBlocks.SIMPLE_4_STROKE_I4_GASOLINE_ENGINE_CONTROLLER.get()
+            if (block == IEBlocks.SIMPLE_4_STROKE_I4_GASOLINE_ENGINE_CONTROLLER.get()
                     || (IEBlocks.ALTERNATOR != null && block == IEBlocks.ALTERNATOR.get())) {
                 continue;
             }

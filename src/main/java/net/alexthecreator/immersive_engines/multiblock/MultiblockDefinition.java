@@ -72,20 +72,6 @@ public final class MultiblockDefinition {
         return null;
     }
 
-    /**
-     * Slot of member {@code memberIndex} when it holds {@code block}: its position in {@link #memberIndicesFor}
-     * (0 = first member, in structure-file order, that accepts this block type).
-     */
-    public int slotOf(int memberIndex, Block block) {
-        return Math.max(0, memberIndicesFor(block).indexOf(memberIndex));
-    }
-
-    /** Inverse of {@link #slotOf}: the member a block of this type in {@code slot} fills, or null. */
-    public MultiblockMember memberForSlot(Block block, int slot) {
-        List<Integer> indices = memberIndicesFor(block);
-        return slot >= 0 && slot < indices.size() ? members().get(indices.get(slot)) : null;
-    }
-
     /** Indices of members that accept {@code block}. */
     public List<Integer> memberIndicesFor(Block block) {
         List<Integer> result = new ArrayList<>();
@@ -117,7 +103,6 @@ public final class MultiblockDefinition {
         private final Map<Vec3i, List<Supplier<? extends Block>>> alternatives = new HashMap<>();
         private final Map<Vec3i, Integer> pieceAt = new HashMap<>();
         private final List<Map.Entry<Supplier<? extends Block>, Integer>> pieceFor = new ArrayList<>();
-        private final List<Map.Entry<Supplier<? extends Block>, Supplier<? extends Block>>> formedAs = new ArrayList<>();
 
         private Builder(ResourceLocation id, Supplier<? extends Block> controller) {
             this.id = id;
@@ -148,12 +133,6 @@ public final class MultiblockDefinition {
             return this;
         }
 
-        /** Every {@code block} of the structure file is swapped for {@code formedBlock} while formed. */
-        public Builder formedAs(Supplier<? extends Block> block, Supplier<? extends Block> formedBlock) {
-            formedAs.add(Map.entry(block, formedBlock));
-            return this;
-        }
-
         public MultiblockDefinition build() {
             ResourceLocation template = ResourceLocation.fromNamespaceAndPath(id.getNamespace(), "multiblock/" + id.getPath());
             return new MultiblockDefinition(id, controller, vertical, () -> members(template));
@@ -172,15 +151,9 @@ public final class MultiblockDefinition {
                         }
                     }
                 }
-                Supplier<? extends Block> swap = null;
-                for (Map.Entry<Supplier<? extends Block>, Supplier<? extends Block>> e : formedAs) {
-                    if (e.getKey().get() == block) {
-                        swap = e.getValue();
-                    }
-                }
                 seen.add(entry.offset());
                 result.add(new MultiblockMember(entry.offset(), entry.state(),
-                        alternatives.getOrDefault(entry.offset(), List.of()), piece, swap));
+                        alternatives.getOrDefault(entry.offset(), List.of()), piece));
             }
             // Roles declared in code must point at real positions of the file (catches an edited structure file).
             for (Vec3i offset : alternatives.keySet()) {

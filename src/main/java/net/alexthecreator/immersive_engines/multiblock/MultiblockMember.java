@@ -19,7 +19,7 @@ import java.util.function.Supplier;
  *
  * <p>The block must match <b>exactly</b>: same block and the same blockstate as in the structure file, rotated with
  * the structure (e.g. a hatch or a hopper must face the right way). Only runtime properties that say nothing about
- * how the block was placed are ignored ({@link #IGNORED}: the formed/piece/slot state this mod sets itself, the Engine
+ * how the block was placed are ignored ({@link #IGNORED}: the formed/piece state this mod sets itself, the Engine
  * Port's mode, waterlogging and redstone power/enabled/lit flags). Blocks in {@link #alternatives} are accepted by
  * type alone (e.g. an Engine Port in a port slot of the I4, whose structure file holds an Engine Casing there).
  *
@@ -30,8 +30,6 @@ public final class MultiblockMember {
     private final BlockState state;
     private final List<Supplier<? extends Block>> alternatives;
     private final int piece;
-    @Nullable
-    private final Supplier<? extends Block> formedAs;
     /** {@link #stateFor} per {@link Direction#ordinal()}; null where the state cannot face that way. */
     private final BlockState[] worldStates = new BlockState[6];
 
@@ -40,12 +38,8 @@ public final class MultiblockMember {
      * @param alternatives other blocks accepted here by type alone
      * @param piece        formed-model variant written to {@link MultiblockFormation#PIECE} on formation (blocks with
      *                     that property), so one block type can look different in different positions
-     * @param formedAs     if non-null, the block this position is <b>replaced with</b> while formed (and replaced back
-     *                     with the structure file's block on release), for blocks of another mod without a formed
-     *                     state — e.g. Create's Andesite Casing becomes a Gearbox Casing. Validation accepts either.
      */
-    public MultiblockMember(Vec3i offset, BlockState state, List<Supplier<? extends Block>> alternatives, int piece,
-                            @Nullable Supplier<? extends Block> formedAs) {
+    public MultiblockMember(Vec3i offset, BlockState state, List<Supplier<? extends Block>> alternatives, int piece) {
         if (piece < 0 || piece > MultiblockFormation.MAX_PIECE) {
             throw new IllegalArgumentException("piece out of range: " + piece);
         }
@@ -53,7 +47,6 @@ public final class MultiblockMember {
         this.state = state;
         this.alternatives = List.copyOf(alternatives);
         this.piece = piece;
-        this.formedAs = formedAs;
         for (Direction facing : Direction.values()) {
             worldStates[facing.ordinal()] = transform(state, facing);
         }
@@ -81,11 +74,6 @@ public final class MultiblockMember {
         return piece;
     }
 
-    @Nullable
-    public Supplier<? extends Block> formedAs() {
-        return formedAs;
-    }
-
     /**
      * The exact blockstate required here when the controller faces {@code facing}: the structure file's state rotated
      * with the structure (vanilla {@code BlockState#rotate} for horizontal facings; for UP/DOWN every direction and
@@ -101,7 +89,7 @@ public final class MultiblockMember {
 
     /** Properties ignored by exact matching (runtime state, not placement). */
     private static final class Ignored {
-        static final Set<Property<?>> PROPERTIES = Set.of(MultiblockFormation.FORMED, MultiblockFormation.PIECE, MultiblockFormation.SLOT,
+        static final Set<Property<?>> PROPERTIES = Set.of(MultiblockFormation.FORMED, MultiblockFormation.PIECE,
                 EnginePortBlock.MODE, BlockStateProperties.WATERLOGGED, BlockStateProperties.POWERED, BlockStateProperties.ENABLED,
                 BlockStateProperties.LIT);
     }
@@ -111,7 +99,7 @@ public final class MultiblockMember {
     }
 
     public boolean accepts(Block candidate) {
-        if (block() == candidate || (formedAs != null && formedAs.get() == candidate)) {
+        if (block() == candidate) {
             return true;
         }
         for (Supplier<? extends Block> alternative : alternatives) {

@@ -74,6 +74,11 @@ public class IEBlockEntities {
             BLOCK_ENTITY_TYPES.register("fuel_tank", () -> BlockEntityType.Builder.of(
                     FuelTankBlockEntity::new, IEBlocks.ENGINE_FUEL_TANK.get()).build(null));
 
+    /** Multiblock Part (Prerelease10.3): multiblock id + offset from the controller. */
+    public static final Supplier<BlockEntityType<MultiblockPartBlockEntity>> MULTIBLOCK_PART =
+            BLOCK_ENTITY_TYPES.register("multiblock_part", () -> BlockEntityType.Builder.of(
+                    MultiblockPartBlockEntity::new, IEBlocks.MULTIBLOCK_PART.get()).build(null));
+
     public static void register(IEventBus eventBus) {
         BLOCK_ENTITY_TYPES.register(eventBus);
     }

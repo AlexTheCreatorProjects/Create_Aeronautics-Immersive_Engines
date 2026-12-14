@@ -190,10 +190,9 @@ public class DrivetrainControlGameTests {
     public static void breakingAGearboxCasingUnformsTheGearboxAndRestoresAndesiteCasings(GameTestHelper helper) {
         engineIntoGearbox(helper);
         GearboxControllerBlockEntity gearbox = buildGearbox(helper, new BlockPos(7, 1, 3), GearboxKind.MECHANICAL);
-        helper.assertTrue(helper.getBlockState(new BlockPos(7, 2, 2)).is(IEBlocks.GEARBOX_CASING.get()), "casing not swapped on formation");
-        helper.assertTrue(MultiblockFormation.isFormed(helper.getBlockState(new BlockPos(7, 2, 2))), "gearbox casing not formed");
+        helper.assertTrue(helper.getBlockState(new BlockPos(7, 2, 2)).is(IEBlocks.MULTIBLOCK_PART.get()), "casing not turned into a part on formation");
         helper.runAfterDelay(5, () -> helper.destroyBlock(new BlockPos(7, 2, 2)));
-        helper.runAfterDelay(8, () -> { // a Gearbox Casing reports its removal: no periodic check needed
+        helper.runAfterDelay(8, () -> { // a part reports its removal: no periodic check needed
             helper.assertFalse(gearbox.isFormed(), "gearbox still formed after losing a casing");
             helper.assertFalse(MultiblockFormation.isFormed(helper.getBlockState(new BlockPos(9, 1, 2))), "output port still formed");
             helper.assertTrue(helper.getBlockState(new BlockPos(7, 0, 2)).is(AllBlocks.ANDESITE_CASING.get()),

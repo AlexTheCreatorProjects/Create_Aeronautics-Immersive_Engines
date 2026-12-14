@@ -1,11 +1,8 @@
 package net.alexthecreator.immersive_engines.block.custom;
 
-import net.alexthecreator.immersive_engines.multiblock.SlottedMultiblockPart;
 import com.mojang.serialization.MapCodec;
 import net.alexthecreator.immersive_engines.ImmersiveEngines;
 import net.alexthecreator.immersive_engines.block.entity.EngineControllerBlockEntity;
-import net.alexthecreator.immersive_engines.item.custom.EngineServiceItem;
-import net.alexthecreator.immersive_engines.multiblock.MultiblockFormation;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.InteractionHand;
@@ -17,17 +14,17 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.HorizontalDirectionalBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
-import org.jetbrains.annotations.Nullable;
 
 /**
- * Engine Maintenance Hatch: the service access point of an assembled engine.
+ * Engine Maintenance Hatch: the service access point of an assembled engine. While the engine is formed the hatch is a
+ * Multiblock Part (Prerelease10.3) and its clicks reach {@link EngineControllerBlockEntity#useOnPart}:
  * <ul>
  *   <li>Empty hand: service report (condition, oil life, temperature, running hours, advice) in the action bar.</li>
- *   <li>Engine Oil / Engine Repair Kit: the service action ({@link EngineControllerBlockEntity#service}); the rules
- *       (engine off, cool enough) live in the engine model.</li>
+ *   <li>Engine Oil / Engine Repair Kit: the service action ({@link EngineControllerBlockEntity#service}).</li>
  * </ul>
+ * A loose hatch (this block) only says "Assemble the engine first".
  */
-public class MaintenanceHatchBlock extends HorizontalMultiblockPartBlock implements SlottedMultiblockPart {
+public class MaintenanceHatchBlock extends HorizontalFacingBlock {
     public static final MapCodec<MaintenanceHatchBlock> CODEC = simpleCodec(MaintenanceHatchBlock::new);
     public static final String MSG_NOT_ASSEMBLED = "message." + ImmersiveEngines.MOD_ID + ".service.not_assembled";
 
@@ -40,27 +37,14 @@ public class MaintenanceHatchBlock extends HorizontalMultiblockPartBlock impleme
         return CODEC;
     }
 
-    private static @Nullable EngineControllerBlockEntity engine(Level level, BlockPos pos, BlockState state) {
-        if (!MultiblockFormation.isFormed(state)) {
-            return null;
-        }
-        return MultiblockFormation.findOwner(level, pos, state, null) instanceof MultiblockFormation.OwnerLookup.Found found
-                && found.controller() instanceof EngineControllerBlockEntity engine ? engine : null;
-    }
-
     @Override
     protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player,
                                               InteractionHand hand, BlockHitResult hitResult) {
-        if (!(stack.getItem() instanceof EngineServiceItem)) {
+        if (!(stack.getItem() instanceof net.alexthecreator.immersive_engines.item.custom.EngineServiceItem)) {
             return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
         }
         if (!level.isClientSide) {
-            EngineControllerBlockEntity engine = engine(level, pos, state);
-            if (engine == null) {
-                player.displayClientMessage(Component.translatable(MSG_NOT_ASSEMBLED), true);
-            } else {
-                engine.service(player, hand, stack);
-            }
+            player.displayClientMessage(Component.translatable(MSG_NOT_ASSEMBLED), true);
         }
         return ItemInteractionResult.sidedSuccess(level.isClientSide);
     }
@@ -68,8 +52,7 @@ public class MaintenanceHatchBlock extends HorizontalMultiblockPartBlock impleme
     @Override
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hitResult) {
         if (!level.isClientSide) {
-            EngineControllerBlockEntity engine = engine(level, pos, state);
-            player.displayClientMessage(engine == null ? Component.translatable(MSG_NOT_ASSEMBLED) : engine.serviceReport(), true);
+            player.displayClientMessage(Component.translatable(MSG_NOT_ASSEMBLED), true);
         }
         return InteractionResult.sidedSuccess(level.isClientSide);
     }

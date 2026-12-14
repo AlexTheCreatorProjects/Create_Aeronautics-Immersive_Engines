@@ -10,6 +10,7 @@
     "immersive_engines:advanced_gearbox_controller",
     "immersive_engines:high_speed_converter",
     "immersive_engines:large_propeller_mount",
-    "immersive_engines:gigantic_propeller_casing"
+    "immersive_engines:gigantic_propeller_casing",
+    "immersive_engines:multiblock_part"
   ]
 }

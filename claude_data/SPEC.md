@@ -25,7 +25,7 @@ Do not update Minecraft, NeoForge, Java, Create, Aeronautics, or Sable independe
 2. **Separate simulation from presentation:** server-authoritative engine/network logic; client-side models, screens, sounds, and effects.
 3. **Separate networks:** IE-RPM is an addon-owned high-speed network, independent of Create rotation. The converter is the explicit bridge.
 4. **Real compatibility:** use actual target-version APIs. No guessed method names or fake Sable integration.
-5. **Multiblock visibility:** formed engines should retain visible constituent blocks and individual block identity where feasible, rather than hiding everything behind a single replacement block.
+5. **Multiblock forming (user decision 2026-12-14, Prerelease10, Immersive Engineering style):** forming turns every member into a generic **Multiblock Part** block (small block entity: multiblock id + offset from the controller; blockstate: structure facing) that draws its slice of the multiblock model, its hand-written hitbox, and drops/mines like its original block. Disassembly restores the exact blocks of the multiblock's **NBT structure file** (`data/immersive_engines/structure/multiblock/<id>.nbt`), which is also the layout and must be matched exactly (blockstates, e.g. facing). Controllers and Engine Ports stay their own blocks (state/function). Supersedes the earlier "keep constituent blocks visible" goal.
 6. **Incremental implementation:** compile and test after each subsystem; keep `PROGRESS.md` honest.
 7. **Server safety:** no client-only classes on dedicated-server code paths; synchronize only the state needed by clients.
 

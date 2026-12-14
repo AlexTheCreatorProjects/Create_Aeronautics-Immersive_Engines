@@ -16,6 +16,7 @@ import net.minecraft.world.level.block.LiquidBlock;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.material.MapColor;
+import net.minecraft.world.level.material.PushReaction;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.registries.DeferredBlock;
 import net.neoforged.neoforge.registries.DeferredRegister;
@@ -33,14 +34,14 @@ public class IEBlocks {
     // --- Engine controller and multiblock structural parts ---
     public static final DeferredBlock<EngineControllerBlock> SIMPLE_4_STROKE_I4_GASOLINE_ENGINE_CONTROLLER =
             registerBlock("simple_4_stroke_i4_gasoline_engine_controller", () -> new EngineControllerBlock(metal()));
-    public static final DeferredBlock<EngineCasingBlock> ENGINE_CASING =
-            registerBlock("engine_casing", () -> new EngineCasingBlock(metal()));
+    public static final DeferredBlock<Block> ENGINE_CASING =
+            registerBlock("engine_casing", () -> new Block(metal()));
     public static final DeferredBlock<EnginePortBlock> ENGINE_PORT =
             registerBlock("engine_port", () -> new EnginePortBlock(metal()));
-    public static final DeferredBlock<EngineMemberBlock> ENGINE_CYLINDER =
-            registerBlock("engine_cylinder", () -> new EngineMemberBlock(metal()));
-    public static final DeferredBlock<EngineMemberBlock> ENGINE_CYLINDER_HEAD =
-            registerBlock("engine_cylinder_head", () -> new EngineMemberBlock(metal()));
+    public static final DeferredBlock<Block> ENGINE_CYLINDER =
+            registerBlock("engine_cylinder", () -> new Block(metal()));
+    public static final DeferredBlock<Block> ENGINE_CYLINDER_HEAD =
+            registerBlock("engine_cylinder_head", () -> new Block(metal()));
     public static final DeferredBlock<MaintenanceHatchBlock> ENGINE_MAINTENANCE_HATCH =
             registerBlock("engine_maintenance_hatch", () -> new MaintenanceHatchBlock(metal()));
     public static final DeferredBlock<FuelTankBlock> ENGINE_FUEL_TANK =
@@ -64,10 +65,9 @@ public class IEBlocks {
     public static final DeferredBlock<HighSpeedConverterBlock> HIGH_SPEED_CONVERTER =
             registerBlock("high_speed_converter", () -> new HighSpeedConverterBlock(metal().noOcclusion()));
 
-    /** Hidden formed stand-in for Create's Andesite Casing in gearboxes: no item, drops an Andesite Casing. */
-    public static final DeferredBlock<GearboxCasingBlock> GEARBOX_CASING = BLOCKS.register("gearbox_casing",
-            () -> new GearboxCasingBlock(BlockBehaviour.Properties.ofFullCopy(Blocks.ANDESITE) // like Create's casing
-                    .mapColor(MapColor.PODZOL).sound(SoundType.WOOD).forceSolidOn())); // formed hitbox: see metal()
+    /** Multiblock Part (Prerelease10.3): every member of a formed multiblock except controllers and Engine Ports. No item. */
+    public static final DeferredBlock<MultiblockPartBlock> MULTIBLOCK_PART = BLOCKS.register("multiblock_part",
+            () -> new MultiblockPartBlock(metal().noOcclusion().dynamicShape().pushReaction(PushReaction.BLOCK).noLootTable()));
 
     // --- Propeller ---
     public static final DeferredBlock<HighSpeedLargePropellerBlock> HIGH_SPEED_LARGE_PROPELLER =
@@ -77,8 +77,8 @@ public class IEBlocks {
     /** Gigantic Propeller: 3×3×3 housing (controller + 26 casings), rotor item in the controller (Stage 11). */
     public static final DeferredBlock<GiganticPropellerControllerBlock> GIGANTIC_PROPELLER_CONTROLLER =
             registerBlock("gigantic_propeller_controller", () -> new GiganticPropellerControllerBlock(metal()));
-    public static final DeferredBlock<GiganticPropellerCasingBlock> GIGANTIC_PROPELLER_CASING =
-            registerBlock("gigantic_propeller_casing", () -> new GiganticPropellerCasingBlock(metal()));
+    public static final DeferredBlock<Block> GIGANTIC_PROPELLER_CASING =
+            registerBlock("gigantic_propeller_casing", () -> new Block(metal()));
 
     // --- External cooling (Prerelease6) ---
     public static final DeferredBlock<RadiatorControllerBlock> RADIATOR_CONTROLLER =

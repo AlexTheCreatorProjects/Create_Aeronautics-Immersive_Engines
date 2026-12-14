@@ -164,8 +164,8 @@ public class EngineGameTests {
     public static void fuelTankRejectsNonGasoline(GameTestHelper helper) {
         buildAndForm(helper);
         helper.assertTrue(fillFuel(helper, new FluidStack(Fluids.WATER, 1000)) == 0, "water was accepted as fuel");
-        FuelTankBlockEntity tank = helper.getBlockEntity(fuelTankPos());
-        helper.assertTrue(tank.fuelAmountMb() == 0, "tank not empty");
+        EngineControllerBlockEntity engine = helper.getBlockEntity(CONTROLLER);
+        helper.assertTrue(engine.fuelInputHandler().getFluidInTank(0).isEmpty(), "engine fuel not empty");
         helper.succeed();
     }
 

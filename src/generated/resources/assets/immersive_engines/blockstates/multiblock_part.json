@@ -1,0 +1,27 @@
+{
+  "variants": {
+    "facing=down": {
+      "model": "immersive_engines:block/multiblock_part",
+      "x": 90
+    },
+    "facing=east": {
+      "model": "immersive_engines:block/multiblock_part",
+      "y": 90
+    },
+    "facing=north": {
+      "model": "immersive_engines:block/multiblock_part"
+    },
+    "facing=south": {
+      "model": "immersive_engines:block/multiblock_part",
+      "y": 180
+    },
+    "facing=up": {
+      "model": "immersive_engines:block/multiblock_part",
+      "x": 270
+    },
+    "facing=west": {
+      "model": "immersive_engines:block/multiblock_part",
+      "y": 270
+    }
+  }
+}

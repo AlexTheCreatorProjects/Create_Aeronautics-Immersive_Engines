@@ -300,8 +300,8 @@ public class PropellerGameTests {
             helper.assertTrue(facing == Direction.SOUTH, "controller rotated: " + facing);
             helper.assertTrue(controller.getValue(MultiblockFormation.FORMED) == FormedState.SOUTH, "controller FORMED rotated: " + controller);
             BlockPos fuelTank = goalRel.above();
-            helper.assertTrue(helper.getBlockState(fuelTank).getValue(MultiblockFormation.FORMED) == FormedState.SOUTH,
-                    "part FORMED rotated: " + helper.getBlockState(fuelTank));
+            helper.assertTrue(helper.getBlockState(fuelTank).getValue(net.alexthecreator.immersive_engines.block.custom.MultiblockPartBlock.FACING) == Direction.SOUTH,
+                    "part facing rotated: " + helper.getBlockState(fuelTank));
             StructureValidator.Result result = MultiblockFormation.validate(helper.getLevel(), helper.absolutePos(goalRel), facing,
                     IEMultiblocks.SIMPLE_4_STROKE_I4_GASOLINE_ENGINE);
             helper.assertTrue(result.isValid(), "structure valid after disassembly: " + result);

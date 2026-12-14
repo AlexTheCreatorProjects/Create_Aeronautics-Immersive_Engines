@@ -2,7 +2,6 @@ package net.alexthecreator.immersive_engines.gametest;
 
 import net.alexthecreator.immersive_engines.ImmersiveEngines;
 import net.alexthecreator.immersive_engines.block.IEBlocks;
-import net.alexthecreator.immersive_engines.block.custom.EngineCasingBlock;
 import net.alexthecreator.immersive_engines.block.custom.EnginePortBlock;
 import net.alexthecreator.immersive_engines.block.custom.EnginePortMode;
 import net.alexthecreator.immersive_engines.block.entity.EngineControllerBlockEntity;
@@ -62,10 +61,9 @@ public class RadiatorGameTests {
     public static void radiatorFormsWithOneWayPortsAndCoolsHotCoolant(GameTestHelper helper) {
         BlockPos controller = new BlockPos(2, 2, 1);
         RadiatorControllerBlockEntity radiator = buildRadiator(helper, controller);
-        // Formed looks: casings show radiator cells (piece + slot), ports the radiator piece.
+        // Formed looks: casings are Multiblock Parts (radiator cells), ports the radiator piece.
         BlockState casing = helper.getBlockState(at(controller, new net.minecraft.core.Vec3i(1, 1, 2)));
-        helper.assertTrue(casing.getValue(MultiblockFormation.PIECE) == EngineCasingBlock.PIECE_RADIATOR, "casing piece");
-        helper.assertTrue(casing.getValue(MultiblockFormation.SLOT) > 15, "24 casings need slots above 15: " + casing.getValue(MultiblockFormation.SLOT));
+        helper.assertTrue(casing.is(net.alexthecreator.immersive_engines.block.IEBlocks.MULTIBLOCK_PART.get()), "casing should be a part: " + casing);
         BlockPos input = at(controller, IEMultiblocks.RADIATOR_INPUT);
         BlockPos output = at(controller, IEMultiblocks.RADIATOR_OUTPUT);
         helper.assertTrue(EnginePortBlock.isRadiatorPiece(helper.getBlockState(input)), "input port piece");

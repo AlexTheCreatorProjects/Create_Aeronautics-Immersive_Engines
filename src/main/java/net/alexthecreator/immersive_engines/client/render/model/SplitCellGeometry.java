@@ -29,7 +29,9 @@ import net.neoforged.neoforge.client.model.geometry.IUnbakedGeometry;
 import org.joml.Matrix4f;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.function.Function;
 
 /**
@@ -59,11 +61,15 @@ public record SplitCellGeometry(ResourceLocation model, Vec3i cell) implements I
     public BakedModel bake(IGeometryBakingContext context, ModelBaker baker, Function<Material, TextureAtlasSprite> spriteGetter,
                            ModelState modelState, ItemOverrides overrides) {
         BakedModel whole = baker.bake(model, BlockModelRotation.X0_Y0, spriteGetter);
-        Vec3i target = SplitCells.modelCell(cell);
-        Transformation toBlock = modelState.getRotation().blockCenterToCorner()
-                .compose(new Transformation(new Matrix4f().translation(-target.getX(), -target.getY(), -target.getZ())));
-        IQuadTransformer transformer = QuadTransformers.applying(toBlock);
+        return new SplitCellBakedModel(whole, split(whole, modelState).getOrDefault(cell, List.of()));
+    }
 
+    /**
+     * Splits a whole-structure model into its cells: layout offset {@code (right, up, back)} → that cell's quads, moved
+     * into the block (0..1) and rotated by {@code modelState} (the blockstate rotation). Used for controllers (one
+     * cell) and Multiblock Parts (all cells, Prerelease10.3).
+     */
+    public static Map<Vec3i, List<BakedQuad>> split(BakedModel whole, ModelState modelState) {
         RandomSource random = RandomSource.create(42L);
         List<BakedQuad> all = new ArrayList<>(whole.getQuads(null, null, random, ModelData.EMPTY, null));
         for (Direction side : Direction.values()) {
@@ -86,7 +92,8 @@ public record SplitCellGeometry(ResourceLocation model, Vec3i cell) implements I
         Vec3i minCell = SplitCells.minCell(lo[0], lo[1], lo[2]);
         Vec3i maxCell = SplitCells.maxCell(hi[0], hi[1], hi[2]);
 
-        List<BakedQuad> quads = new ArrayList<>();
+        Map<Vec3i, List<BakedQuad>> cells = new HashMap<>();
+        Map<Vec3i, IQuadTransformer> transformers = new HashMap<>();
         float[] x = new float[4];
         float[] y = new float[4];
         float[] z = new float[4];
@@ -99,18 +106,20 @@ public record SplitCellGeometry(ResourceLocation model, Vec3i cell) implements I
                 z[i] = Float.intBitsToFloat(v[offset + 2]);
             }
             Vec3i normal = quad.getDirection().getNormal();
-            if (!SplitCells.cellOf(x, y, z, normal.getX(), normal.getY(), normal.getZ(), minCell, maxCell).equals(target)) {
-                continue;
-            }
-            BakedQuad moved = transformer.process(quad); // copies; the whole model's quads stay untouched
+            Vec3i modelCell = SplitCells.cellOf(x, y, z, normal.getX(), normal.getY(), normal.getZ(), minCell, maxCell);
+            Vec3i layout = new Vec3i(-modelCell.getX(), modelCell.getY(), modelCell.getZ()); // inverse of SplitCells.modelCell
+            Transformation toBlock = modelState.getRotation().blockCenterToCorner()
+                    .compose(new Transformation(new Matrix4f().translation(-modelCell.getX(), -modelCell.getY(), -modelCell.getZ())));
+            BakedQuad moved = transformers.computeIfAbsent(layout, l -> QuadTransformers.applying(toBlock)).process(quad); // copies
             // Smooth lighting (Prerelease10.1): NeoForge 21.1's OBJ loader bakes every quad with hasAmbientOcclusion =
             // false (QuadBakingVertexConsumer's default, never set by ObjModel), so ClientHooks.calculateFaceWithoutAO
             // lit each face flat from one light sample — formed OBJ multiblocks looked like pre-smooth-lighting
             // Minecraft. The whole model's own AO flag ("ambientocclusion" in its JSON, default true) decides instead.
-            quads.add(new BakedQuad(moved.getVertices(), moved.getTintIndex(), toBlock.rotateTransform(quad.getDirection()),
-                    moved.getSprite(), moved.isShade(), whole.useAmbientOcclusion()));
+            cells.computeIfAbsent(layout, l -> new ArrayList<>()).add(new BakedQuad(moved.getVertices(), moved.getTintIndex(),
+                    toBlock.rotateTransform(quad.getDirection()), moved.getSprite(), moved.isShade(), whole.useAmbientOcclusion()));
         }
-        return new SplitCellBakedModel(whole, List.copyOf(quads));
+        cells.replaceAll((k, list) -> List.copyOf(list));
+        return cells;
     }
 
     /** Reads {@code model} and {@code cell}. */

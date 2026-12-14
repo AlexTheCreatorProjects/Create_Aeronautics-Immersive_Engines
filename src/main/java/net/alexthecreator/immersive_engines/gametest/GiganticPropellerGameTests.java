@@ -102,10 +102,10 @@ public class GiganticPropellerGameTests {
         MultiblockFormation.FormResult result = MultiblockFormation.tryForm(helper.getLevel(), helper.absolutePos(controller), IEMultiblocks.GIGANTIC_PROPELLER);
         helper.assertTrue(result instanceof MultiblockFormation.FormResult.Formed, "expected Formed, got " + result);
         for (BlockPos pos : casings) {
-            helper.assertTrue(helper.getBlockState(pos).getValue(MultiblockFormation.FORMED) == FormedState.UP, "casing formed UP at " + pos);
+            helper.assertTrue(helper.getBlockState(pos).getValue(net.alexthecreator.immersive_engines.block.custom.MultiblockPartBlock.FACING) == Direction.UP, "casing part facing UP at " + pos);
         }
         helper.assertTrue(helper.getBlockState(controller).getValue(MultiblockFormation.FORMED) == FormedState.UP, "controller formed UP");
-        helper.assertTrue(MultiblockFormation.isFormed(helper.getBlockState(controller.above(2))), "mount formed");
+        helper.assertTrue(helper.getBlockState(controller.above(2)).is(IEBlocks.MULTIBLOCK_PART.get()), "mount formed");
         // Breaking the mount (a plain-looking block) unforms the housing at once.
         helper.destroyBlock(controller.above(2));
         helper.assertTrue(!MultiblockFormation.isFormed(helper.getBlockState(controller)), "controller released by the mount");
@@ -114,7 +114,7 @@ public class GiganticPropellerGameTests {
                 instanceof MultiblockFormation.FormResult.Formed, "re-forms");
         helper.destroyBlock(casings.get(13));
         helper.assertTrue(!MultiblockFormation.isFormed(helper.getBlockState(controller)), "controller released");
-        helper.assertTrue(!MultiblockFormation.isFormed(helper.getBlockState(casings.get(0))), "casings released");
+        helper.assertTrue(helper.getBlockState(casings.get(0)).is(IEBlocks.GIGANTIC_PROPELLER_CASING.get()), "casings released");
         helper.succeed();
     }
 

@@ -1,6 +1,5 @@
 package net.alexthecreator.immersive_engines.block.custom;
 
-import net.alexthecreator.immersive_engines.multiblock.SlottedMultiblockPart;
 import com.mojang.serialization.MapCodec;
 import net.alexthecreator.immersive_engines.block.entity.FuelTankBlockEntity;
 import net.minecraft.core.BlockPos;
@@ -16,8 +15,11 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
 import net.neoforged.neoforge.fluids.FluidUtil;
 
-/** Engine Fuel Tank: a multiblock member that also stores fuel (see {@link FuelTankBlockEntity}). */
-public class FuelTankBlock extends MultiblockPartBlock implements EntityBlock, SlottedMultiblockPart {
+/**
+ * Engine Fuel Tank: a multiblock member that also stores fuel (see {@link FuelTankBlockEntity}). While its engine is
+ * formed (Prerelease10.3) it is a Multiblock Part and its fuel lives in the engine controller; disassembly gives it back.
+ */
+public class FuelTankBlock extends Block implements EntityBlock {
     public static final MapCodec<FuelTankBlock> CODEC = simpleCodec(FuelTankBlock::new);
 
     public FuelTankBlock(Properties properties) {

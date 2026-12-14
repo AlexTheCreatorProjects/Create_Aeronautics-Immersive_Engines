@@ -97,6 +97,18 @@ public class EngineControllerBlockEntity extends BlockEntity implements Multiblo
             net.alexthecreator.immersive_engines.fluid.IEFluids.COOLANT, net.alexthecreator.immersive_engines.fluid.IEFluids.HOT_COOLANT,
             this::setChanged);
     private final Environment environment = new Environment();
+    /**
+     * The engine's fuel while formed (Prerelease10.3): the fuel tanks become Multiblock Parts, so their fuel moves in
+     * here when forming and back into the restored tanks on disassembly ({@link #absorbMember} / {@link #restoreMember}).
+     * Fuel that has no tank to go back to (the tank itself was broken) is lost, as before.
+     */
+    private final net.neoforged.neoforge.fluids.capability.templates.FluidTank fuel =
+            new net.neoforged.neoforge.fluids.capability.templates.FluidTank(FuelTankBlockEntity.CAPACITY_MB, FuelTankBlockEntity::isFuel) {
+                @Override
+                protected void onContentsChanged() {
+                    setChanged();
+                }
+            };
 
     /** Own re-validation (first tick after load, recovery while unavailable, optional periodic backstop). */
     private final StructureCheckSchedule checks = new StructureCheckSchedule();
@@ -442,17 +454,12 @@ public class EngineControllerBlockEntity extends BlockEntity implements Multiblo
 
     // ---------------------------------------------------------------- engine environment
 
-    /** Fuel comes from every formed fuel-tank member; starter energy from this block's buffer. */
+    /** Fuel comes from the engine's own fuel store (the formed fuel tanks); starter energy from this block's buffer. */
     private final class Environment implements EngineEnvironment {
         @Override
         public int drainFuel(int amountMb, boolean simulate) {
-            int drained = 0;
-            for (FuelTankBlockEntity tank : fuelTanks()) {
-                drained += tank.drainFuel(amountMb - drained, simulate);
-                if (drained >= amountMb) {
-                    break;
-                }
-            }
+            int drained = amountMb <= 0 || !isFormed() || !FuelTankBlockEntity.isFuel(fuel.getFluid()) ? 0
+                    : fuel.drain(amountMb, simulate ? IFluidHandler.FluidAction.SIMULATE : IFluidHandler.FluidAction.EXECUTE).getAmount();
             if (!simulate) {
                 fuelUsedMb += drained;
             }
@@ -485,24 +492,6 @@ public class EngineControllerBlockEntity extends BlockEntity implements Multiblo
         }
     }
 
-    /** Fuel tank block entities of this structure (only loaded ones; called while the structure is available). */
-    private List<FuelTankBlockEntity> fuelTanks() {
-        List<FuelTankBlockEntity> tanks = new ArrayList<>(1);
-        if (level == null) {
-            return tanks;
-        }
-        Direction facing = facing();
-        for (MultiblockMember member : definition().members()) {
-            if (member.block() instanceof FuelTankBlock) {
-                BlockPos pos = StructureOrientation.toWorld(worldPosition, facing, member.offset());
-                if (level.isLoaded(pos) && level.getBlockEntity(pos) instanceof FuelTankBlockEntity tank) {
-                    tanks.add(tank);
-                }
-            }
-        }
-        return tanks;
-    }
-
     /** Coolant input for Engine Ports in COOLANT_COLD_IN mode (fill only). */
     public IFluidHandler coolantInputHandler() {
         return coolant.inputHandler();
@@ -517,18 +506,102 @@ public class EngineControllerBlockEntity extends BlockEntity implements Multiblo
         return coolant;
     }
 
-    /** Fluid input for Engine Ports in FUEL_INPUT mode: the first fuel tank of the structure, or null. */
+    /** Fluid input for Engine Ports in FUEL_INPUT mode (and the formed fuel tank): the engine's fuel, or null when not formed. */
     public @Nullable IFluidHandler fuelInputHandler() {
-        List<FuelTankBlockEntity> tanks = fuelTanks();
-        return tanks.isEmpty() ? null : tanks.get(0).fluidHandler();
+        return isFormed() ? fuel : null;
     }
 
     private int fuelAmountMb() {
-        return fuelTanks().stream().mapToInt(FuelTankBlockEntity::fuelAmountMb).sum();
+        return FuelTankBlockEntity.isFuel(fuel.getFluid()) ? fuel.getFluidAmount() : 0;
     }
 
     private int fuelCapacityMb() {
-        return fuelTanks().size() * FuelTankBlockEntity.CAPACITY_MB;
+        return isFormed() ? fuel.getCapacity() : 0;
+    }
+
+    /** Fuel tanks of the structure × their capacity. */
+    private int fuelCapacityMbWhenFormed() {
+        if (fuelTankCount < 0) {
+            fuelTankCount = (int) definition().members().stream().filter(m -> m.block() instanceof FuelTankBlock).count();
+        }
+        return fuelTankCount * FuelTankBlockEntity.CAPACITY_MB;
+    }
+
+    private int fuelTankCount = -1;
+
+    // ---------------------------------------------------------------- Multiblock Parts (Prerelease10.3)
+
+    @Override
+    public void absorbMember(net.minecraft.core.Vec3i offset, BlockState original, @Nullable BlockEntity blockEntity) {
+        if (blockEntity instanceof FuelTankBlockEntity tank) {
+            fuel.setCapacity(fuelCapacityMbWhenFormed());
+            net.neoforged.neoforge.fluids.FluidStack stored = tank.fluidHandler().getFluidInTank(0).copy();
+            if (!stored.isEmpty()) {
+                fuel.fill(stored, IFluidHandler.FluidAction.EXECUTE);
+            }
+        }
+    }
+
+    @Override
+    public void restoreMember(net.minecraft.core.Vec3i offset, BlockState original, @Nullable BlockEntity blockEntity) {
+        if (blockEntity instanceof FuelTankBlockEntity tank) {
+            net.neoforged.neoforge.fluids.FluidStack share = fuel.drain(FuelTankBlockEntity.CAPACITY_MB, IFluidHandler.FluidAction.EXECUTE);
+            if (!share.isEmpty()) {
+                tank.fluidHandler().fill(share, IFluidHandler.FluidAction.EXECUTE);
+            }
+        }
+    }
+
+    @Override
+    public void afterRelease() {
+        fuel.setFluid(net.neoforged.neoforge.fluids.FluidStack.EMPTY); // its tank was broken: lost, as before
+        setChanged();
+    }
+
+    /** Maintenance hatch: Engine Oil / Repair Kit. Fuel tank: buckets and other fluid containers. */
+    @Override
+    public net.minecraft.world.ItemInteractionResult useItemOnPart(net.minecraft.core.Vec3i offset, BlockState original, ItemStack stack,
+                                                                   Player player, InteractionHand hand, net.minecraft.world.phys.BlockHitResult hit) {
+        boolean client = level == null || level.isClientSide;
+        if (original.getBlock() instanceof net.alexthecreator.immersive_engines.block.custom.MaintenanceHatchBlock) {
+            if (!(stack.getItem() instanceof net.alexthecreator.immersive_engines.item.custom.EngineServiceItem)) {
+                return net.minecraft.world.ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+            }
+            if (!client) {
+                service(player, hand, stack);
+            }
+            return net.minecraft.world.ItemInteractionResult.sidedSuccess(client);
+        }
+        if (original.getBlock() instanceof FuelTankBlock) {
+            if (client) { // the fuel is not synced: claim the click for anything holding fluid, the server decides
+                return net.neoforged.neoforge.fluids.FluidUtil.getFluidHandler(stack).isPresent()
+                        ? net.minecraft.world.ItemInteractionResult.SUCCESS
+                        : net.minecraft.world.ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+            }
+            return net.neoforged.neoforge.fluids.FluidUtil.interactWithFluidHandler(player, hand, fuel)
+                    ? net.minecraft.world.ItemInteractionResult.CONSUME
+                    : net.minecraft.world.ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+        }
+        return net.minecraft.world.ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+    }
+
+    /** Maintenance hatch, empty hand: the service report. */
+    @Override
+    public net.minecraft.world.InteractionResult useWithoutItemOnPart(net.minecraft.core.Vec3i offset, BlockState original, Player player,
+                                                                      net.minecraft.world.phys.BlockHitResult hit) {
+        if (!(original.getBlock() instanceof net.alexthecreator.immersive_engines.block.custom.MaintenanceHatchBlock)) {
+            return net.minecraft.world.InteractionResult.PASS;
+        }
+        boolean client = level == null || level.isClientSide;
+        if (!client) {
+            player.displayClientMessage(serviceReport(), true);
+        }
+        return net.minecraft.world.InteractionResult.sidedSuccess(client);
+    }
+
+    @Override
+    public @Nullable IFluidHandler partFluidHandler(net.minecraft.core.Vec3i offset, BlockState original, @Nullable Direction side) {
+        return original.getBlock() instanceof FuelTankBlock ? fuel : null;
     }
 
     // ---------------------------------------------------------------- commands (server only, validated)
@@ -794,6 +867,7 @@ public class EngineControllerBlockEntity extends BlockEntity implements Multiblo
         e.putInt("CrankTicks", 0);
         e.putDouble("FuelDebtMl", 0);
         e.putBoolean("FuelStarved", false);
+        tag.remove("Fuel"); // fuel belongs to the tanks (given back on disassembly), never to the controller item
         components.set(IEDataComponents.ENGINE_STATE.get(), net.minecraft.world.item.component.CustomData.of(tag));
     }
 
@@ -831,6 +905,7 @@ public class EngineControllerBlockEntity extends BlockEntity implements Multiblo
         tag.put("Telemetry", t);
         tag.put("Upgrades", upgrades.serializeNBT(registries));
         tag.put("Coolant", coolant.save(registries));
+        tag.put("Fuel", fuel.writeToNBT(registries, new CompoundTag()));
     }
 
     @Override
@@ -839,6 +914,8 @@ public class EngineControllerBlockEntity extends BlockEntity implements Multiblo
         if (tag.contains("Coolant")) {
             coolant.load(tag.getCompound("Coolant"), registries);
         }
+        fuel.setCapacity(fuelCapacityMbWhenFormed());
+        fuel.readFromNBT(registries, tag.getCompound("Fuel"));
         if (tag.contains("Upgrades")) {
             upgrades.deserializeNBT(registries, tag.getCompound("Upgrades"));
         }

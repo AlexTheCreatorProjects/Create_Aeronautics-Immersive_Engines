@@ -57,6 +57,8 @@ public final class IEClientEvents {
     @SubscribeEvent
     public static void registerGeometryLoaders(ModelEvent.RegisterGeometryLoaders event) {
         event.register(SplitCellGeometry.LOADER_ID, SplitCellGeometry.Loader.INSTANCE);
+        event.register(net.alexthecreator.immersive_engines.client.render.model.MultiblockPartGeometry.LOADER_ID,
+                net.alexthecreator.immersive_engines.client.render.model.MultiblockPartGeometry.Loader.INSTANCE);
     }
 
     @SubscribeEvent

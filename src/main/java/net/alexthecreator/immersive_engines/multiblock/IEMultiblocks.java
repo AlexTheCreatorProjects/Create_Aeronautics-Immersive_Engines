@@ -1,9 +1,7 @@
 package net.alexthecreator.immersive_engines.multiblock;
 
-import com.simibubi.create.AllBlocks;
 import net.alexthecreator.immersive_engines.ImmersiveEngines;
 import net.alexthecreator.immersive_engines.block.IEBlocks;
-import net.alexthecreator.immersive_engines.block.custom.EngineCasingBlock;
 import net.alexthecreator.immersive_engines.block.custom.EnginePortBlock;
 import net.alexthecreator.immersive_engines.simulation.gearbox.GearboxKind;
 import net.minecraft.core.Vec3i;
@@ -66,11 +64,7 @@ public final class IEMultiblocks {
 
     private static MultiblockDefinition i4() {
         MultiblockDefinition.Builder builder = MultiblockDefinition.builder(id("simple_4_stroke_i4_gasoline_engine"),
-                        IEBlocks.SIMPLE_4_STROKE_I4_GASOLINE_ENGINE_CONTROLLER)
-                .piece(IEBlocks.ENGINE_CASING, EngineCasingBlock.PIECE_SIDE);
-        for (int back = 1; back <= 4; back++) {
-            builder.piece(new Vec3i(0, 0, back), EngineCasingBlock.PIECE_LOWER); // lower engine block under the cylinders
-        }
+                        IEBlocks.SIMPLE_4_STROKE_I4_GASOLINE_ENGINE_CONTROLLER);
         for (PortSlot slot : I4_PORT_SLOTS) {
             builder.alternative(slot.offset(), IEBlocks.ENGINE_PORT); // side skirt: an Engine Port may replace the casing
         }
@@ -80,8 +74,8 @@ public final class IEMultiblocks {
     /**
      * Mechanical Gearbox, 5 long × 3 high × 3 deep (45 blocks). Advanced Gearbox, 3 × 3 × 3 (27 blocks). Controller in
      * the middle of a long side face (local (0,0,0)), box behind it: right −h..h, up −1..1, back 0..2. Everything else
-     * is Create's Andesite Casing, swapped for the hidden Gearbox Casing while formed (so changes are noticed at once) and
-     * back on disassembly; the centres of the two end faces are Engine Ports (any mode), the shaft connections.
+     * is Create's Andesite Casing (a Multiblock Part while formed, like every member since Prerelease10.3); the
+     * centres of the two end faces are Engine Ports (any mode), the shaft connections.
      * Built into every gearbox: a centrifugal clutch with freewheel between input and output (see {@code GearboxMath}).
      * <pre>
      *   Top view of the middle layer (up=0), controller front at the bottom, h = 2 (mechanical):
@@ -111,7 +105,7 @@ public final class IEMultiblocks {
      * Radiator (external cooling, Prerelease6; ports moved in Prerelease7) — a solid 3×3×3 cube: the Radiator Controller
      * in the centre of the front face (local (0,0,0)), the cube behind it (right −1..1, up −1..1, back 0..2), two Engine
      * Ports on the back face with fixed roles — {@link #RADIATOR_INPUT} (top centre, Hot Coolant in) and
-     * {@link #RADIATOR_OUTPUT} (bottom centre, Coolant out) — and 24 Engine Casings (formed piece {@code PIECE_RADIATOR}:
+     * {@link #RADIATOR_OUTPUT} (bottom centre, Coolant out) — and 24 Engine Casings (Multiblock Parts while formed, each drawing
      * a cell of the split radiator model).
      * <pre>
      *   Back face (back=2) seen from behind the cube, like slots 1–9 of a crafting grid (slot 2 = I, slot 8 = O):
@@ -123,23 +117,16 @@ public final class IEMultiblocks {
     public static final Vec3i RADIATOR_INPUT = new Vec3i(0, 1, 2);
     public static final Vec3i RADIATOR_OUTPUT = new Vec3i(0, -1, 2);
     public static final MultiblockDefinition RADIATOR = MultiblockDefinition.builder(id("radiator"), IEBlocks.RADIATOR_CONTROLLER)
-            .piece(IEBlocks.ENGINE_CASING, EngineCasingBlock.PIECE_RADIATOR)
             .piece(IEBlocks.ENGINE_PORT, EnginePortBlock.PIECE_RADIATOR)
             .build();
 
     private static final List<MultiblockDefinition> ALL = List.of(SIMPLE_4_STROKE_I4_GASOLINE_ENGINE, MECHANICAL_GEARBOX, ADVANCED_GEARBOX,
             GIGANTIC_PROPELLER, RADIATOR);
 
-    /** Create's Andesite Casing, resolved lazily (Create registers it). A method, not a field: static init order. */
-    private static Block andesiteCasing() {
-        return AllBlocks.ANDESITE_CASING.get();
-    }
-
     private static MultiblockDefinition gearbox(String id, Supplier<? extends Block> controller, GearboxKind kind) {
         return MultiblockDefinition.builder(id(id), controller)
                 .piece(gearboxInput(kind), EnginePortBlock.PIECE_GEARBOX_INPUT)
                 .piece(gearboxOutput(kind), EnginePortBlock.PIECE_GEARBOX_OUTPUT)
-                .formedAs(IEMultiblocks::andesiteCasing, IEBlocks.GEARBOX_CASING)
                 .build();
     }
 
@@ -174,6 +161,10 @@ public final class IEMultiblocks {
     /** The port slot at a controller-local offset, if any. */
     public static Optional<PortSlot> portSlotAt(MultiblockDefinition definition, Vec3i offset) {
         return portSlots(definition).stream().filter(slot -> slot.offset().equals(offset)).findFirst();
+    }
+
+    public static Optional<MultiblockDefinition> byId(ResourceLocation id) {
+        return ALL.stream().filter(def -> def.id().equals(id)).findFirst();
     }
 
     public static Optional<MultiblockDefinition> forController(Block block) {

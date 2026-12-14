@@ -59,13 +59,21 @@ class FormedShapeDataTest {
     void shippedShapeFilesLoad() throws IOException {
         Path dir = Path.of("src/main/resources/data/immersive_engines/formed_shapes");
         try (Stream<Path> paths = Files.list(dir)) {
-            List<String> blocks = paths.map(p -> p.getFileName().toString().replace(".json", "")).toList();
+            List<String> blocks = paths.map(p -> p.getFileName().toString()).filter(n -> n.endsWith(".json"))
+                    .map(n -> n.replace(".json", "")).toList();
             assertFalse(blocks.isEmpty());
             for (String block : blocks) {
                 Map<Integer, List<FormedShapeData.Box>> data =
                         FormedShapeData.load(FormedShapeData.classpath(), "immersive_engines", block);
                 assertFalse(data.isEmpty(), block);
                 data.values().forEach(boxes -> assertFalse(boxes.isEmpty(), block));
+            }
+        }
+        // Per-multiblock part shapes (Prerelease10.3).
+        try (Stream<Path> paths = Files.list(dir.resolve("multiblock"))) {
+            for (String multiblock : paths.map(p -> p.getFileName().toString().replace(".json", "")).toList()) {
+                FormedShapeData.PartShapeFile file = FormedShapeData.loadMultiblock(FormedShapeData.classpath(), "immersive_engines", multiblock);
+                assertFalse(file.blocks().isEmpty() && file.positions().isEmpty(), multiblock);
             }
         }
     }

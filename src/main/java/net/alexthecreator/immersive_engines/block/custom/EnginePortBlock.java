@@ -36,7 +36,7 @@ import org.jetbrains.annotations.Nullable;
  * writes the output level of output ports into {@link #POWER} only when it changes, at most every 4 ticks
  * ({@link EngineControllerBlockEntity}). Output ports emit a weak signal on all sides while formed.
  */
-public class EnginePortBlock extends MultiblockPartBlock implements net.minecraft.world.level.block.EntityBlock {
+public class EnginePortBlock extends FormedMemberBlock implements net.minecraft.world.level.block.EntityBlock {
     public static final MapCodec<EnginePortBlock> CODEC = simpleCodec(EnginePortBlock::new);
     public static final EnumProperty<EnginePortMode> MODE = EnumProperty.create("mode", EnginePortMode.class);
     /** Redstone output level of an output-mode port (written by the controller; 0 for other modes). */

@@ -1,53 +1,72 @@
 package net.alexthecreator.immersive_engines.block.custom;
 
 import com.mojang.serialization.MapCodec;
+import net.alexthecreator.immersive_engines.multiblock.FormedShapes;
 import net.alexthecreator.immersive_engines.multiblock.FormedState;
 import net.alexthecreator.immersive_engines.multiblock.MultiblockFormation;
 import net.alexthecreator.immersive_engines.multiblock.MultiblockParts;
-import net.alexthecreator.immersive_engines.multiblock.SlottedMultiblockPart;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.HorizontalDirectionalBlock;
-import net.alexthecreator.immersive_engines.multiblock.FormedShapes;
-import net.minecraft.world.phys.shapes.CollisionContext;
-import net.minecraft.world.phys.shapes.VoxelShape;
-import net.minecraft.world.level.BlockGetter;
-import net.minecraft.core.BlockPos;
+import net.minecraft.world.level.block.Mirror;
+import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
+import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
-/** A horizontally oriented multiblock member block (front faces the player on placement) with a FORMED state (none or the engine facing). */
-public class HorizontalMultiblockPartBlock extends HorizontalFacingBlock {
-    public static final MapCodec<HorizontalMultiblockPartBlock> CODEC = simpleCodec(HorizontalMultiblockPartBlock::new);
+/**
+ * A multiblock member that stays <b>itself</b> when its structure forms (Prerelease10.3; was the base of every member
+ * before): it only gets a FORMED state (none or the structure facing). Used for members with their own function that a
+ * generic {@link MultiblockPartBlock} cannot carry — the Engine Port (modes, Create pipes, Power Grid wires). Every
+ * other member is replaced by a {@link MultiblockPartBlock} while formed.
+ */
+public class FormedMemberBlock extends Block {
+    public static final MapCodec<FormedMemberBlock> CODEC = simpleCodec(FormedMemberBlock::new);
 
-    public HorizontalMultiblockPartBlock(Properties properties) {
+    public FormedMemberBlock(Properties properties) {
         super(properties);
-        registerDefaultState(defaultBlockState().setValue(MultiblockFormation.FORMED, FormedState.NONE));
+        registerDefaultState(stateDefinition.any().setValue(MultiblockFormation.FORMED, FormedState.NONE));
     }
 
     @Override
-    protected MapCodec<? extends HorizontalDirectionalBlock> codec() {
+    protected MapCodec<? extends Block> codec() {
         return CODEC;
     }
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-        super.createBlockStateDefinition(builder);
         builder.add(MultiblockFormation.FORMED);
-        if (this instanceof SlottedMultiblockPart) {
-            builder.add(MultiblockFormation.SLOT);
-        }
+    }
+
+    @Override
+    protected BlockState rotate(BlockState state, Rotation rotation) {
+        return MultiblockFormation.rotateFormed(state, rotation);
+    }
+
+    @Override
+    protected BlockState mirror(BlockState state, Mirror mirror) {
+        return MultiblockFormation.mirrorFormed(state, mirror);
     }
 
     @Override
     protected void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean movedByPiston) {
-        MultiblockParts.onRemove(state, level, pos, newState);
+        if (!movedByPiston && isStructuralChange(state, newState)) {
+            MultiblockParts.onRemove(state, level, pos, newState);
+        }
         super.onRemove(state, level, pos, newState, movedByPiston);
+    }
+
+    /**
+     * Whether a state change at a formed member must make its controller re-check the structure. Subclasses return
+     * false for changes of purely functional properties that cannot affect validity (e.g. an Engine Port's mode or
+     * redstone output level), so frequent updates do not trigger structure validation.
+     */
+    protected boolean isStructuralChange(BlockState oldState, BlockState newState) {
+        return true;
     }
 
     @Override
@@ -60,7 +79,7 @@ public class HorizontalMultiblockPartBlock extends HorizontalFacingBlock {
         MultiblockParts.randomTick(state, level, pos);
     }
 
-    // Formed appearance: the blockstate model is this block's piece of the formed engine (see MultiblockParts).
+    // Formed appearance: the blockstate model is this block's formed piece (see MultiblockParts).
     @Override
     protected float getShadeBrightness(BlockState state, BlockGetter level, BlockPos pos) {
         float value = MultiblockParts.shadeBrightnessOrNaN(state);

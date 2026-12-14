@@ -1,28 +1,39 @@
 package net.alexthecreator.immersive_engines.multiblock;
 
+import net.alexthecreator.immersive_engines.block.IEBlocks;
+import net.alexthecreator.immersive_engines.block.custom.FormedMemberBlock;
+import net.alexthecreator.immersive_engines.block.custom.MultiblockPartBlock;
+import net.alexthecreator.immersive_engines.block.entity.MultiblockPartBlockEntity;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.world.Clearable;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Mirror;
 import net.minecraft.world.level.block.Rotation;
+import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.EnumProperty;
 import net.minecraft.world.level.block.state.properties.IntegerProperty;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.ArrayList;
 import java.util.List;
 
 /**
- * World-side formation, validation and release of multiblocks. Server-side only.
+ * World-side formation, validation and disassembly of multiblocks. Server-side only.
  *
- * <p>Source of truth: the {@link #FORMED} blockstate property on the controller and on each member. Blockstates are
- * saved with the chunk and synchronized to clients by vanilla, so there is no separate formed flag to go stale and
- * the client never decides formation.
+ * <p><b>Prerelease10.3 (Immersive Engineering style):</b> forming turns every member into a
+ * {@link MultiblockPartBlock} (block entity: multiblock + offset; blockstate: structure facing), except members that
+ * keep their own function ({@link FormedMemberBlock}, i.e. the Engine Port), which only get {@link #FORMED}. The
+ * controller keeps its block and gets {@link #FORMED}. Disassembly turns every part back into the exact block of the
+ * structure file ({@link MultiblockMember#stateFor}); the controller takes over and gives back what the original
+ * blocks held ({@link MultiblockController#absorbMember} / {@link MultiblockController#restoreMember}).
  *
  * <p>Chunk safety: positions in unloaded chunks are never read (that would force-load them) and never written.
- * An unloaded member makes a check {@code UNKNOWN}, which never unforms a structure.
+ * An unloaded member makes a check {@code UNKNOWN}, which never unforms a structure; a part left behind in an
+ * unloaded chunk turns itself back later ({@link #healOrphanedPart}).
  */
 public final class MultiblockFormation {
     private MultiblockFormation() {
@@ -31,15 +42,8 @@ public final class MultiblockFormation {
     /** {@code none}, or the controller facing of the structure this block is formed into. See {@link FormedState}. */
     public static final EnumProperty<FormedState> FORMED = EnumProperty.create("formed", FormedState.class);
     public static final int MAX_PIECE = 3;
-    /** Optional formed-model variant of a member block (see {@link MultiblockMember#piece}); 0 when not formed. */
+    /** Formed-model variant of a {@link FormedMemberBlock} (see {@link MultiblockMember#piece}); 0 when not formed. */
     public static final IntegerProperty PIECE = IntegerProperty.create("piece", 0, MAX_PIECE);
-    /** Highest {@link #SLOT} value; a definition may hold at most MAX_SLOT + 1 members of one slotted block type. */
-    public static final int MAX_SLOT = 127; // 15 until Prerelease6 (Radiator: 24 Engine Casings), 31 until Prerelease7 (larger engines)
-    /**
-     * Which of the structure's positions for its block type a formed {@link SlottedMultiblockPart} fills (see
-     * {@link MultiblockDefinition#slotOf}); selects its cell of a split engine model. 0 when not formed.
-     */
-    public static final IntegerProperty SLOT = IntegerProperty.create("slot", 0, MAX_SLOT);
 
     /** The controller's front: its HORIZONTAL_FACING, or its 6-way FACING (vertical-capable controllers), or null. */
     @Nullable
@@ -73,6 +77,11 @@ public final class MultiblockFormation {
         return state.setValue(FORMED, FormedState.of(mirror.mirror(state.getValue(FORMED).facing())));
     }
 
+    /** Whether a member block is replaced by a Multiblock Part when formed (everything but {@link FormedMemberBlock}s). */
+    public static boolean becomesPart(BlockState state) {
+        return !(state.getBlock() instanceof FormedMemberBlock);
+    }
+
     public sealed interface FormResult {
         record Formed() implements FormResult {
         }
@@ -98,7 +107,24 @@ public final class MultiblockFormation {
 
     // ---------------------------------------------------------------- validation
 
+    /**
+     * Checks a <b>formed</b> structure: every converted position must still be this structure's part (same multiblock,
+     * offset and facing), every {@link FormedMemberBlock} must still match and be formed.
+     */
     public static StructureValidator.Result validate(Level level, BlockPos origin, Direction facing, MultiblockDefinition def) {
+        List<MultiblockMember> members = def.members();
+        return StructureValidator.validate(def.offsets(), origin, facing, (index, pos) -> {
+            if (!level.isLoaded(pos)) {
+                return StructureValidator.PositionStatus.UNLOADED;
+            }
+            return isFormedMember(level, pos, level.getBlockState(pos), def, members.get(index), facing)
+                    ? StructureValidator.PositionStatus.MATCH
+                    : StructureValidator.PositionStatus.MISMATCH;
+        });
+    }
+
+    /** Checks the loose blocks of an unformed structure against the structure file. */
+    public static StructureValidator.Result validateForForming(Level level, BlockPos origin, Direction facing, MultiblockDefinition def) {
         List<MultiblockMember> members = def.members();
         return StructureValidator.validate(def.offsets(), origin, facing, (index, pos) -> {
             if (!level.isLoaded(pos)) {
@@ -108,6 +134,24 @@ public final class MultiblockFormation {
                     ? StructureValidator.PositionStatus.MATCH
                     : StructureValidator.PositionStatus.MISMATCH;
         });
+    }
+
+    private static boolean isFormedMember(Level level, BlockPos pos, BlockState state, MultiblockDefinition def,
+                                          MultiblockMember member, Direction facing) {
+        if (state.getBlock() instanceof MultiblockPartBlock) {
+            return isPartOf(level, pos, state, def, member, facing);
+        }
+        return !becomesPart(state) && member.matches(state, facing) && isFormed(state);
+    }
+
+    /** Whether the block at {@code pos} is the part of {@code def} at {@code member}'s offset, facing {@code facing}. */
+    public static boolean isPartOf(Level level, BlockPos pos, BlockState state, MultiblockDefinition def, MultiblockMember member,
+                                   Direction facing) {
+        return state.getBlock() instanceof MultiblockPartBlock
+                && state.getValue(MultiblockPartBlock.FACING) == facing
+                && level.getBlockEntity(pos) instanceof MultiblockPartBlockEntity part
+                && def.id().equals(part.multiblockId())
+                && member.offset().equals(part.offset());
     }
 
     /** A member position that does not hold an acceptable block: {@code missing} = empty (air or replaceable). */
@@ -120,7 +164,7 @@ public final class MultiblockFormation {
      */
     public static List<Problem> problems(Level level, BlockPos origin, MultiblockDefinition def) {
         Direction facing = controllerFacing(level.getBlockState(origin));
-        List<Problem> problems = new java.util.ArrayList<>();
+        List<Problem> problems = new ArrayList<>();
         if (facing == null || (!facing.getAxis().isHorizontal() && !def.allowsVertical())) {
             return problems;
         }
@@ -149,11 +193,24 @@ public final class MultiblockFormation {
             throw new IllegalStateException(def.id() + ": controller " + controllerState + " has no usable facing");
         }
 
-        StructureValidator.Result result = validate(level, origin, facing, def);
+        // Parts left behind without a formed owner (e.g. unloaded during a disassembly) turn back first: claimable.
+        for (MultiblockMember member : def.members()) {
+            BlockPos pos = StructureOrientation.toWorld(origin, facing, member.offset());
+            if (level.isLoaded(pos) && level.getBlockState(pos).getBlock() instanceof MultiblockPartBlock) {
+                healOrphanedPart(level, pos);
+            }
+        }
+
+        StructureValidator.Result result = validateForForming(level, origin, facing, def);
         switch (result.outcome()) {
             case INVALID -> {
                 MultiblockMember member = def.members().get(result.memberIndex());
                 BlockState found = level.getBlockState(result.pos());
+                // A part of another formed structure: say whose.
+                if (found.getBlock() instanceof MultiblockPartBlock
+                        && level.getBlockEntity(result.pos()) instanceof MultiblockPartBlockEntity part) {
+                    return new FormResult.MemberInUse(result.pos(), part.controllerPos());
+                }
                 // Right part, wrong way round: say so explicitly instead of a generic mismatch.
                 MultiblockMember.FacingMismatch wrongWay = member.facingMismatch(found, facing);
                 if (wrongWay != null) {
@@ -169,7 +226,7 @@ public final class MultiblockFormation {
             }
         }
 
-        // Prevent two controllers sharing a part. A part that is FORMED but has no live owner is stale and may be claimed.
+        // Prevent two controllers sharing a formed member (Engine Port). One that is FORMED without a live owner is stale.
         for (MultiblockMember member : def.members()) {
             BlockPos pos = StructureOrientation.toWorld(origin, facing, member.offset());
             BlockState state = level.getBlockState(pos);
@@ -181,15 +238,26 @@ public final class MultiblockFormation {
             }
         }
 
-        for (int i = 0; i < def.members().size(); i++) {
-            MultiblockMember member = def.members().get(i);
+        MultiblockController controller = level.getBlockEntity(origin) instanceof MultiblockController c ? c : null;
+        BlockState partState = IEBlocks.MULTIBLOCK_PART.get().defaultBlockState().setValue(MultiblockPartBlock.FACING, facing);
+        for (MultiblockMember member : def.members()) {
             BlockPos pos = StructureOrientation.toWorld(origin, facing, member.offset());
-            if (member.formedAs() != null && !level.getBlockState(pos).is(member.formedAs().get())) {
-                level.setBlock(pos, member.formedAs().get().defaultBlockState(), Block.UPDATE_ALL); // e.g. Andesite → Gearbox Casing
+            BlockState state = level.getBlockState(pos);
+            if (!becomesPart(state)) {
+                setFormed(level, pos, FormedState.of(facing), member.piece());
+                continue;
             }
-            setFormed(level, pos, FormedState.of(facing), member.piece(), def.slotOf(i, level.getBlockState(pos).getBlock()));
+            BlockEntity original = level.getBlockEntity(pos);
+            if (controller != null) {
+                controller.absorbMember(member.offset(), state, original);
+            }
+            Clearable.tryClear(original); // contents now belong to the controller; never spill them
+            level.setBlock(pos, partState, Block.UPDATE_ALL);
+            if (level.getBlockEntity(pos) instanceof MultiblockPartBlockEntity part) {
+                part.setup(def.id(), member.offset());
+            }
         }
-        setFormed(level, origin, FormedState.of(facing), 0, 0);
+        setFormed(level, origin, FormedState.of(facing), 0);
         refreshMembers(level, origin, facing, def);
         return new FormResult.Formed();
     }
@@ -213,18 +281,21 @@ public final class MultiblockFormation {
         }
     }
 
-    // ---------------------------------------------------------------- releasing
+    // ---------------------------------------------------------------- disassembly
 
     /**
-     * Clears FORMED on the controller (if still present) and on every loaded member that still holds the expected
-     * block. Members in unloaded chunks are left untouched; they heal themselves later (see {@link MultiblockParts}).
+     * Disassembles: clears FORMED on the controller (if still present), turns every loaded part of this structure
+     * back into its structure-file block and un-forms the formed members. Positions that no longer hold this
+     * structure's part (e.g. the block a player just broke) are left alone; unloaded ones heal later.
      *
      * @param facing the facing the structure was formed with (pass the OLD facing if the controller is being removed)
      */
     public static void release(Level level, BlockPos origin, Direction facing, MultiblockDefinition def) {
-        // Controller first: member changes below then find no formed owner, so they cannot trigger a re-check.
+        // The block entity is still readable while the controller block is being removed (Block#onRemove, before super).
+        MultiblockController controller = level.getBlockEntity(origin) instanceof MultiblockController c ? c : null;
+        // Controller first: part changes below then find no formed owner, so they cannot trigger a re-check.
         if (level.getBlockState(origin).is(def.controller().get())) {
-            setFormed(level, origin, FormedState.NONE, 0, 0);
+            setFormed(level, origin, FormedState.NONE, 0);
         }
         for (MultiblockMember member : def.members()) {
             BlockPos pos = StructureOrientation.toWorld(origin, facing, member.offset());
@@ -232,16 +303,42 @@ public final class MultiblockFormation {
                 continue;
             }
             BlockState state = level.getBlockState(pos);
-            if (member.formedAs() != null && state.is(member.formedAs().get())) {
-                BlockState original = member.stateFor(facing);
-                level.setBlock(pos, original != null ? original : member.block().defaultBlockState(), Block.UPDATE_ALL); // swap back
-            } else if (member.matchesBlock(state)) {
-                setFormed(level, pos, FormedState.NONE, 0, 0);
+            if (isPartOf(level, pos, state, def, member, facing)) {
+                BlockState original = originalOrDefault(member, facing);
+                level.setBlock(pos, original, Block.UPDATE_ALL);
+                if (controller != null) {
+                    controller.restoreMember(member.offset(), original, level.getBlockEntity(pos));
+                }
+            } else if (!becomesPart(state) && member.matchesBlock(state)) {
+                setFormed(level, pos, FormedState.NONE, 0);
             }
+        }
+        if (controller != null) {
+            controller.afterRelease();
         }
     }
 
-    private static void setFormed(Level level, BlockPos pos, FormedState formed, int piece, int slot) {
+    private static BlockState originalOrDefault(MultiblockMember member, Direction facing) {
+        BlockState original = member.stateFor(facing);
+        return original != null ? original : member.block().defaultBlockState();
+    }
+
+    /**
+     * Random tick of a part: if no formed controller owns it any more (its controller is loaded), it turns back into
+     * its structure-file block. Parts without data or with an unloaded controller are left alone.
+     */
+    public static void healOrphanedPart(Level level, BlockPos pos) {
+        if (!(level.getBlockEntity(pos) instanceof MultiblockPartBlockEntity part)) {
+            return;
+        }
+        MultiblockMember member = part.member();
+        if (member == null || !level.isLoaded(part.controllerPos()) || part.controller() != null) {
+            return;
+        }
+        level.setBlock(pos, originalOrDefault(member, part.facing()), Block.UPDATE_ALL);
+    }
+
+    private static void setFormed(Level level, BlockPos pos, FormedState formed, int piece) {
         BlockState state = level.getBlockState(pos);
         if (!state.hasProperty(FORMED)) {
             return;
@@ -250,18 +347,12 @@ public final class MultiblockFormation {
         if (next.hasProperty(PIECE)) {
             next = next.setValue(PIECE, piece);
         }
-        if (next.hasProperty(SLOT)) {
-            if (slot > MAX_SLOT) {
-                throw new IllegalStateException("Multiblock layout has more than " + (MAX_SLOT + 1) + " members of " + state.getBlock());
-            }
-            next = next.setValue(SLOT, slot);
-        }
         if (next != state) {
             level.setBlock(pos, next, Block.UPDATE_ALL);
         }
     }
 
-    // ---------------------------------------------------------------- owner lookup
+    // ---------------------------------------------------------------- owner lookup (formed members: Engine Ports)
 
     public sealed interface OwnerLookup {
         record Found(BlockPos controllerPos, MultiblockController controller) implements OwnerLookup {
@@ -276,9 +367,10 @@ public final class MultiblockFormation {
     }
 
     /**
-     * Finds the formed controller whose structure contains {@code partPos} as a member requiring {@code partState}'s block.
-     * If the part itself is formed, only controllers facing its recorded formed direction are considered.
-     * Bounded: for each definition, (members requiring this block) x 4 facings candidate positions are checked.
+     * Finds the formed controller whose structure contains {@code partPos} as a member accepting {@code partState}'s
+     * block. Used for {@link FormedMemberBlock}s (Multiblock Parts know their controller directly). If the block is
+     * formed, only controllers facing its recorded formed direction are considered. Bounded: for each definition,
+     * (members accepting this block) x 4 (6 for vertical) candidate positions are checked.
      *
      * @param ignoreController a controller position to skip (the one currently forming), or null
      */

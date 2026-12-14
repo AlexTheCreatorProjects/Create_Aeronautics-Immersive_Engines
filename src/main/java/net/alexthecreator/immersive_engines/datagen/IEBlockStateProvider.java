@@ -1,7 +1,6 @@
 package net.alexthecreator.immersive_engines.datagen;
 
 import net.minecraft.world.level.block.state.BlockState;
-import net.alexthecreator.immersive_engines.block.custom.EngineCasingBlock;
 import net.alexthecreator.immersive_engines.block.entity.RadiatorControllerBlockEntity;
 import net.alexthecreator.immersive_engines.ImmersiveEngines;
 import net.alexthecreator.immersive_engines.block.IEBlocks;
@@ -50,14 +49,16 @@ public class IEBlockStateProvider extends BlockStateProvider {
         splitPart(IEBlocks.SIMPLE_4_STROKE_I4_GASOLINE_ENGINE_CONTROLLER,
                 models().orientable(name(IEBlocks.SIMPLE_4_STROKE_I4_GASOLINE_ENGINE_CONTROLLER), casingTex,
                         tex("simple_4_stroke_i4_gasoline_engine_controller_front"), casingTex), true);
-        splitPart(IEBlocks.ENGINE_CASING, cubeAll(IEBlocks.ENGINE_CASING.get()), false);
+        // Members are plain blocks; formed, they become Multiblock Parts (Prerelease10.3) drawing their cell.
+        blockWithItem(IEBlocks.ENGINE_CASING);
         enginePort(sidePort);
-        splitPart(IEBlocks.ENGINE_CYLINDER, cubeAll(IEBlocks.ENGINE_CYLINDER.get()), false);
-        splitPart(IEBlocks.ENGINE_CYLINDER_HEAD, cubeAll(IEBlocks.ENGINE_CYLINDER_HEAD.get()), false);
-        splitPart(IEBlocks.ENGINE_MAINTENANCE_HATCH,
-                models().orientable(name(IEBlocks.ENGINE_MAINTENANCE_HATCH), casingTex, tex("engine_maintenance_hatch_front"), casingTex),
-                true);
-        splitPart(IEBlocks.ENGINE_FUEL_TANK, cubeAll(IEBlocks.ENGINE_FUEL_TANK.get()), false);
+        blockWithItem(IEBlocks.ENGINE_CYLINDER);
+        blockWithItem(IEBlocks.ENGINE_CYLINDER_HEAD);
+        ModelFile hatch = models().orientable(name(IEBlocks.ENGINE_MAINTENANCE_HATCH), casingTex, tex("engine_maintenance_hatch_front"), casingTex);
+        horizontalBlock(IEBlocks.ENGINE_MAINTENANCE_HATCH.get(), hatch);
+        simpleBlockItem(IEBlocks.ENGINE_MAINTENANCE_HATCH.get(), hatch);
+        blockWithItem(IEBlocks.ENGINE_FUEL_TANK);
+        multiblockPart();
         // Radiator (Prerelease6): controller unformed = casing cube with its panel; formed = its cell of the radiator model.
         splitPart(IEBlocks.RADIATOR_CONTROLLER,
                 models().orientable(name(IEBlocks.RADIATOR_CONTROLLER), tex("radiator_casing"), tex("radiator_controller_front"),
@@ -188,16 +189,13 @@ public class IEBlockStateProvider extends BlockStateProvider {
         return model;
     }
 
-    /** Gearbox controllers and the hidden Gearbox Casing. TEMPORARY placeholder look for the controllers. */
+    /** Gearbox controllers. TEMPORARY placeholder look for the controllers. */
     private void gearboxes() {
         ResourceLocation casing = ANDESITE_CASING;
         for (DeferredBlock<? extends Block> controller : List.of(IEBlocks.MECHANICAL_GEARBOX_CONTROLLER, IEBlocks.ADVANCED_GEARBOX_CONTROLLER)) {
             ModelFile model = models().orientable(name(controller), casing, tex(name(controller) + "_front"), casing);
             formedPart(controller, model, true, model);
         }
-        // Looks exactly like Create's Andesite Casing; the client wraps it in Create's connected-texture model.
-        // No item model: the block has no item.
-        simpleBlock(IEBlocks.GEARBOX_CASING.get(), models().cubeAll(name(IEBlocks.GEARBOX_CASING), casing));
     }
 
     /**
@@ -284,15 +282,9 @@ public class IEBlockStateProvider extends BlockStateProvider {
     private static final SplitModel RADIATOR_SPLIT = new SplitModel(IEMultiblocks.RADIATOR, RADIATOR_MODEL, "radiator");
     private final Map<String, ModelFile> splitCells = new HashMap<>();
 
-    /** The split model a formed state shows: Radiator Controller and Engine Casing with the radiator piece → radiator. */
+    /** The split model a formed controller shows (its cell 0,0,0). */
     private static SplitModel splitFor(BlockState state) {
-        if (state.is(IEBlocks.RADIATOR_CONTROLLER.get())) {
-            return RADIATOR_SPLIT;
-        }
-        if (state.is(IEBlocks.ENGINE_CASING.get()) && state.getValue(MultiblockFormation.PIECE) == EngineCasingBlock.PIECE_RADIATOR) {
-            return RADIATOR_SPLIT;
-        }
-        return I4_SPLIT;
+        return state.is(IEBlocks.RADIATOR_CONTROLLER.get()) ? RADIATOR_SPLIT : I4_SPLIT;
     }
 
     /**
@@ -305,16 +297,8 @@ public class IEBlockStateProvider extends BlockStateProvider {
             FormedState formed = state.getValue(MultiblockFormation.FORMED);
             if (formed.isFormed()) {
                 SplitModel split = splitFor(state);
-                MultiblockDefinition def = split.def();
-                Vec3i cell = Vec3i.ZERO;
-                if (!state.is(def.controller().get())) {
-                    int slot = state.hasProperty(MultiblockFormation.SLOT) ? state.getValue(MultiblockFormation.SLOT) : 0;
-                    MultiblockMember member = def.memberForSlot(state.getBlock(), slot);
-                    if (member == null) {
-                        member = def.memberForSlot(state.getBlock(), 0); // slot unused by this layout: never formed so
-                    }
-                    cell = member.offset();
-                }
+
+                Vec3i cell = Vec3i.ZERO; // only controllers use this since Prerelease10.3
                 return ConfiguredModel.builder().modelFile(splitCell(split, cell)).rotationY(yRotation(formed.facing())).build();
             }
             ConfiguredModel.Builder<?> builder = ConfiguredModel.builder().modelFile(unformed);
@@ -355,6 +339,25 @@ public class IEBlockStateProvider extends BlockStateProvider {
         }, ignored);
         simpleBlockItem(block.get(), unformed);
     }
+    /**
+     * Multiblock Part (Prerelease10.3): one hand-written model (src/main/resources/.../models/block/multiblock_part.json,
+     * loader {@code immersive_engines:multiblock_part}) that draws whatever the part's block entity says, rotated to the
+     * structure facing. No item.
+     */
+    private void multiblockPart() {
+        ModelFile model = models().getExistingFile(modLoc("block/multiblock_part"));
+        getVariantBuilder(IEBlocks.MULTIBLOCK_PART.get()).forAllStates(state -> {
+            Direction facing = state.getValue(BlockStateProperties.FACING);
+            ConfiguredModel.Builder<?> builder = ConfiguredModel.builder().modelFile(model);
+            if (facing.getAxis().isHorizontal()) {
+                builder.rotationY(yRotation(facing));
+            } else {
+                builder.rotationX(facing == Direction.UP ? 270 : 90);
+            }
+            return builder.build();
+        });
+    }
+
     /** Blockstate y-rotation for a model authored facing north (same convention as {@code horizontalBlock}). */
     private static int yRotation(Direction facing) {
         return ((int) facing.toYRot() + 180) % 360;

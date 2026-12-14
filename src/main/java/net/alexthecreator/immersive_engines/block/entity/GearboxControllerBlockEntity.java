@@ -29,8 +29,8 @@ import java.util.Locale;
 /**
  * Block entity of both gearbox controllers. Separate concerns:
  * <ul>
- *   <li>structure lifecycle ({@link MultiblockController}, same framework as engines; Andesite Casings are swapped
- *       for Gearbox Casings while formed);</li>
+ *   <li>structure lifecycle ({@link MultiblockController}, same framework as engines; Andesite Casings become
+ *       Multiblock Parts while formed);</li>
  *   <li>ratio choice ({@link RatioControl}: compound selector or CVT, chosen by {@link GearboxKind});</li>
  *   <li>drivetrain: input and output are <b>two separate networks</b>. The controller is the input-side member (gear
  *       inertia, spin loss and the clutch reaction r·τ); the output port is the output-side member (it receives τ).

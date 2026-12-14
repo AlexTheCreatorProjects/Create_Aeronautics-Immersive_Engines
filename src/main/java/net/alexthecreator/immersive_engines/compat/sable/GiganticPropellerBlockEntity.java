@@ -293,12 +293,12 @@ public class GiganticPropellerBlockEntity extends BlockEntity implements Multibl
             }
             case MultiblockFormation.FormResult.AlreadyFormed already -> Component.translatable(MSG + "formed");
             case MultiblockFormation.FormResult.Mismatch m -> Component.translatable(MSG + "mismatch",
-                    m.expected().block().get().getName(), FormFeedback.shown(level, m.pos()).getX(), FormFeedback.shown(level, m.pos()).getY(), FormFeedback.shown(level, m.pos()).getZ(),
+                    m.expected().block().getName(), FormFeedback.shown(level, m.pos()).getX(), FormFeedback.shown(level, m.pos()).getY(), FormFeedback.shown(level, m.pos()).getZ(),
                     m.found().getBlock().getName());
             // Casings have no orientation; kept for completeness of the sealed switch.
             // The Large Propeller Mount must face out of the front face.
             case MultiblockFormation.FormResult.WrongOrientation w -> Component.translatable(MSG + "wrong_orientation",
-                    w.member().block().get().getName(), FormFeedback.shown(level, w.pos()).getX(), FormFeedback.shown(level, w.pos()).getY(), FormFeedback.shown(level, w.pos()).getZ(),
+                    w.member().block().getName(), FormFeedback.shown(level, w.pos()).getX(), FormFeedback.shown(level, w.pos()).getY(), FormFeedback.shown(level, w.pos()).getZ(),
                     Component.translatable(DIRECTION + w.actual().getSerializedName()), Component.translatable(DIRECTION + w.required().getSerializedName()));
             case MultiblockFormation.FormResult.Unloaded u -> Component.translatable(MSG + "unloaded",
                     FormFeedback.shown(level, u.pos()).getX(), FormFeedback.shown(level, u.pos()).getY(), FormFeedback.shown(level, u.pos()).getZ());

@@ -43,7 +43,7 @@ public class RadiatorGameTests {
         helper.setBlock(controller, IEBlocks.RADIATOR_CONTROLLER.get().defaultBlockState()
                 .setValue(BlockStateProperties.HORIZONTAL_FACING, FACING));
         for (MultiblockMember member : IEMultiblocks.RADIATOR.members()) {
-            helper.setBlock(StructureOrientation.toWorld(controller, FACING, member.offset()), member.block().get().defaultBlockState());
+            helper.setBlock(StructureOrientation.toWorld(controller, FACING, member.offset()), member.stateFor(FACING));
         }
         MultiblockFormation.FormResult result = MultiblockFormation.tryForm(helper.getLevel(), helper.absolutePos(controller), IEMultiblocks.RADIATOR);
         helper.assertTrue(result instanceof MultiblockFormation.FormResult.Formed, "radiator did not form: " + result);
@@ -157,7 +157,7 @@ public class RadiatorGameTests {
         helper.setBlock(controller, IEBlocks.RADIATOR_CONTROLLER.get().defaultBlockState()
                 .setValue(BlockStateProperties.HORIZONTAL_FACING, FACING));
         for (MultiblockMember member : IEMultiblocks.RADIATOR.members()) {
-            helper.setBlock(StructureOrientation.toWorld(controller, FACING, member.offset()), member.block().get().defaultBlockState());
+            helper.setBlock(StructureOrientation.toWorld(controller, FACING, member.offset()), member.stateFor(FACING));
         }
         BlockPos port = at(controller, IEMultiblocks.RADIATOR_INPUT);
         BlockPos pipe = at(controller, new net.minecraft.core.Vec3i(0, 1, 3)); // just behind the input port

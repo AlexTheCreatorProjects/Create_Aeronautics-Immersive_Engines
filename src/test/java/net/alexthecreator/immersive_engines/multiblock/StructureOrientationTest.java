@@ -92,4 +92,39 @@ class StructureOrientationTest {
             assertEquals(part, StructureOrientation.toWorld(c.origin(), c.facing(), offsets.get(0)), c.facing().toString());
         }
     }
+
+    @Test
+    void toLocalInvertsToWorldForAllFacings() {
+        Vec3i local = new Vec3i(-1, 2, 4);
+        for (Direction facing : Direction.values()) {
+            BlockPos world = StructureOrientation.toWorld(ORIGIN, facing, local);
+            assertEquals(local, StructureOrientation.toLocal(world.subtract(ORIGIN), facing), facing.toString());
+        }
+    }
+
+    @Test
+    void transformKeepsTheRelativeDirection() {
+        // A hatch facing the engine's rear: SOUTH for a north-facing engine.
+        assertEquals(Direction.WEST, StructureOrientation.transform(Direction.SOUTH, Direction.NORTH, Direction.EAST));
+        assertEquals(Direction.NORTH, StructureOrientation.transform(Direction.SOUTH, Direction.NORTH, Direction.SOUTH));
+        // Front of a north-facing structure becomes UP for a structure facing up; world up becomes NORTH there.
+        assertEquals(Direction.UP, StructureOrientation.transform(Direction.NORTH, Direction.NORTH, Direction.UP));
+        assertEquals(Direction.NORTH, StructureOrientation.transform(Direction.UP, Direction.NORTH, Direction.UP));
+        for (Direction from : Direction.values()) {
+            for (Direction to : Direction.values()) {
+                for (Direction d : Direction.values()) {
+                    assertEquals(d, StructureOrientation.transform(StructureOrientation.transform(d, from, to), to, from));
+                }
+            }
+        }
+    }
+
+    @Test
+    void rotationTurnsHorizontalFacings() {
+        for (Direction from : Direction.Plane.HORIZONTAL) {
+            for (Direction to : Direction.Plane.HORIZONTAL) {
+                assertEquals(to, StructureOrientation.rotation(from, to).rotate(from), from + " -> " + to);
+            }
+        }
+    }
 }

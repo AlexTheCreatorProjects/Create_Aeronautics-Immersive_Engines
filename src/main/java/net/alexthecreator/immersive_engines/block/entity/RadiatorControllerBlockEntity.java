@@ -286,12 +286,12 @@ public class RadiatorControllerBlockEntity extends BlockEntity implements Multib
             }
             case MultiblockFormation.FormResult.AlreadyFormed already -> Component.translatable(MSG + "formed");
             case MultiblockFormation.FormResult.Mismatch m -> Component.translatable(MSG + "mismatch",
-                    m.expected().block().get().getName(), FormFeedback.shown(level, m.pos()).getX(), FormFeedback.shown(level, m.pos()).getY(), FormFeedback.shown(level, m.pos()).getZ(),
+                    m.expected().block().getName(), FormFeedback.shown(level, m.pos()).getX(), FormFeedback.shown(level, m.pos()).getY(), FormFeedback.shown(level, m.pos()).getZ(),
                     m.found().getBlock().getName());
             // Radiator members have no orientation; kept for completeness of the sealed switch.
             case MultiblockFormation.FormResult.WrongOrientation w -> Component.translatable(MSG + "mismatch",
-                    w.member().block().get().getName(), FormFeedback.shown(level, w.pos()).getX(), FormFeedback.shown(level, w.pos()).getY(), FormFeedback.shown(level, w.pos()).getZ(),
-                    w.member().block().get().getName());
+                    w.member().block().getName(), FormFeedback.shown(level, w.pos()).getX(), FormFeedback.shown(level, w.pos()).getY(), FormFeedback.shown(level, w.pos()).getZ(),
+                    w.member().block().getName());
             case MultiblockFormation.FormResult.Unloaded u -> Component.translatable(MSG + "unloaded",
                     FormFeedback.shown(level, u.pos()).getX(), FormFeedback.shown(level, u.pos()).getY(), FormFeedback.shown(level, u.pos()).getZ());
             case MultiblockFormation.FormResult.MemberInUse u -> Component.translatable(MSG + "in_use",

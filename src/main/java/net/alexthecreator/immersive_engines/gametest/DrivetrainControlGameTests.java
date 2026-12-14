@@ -66,9 +66,9 @@ public class DrivetrainControlGameTests {
                 : net.alexthecreator.immersive_engines.multiblock.IEMultiblocks.ADVANCED_GEARBOX;
         helper.setBlock(controller, block.get().defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING, GEARBOX_FACING));
         for (MultiblockMember member : definition.members()) {
-            BlockState state = member.block().get() == IEBlocks.ENGINE_PORT.get()
+            BlockState state = member.block() == IEBlocks.ENGINE_PORT.get()
                     ? port(EnginePortMode.FUEL_INPUT) // gearbox ports connect in any mode
-                    : member.block().get().defaultBlockState();
+                    : member.stateFor(GEARBOX_FACING);
             helper.setBlock(StructureOrientation.toWorld(controller, GEARBOX_FACING, member.offset()), state);
         }
         MultiblockFormation.tryForm(helper.getLevel(), helper.absolutePos(controller), definition);

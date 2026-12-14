@@ -37,7 +37,7 @@ public class MultiblockGameTests {
     private static BlockPos memberPos(net.minecraft.world.level.block.Block block, int occurrence) {
         int seen = 0;
         for (MultiblockMember member : I4.members()) {
-            if (member.block().get() == block && seen++ == occurrence) {
+            if (member.block() == block && seen++ == occurrence) {
                 return memberPos(member);
             }
         }
@@ -48,10 +48,7 @@ public class MultiblockGameTests {
         helper.setBlock(CONTROLLER, IEBlocks.SIMPLE_4_STROKE_I4_GASOLINE_ENGINE_CONTROLLER.get().defaultBlockState()
                 .setValue(BlockStateProperties.HORIZONTAL_FACING, FACING));
         for (MultiblockMember member : I4.members()) {
-            BlockState state = member.block().get().defaultBlockState();
-            if (state.hasProperty(BlockStateProperties.HORIZONTAL_FACING)) {
-                state = state.setValue(BlockStateProperties.HORIZONTAL_FACING, FACING.getOpposite()); // hatch faces rearwards
-            }
+            BlockState state = member.stateFor(FACING); // exactly as in the structure file (e.g. the hatch faces rearwards)
             helper.setBlock(memberPos(member), state);
         }
     }

@@ -32,7 +32,7 @@ public class MaintenanceGameTests {
 
     private static BlockPos hatch() {
         for (MultiblockMember member : IEMultiblocks.SIMPLE_4_STROKE_I4_GASOLINE_ENGINE.members()) {
-            if (member.block().get() == IEBlocks.ENGINE_MAINTENANCE_HATCH.get()) {
+            if (member.block() == IEBlocks.ENGINE_MAINTENANCE_HATCH.get()) {
                 return StructureOrientation.toWorld(EngineGameTests.CONTROLLER, EngineGameTests.FACING, member.offset());
             }
         }

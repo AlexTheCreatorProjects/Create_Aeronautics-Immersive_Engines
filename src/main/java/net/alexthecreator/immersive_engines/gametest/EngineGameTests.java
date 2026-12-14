@@ -38,7 +38,7 @@ public class EngineGameTests {
 
     private static BlockPos fuelTankPos() {
         for (MultiblockMember member : IEMultiblocks.SIMPLE_4_STROKE_I4_GASOLINE_ENGINE.members()) {
-            if (member.block().get() == IEBlocks.ENGINE_FUEL_TANK.get()) {
+            if (member.block() == IEBlocks.ENGINE_FUEL_TANK.get()) {
                 return StructureOrientation.toWorld(CONTROLLER, FACING, member.offset());
             }
         }
@@ -68,10 +68,7 @@ public class EngineGameTests {
         helper.setBlock(controller, IEBlocks.SIMPLE_4_STROKE_I4_GASOLINE_ENGINE_CONTROLLER.get().defaultBlockState()
                 .setValue(BlockStateProperties.HORIZONTAL_FACING, FACING));
         for (MultiblockMember member : IEMultiblocks.SIMPLE_4_STROKE_I4_GASOLINE_ENGINE.members()) {
-            BlockState state = member.block().get().defaultBlockState();
-            if (state.hasProperty(BlockStateProperties.HORIZONTAL_FACING)) {
-                state = state.setValue(BlockStateProperties.HORIZONTAL_FACING, FACING.getOpposite());
-            }
+            BlockState state = member.stateFor(FACING); // exactly as in the structure file (e.g. the hatch faces rearwards)
             helper.setBlock(StructureOrientation.toWorld(controller, FACING, member.offset()), state);
         }
     }

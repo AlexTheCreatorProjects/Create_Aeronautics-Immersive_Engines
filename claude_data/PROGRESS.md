@@ -68,6 +68,7 @@ All paths in this file use the current layout (old names were rewritten in Prere
 | Prerelease7.2 (user Radiator port models) | **Implemented; 163 unit + 87 GameTests (with and without Power Grid); client reached resource load** | Not seen in a world. |
 | Prerelease8 (fluids no longer wash blocks away, Radiator click messages removed, port rotation, controller texture, Ponder tag descriptions restored) | **Implemented; 163 unit + 89 GameTests (with and without Power Grid)** | Client not launched; not seen in a world. |
 | Prerelease10.1 (smooth lighting on formed OBJ multiblocks) | **Implemented; build + 163 unit tests** | Client not launched; lighting not seen in a world. |
+| Prerelease10.2 (multiblock layouts from NBT structure files, exact blockstate matching) | **Implemented; 166 unit + 89 GameTests (with and without Power Grid)** | Messages for a wrong facing not seen in game. |
 | 12 (`prompts/new/12`) | Not started | Old `prompts/old/06–08` are superseded; do not use. |
 
 ## User decisions
@@ -778,6 +779,15 @@ Before: user confirmed the alternator works (a 120 V bulb is just a tiny load: G
 - **Turbo stats ran past the GUI:** effect lines now wrap at the panel width (9 px rows) and the turbo text is shorter.
 - **Converter item shows its shaft** (user request): datagen now builds `block/high_speed_converter_item` (the same 12 px body + a static copy of Create's `shaft_half` geometry with `create:block/axis` / `axis_top`, on the Create side = model UP) and the item model points at it; the placed block keeps its shaftless model (its shaft is Create's rotating partial). `runData` wrote only those 2 files; client loaded without missing textures. Not seen in game.
 - Results: `build --offline` **155/155**; `runGameTestServer --offline` **83/83 with and without Power Grid**. Not seen in game by Claude.
+
+## Stage Prerelease10.2 (structure files + exact matching) — 2026-12-14
+
+- **Layouts are structure files now** (IE style): `src/main/resources/data/immersive_engines/structure/multiblock/<multiblock id>.nbt` (vanilla structure-template NBT, as a Structure Block saves it; also usable with `/place template immersive_engines:multiblock/<id>`). Exported once from the old Java layouts (identical positions and member order). Read from the mod jar (classpath) on first use by `multiblock/MultiblockTemplate`: exactly one controller, any horizontal facing (defines the front); air and structure voids = don't care; BE data/entities ignored; offsets normalised to controller-local (right, up, back) and states rotated to a north-facing controller.
+- **Exact matching** (`MultiblockMember#matches`): same block and same blockstate as the file, rotated with the structure (`BlockState#rotate` for horizontal facings; direction/axis properties mapped through the vertical frame for UP/DOWN). Ignored runtime properties: formed, piece, slot, Engine Port mode, waterlogged, powered, enabled, lit. `alternatives` are accepted by block type (I4 port slots accept an Engine Port). A right block with a wrong direction property gives the "faces the wrong way" message with a relative hint (new lang keys `relative.up` / `relative.down`).
+- **Code roles** (`MultiblockDefinition.builder`): `alternative(offset, block)`, `piece(offset|block, n)`, `formedAs(block, block)`, `vertical()`. Roles at offsets that the file does not have throw (protects against an edited file). `IEMultiblocks` keeps only these roles + `I4_PORT_SLOTS`. `MultiblockMember` lost `requiredFacing` (the file says it), `block()` returns the Block. `StructureOrientation` gained `toLocal`, `transform(direction, from, to)`, `rotation(from, to)` (3 unit tests).
+- GameTests now build structures from `member.stateFor(facing)`.
+- **Results:** `build --offline` **166/166** unit tests; `runGameTestServer --offline` **89/89 with and without Power Grid**. Client not launched.
+- Tooling note: pipe Gradle output to a log file with `timeout`; a `gradlew … | grep` pipeline once kept waiting ~9 min after the build had finished (likely the daemon holding the pipe).
 
 ## Stage Prerelease10.1 (multiblock lighting fix) — 2026-12-14
 

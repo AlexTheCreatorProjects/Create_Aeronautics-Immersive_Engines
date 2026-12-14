@@ -375,12 +375,12 @@ public class GearboxControllerBlockEntity extends BlockEntity implements Multibl
             case MultiblockFormation.FormResult.AlreadyFormed already ->
                     Component.translatable(structureAvailable ? MSG_ALREADY_FORMED : MSG_STATUS_UNAVAILABLE);
             case MultiblockFormation.FormResult.Mismatch m -> Component.translatable(MSG_MISMATCH,
-                    m.expected().block().get().getName(), FormFeedback.shown(level, m.pos()).getX(), FormFeedback.shown(level, m.pos()).getY(), FormFeedback.shown(level, m.pos()).getZ(),
+                    m.expected().block().getName(), FormFeedback.shown(level, m.pos()).getX(), FormFeedback.shown(level, m.pos()).getY(), FormFeedback.shown(level, m.pos()).getZ(),
                     m.found().getBlock().getName());
             // Gearbox casings have no orientation; kept for completeness of the sealed switch.
             case MultiblockFormation.FormResult.WrongOrientation w -> Component.translatable(MSG_MISMATCH,
-                    w.member().block().get().getName(), FormFeedback.shown(level, w.pos()).getX(), FormFeedback.shown(level, w.pos()).getY(), FormFeedback.shown(level, w.pos()).getZ(),
-                    w.member().block().get().getName());
+                    w.member().block().getName(), FormFeedback.shown(level, w.pos()).getX(), FormFeedback.shown(level, w.pos()).getY(), FormFeedback.shown(level, w.pos()).getZ(),
+                    w.member().block().getName());
             case MultiblockFormation.FormResult.Unloaded u -> Component.translatable(MSG_UNLOADED,
                     FormFeedback.shown(level, u.pos()).getX(), FormFeedback.shown(level, u.pos()).getY(), FormFeedback.shown(level, u.pos()).getZ());
             case MultiblockFormation.FormResult.MemberInUse u -> Component.translatable(MSG_IN_USE,

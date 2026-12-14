@@ -493,7 +493,7 @@ public class EngineControllerBlockEntity extends BlockEntity implements Multiblo
         }
         Direction facing = facing();
         for (MultiblockMember member : definition().members()) {
-            if (member.block().get() instanceof FuelTankBlock) {
+            if (member.block() instanceof FuelTankBlock) {
                 BlockPos pos = StructureOrientation.toWorld(worldPosition, facing, member.offset());
                 if (level.isLoaded(pos) && level.getBlockEntity(pos) instanceof FuelTankBlockEntity tank) {
                     tanks.add(tank);
@@ -673,12 +673,12 @@ public class EngineControllerBlockEntity extends BlockEntity implements Multiblo
             case MultiblockFormation.FormResult.AlreadyFormed already ->
                     Component.translatable(structureAvailable ? MSG_ALREADY_FORMED : MSG_STATUS_UNAVAILABLE);
             case MultiblockFormation.FormResult.Mismatch m -> Component.translatable(MSG_MISMATCH,
-                    m.expected().block().get().getName(), FormFeedback.shown(level, m.pos()).getX(), FormFeedback.shown(level, m.pos()).getY(), FormFeedback.shown(level, m.pos()).getZ(),
+                    m.expected().block().getName(), FormFeedback.shown(level, m.pos()).getX(), FormFeedback.shown(level, m.pos()).getY(), FormFeedback.shown(level, m.pos()).getZ(),
                     m.found().getBlock().getName());
             case MultiblockFormation.FormResult.WrongOrientation w -> Component.translatable(MSG_WRONG_ORIENTATION,
-                    w.member().block().get().getName(), FormFeedback.shown(level, w.pos()).getX(), FormFeedback.shown(level, w.pos()).getY(), FormFeedback.shown(level, w.pos()).getZ(),
+                    w.member().block().getName(), FormFeedback.shown(level, w.pos()).getX(), FormFeedback.shown(level, w.pos()).getY(), FormFeedback.shown(level, w.pos()).getZ(),
                     directionName(w.actual()), directionName(w.required()),
-                    Component.translatable(MSG_RELATIVE + w.member().requiredFacing().name().toLowerCase(Locale.ROOT)));
+                    Component.translatable(MSG_RELATIVE + w.relative().name().toLowerCase(Locale.ROOT)));
             case MultiblockFormation.FormResult.Unloaded u -> Component.translatable(MSG_UNLOADED,
                     FormFeedback.shown(level, u.pos()).getX(), FormFeedback.shown(level, u.pos()).getY(), FormFeedback.shown(level, u.pos()).getZ());
             case MultiblockFormation.FormResult.MemberInUse u -> Component.translatable(MSG_IN_USE,

@@ -1,24 +1,31 @@
 package net.alexthecreator.immersive_engines.multiblock;
 
+import com.simibubi.create.AllBlocks;
 import net.alexthecreator.immersive_engines.ImmersiveEngines;
 import net.alexthecreator.immersive_engines.block.IEBlocks;
 import net.alexthecreator.immersive_engines.block.custom.EngineCasingBlock;
-import com.simibubi.create.AllBlocks;
 import net.alexthecreator.immersive_engines.block.custom.EnginePortBlock;
 import net.alexthecreator.immersive_engines.simulation.gearbox.GearboxKind;
 import net.minecraft.core.Vec3i;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.block.Block;
 
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.function.Supplier;
 
-/** All multiblock layouts of the mod. */
+/**
+ * All multiblocks of the mod. Since Prerelease10.2 their shapes live in structure files
+ * ({@code data/immersive_engines/structure/multiblock/<id>.nbt}, see {@link MultiblockTemplate}); this class only
+ * adds what a structure file cannot say: which positions also accept an Engine Port, formed pieces and roles.
+ */
 public final class IEMultiblocks {
     private IEMultiblocks() {
+    }
+
+    private static ResourceLocation id(String path) {
+        return ResourceLocation.fromNamespaceAndPath(ImmersiveEngines.MOD_ID, path);
     }
 
     /**
@@ -46,38 +53,29 @@ public final class IEMultiblocks {
      *       to the controller's facing. Placing it while standing behind the engine does this automatically.
      * </pre>
      * Positions marked '.' are not part of the structure and may contain anything.
+     * <b>To choose which positions accept an Engine Port, edit {@link #I4_PORT_SLOTS}</b> (the structure file holds an
+     * Engine Casing there); the drivetrain's port-slot list is derived from it.
      */
-    /**
-     * The I4 layout. <b>To choose which positions accept an Engine Port, use {@code portSlot(...)} for them and
-     * {@code casing(...)} (or another block) for the rest</b> — nothing else needs changing; the port-slot list used by
-     * the drivetrain is derived from this.
-     */
-    private static final Layout I4_LAYOUT = new Layout()
-            .block(0, 1, 0, IEBlocks.ENGINE_FUEL_TANK)
-            // lower engine block under the cylinders: Engine Casing, no ports
-            .casing(0, 0, 1, EngineCasingBlock.PIECE_LOWER)
-            .casing(0, 0, 2, EngineCasingBlock.PIECE_LOWER)
-            .casing(0, 0, 3, EngineCasingBlock.PIECE_LOWER)
-            .casing(0, 0, 4, EngineCasingBlock.PIECE_LOWER)
-            .block(0, 1, 1, IEBlocks.ENGINE_CYLINDER)
-            .block(0, 1, 2, IEBlocks.ENGINE_CYLINDER)
-            .block(0, 1, 3, IEBlocks.ENGINE_CYLINDER)
-            .block(0, 1, 4, IEBlocks.ENGINE_CYLINDER)
-            .block(0, 2, 1, IEBlocks.ENGINE_CYLINDER_HEAD)
-            .block(0, 2, 2, IEBlocks.ENGINE_CYLINDER_HEAD)
-            .block(0, 2, 3, IEBlocks.ENGINE_CYLINDER_HEAD)
-            .block(0, 2, 4, IEBlocks.ENGINE_CYLINDER_HEAD)
-            .member(new MultiblockMember(0, 0, 5, IEBlocks.ENGINE_MAINTENANCE_HATCH, MultiblockMember.RelativeFacing.BACK))
-            // side skirt beside the cylinders: Engine Casing by default, an Engine Port may replace it
-            .portSlot(-1, 0, 1, MultiblockMember.RelativeFacing.LEFT).portSlot(1, 0, 1, MultiblockMember.RelativeFacing.RIGHT)
-            .portSlot(-1, 0, 2, MultiblockMember.RelativeFacing.LEFT).portSlot(1, 0, 2, MultiblockMember.RelativeFacing.RIGHT)
-            .portSlot(-1, 0, 3, MultiblockMember.RelativeFacing.LEFT).portSlot(1, 0, 3, MultiblockMember.RelativeFacing.RIGHT)
-            .portSlot(-1, 0, 4, MultiblockMember.RelativeFacing.LEFT).portSlot(1, 0, 4, MultiblockMember.RelativeFacing.RIGHT);
+    private static final List<PortSlot> I4_PORT_SLOTS = List.of(
+            new PortSlot(new Vec3i(-1, 0, 1), MultiblockMember.RelativeFacing.LEFT), new PortSlot(new Vec3i(1, 0, 1), MultiblockMember.RelativeFacing.RIGHT),
+            new PortSlot(new Vec3i(-1, 0, 2), MultiblockMember.RelativeFacing.LEFT), new PortSlot(new Vec3i(1, 0, 2), MultiblockMember.RelativeFacing.RIGHT),
+            new PortSlot(new Vec3i(-1, 0, 3), MultiblockMember.RelativeFacing.LEFT), new PortSlot(new Vec3i(1, 0, 3), MultiblockMember.RelativeFacing.RIGHT),
+            new PortSlot(new Vec3i(-1, 0, 4), MultiblockMember.RelativeFacing.LEFT), new PortSlot(new Vec3i(1, 0, 4), MultiblockMember.RelativeFacing.RIGHT));
 
-    public static final MultiblockDefinition SIMPLE_4_STROKE_I4_GASOLINE_ENGINE = new MultiblockDefinition(
-            ResourceLocation.fromNamespaceAndPath(ImmersiveEngines.MOD_ID, "simple_4_stroke_i4_gasoline_engine"),
-            IEBlocks.SIMPLE_4_STROKE_I4_GASOLINE_ENGINE_CONTROLLER,
-            I4_LAYOUT.members);
+    public static final MultiblockDefinition SIMPLE_4_STROKE_I4_GASOLINE_ENGINE = i4();
+
+    private static MultiblockDefinition i4() {
+        MultiblockDefinition.Builder builder = MultiblockDefinition.builder(id("simple_4_stroke_i4_gasoline_engine"),
+                        IEBlocks.SIMPLE_4_STROKE_I4_GASOLINE_ENGINE_CONTROLLER)
+                .piece(IEBlocks.ENGINE_CASING, EngineCasingBlock.PIECE_SIDE);
+        for (int back = 1; back <= 4; back++) {
+            builder.piece(new Vec3i(0, 0, back), EngineCasingBlock.PIECE_LOWER); // lower engine block under the cylinders
+        }
+        for (PortSlot slot : I4_PORT_SLOTS) {
+            builder.alternative(slot.offset(), IEBlocks.ENGINE_PORT); // side skirt: an Engine Port may replace the casing
+        }
+        return builder.build();
+    }
 
     /**
      * Mechanical Gearbox, 5 long × 3 high × 3 deep (45 blocks). Advanced Gearbox, 3 × 3 × 3 (27 blocks). Controller in
@@ -85,7 +83,6 @@ public final class IEMultiblocks {
      * is Create's Andesite Casing, swapped for the hidden Gearbox Casing while formed (so changes are noticed at once) and
      * back on disassembly; the centres of the two end faces are Engine Ports (any mode), the shaft connections.
      * Built into every gearbox: a centrifugal clutch with freewheel between input and output (see {@code GearboxMath}).
-     * All other members are Andesite Casing:
      * <pre>
      *   Top view of the middle layer (up=0), controller front at the bottom, h = 2 (mechanical):
      *   back=2   G G G G G
@@ -107,7 +104,8 @@ public final class IEMultiblocks {
      * of the six directions (a lifting rotor faces up). The layout is symmetric about the facing axis, which a vertical
      * layout must be (rotating a ship about Y does not change an UP/DOWN facing).
      */
-    public static final MultiblockDefinition GIGANTIC_PROPELLER = giganticPropeller();
+    public static final MultiblockDefinition GIGANTIC_PROPELLER = MultiblockDefinition.builder(id("gigantic_propeller"),
+            IEBlocks.GIGANTIC_PROPELLER_CONTROLLER).vertical().build();
 
     /**
      * Radiator (external cooling, Prerelease6; ports moved in Prerelease7) — a solid 3×3×3 cube: the Radiator Controller
@@ -124,32 +122,13 @@ public final class IEMultiblocks {
      */
     public static final Vec3i RADIATOR_INPUT = new Vec3i(0, 1, 2);
     public static final Vec3i RADIATOR_OUTPUT = new Vec3i(0, -1, 2);
-    public static final MultiblockDefinition RADIATOR = radiator();
+    public static final MultiblockDefinition RADIATOR = MultiblockDefinition.builder(id("radiator"), IEBlocks.RADIATOR_CONTROLLER)
+            .piece(IEBlocks.ENGINE_CASING, EngineCasingBlock.PIECE_RADIATOR)
+            .piece(IEBlocks.ENGINE_PORT, EnginePortBlock.PIECE_RADIATOR)
+            .build();
 
     private static final List<MultiblockDefinition> ALL = List.of(SIMPLE_4_STROKE_I4_GASOLINE_ENGINE, MECHANICAL_GEARBOX, ADVANCED_GEARBOX,
             GIGANTIC_PROPELLER, RADIATOR);
-
-    private static MultiblockDefinition radiator() {
-        List<MultiblockMember> members = new ArrayList<>();
-        for (int right = -1; right <= 1; right++) {
-            for (int up = -1; up <= 1; up++) {
-                for (int back = 0; back <= 2; back++) {
-                    Vec3i offset = new Vec3i(right, up, back);
-                    if (offset.equals(Vec3i.ZERO)) {
-                        continue; // controller
-                    }
-                    if (offset.equals(RADIATOR_INPUT) || offset.equals(RADIATOR_OUTPUT)) {
-                        members.add(new MultiblockMember(right, up, back, IEBlocks.ENGINE_PORT).withPiece(EnginePortBlock.PIECE_RADIATOR));
-                    } else {
-                        members.add(new MultiblockMember(right, up, back, IEBlocks.ENGINE_CASING)
-                                .withPiece(net.alexthecreator.immersive_engines.block.custom.EngineCasingBlock.PIECE_RADIATOR));
-                    }
-                }
-            }
-        }
-        return new MultiblockDefinition(ResourceLocation.fromNamespaceAndPath(ImmersiveEngines.MOD_ID, "radiator"),
-                IEBlocks.RADIATOR_CONTROLLER, members);
-    }
 
     /** Create's Andesite Casing, resolved lazily (Create registers it). A method, not a field: static init order. */
     private static Block andesiteCasing() {
@@ -157,45 +136,11 @@ public final class IEMultiblocks {
     }
 
     private static MultiblockDefinition gearbox(String id, Supplier<? extends Block> controller, GearboxKind kind) {
-        int h = kind.halfLength();
-        List<MultiblockMember> members = new ArrayList<>();
-        for (int right = -h; right <= h; right++) {
-            for (int up = -1; up <= 1; up++) {
-                for (int back = 0; back <= 2; back++) {
-                    if (right == 0 && up == 0 && back == 0) {
-                        continue; // controller
-                    }
-                    Vec3i offset = new Vec3i(right, up, back);
-                    if (offset.equals(gearboxInput(kind))) {
-                        members.add(new MultiblockMember(right, up, back, IEBlocks.ENGINE_PORT).withPiece(EnginePortBlock.PIECE_GEARBOX_INPUT));
-                    } else if (offset.equals(gearboxOutput(kind))) {
-                        members.add(new MultiblockMember(right, up, back, IEBlocks.ENGINE_PORT).withPiece(EnginePortBlock.PIECE_GEARBOX_OUTPUT));
-                    } else {
-                        members.add(new MultiblockMember(right, up, back, IEMultiblocks::andesiteCasing).withFormedAs(IEBlocks.GEARBOX_CASING));
-                    }
-                }
-            }
-        }
-        return new MultiblockDefinition(ResourceLocation.fromNamespaceAndPath(ImmersiveEngines.MOD_ID, id),
-                controller, members);
-    }
-
-    private static MultiblockDefinition giganticPropeller() {
-        List<MultiblockMember> members = new ArrayList<>();
-        for (int back = 0; back >= -2; back--) { // negative back = towards the front
-            for (int up = -1; up <= 1; up++) {
-                for (int right = -1; right <= 1; right++) {
-                    if (right == 0 && up == 0 && back == -2) {
-                        // Centre of the front face: a Large Propeller Mount facing out, carrying the rotor hub.
-                        members.add(new MultiblockMember(right, up, back, IEBlocks.LARGE_PROPELLER_MOUNT, MultiblockMember.RelativeFacing.FRONT));
-                    } else if (right != 0 || up != 0 || back != 0) {
-                        members.add(new MultiblockMember(right, up, back, IEBlocks.GIGANTIC_PROPELLER_CASING));
-                    }
-                }
-            }
-        }
-        return new MultiblockDefinition(ResourceLocation.fromNamespaceAndPath(ImmersiveEngines.MOD_ID, "gigantic_propeller"),
-                IEBlocks.GIGANTIC_PROPELLER_CONTROLLER, members, true);
+        return MultiblockDefinition.builder(id(id), controller)
+                .piece(gearboxInput(kind), EnginePortBlock.PIECE_GEARBOX_INPUT)
+                .piece(gearboxOutput(kind), EnginePortBlock.PIECE_GEARBOX_OUTPUT)
+                .formedAs(IEMultiblocks::andesiteCasing, IEBlocks.GEARBOX_CASING)
+                .build();
     }
 
     /** Controller-local offset of a gearbox's input connection (centre of the left end face). */
@@ -216,34 +161,7 @@ public final class IEMultiblocks {
     }
 
     private static final Map<MultiblockDefinition, List<PortSlot>> PORT_SLOTS = Map.of(
-            SIMPLE_4_STROKE_I4_GASOLINE_ENGINE, List.copyOf(I4_LAYOUT.portSlots));
-
-    /** Small builder so members and port slots are declared in one place. */
-    private static final class Layout {
-        final List<MultiblockMember> members = new ArrayList<>();
-        final List<PortSlot> portSlots = new ArrayList<>();
-
-        Layout member(MultiblockMember member) {
-            members.add(member);
-            return this;
-        }
-
-        Layout block(int right, int up, int back, Supplier<? extends Block> block) {
-            return member(new MultiblockMember(right, up, back, block));
-        }
-
-        /** Engine Casing that does NOT accept a port, with the given formed look. */
-        Layout casing(int right, int up, int back, int piece) {
-            return member(new MultiblockMember(right, up, back, IEBlocks.ENGINE_CASING).withPiece(piece));
-        }
-
-        /** Engine Casing (side look) that may be replaced by an Engine Port connecting through {@code outward}. */
-        Layout portSlot(int right, int up, int back, MultiblockMember.RelativeFacing outward) {
-            portSlots.add(new PortSlot(new Vec3i(right, up, back), outward));
-            return member(MultiblockMember.oneOf(right, up, back, IEBlocks.ENGINE_CASING, IEBlocks.ENGINE_PORT)
-                    .withPiece(EngineCasingBlock.PIECE_SIDE));
-        }
-    }
+            SIMPLE_4_STROKE_I4_GASOLINE_ENGINE, I4_PORT_SLOTS);
 
     public static List<MultiblockDefinition> all() {
         return ALL;

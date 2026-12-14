@@ -62,7 +62,7 @@ public class GiganticPropellerGameTests {
         List<BlockPos> casings = new ArrayList<>();
         for (MultiblockMember member : IEMultiblocks.GIGANTIC_PROPELLER.members()) {
             BlockPos pos = StructureOrientation.toWorld(controller, facing, member.offset());
-            if (member.block().get() == IEBlocks.LARGE_PROPELLER_MOUNT.get()) {
+            if (member.block() == IEBlocks.LARGE_PROPELLER_MOUNT.get()) {
                 helper.setBlock(pos, IEBlocks.LARGE_PROPELLER_MOUNT.get().defaultBlockState().setValue(FacingBlock.FACING, facing));
                 continue;
             }

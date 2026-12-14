@@ -47,6 +47,35 @@ public final class StructureOrientation {
         return facing == Direction.UP ? Direction.EAST : Direction.WEST; // back × NORTH
     }
 
+
+    /** Inverse of {@link #toWorld} for a vector: the controller-local {@code (right, up, back)} of a world offset. */
+    public static Vec3i toLocal(Vec3i worldDelta, Direction facing) {
+        return new Vec3i(dot(worldDelta, right(facing)), dot(worldDelta, up(facing)), dot(worldDelta, facing.getOpposite()));
+    }
+
+    /**
+     * The world direction that {@code direction} becomes when a structure authored with its controller facing
+     * {@code from} is placed with the controller facing {@code to} (same controller-local direction).
+     */
+    public static Direction transform(Direction direction, Direction from, Direction to) {
+        Vec3i local = toLocal(direction.getNormal(), from);
+        Vec3i world = scaled(right(to), local.getX()).offset(scaled(up(to), local.getY())).offset(scaled(to.getOpposite(), local.getZ()));
+        return Direction.getNearest(world.getX(), world.getY(), world.getZ());
+    }
+
+    /** The rotation turning a horizontal {@code from} into a horizontal {@code to}. */
+    public static net.minecraft.world.level.block.Rotation rotation(Direction from, Direction to) {
+        int quarterTurns = Math.floorMod(to.get2DDataValue() - from.get2DDataValue(), 4); // 2D order: S, W, N, E (clockwise)
+        return net.minecraft.world.level.block.Rotation.values()[quarterTurns];
+    }
+
+    private static int dot(Vec3i v, Direction d) {
+        return v.getX() * d.getStepX() + v.getY() * d.getStepY() + v.getZ() * d.getStepZ();
+    }
+
+    private static Vec3i scaled(Direction d, int n) {
+        return new Vec3i(d.getStepX() * n, d.getStepY() * n, d.getStepZ() * n);
+    }
     /** Inverse of {@link #toWorld}: the controller position that would place {@code local} at {@code worldPos}. */
     public static BlockPos originFor(BlockPos worldPos, Direction facing, Vec3i local) {
         Direction back = facing.getOpposite();

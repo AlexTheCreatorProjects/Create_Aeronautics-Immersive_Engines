@@ -84,8 +84,9 @@ public final class MultiblockFormation {
         record Mismatch(MultiblockMember expected, BlockPos pos, BlockState found) implements FormResult {
         }
 
-        /** The right block is at {@code pos}, but it faces {@code actual} instead of {@code required}. */
-        record WrongOrientation(MultiblockMember member, BlockPos pos, Direction required, Direction actual) implements FormResult {
+        /** The right block is at {@code pos}, but it faces {@code actual} instead of {@code required} ({@code relative} to the structure). */
+        record WrongOrientation(MultiblockMember member, BlockPos pos, Direction required, Direction actual,
+                                MultiblockMember.RelativeFacing relative) implements FormResult {
         }
 
         record Unloaded(BlockPos pos) implements FormResult {
@@ -154,15 +155,10 @@ public final class MultiblockFormation {
                 MultiblockMember member = def.members().get(result.memberIndex());
                 BlockState found = level.getBlockState(result.pos());
                 // Right part, wrong way round: say so explicitly instead of a generic mismatch.
-                if (member.matchesBlock(found) && member.requiredFacing() != null) {
-                    if (found.hasProperty(BlockStateProperties.HORIZONTAL_FACING)) {
-                        return new FormResult.WrongOrientation(member, result.pos(),
-                                member.requiredFacing().resolve(facing), found.getValue(BlockStateProperties.HORIZONTAL_FACING));
-                    }
-                    if (found.hasProperty(BlockStateProperties.FACING)) {
-                        return new FormResult.WrongOrientation(member, result.pos(),
-                                member.requiredFacing().resolve(facing), found.getValue(BlockStateProperties.FACING));
-                    }
+                MultiblockMember.FacingMismatch wrongWay = member.facingMismatch(found, facing);
+                if (wrongWay != null) {
+                    return new FormResult.WrongOrientation(member, result.pos(), wrongWay.required(), wrongWay.actual(),
+                            MultiblockMember.RelativeFacing.of(wrongWay.required(), facing));
                 }
                 return new FormResult.Mismatch(member, result.pos(), found);
             }
@@ -237,7 +233,8 @@ public final class MultiblockFormation {
             }
             BlockState state = level.getBlockState(pos);
             if (member.formedAs() != null && state.is(member.formedAs().get())) {
-                level.setBlock(pos, member.block().get().defaultBlockState(), Block.UPDATE_ALL); // swap back
+                BlockState original = member.stateFor(facing);
+                level.setBlock(pos, original != null ? original : member.block().defaultBlockState(), Block.UPDATE_ALL); // swap back
             } else if (member.matchesBlock(state)) {
                 setFormed(level, pos, FormedState.NONE, 0, 0);
             }

@@ -75,22 +75,41 @@ class GearboxMathTest {
     }
 
     @Test
+    void shiftPointsKeepTheEngineOutOfTheLuggingRange() {
+        assertEquals(1.0, GearboxMath.desiredRatio(1.0, 5000, 5000, 0, 1.0, 6200), 1e-12, "no upshift below the upshift speed");
+        assertEquals(6200.0 / 6000, GearboxMath.desiredRatio(1.0, 6000, 6000, 0, 1.0, 6200), 1e-12, "upshift above it");
+        assertEquals(0.5, GearboxMath.desiredRatio(1.0, 5000, 5000, 0, 1.0, 2500), 1e-12, "downshift to the target at any speed");
+        assertEquals(6600.0 / GearboxMath.downshiftRpm(1.0), GearboxMath.desiredRatio(3.0, 2200, 6600, 0, 1.0, 6200), 1e-12,
+                "a lugging engine gets the ratio that puts it back at the downshift speed");
+        assertEquals(3300.0 / 3000, GearboxMath.desiredRatio(1.0, 3000, 3000, 0, 0.0, 3300), 1e-12,
+                "idle demand: low shift points, so a slow cruising engine may still shift up");
+        assertEquals(2.0, GearboxMath.desiredRatio(1.0, 1000, 1000, 0, Double.NaN, 2000), 1e-12,
+                "no engine on the input (e.g. behind another gearbox): no shift points");
+        assertEquals(0, GearboxMath.selectCompoundIndex(800, 0, 0, 1.0, 6200, GearboxMath.directIndex()), "standstill: lowest gear");
+        assertEquals(GearboxMath.CVT_MIN_RATIO, GearboxMath.nextCvtRatio(GearboxMath.CVT_MIN_RATIO, 800, 0, 0, 1.0, 6200), 1e-12,
+                "idling CVT stays at its lowest ratio despite a high target");
+        assertEquals(1.0, GearboxMath.desiredRatio(1.0, 6000, 6000, 200, 1.0, 10_000), 1e-12, // cbrt(0.8·250·1²/200) = 1
+                "no upshift that would load the clutch past 80 % of its rating (200 N·m × ratio)");
+        assertEquals(5000.0 / 6000, GearboxMath.desiredRatio(1.6, 6000, 5000, 160, 1.0, 10_000), 1e-12, "slipping clutch: the output's ratio");
+    }
+
+    @Test
     void selectorWaitsTheDwellTimeBetweenShifts() {
         CompoundGearSelector selector = new CompoundGearSelector();
-        assertTrue(selector.tick(1000, 2000), "first shift is immediate");
+        assertTrue(selector.tick(6000, 6000 * selector.ratio(), 0, 1.0, 10_000), "first shift is immediate");
         double afterFirst = selector.ratio();
         for (int i = 0; i < GearboxMath.SHIFT_DWELL_TICKS; i++) {
-            assertFalse(selector.tick(1000, 300), "dwell tick " + i);
+            assertFalse(selector.tick(6000, 6000 * selector.ratio(), 0, 1.0, 1500), "dwell tick " + i);
         }
         assertEquals(afterFirst, selector.ratio());
-        assertTrue(selector.tick(1000, 300));
+        assertTrue(selector.tick(6000, 6000 * selector.ratio(), 0, 1.0, 1500));
         assertTrue(selector.ratio() < afterFirst);
     }
 
     @Test
     void selectorStateRoundTripsAndRejectsGarbage() {
         CompoundGearSelector a = new CompoundGearSelector();
-        a.tick(1000, 2500);
+        a.tick(6000, 6000, 0, 1.0, 10_000);
         CompoundGearSelector b = new CompoundGearSelector();
         b.loadState(a.saveState());
         assertEquals(a.ratio(), b.ratio());
@@ -104,21 +123,21 @@ class GearboxMathTest {
         double previous = cvt.ratio();
         int changes = 0;
         for (int t = 0; t < 400; t++) {
-            if (cvt.tick(1000, 2300)) {
+            if (cvt.tick(6000, cvt.ratio() * 6000, 0, 1.0, 9000)) {
                 changes++;
                 assertTrue(Math.abs(Math.log(cvt.ratio() / previous)) <= GearboxMath.CVT_MAX_STEP + 1e-12);
                 previous = cvt.ratio();
             }
         }
-        assertEquals(2.3, cvt.ratio(), 2.3 * 0.01, "tracks the target within the deadband");
+        assertEquals(1.5, cvt.ratio(), 1.5 * 0.01, "tracks the target within the deadband");
         assertTrue(changes < 400 / GearboxMath.CVT_UPDATE_TICKS, "changes rate-limited");
         for (int t = 0; t < 400; t++) {
-            cvt.tick(1000, 10_000);
+            cvt.tick(8000, cvt.ratio() * 8000, 0, 1.0, 1000);
         }
-        assertEquals(GearboxMath.CVT_MAX_RATIO, cvt.ratio(), GearboxMath.CVT_MAX_RATIO * GearboxMath.CVT_DEADBAND);
+        assertEquals(GearboxMath.CVT_MIN_RATIO, cvt.ratio(), GearboxMath.CVT_MIN_RATIO * GearboxMath.CVT_DEADBAND, "saturates at the low end");
         double held = cvt.ratio();
         for (int t = 0; t < 50; t++) {
-            assertFalse(cvt.tick(10, 100), "input below minimum: hold");
+            assertFalse(cvt.tick(10, 0, 0, 1.0, 100), "input below minimum: hold");
         }
         assertEquals(held, cvt.ratio());
         cvt.loadState(Double.NaN);

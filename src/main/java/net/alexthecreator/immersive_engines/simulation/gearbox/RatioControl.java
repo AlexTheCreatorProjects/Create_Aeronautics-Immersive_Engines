@@ -9,11 +9,11 @@ public sealed interface RatioControl permits CompoundGearSelector, CvtRatioContr
     int meshingStages();
 
     /**
-     * Advances one tick.
+     * Advances one tick ({@code outputRpm} and the clutch's output torque and the input engines' power demand (NaN: none) for the shift points, see {@link GearboxMath#desiredRatio}).
      *
      * @return true when {@link #ratio()} changed (the drivetrain topology must be rebuilt)
      */
-    boolean tick(double inputRpm, int targetRpm);
+    boolean tick(double inputRpm, double outputRpm, double outputTorqueNm, double demand, int targetRpm);
 
     /** Persisted state as one number (compound index, or CVT ratio). */
     double saveState();

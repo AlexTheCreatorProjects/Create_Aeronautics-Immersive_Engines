@@ -250,7 +250,7 @@ public class IEBlockStateProvider extends BlockStateProvider {
             }
             return ConfiguredModel.builder().modelFile(formedByMode.get(state.getValue(EnginePortBlock.MODE)))
                     .rotationY(yRotation(formed.facing())).build();
-        }, EnginePortBlock.POWER);
+        }, EnginePortBlock.POWER, EnginePortBlock.GEARBOX);
         simpleBlockItem(IEBlocks.ENGINE_PORT.get(), plain);
     }
 

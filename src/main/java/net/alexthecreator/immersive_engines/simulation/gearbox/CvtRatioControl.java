@@ -17,12 +17,12 @@ public final class CvtRatioControl implements RatioControl {
     }
 
     @Override
-    public boolean tick(double inputRpm, int targetRpm) {
+    public boolean tick(double inputRpm, double outputRpm, double outputTorqueNm, double demand, int targetRpm) {
         if (++ticksSinceUpdate < GearboxMath.CVT_UPDATE_TICKS) {
             return false;
         }
         ticksSinceUpdate = 0;
-        double next = GearboxMath.nextCvtRatio(ratio, inputRpm, targetRpm);
+        double next = GearboxMath.nextCvtRatio(ratio, inputRpm, outputRpm, outputTorqueNm, demand, targetRpm);
         if (next == ratio) {
             return false;
         }

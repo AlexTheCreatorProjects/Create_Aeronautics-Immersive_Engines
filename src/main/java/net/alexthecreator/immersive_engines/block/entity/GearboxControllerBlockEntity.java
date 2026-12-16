@@ -194,7 +194,7 @@ public class GearboxControllerBlockEntity extends BlockEntity implements Multibl
             return; // not touched: its network freezes instead of running with a missing gearbox
         }
         HighSpeedNetworkManager manager = HighSpeedNetworkManager.get(serverLevel);
-        if (ratioControl.tick(inputRpm, targetRpm)) {
+        if (ratioControl.tick(inputRpm, outputRpm, clutch.torqueOutNm(), manager.powerDemandAt(worldPosition), targetRpm)) {
             setChanged(); // the clutch takes up the new ratio; no network rebuild
         }
         updateClutch(manager);

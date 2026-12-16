@@ -46,7 +46,10 @@ public class EnginePortBakedModel implements IDynamicBakedModel {
             // Levels without a model data manager (Ponder scenes) pass no block entity data: read it directly.
             data = data.derive().with(EnginePortBlockEntity.KIND, port.kind()).build();
         }
-        return model(data).getModelData(level, pos, state, data);
+        // the child's own data (e.g. the connected textures of the gearbox looks) plus the kind, which picks the child
+        EnginePortKind kind = data.get(EnginePortBlockEntity.KIND);
+        ModelData child = model(data).getModelData(level, pos, state, data);
+        return kind == null || child.get(EnginePortBlockEntity.KIND) == kind ? child : child.derive().with(EnginePortBlockEntity.KIND, kind).build();
     }
 
     @Override

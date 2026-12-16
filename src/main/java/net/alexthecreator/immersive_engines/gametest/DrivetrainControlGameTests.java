@@ -200,11 +200,14 @@ public class DrivetrainControlGameTests {
         helper.assertTrue(helper.getBlockState(new BlockPos(7, 2, 2)).is(IEBlocks.MULTIBLOCK_PART.get()), "casing not turned into a part on formation");
         helper.assertTrue(portKind(helper, gearbox.inputPos()) == EnginePortKind.GEARBOX_INPUT, "input port kind " + portKind(helper, gearbox.inputPos()));
         helper.assertTrue(portKind(helper, gearbox.outputPos()) == EnginePortKind.GEARBOX_OUTPUT, "output port kind " + portKind(helper, gearbox.outputPos()));
+        helper.assertTrue(helper.getLevel().getBlockState(gearbox.outputPos()).getValue(EnginePortBlock.GEARBOX),
+                "formed gearbox port without the gearbox flag (casings would not join it)");
         helper.runAfterDelay(5, () -> helper.destroyBlock(new BlockPos(7, 2, 2)));
         helper.runAfterDelay(8, () -> { // a part reports its removal: no periodic check needed
             helper.assertFalse(gearbox.isFormed(), "gearbox still formed after losing a casing");
             helper.assertFalse(MultiblockFormation.isFormed(helper.getBlockState(new BlockPos(9, 1, 2))), "output port still formed");
             helper.assertTrue(portKind(helper, gearbox.outputPos()) == EnginePortKind.ENGINE, "released port kind not reset");
+            helper.assertFalse(helper.getLevel().getBlockState(gearbox.outputPos()).getValue(EnginePortBlock.GEARBOX), "released port keeps the gearbox flag");
             helper.assertTrue(helper.getBlockState(new BlockPos(7, 0, 2)).is(AllBlocks.ANDESITE_CASING.get()),
                     "released casing not turned back into Andesite Casing: " + helper.getBlockState(new BlockPos(7, 0, 2)));
             helper.succeed();

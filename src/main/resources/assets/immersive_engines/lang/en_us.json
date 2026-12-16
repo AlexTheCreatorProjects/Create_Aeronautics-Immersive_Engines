@@ -60,6 +60,8 @@
   "gui.immersive_engines.goggles.port.submode.redstone_output_temperature": "Signal: temperature",
   "gui.immersive_engines.goggles.port.submode.redstone_start_stop": "Controls: start/stop",
   "gui.immersive_engines.goggles.port.submode.redstone_throttle": "Controls: throttle",
+  "gui.immersive_engines.goggles.propeller.fatigue": "Blade fatigue: %1$s",
+  "gui.immersive_engines.goggles.propeller.repair_hint": "Repair: Engine Repair Kit, while stopped",
   "gui.immersive_engines.goggles.radiator.airflow": "Airflow: %1$s m/s (cooling ×%2$s)",
   "gui.immersive_engines.goggles.radiator.cold": "Coolant: %1$s / %2$s mB",
   "gui.immersive_engines.goggles.radiator.cooling": "Cooling: %1$s / %2$s kW",

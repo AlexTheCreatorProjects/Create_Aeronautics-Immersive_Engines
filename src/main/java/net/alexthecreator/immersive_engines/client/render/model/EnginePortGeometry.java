@@ -1,6 +1,9 @@
 package net.alexthecreator.immersive_engines.client.render.model;
 
 import com.google.gson.JsonDeserializationContext;
+import com.simibubi.create.AllSpriteShifts;
+import com.simibubi.create.content.decoration.encasing.EncasedCTBehaviour;
+import com.simibubi.create.foundation.block.connected.CTModel;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParseException;
@@ -56,7 +59,12 @@ public record EnginePortGeometry(Map<EnginePortKind, Kind> kinds) implements IUn
         for (Map.Entry<EnginePortKind, Kind> e : kinds.entrySet()) {
             ModelState state = e.getValue().y() == 0 ? modelState : new SimpleModelState(
                     modelState.getRotation().compose(BlockModelRotation.by(0, e.getValue().y()).getRotation()), modelState.isUvLocked());
-            baked.put(e.getKey(), baker.bake(e.getValue().model(), state, spriteGetter));
+            BakedModel model = baker.bake(e.getValue().model(), state, spriteGetter);
+            if (e.getKey().isGearbox()) {
+                // gearbox ports draw an Andesite Casing that joins its neighbours (see CasingConnectedTextures)
+                model = new CTModel(model, new EncasedCTBehaviour(AllSpriteShifts.ANDESITE_CASING));
+            }
+            baked.put(e.getKey(), model);
         }
         if (!baked.containsKey(EnginePortKind.ENGINE)) {
             throw new IllegalStateException("engine_port model needs an \"engine\" kind");

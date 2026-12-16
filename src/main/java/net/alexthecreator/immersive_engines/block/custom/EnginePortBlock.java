@@ -18,6 +18,7 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.level.block.state.properties.EnumProperty;
 import net.minecraft.world.level.block.state.properties.IntegerProperty;
 import net.minecraft.world.phys.BlockHitResult;
@@ -41,6 +42,12 @@ public class EnginePortBlock extends FormedMemberBlock implements net.minecraft.
     public static final EnumProperty<EnginePortMode> MODE = EnumProperty.create("mode", EnginePortMode.class);
     /** Redstone output level of an output-mode port (written by the controller; 0 for other modes). */
     public static final IntegerProperty POWER = BlockStateProperties.POWER;
+    /**
+     * Formed as a gearbox input or output (Prerelease10.5). Only for Create's casing connectivity
+     * ({@code CasingConnectedTextures}), which sees nothing but the blockstate: Andesite Casings join gearbox ports only.
+     * The port's kind itself is in its block entity ({@link net.alexthecreator.immersive_engines.block.entity.EnginePortBlockEntity#kind()}); set together by the formation.
+     */
+    public static final BooleanProperty GEARBOX = BooleanProperty.create("gearbox");
     /** Structure piece numbers of the port kinds ({@link EnginePortKind} ordinals), used in the multiblock definitions. */
     public static final int PIECE_ENGINE = 0;
     public static final int PIECE_GEARBOX_INPUT = 1;
@@ -100,7 +107,7 @@ public class EnginePortBlock extends FormedMemberBlock implements net.minecraft.
 
     public EnginePortBlock(Properties properties) {
         super(properties);
-        registerDefaultState(defaultBlockState().setValue(MODE, EnginePortMode.POWER_OUTPUT).setValue(POWER, 0));
+        registerDefaultState(defaultBlockState().setValue(MODE, EnginePortMode.POWER_OUTPUT).setValue(POWER, 0).setValue(GEARBOX, false));
     }
 
     @Override
@@ -111,7 +118,7 @@ public class EnginePortBlock extends FormedMemberBlock implements net.minecraft.
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
         super.createBlockStateDefinition(builder);
-        builder.add(MODE, POWER);
+        builder.add(MODE, POWER, GEARBOX);
     }
 
     /** The formed engine this port belongs to, or null. */

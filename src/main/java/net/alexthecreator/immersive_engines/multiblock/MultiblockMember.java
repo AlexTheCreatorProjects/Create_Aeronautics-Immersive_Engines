@@ -91,7 +91,7 @@ public final class MultiblockMember {
     /** Properties ignored by exact matching (runtime state, not placement). */
     private static final class Ignored {
         static final Set<Property<?>> PROPERTIES = Set.of(MultiblockFormation.FORMED,
-                EnginePortBlock.MODE, BlockStateProperties.WATERLOGGED, BlockStateProperties.POWERED, BlockStateProperties.ENABLED,
+                EnginePortBlock.MODE, EnginePortBlock.GEARBOX, BlockStateProperties.WATERLOGGED, BlockStateProperties.POWERED, BlockStateProperties.ENABLED,
                 BlockStateProperties.LIT);
     }
 

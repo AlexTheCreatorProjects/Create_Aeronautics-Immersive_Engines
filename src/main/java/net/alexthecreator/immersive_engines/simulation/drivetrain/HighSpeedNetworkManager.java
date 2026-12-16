@@ -161,6 +161,26 @@ public final class HighSpeedNetworkManager {
         return sum > 0 ? sum / (kSelf * kSelf) : ownInertia;
     }
 
+    /**
+     * Highest {@link RotatingMember#powerDemand} of the members on the network of {@code memberPos} ({@code NaN} when no
+     * member drives, or the member has no cached network).
+     */
+    public double powerDemandAt(BlockPos memberPos) {
+        HighSpeedNetwork network = networksByMember.get(memberPos);
+        double demand = Double.NaN;
+        if (network == null) {
+            return demand;
+        }
+        for (BlockPos pos : network.members().keySet()) {
+            DrivetrainMemberHost host = level.isLoaded(pos) ? view.memberHost(pos) : null;
+            double d = host == null ? Double.NaN : host.drivetrainMember().powerDemand();
+            if (!Double.isNaN(d) && !(d <= demand)) {
+                demand = d;
+            }
+        }
+        return demand;
+    }
+
     // ------------------------------------------------------------------ events
 
     void onChunkUnload(ChunkPos chunk) {

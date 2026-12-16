@@ -112,6 +112,42 @@ public final class GearboxMath {
     public static final double CVT_MAX_STEP = 0.05;
     public static final double CVT_DEADBAND = 0.005;
     public static final int CVT_UPDATE_TICKS = 1;
+    /**
+     * Shift points on the input (engine) speed, like an automatic gearbox with kickdown (Prerelease10.5): the ratio only goes
+     * up while the input turns at least the upshift speed; below the downshift speed it goes down to the ratio that would
+     * put the input back at that speed for the current output speed. Both scale with the power demand of the engines on the
+     * input (their throttle, {@link net.alexthecreator.immersive_engines.simulation.drivetrain.RotatingMember#powerDemand}):
+     * at full throttle near the I4's power band, at part throttle low (a cruising engine is slow on purpose). Without an
+     * engine on the input (a gearbox behind another gearbox, a creative source) there are no shift points.
+     * Without them the ratio went straight to target / input: at idle with a high target that is the top overdrive, the
+     * engines then bogged at about 2200 RPM against the reflected load, and the centrifugal clutch slipped at ~20 kW until
+     * it seized (2 I4 + large propeller).
+     */
+    public static final double UPSHIFT_RPM_IDLE = 2000;
+    public static final double UPSHIFT_RPM_FULL = 5500;
+    public static final double DOWNSHIFT_RPM_IDLE = 1500;
+    public static final double DOWNSHIFT_RPM_FULL = 4500;
+    /** Upshift speed for a power demand 0..1 ({@code NaN}: no engine on the input, 0 = no shift point). */
+    public static double upshiftRpm(double demand) {
+        return shiftRpm(demand, UPSHIFT_RPM_IDLE, UPSHIFT_RPM_FULL);
+    }
+
+    /** Downshift speed for a power demand 0..1 ({@code NaN}: no engine on the input, 0 = no shift point). */
+    public static double downshiftRpm(double demand) {
+        return shiftRpm(demand, DOWNSHIFT_RPM_IDLE, DOWNSHIFT_RPM_FULL);
+    }
+
+    private static double shiftRpm(double demand, double idle, double full) {
+        if (Double.isNaN(demand)) {
+            return 0;
+        }
+        double d = Math.max(0, Math.min(1, demand));
+        return idle + (full - idle) * d;
+    }
+
+    /** Upshifts load the clutch (input side) to at most this fraction of {@link #CLUTCH_RATED_NM} at the current output torque. */
+    public static final double UPSHIFT_CLUTCH_LOAD = 0.8;
+
     /** Mechanical gearbox: the clutch holds the output at most at this multiple of the target (see {@link #guardRpm}). */
     public static final double OVERSPEED_GUARD = 1.2;
 
@@ -224,6 +260,112 @@ public final class GearboxMath {
     }
 
     /**
+     * Ratio the gearbox aims for: target / input, limited by the shift points: with a slipping clutch at most output /
+     * input; upshifts only above {@link #upshiftRpm} and at most to output / {@link #downshiftRpm}; below
+     * {@link #downshiftRpm} at most output / {@link #downshiftRpm} (a lugging engine gets a lower gear; at
+     * standstill the lowest). Target 0 = the lowest ratio. Always &gt; 0. Input below {@link #MIN_INPUT_RPM}:
+     * the current ratio.
+     */
+    public static double desiredRatio(double currentRatio, double inputRpm, double outputRpm, double outputTorqueNm, double demand,
+                                      int targetRpm) {
+        double up = upshiftRpm(demand);
+        double down = downshiftRpm(demand);
+        if (!(inputRpm >= MIN_INPUT_RPM)) {
+            return currentRatio;
+        }
+        int target = clampTarget(targetRpm);
+        double output = Math.max(0, outputRpm);
+        double desired = target == 0 ? MIN_DESIRED_RATIO : target / inputRpm;
+        if (isClutchSaturated(currentRatio, inputRpm, output, outputTorqueNm)) {
+            // Clutch slipping (output behind the gears: standstill, overload, governing): the ratio the output turns at, so
+            // it can lock instead of turning engine power into clutch heat.
+            desired = Math.min(desired, output / inputRpm);
+        }
+        if (desired > currentRatio) {
+            // Upshift only with the engine above the upshift speed, and only so far that afterwards (locked: input =
+            // output / ratio) it still turns above the downshift speed and the clutch carries at most
+            // UPSHIFT_CLUTCH_LOAD of its rating. Input torque = r × output torque, and the output torque is assumed to grow with
+            // the square of its speed (propellers; at a held engine speed the output speed grows with r): r³ · T / r0² ≤ limit.
+            // Without that a big upshift (0.83 → 1.6) slipped at the clutch's capacity, shifted back and repeated until seized.
+            double limit = Math.min(down > 0 ? output / down : Double.MAX_VALUE,
+                    outputTorqueNm > 0 ? Math.cbrt(UPSHIFT_CLUTCH_LOAD * CLUTCH_RATED_NM * currentRatio * currentRatio / outputTorqueNm)
+                            : Double.MAX_VALUE);
+            desired = inputRpm < up ? currentRatio : Math.min(desired, Math.max(currentRatio, limit));
+        }
+        if (inputRpm < down) {
+            desired = Math.min(desired, output / down);
+        }
+        return Math.max(MIN_DESIRED_RATIO, desired);
+    }
+
+    /**
+     * Whether the clutch slips because it cannot carry more (open below its engagement speed, or transmitting its full
+     * centrifugal capacity) while the output lags behind ratio × input. Judged by the torque, not by the speeds alone: right
+     * after a ratio step the output always lags for a moment (a speed test made the CVT step back and forth: flicker).
+     */
+    public static boolean isClutchSaturated(double ratio, double inputRpm, double outputRpm, double outputTorqueNm) {
+        if (!(ratio * inputRpm - Math.max(0, outputRpm) > 1)) {
+            return false;
+        }
+        double capacity = clutchCapacityNm(inputRpm);
+        return capacity <= 0 || ratio * Math.max(0, outputTorqueNm) >= SATURATED_LOAD * capacity;
+    }
+
+    /** Fraction of the clutch capacity that counts as saturated ({@link #isClutchSaturated}). */
+    public static final double SATURATED_LOAD = 0.98;
+
+    /** Floor for {@link #desiredRatio} (keeps the log distance finite; selects the lowest ratio). */
+    private static final double MIN_DESIRED_RATIO = 1e-6;
+
+    /** Nearest compound ratio to {@code desired}, ties to fewer meshing stages. */
+    private static int nearestCompoundIndex(double desired) {
+        int best = 0;
+        double bestError = Double.MAX_VALUE;
+        for (int i = 0; i < COMPOUND_RATIOS.size(); i++) {
+            CompoundRatio r = COMPOUND_RATIOS.get(i);
+            double error = Math.abs(Math.log(r.ratio() / desired));
+            boolean better = error < bestError - 1e-12
+                    || (Math.abs(error - bestError) <= 1e-12 && r.meshingStages() < COMPOUND_RATIOS.get(best).meshingStages());
+            if (better) {
+                best = i;
+                bestError = error;
+            }
+        }
+        return best;
+    }
+
+    /**
+     * Shift decision of the mechanical gearbox with shift points ({@link #desiredRatio}) and hysteresis (dwell time is
+     * handled by the caller): returns the new index, possibly {@code currentIndex}.
+     */
+    public static int selectCompoundIndex(double inputRpm, double outputRpm, double outputTorqueNm, double demand, int targetRpm,
+                                          int currentIndex) {
+        if (!(inputRpm >= MIN_INPUT_RPM)) {
+            return currentIndex;
+        }
+        double desired = desiredRatio(COMPOUND_RATIOS.get(currentIndex).ratio(), inputRpm, outputRpm, outputTorqueNm, demand, targetRpm);
+        double current = COMPOUND_RATIOS.get(currentIndex).ratio();
+        if (desired < current && (inputRpm < downshiftRpm(demand) || isClutchSaturated(current, inputRpm, outputRpm, outputTorqueNm))) {
+            // Forced downshift (lugging engine or slipping clutch): the next gear at or below the desired ratio, at once
+            // (with the hysteresis a coarse gear step could leave the engine lugging for good).
+            int below = 0;
+            for (int i = 0; i < COMPOUND_RATIOS.size(); i++) {
+                if (COMPOUND_RATIOS.get(i).ratio() <= desired * (1 + 1e-9)) {
+                    below = i;
+                }
+            }
+            return Math.min(below, currentIndex);
+        }
+        int best = nearestCompoundIndex(desired);
+        if (best == currentIndex) {
+            return currentIndex;
+        }
+        double currentError = Math.abs(Math.log(COMPOUND_RATIOS.get(currentIndex).ratio() / desired));
+        double bestError = Math.abs(Math.log(COMPOUND_RATIOS.get(best).ratio() / desired));
+        return bestError < currentError - SHIFT_HYSTERESIS ? best : currentIndex;
+    }
+
+    /**
      * Shift decision with hysteresis (dwell time is handled by the caller): returns the new index, possibly
      * {@code currentIndex}.
      */
@@ -242,13 +384,13 @@ public final class GearboxMath {
         return bestError < currentError - SHIFT_HYSTERESIS ? best : currentIndex;
     }
 
-    /** CVT: next ratio from the current one (see class doc). */
-    public static double nextCvtRatio(double currentRatio, double inputRpm, int targetRpm) {
+    /** CVT: next ratio from the current one (see class doc and {@link #desiredRatio}). */
+    public static double nextCvtRatio(double currentRatio, double inputRpm, double outputRpm, double outputTorqueNm, double demand,
+                                      int targetRpm) {
         if (!(inputRpm >= MIN_INPUT_RPM)) {
             return currentRatio;
         }
-        int target = clampTarget(targetRpm);
-        double desired = target == 0 ? CVT_MIN_RATIO : clampCvt(target / inputRpm);
+        double desired = clampCvt(desiredRatio(currentRatio, inputRpm, outputRpm, outputTorqueNm, demand, targetRpm));
         double delta = Math.log(desired / currentRatio);
         if (Math.abs(delta) < CVT_DEADBAND) {
             return currentRatio;

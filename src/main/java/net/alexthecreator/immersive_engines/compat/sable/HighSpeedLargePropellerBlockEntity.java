@@ -1,6 +1,7 @@
 package net.alexthecreator.immersive_engines.compat.sable;
 
 import net.alexthecreator.immersive_engines.simulation.drivetrain.DisplayedSpeed;
+import com.simibubi.create.api.equipment.goggles.IHaveGoggleInformation;
 import com.simibubi.create.content.contraptions.DirectionalExtenderScrollOptionSlot;
 import com.simibubi.create.foundation.blockEntity.SmartBlockEntity;
 import com.simibubi.create.foundation.blockEntity.behaviour.BlockEntityBehaviour;
@@ -12,6 +13,7 @@ import dev.ryanhcode.sable.api.block.propeller.BlockEntityPropeller;
 import dev.ryanhcode.sable.api.block.propeller.BlockEntitySubLevelPropellerActor;
 import net.alexthecreator.immersive_engines.ImmersiveEngines;
 import net.alexthecreator.immersive_engines.block.IEBlocks;
+import net.alexthecreator.immersive_engines.block.entity.GoggleLines;
 import net.alexthecreator.immersive_engines.block.custom.FacingBlock;
 import net.alexthecreator.immersive_engines.component.IEDataComponents;
 import net.alexthecreator.immersive_engines.sound.IESounds;
@@ -66,7 +68,7 @@ import java.util.Locale;
  */
 public class HighSpeedLargePropellerBlockEntity extends SmartBlockEntity
         implements DrivetrainMemberHost, AnalyzerInfoProvider, BlockEntityPropeller, BlockEntitySubLevelPropellerActor,
-        PropellerRotorHost, DisplayedSpeed {
+        PropellerRotorHost, DisplayedSpeed, IHaveGoggleInformation {
     private static final String KEY = "message." + ImmersiveEngines.MOD_ID + ".propeller.";
     private static final int SYNC_INTERVAL_TICKS = 4;
     /** Displayed blade speed / real speed: real propeller speeds (80+ rev/s) strobe at normal frame rates. */
@@ -77,10 +79,14 @@ public class HighSpeedLargePropellerBlockEntity extends SmartBlockEntity
 
     private boolean replaced;
     private double lastSyncedRpm;
+    /** Blade fatigue in whole percent at the last sync: the client shows it in the goggle overlay. */
+    private long lastSyncedFatiguePercent;
     private int ticksSinceSync;
 
     // client-only animation state (for the user's propeller visuals)
     private double clientRpm;
+    /** Client: synced blade fatigue (fraction of {@link PropellerMath#FATIGUE_LIMIT}), for the goggles. */
+    private double clientFatigue;
     private float bladeAngle;
     private float previousBladeAngle;
 
@@ -173,8 +179,10 @@ public class HighSpeedLargePropellerBlockEntity extends SmartBlockEntity
         double rpm = rotor.rpm();
         boolean startedOrStopped = (rpm == 0) != (lastSyncedRpm == 0);
         boolean changed = Math.abs(rpm - lastSyncedRpm) > Math.max(10, 0.02 * lastSyncedRpm);
-        if (startedOrStopped || (changed && ticksSinceSync >= SYNC_INTERVAL_TICKS)) {
+        boolean fatigueChanged = fatiguePercent() != lastSyncedFatiguePercent;
+        if (startedOrStopped || fatigueChanged || (changed && ticksSinceSync >= SYNC_INTERVAL_TICKS)) {
             lastSyncedRpm = rpm;
+            lastSyncedFatiguePercent = fatiguePercent();
             ticksSinceSync = 0;
             sendData();
         }
@@ -268,7 +276,7 @@ public class HighSpeedLargePropellerBlockEntity extends SmartBlockEntity
         lines.add(Component.translatable(KEY + "load",
                 Component.literal(Long.toString(Math.round(rotor.loadTorqueNm()))).withStyle(ChatFormatting.WHITE),
                 Component.literal(String.format(Locale.ROOT, "%.1f", kw)).withStyle(ChatFormatting.WHITE)).withStyle(ChatFormatting.GRAY));
-        long fatiguePercent = Math.round(100 * rotor.fatigue() / PropellerMath.FATIGUE_LIMIT);
+        long fatiguePercent = fatiguePercent();
         lines.add(Component.translatable(KEY + "fatigue",
                 Component.literal(fatiguePercent + "%").withStyle(PropellerMath.fatigueColor(fatiguePercent))).withStyle(ChatFormatting.GRAY));
     }
@@ -339,6 +347,26 @@ public class HighSpeedLargePropellerBlockEntity extends SmartBlockEntity
         }
         level.playSound(null, worldPosition, IESounds.SERVICE_REPAIR.get(), SoundSource.BLOCKS, 1.0F, 1.0F);
         setChanged();
+        lastSyncedFatiguePercent = fatiguePercent();
+        sendData(); // goggles
+    }
+
+    private long fatiguePercent() {
+        return Math.round(100 * rotor.fatigue() / PropellerMath.FATIGUE_LIMIT);
+    }
+
+    // ---------------------------------------------------------------- goggles (client: synced fatigue)
+
+    @Override
+    public boolean addToGoggleTooltip(List<Component> tooltip, boolean isPlayerSneaking) {
+        GoggleLines.title(tooltip, getBlockState().getBlock().getName());
+        long percent = Math.round(100 * clientFatigue / PropellerMath.FATIGUE_LIMIT);
+        GoggleLines.line(tooltip, 1, Component.translatable(GoggleLines.KEY + "propeller.fatigue",
+                Component.literal(percent + "%").withStyle(PropellerMath.fatigueColor(percent))), ChatFormatting.GRAY);
+        if (percent > 0) {
+            GoggleLines.line(tooltip, 1, Component.translatable(GoggleLines.KEY + "propeller.repair_hint"), ChatFormatting.DARK_GRAY);
+        }
+        return true;
     }
 
     // ---------------------------------------------------------------- item form (kept when the propeller is broken)
@@ -366,9 +394,7 @@ public class HighSpeedLargePropellerBlockEntity extends SmartBlockEntity
     @Override
     protected void write(CompoundTag tag, HolderLookup.Provider registries, boolean clientPacket) {
         tag.putDouble("Rpm", rotor.rpm());
-        if (!clientPacket) {
-            tag.putDouble("Fatigue", rotor.fatigue());
-        }
+        tag.putDouble("Fatigue", rotor.fatigue());
         super.write(tag, registries, clientPacket);
     }
 
@@ -376,6 +402,7 @@ public class HighSpeedLargePropellerBlockEntity extends SmartBlockEntity
     protected void read(CompoundTag tag, HolderLookup.Provider registries, boolean clientPacket) {
         if (clientPacket) {
             clientRpm = Math.max(0, tag.getDouble("Rpm"));
+            clientFatigue = Math.max(0, tag.getDouble("Fatigue"));
         } else {
             rotor.load(tag.getDouble("Rpm"), tag.getDouble("Fatigue"));
         }

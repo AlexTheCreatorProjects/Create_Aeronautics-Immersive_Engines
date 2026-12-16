@@ -36,6 +36,14 @@ public interface RotatingMember {
     /** End of a tick: the final own speed. */
     void endStep(double rpm);
 
+    /**
+     * Power request of a driving member, 0..1 (an engine: its throttle while running, else 0); {@code NaN} for members that
+     * do not drive. Read by automatic gearboxes for their shift points ({@code GearboxMath#upshiftRpm}).
+     */
+    default double powerDemand() {
+        return Double.NaN;
+    }
+
     /** The group could not be simulated this tick (unloaded / not ticking part, oversized network). */
     default void onFrozen(HighSpeedNetwork.Status reason) {
     }

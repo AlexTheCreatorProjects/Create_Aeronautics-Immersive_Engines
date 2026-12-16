@@ -168,18 +168,18 @@ public class OperationScenes {
         cyclePortWithVisuals(scene, util, port2BP, 20, 20, 20, 2, 0);
         scene.idle(15);
 
-        scene.overlay().showText(30)
+        scene.overlay().showText(50)
                 .text("In this mode, the port accepts energy to start the engine")
                 .placeNearTarget()
                 .colored(PonderPalette.GREEN)
                 .pointAt(util.vector().blockSurface(port2BP, Direction.UP));
-        scene.idle(40);
+        scene.idle(60);
 
-        scene.overlay().showText(50)
+        scene.overlay().showText(55)
                 .text("With Create: Power Grid installed, connect it with wires instead")
                 .colored(PonderPalette.GREEN)
                 .independent();
-        scene.idle(55);
+        scene.idle(60);
         scene.addKeyframe();
 
 

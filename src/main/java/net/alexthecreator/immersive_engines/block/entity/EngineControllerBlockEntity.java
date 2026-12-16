@@ -383,6 +383,11 @@ public class EngineControllerBlockEntity extends BlockEntity implements Multiblo
         }
 
         @Override
+        public double powerDemand() {
+            return engine.state() == EngineState.RUNNING ? engine.throttle() : 0;
+        }
+
+        @Override
         public void onFrozen(HighSpeedNetwork.Status reason) {
             if (engine.state().isActive()) {
                 engine.markDrivetrainUnavailable();

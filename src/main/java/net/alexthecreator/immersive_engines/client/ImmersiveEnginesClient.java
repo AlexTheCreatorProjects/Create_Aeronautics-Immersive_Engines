@@ -15,7 +15,6 @@ public class ImmersiveEnginesClient {
     public ImmersiveEnginesClient(IEventBus modEventBus, net.neoforged.fml.ModContainer modContainer) {
         modContainer.registerConfig(net.neoforged.fml.config.ModConfig.Type.CLIENT, net.alexthecreator.immersive_engines.config.IEClientConfig.SPEC);
         modEventBus.addListener(this::onClientSetup);
-        CasingConnectedTextures.registerModels();
         net.alexthecreator.immersive_engines.client.render.animation.IEEngineAnimations.register();
     }
 

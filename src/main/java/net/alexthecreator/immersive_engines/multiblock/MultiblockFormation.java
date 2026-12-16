@@ -1,6 +1,7 @@
 package net.alexthecreator.immersive_engines.multiblock;
 
 import net.alexthecreator.immersive_engines.block.IEBlocks;
+import net.alexthecreator.immersive_engines.block.custom.EnginePortBlock;
 import net.alexthecreator.immersive_engines.block.custom.EnginePortKind;
 import net.alexthecreator.immersive_engines.block.custom.FormedMemberBlock;
 import net.alexthecreator.immersive_engines.block.custom.MultiblockPartBlock;
@@ -348,6 +349,9 @@ public final class MultiblockFormation {
             port.setKind(formed.isFormed() ? EnginePortKind.fromPiece(piece) : EnginePortKind.ENGINE);
         }
         BlockState next = state.setValue(FORMED, formed);
+        if (next.hasProperty(EnginePortBlock.GEARBOX)) {
+            next = next.setValue(EnginePortBlock.GEARBOX, formed.isFormed() && EnginePortKind.fromPiece(piece).isGearbox());
+        }
         if (next != state) {
             level.setBlock(pos, next, Block.UPDATE_ALL);
         }

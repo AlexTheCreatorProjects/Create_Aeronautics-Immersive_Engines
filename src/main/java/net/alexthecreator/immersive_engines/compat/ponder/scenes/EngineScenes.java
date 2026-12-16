@@ -94,11 +94,11 @@ public class EngineScenes {
         // Spin
         scene.idle(20);
         scene.rotateCameraY(-90f);
-        scene.overlay().showOutlineWithText(util.select().position(4, 1, 6), 40)
+        scene.overlay().showOutlineWithText(util.select().position(4, 1, 6), 60)
                 .text("The Maintenance Hatch: change the oil and repair the engine here")
                 .placeNearTarget()
                 .colored(PonderPalette.GREEN);
-        scene.idle(50);
+        scene.idle(70);
         scene.rotateCameraY(90f);
 
         // Engine assembly showcase

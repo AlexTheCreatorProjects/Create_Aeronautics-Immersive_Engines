@@ -17,11 +17,14 @@ public class IEBlockEntities {
     public static final DeferredRegister<BlockEntityType<?>> BLOCK_ENTITY_TYPES =
             DeferredRegister.create(Registries.BLOCK_ENTITY_TYPE, ImmersiveEngines.MOD_ID);
 
-    /** Shared by all engine controller blocks; add future controllers to the valid-block list. */
+    /**
+     * Shared by all engine controller blocks: those of every registered engine type (Prerelease11,
+     * {@link net.alexthecreator.immersive_engines.api.engine.EngineTypes}; addons register theirs in their constructor).
+     */
     public static final Supplier<BlockEntityType<EngineControllerBlockEntity>> ENGINE_CONTROLLER =
             BLOCK_ENTITY_TYPES.register("engine_controller", () -> BlockEntityType.Builder.of(
                     EngineControllerBlockEntity::new,
-                    IEBlocks.SIMPLE_4_STROKE_I4_GASOLINE_ENGINE_CONTROLLER.get()
+                    net.alexthecreator.immersive_engines.api.engine.EngineTypes.controllerBlocks()
             ).build(null));
 
     /** Shared by both gearbox controllers (the block decides the kind). */

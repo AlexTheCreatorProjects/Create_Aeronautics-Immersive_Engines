@@ -46,6 +46,10 @@ The implementation should keep clear boundaries between:
 
 The exact class and block-entity arrangement should follow NeoForge 1.21.1 patterns and the actual project architecture. The named `EngineController` is a design requirement, not permission to invent unsupported framework APIs.
 
+**Decided (Prerelease11): engine types.** Every engine is an `EngineType` (`api/engine`), registered with `EngineTypes.register` from a mod constructor (the mod's own in `IEEngineTypes`): controller block (an `EngineControllerBlock` sharing the controller block entity, whose valid blocks are all registered controllers), structure + port slots (registered with `IEMultiblocks.register`), `EngineDefinition` + runtime factory, fuel tag (or none) and output (`SHAFT` = drivetrain member; `NONE` = not on the drivetrain, the controller steps it itself — for a future TurboFan/TurboJet, which turns fuel into thrust). Options in the definition: no starter (`starterStallTorqueNm = 0`: starts only while the drivetrain turns it past its firing speed, e.g. the planned gigantic engine) and no throttle plate (`throttleFlowRpm = 0`: diesel fuel-quantity control). Engine Fuel Tanks hold every engine fuel (`#immersive_engines:engine_fuel`); each engine burns and accepts only its own and reports WRONG_FUEL otherwise. Planned types: Gas (I4, done), Diesel (I4, done), Electric (needs an energy-driven runtime instead of fuel), TurboFan/TurboJet (thrust output, not yet).
+
+**Decided (Prerelease11): Simple 4 Stroke I4 Diesel Engine** (`simple_4_stroke_i4_diesel_engine`, controller `simple_4_stroke_i4_diesel_engine_controller`, fuel Diesel): same layout and port slots as the gasoline I4 for now; compression ignition, all-speed governor (lever = target speed), 230 N·m @ 2000 RPM, limiter 4200–4500, ≈ 30 % less fuel per kWh, heavier crank. Formed look, sounds and Ponder are the gasoline I4's until the user makes its own.
+
 ### 4.2 Engine operating model
 
 The long-term engine simulation should support, where relevant to the engine type:

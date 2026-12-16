@@ -17,14 +17,22 @@ public class IEBlockLootTableProvider extends BlockLootSubProvider {
         super(Set.of(), FeatureFlags.REGISTRY.allFlags(), registries);
     }
 
+    /** The mod's own engine controllers (Prerelease11: every engine type with a controller of this mod). */
+    private static java.util.List<Block> engineControllers() {
+        return net.alexthecreator.immersive_engines.api.engine.EngineTypes.all().stream().map(type -> (Block) type.controller().get())
+                .filter(block -> IEBlocks.BLOCKS.getEntries().stream().anyMatch(entry -> entry.get() == block)).toList();
+    }
+
     @Override
     protected void generate() {
         // Every block currently drops itself. Blocks that later need special drops (e.g. a broken propeller)
         // should be handled explicitly here before this fallback.
         // The engine controller keeps its engine (condition, oil, telemetry) on the item.
-        add(IEBlocks.SIMPLE_4_STROKE_I4_GASOLINE_ENGINE_CONTROLLER.get(), block -> createSingleItemTable(block).apply(
-                CopyComponentsFunction.copyComponents(CopyComponentsFunction.Source.BLOCK_ENTITY)
-                        .include(IEDataComponents.ENGINE_STATE.get())));
+        for (Block controller : engineControllers()) {
+            add(controller, block -> createSingleItemTable(block).apply(
+                    CopyComponentsFunction.copyComponents(CopyComponentsFunction.Source.BLOCK_ENTITY)
+                            .include(IEDataComponents.ENGINE_STATE.get())));
+        }
         // The large propeller keeps its blade fatigue on the item.
         add(IEBlocks.HIGH_SPEED_LARGE_PROPELLER.get(), block -> createSingleItemTable(block).apply(
                 CopyComponentsFunction.copyComponents(CopyComponentsFunction.Source.BLOCK_ENTITY)
@@ -32,7 +40,7 @@ public class IEBlockLootTableProvider extends BlockLootSubProvider {
         for (Block block : getKnownBlocks()) {
             // Alternator (Power Grid only): hand-written conditional loot table in src/main/resources, so it is not an
             // unknown-item error without Power Grid.
-            if (block == IEBlocks.SIMPLE_4_STROKE_I4_GASOLINE_ENGINE_CONTROLLER.get()
+            if (engineControllers().contains(block)
                     || block == IEBlocks.HIGH_SPEED_LARGE_PROPELLER.get()
                     || (IEBlocks.ALTERNATOR != null && block == IEBlocks.ALTERNATOR.get())) {
                 continue;

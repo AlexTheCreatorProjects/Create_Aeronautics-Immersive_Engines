@@ -37,6 +37,14 @@ public interface EngineEnvironment {
         return 0;
     }
 
+    /**
+     * True when the fuel store holds a fluid this engine does not burn ({@link #drainFuel} then gives nothing): the engine
+     * reports {@link EngineNotice#WRONG_FUEL} instead of "no fuel".
+     */
+    default boolean fuelMismatch() {
+        return false;
+    }
+
     /** Ambient temperature for cooling. */
     double ambientTemperatureC();
 }

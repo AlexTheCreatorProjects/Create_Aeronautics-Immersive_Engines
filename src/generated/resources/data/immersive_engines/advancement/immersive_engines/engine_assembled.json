@@ -1,6 +1,12 @@
 {
   "parent": "immersive_engines:immersive_engines/root",
   "criteria": {
+    "simple_4_stroke_i4_diesel_engine": {
+      "conditions": {
+        "multiblock": "immersive_engines:simple_4_stroke_i4_diesel_engine"
+      },
+      "trigger": "immersive_engines:multiblock_formed"
+    },
     "simple_4_stroke_i4_gasoline_engine": {
       "conditions": {
         "multiblock": "immersive_engines:simple_4_stroke_i4_gasoline_engine"
@@ -22,7 +28,8 @@
   },
   "requirements": [
     [
-      "simple_4_stroke_i4_gasoline_engine"
+      "simple_4_stroke_i4_gasoline_engine",
+      "simple_4_stroke_i4_diesel_engine"
     ]
   ],
   "sends_telemetry_event": true

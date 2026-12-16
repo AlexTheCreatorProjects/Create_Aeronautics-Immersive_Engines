@@ -20,5 +20,8 @@ public class IEFluidTagProvider extends FluidTagsProvider {
     protected void addTags(HolderLookup.Provider provider) {
         // Engines burn anything in this tag. Modpacks can add other mods' gasoline via a data pack.
         tag(IETags.Fluids.GASOLINE).add(IEFluids.GASOLINE.get(), IEFluids.FLOWING_GASOLINE.get());
+        tag(IETags.Fluids.DIESEL).add(IEFluids.DIESEL.get(), IEFluids.FLOWING_DIESEL.get());
+        // Engine Fuel Tanks hold every engine fuel (Prerelease11); addons add their fuel tags here.
+        tag(IETags.Fluids.ENGINE_FUEL).addTag(IETags.Fluids.GASOLINE).addTag(IETags.Fluids.DIESEL);
     }
 }

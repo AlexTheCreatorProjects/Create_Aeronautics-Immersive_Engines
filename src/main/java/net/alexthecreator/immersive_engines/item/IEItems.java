@@ -26,6 +26,8 @@ public class IEItems {
             () -> new BucketItem(IEFluids.HOT_COOLANT.get(), new Item.Properties().craftRemainder(Items.BUCKET).stacksTo(1)));
     public static final DeferredItem<BucketItem> GASOLINE_BUCKET = ITEMS.register("gasoline_bucket",
             () -> new BucketItem(IEFluids.GASOLINE.get(), new Item.Properties().craftRemainder(Items.BUCKET).stacksTo(1)));
+    public static final DeferredItem<BucketItem> DIESEL_BUCKET = ITEMS.register("diesel_bucket",
+            () -> new BucketItem(IEFluids.DIESEL.get(), new Item.Properties().craftRemainder(Items.BUCKET).stacksTo(1)));
 
     /** Oil change at the Maintenance Hatch; leaves the glass bottle. */
     public static final DeferredItem<EngineServiceItem> ENGINE_OIL = ITEMS.register("engine_oil",

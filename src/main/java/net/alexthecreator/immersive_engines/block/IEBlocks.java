@@ -35,6 +35,8 @@ public class IEBlocks {
     // --- Engine controller and multiblock structural parts ---
     public static final DeferredBlock<EngineControllerBlock> SIMPLE_4_STROKE_I4_GASOLINE_ENGINE_CONTROLLER =
             registerBlock("simple_4_stroke_i4_gasoline_engine_controller", () -> new EngineControllerBlock(metal()));
+    public static final DeferredBlock<EngineControllerBlock> SIMPLE_4_STROKE_I4_DIESEL_ENGINE_CONTROLLER =
+            registerBlock("simple_4_stroke_i4_diesel_engine_controller", () -> new EngineControllerBlock(metal()));
     public static final DeferredBlock<Block> ENGINE_CASING =
             registerBlock("engine_casing", () -> new Block(metal()));
     public static final DeferredBlock<EnginePortBlock> ENGINE_PORT =
@@ -108,6 +110,8 @@ public class IEBlocks {
             () -> new LiquidBlock(IEFluids.HOT_COOLANT.get(), BlockBehaviour.Properties.ofFullCopy(Blocks.WATER).mapColor(MapColor.COLOR_ORANGE)));
     public static final DeferredBlock<LiquidBlock> GASOLINE = BLOCKS.register("gasoline",
             () -> new LiquidBlock(IEFluids.GASOLINE.get(), BlockBehaviour.Properties.ofFullCopy(Blocks.WATER).mapColor(MapColor.COLOR_YELLOW)));
+    public static final DeferredBlock<LiquidBlock> DIESEL = BLOCKS.register("diesel",
+            () -> new LiquidBlock(IEFluids.DIESEL.get(), BlockBehaviour.Properties.ofFullCopy(Blocks.WATER).mapColor(MapColor.COLOR_BROWN)));
 
     /**
      * Shared base properties for machined-metal parts. Returns a fresh instance per call.

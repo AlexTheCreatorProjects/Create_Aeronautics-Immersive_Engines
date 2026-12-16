@@ -24,6 +24,16 @@ public class IEFluidTypes {
                     .sound(SoundActions.BUCKET_FILL, SoundEvents.BUCKET_FILL)
                     .sound(SoundActions.BUCKET_EMPTY, SoundEvents.BUCKET_EMPTY)));
 
+    /** Diesel (Prerelease11): density ≈ 0.84 g/mL, more viscous than gasoline. */
+    public static final Supplier<FluidType> DIESEL = FLUID_TYPES.register("diesel", () -> new FluidType(
+            FluidType.Properties.create()
+                    .descriptionId("fluid_type." + ImmersiveEngines.MOD_ID + ".diesel")
+                    .density(840)
+                    .viscosity(2500)
+                    .canExtinguish(false)
+                    .sound(SoundActions.BUCKET_FILL, SoundEvents.BUCKET_FILL)
+                    .sound(SoundActions.BUCKET_EMPTY, SoundEvents.BUCKET_EMPTY)));
+
     /** Coolant (Prerelease6): water-glycol-like, cold side of the external cooling loop. */
     public static final Supplier<FluidType> COOLANT = FLUID_TYPES.register("coolant", () -> new FluidType(
             FluidType.Properties.create()

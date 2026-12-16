@@ -54,17 +54,23 @@ public final class IEMultiblocks {
      * <b>To choose which positions accept an Engine Port, edit {@link #I4_PORT_SLOTS}</b> (the structure file holds an
      * Engine Casing there); the drivetrain's port-slot list is derived from it.
      */
-    private static final List<PortSlot> I4_PORT_SLOTS = List.of(
+    public static final List<PortSlot> I4_PORT_SLOTS = List.of(
             new PortSlot(new Vec3i(-1, 0, 1), MultiblockMember.RelativeFacing.LEFT), new PortSlot(new Vec3i(1, 0, 1), MultiblockMember.RelativeFacing.RIGHT),
             new PortSlot(new Vec3i(-1, 0, 2), MultiblockMember.RelativeFacing.LEFT), new PortSlot(new Vec3i(1, 0, 2), MultiblockMember.RelativeFacing.RIGHT),
             new PortSlot(new Vec3i(-1, 0, 3), MultiblockMember.RelativeFacing.LEFT), new PortSlot(new Vec3i(1, 0, 3), MultiblockMember.RelativeFacing.RIGHT),
             new PortSlot(new Vec3i(-1, 0, 4), MultiblockMember.RelativeFacing.LEFT), new PortSlot(new Vec3i(1, 0, 4), MultiblockMember.RelativeFacing.RIGHT));
 
-    public static final MultiblockDefinition SIMPLE_4_STROKE_I4_GASOLINE_ENGINE = i4();
+    public static final MultiblockDefinition SIMPLE_4_STROKE_I4_GASOLINE_ENGINE = i4("simple_4_stroke_i4_gasoline_engine",
+            IEBlocks.SIMPLE_4_STROKE_I4_GASOLINE_ENGINE_CONTROLLER);
+    /**
+     * Simple 4 Stroke I4 Diesel Engine (Prerelease11): for now the same layout and port slots as the gasoline I4 with
+     * its own controller (structure file {@code simple_4_stroke_i4_diesel_engine.nbt}; re-export it to change the layout).
+     */
+    public static final MultiblockDefinition SIMPLE_4_STROKE_I4_DIESEL_ENGINE = i4("simple_4_stroke_i4_diesel_engine",
+            IEBlocks.SIMPLE_4_STROKE_I4_DIESEL_ENGINE_CONTROLLER);
 
-    private static MultiblockDefinition i4() {
-        MultiblockDefinition.Builder builder = MultiblockDefinition.builder(id("simple_4_stroke_i4_gasoline_engine"),
-                        IEBlocks.SIMPLE_4_STROKE_I4_GASOLINE_ENGINE_CONTROLLER);
+    private static MultiblockDefinition i4(String id, Supplier<? extends Block> controller) {
+        MultiblockDefinition.Builder builder = MultiblockDefinition.builder(id(id), controller);
         for (PortSlot slot : I4_PORT_SLOTS) {
             builder.alternative(slot.offset(), IEBlocks.ENGINE_PORT); // side skirt: an Engine Port may replace the casing
         }
@@ -120,8 +126,9 @@ public final class IEMultiblocks {
             .piece(IEBlocks.ENGINE_PORT, EnginePortBlock.PIECE_RADIATOR)
             .build();
 
-    private static final List<MultiblockDefinition> ALL = List.of(SIMPLE_4_STROKE_I4_GASOLINE_ENGINE, MECHANICAL_GEARBOX, ADVANCED_GEARBOX,
-            GIGANTIC_PROPELLER, RADIATOR);
+    /** Built-in non-engine multiblocks; engines (also addon ones) are added by {@code EngineTypes.register}. */
+    private static final List<MultiblockDefinition> ALL = new java.util.concurrent.CopyOnWriteArrayList<>(List.of(
+            MECHANICAL_GEARBOX, ADVANCED_GEARBOX, GIGANTIC_PROPELLER, RADIATOR));
 
     private static MultiblockDefinition gearbox(String id, Supplier<? extends Block> controller, GearboxKind kind) {
         return MultiblockDefinition.builder(id(id), controller)
@@ -147,8 +154,22 @@ public final class IEMultiblocks {
     public record PortSlot(Vec3i offset, MultiblockMember.RelativeFacing outward) {
     }
 
-    private static final Map<MultiblockDefinition, List<PortSlot>> PORT_SLOTS = Map.of(
-            SIMPLE_4_STROKE_I4_GASOLINE_ENGINE, I4_PORT_SLOTS);
+    private static final Map<MultiblockDefinition, List<PortSlot>> PORT_SLOTS = new java.util.concurrent.ConcurrentHashMap<>();
+
+    /**
+     * Adds a multiblock (Prerelease11; engines through {@code EngineTypes.register}). Call from a mod constructor.
+     *
+     * @throws IllegalArgumentException if another multiblock has the same id
+     */
+    public static synchronized void register(MultiblockDefinition definition, List<PortSlot> portSlots) {
+        if (byId(definition.id()).isPresent()) {
+            throw new IllegalArgumentException("Multiblock registered twice: " + definition.id());
+        }
+        ALL.add(definition);
+        if (!portSlots.isEmpty()) {
+            PORT_SLOTS.put(definition, List.copyOf(portSlots));
+        }
+    }
 
     public static List<MultiblockDefinition> all() {
         return ALL;

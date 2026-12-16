@@ -28,6 +28,18 @@ public class IEFluids {
                 .block(IEBlocks.GASOLINE);
     }
 
+    /** Diesel (Prerelease11), burned by diesel engines (tag {@code immersive_engines:diesel}). */
+    public static final DeferredHolder<Fluid, BaseFlowingFluid.Source> DIESEL =
+            FLUIDS.register("diesel", () -> new BaseFlowingFluid.Source(IEFluids.dieselProperties()));
+    public static final DeferredHolder<Fluid, BaseFlowingFluid.Flowing> FLOWING_DIESEL =
+            FLUIDS.register("flowing_diesel", () -> new BaseFlowingFluid.Flowing(IEFluids.dieselProperties()));
+
+    private static BaseFlowingFluid.Properties dieselProperties() {
+        return new BaseFlowingFluid.Properties(IEFluidTypes.DIESEL, DIESEL, FLOWING_DIESEL)
+                .bucket(IEItems.DIESEL_BUCKET)
+                .block(IEBlocks.DIESEL);
+    }
+
     public static final DeferredHolder<Fluid, BaseFlowingFluid.Source> COOLANT =
             FLUIDS.register("coolant", () -> new BaseFlowingFluid.Source(IEFluids.coolantProperties()));
     public static final DeferredHolder<Fluid, BaseFlowingFluid.Flowing> FLOWING_COOLANT =

@@ -1,0 +1,123 @@
+package net.alexthecreator.immersive_engines.api.engine;
+
+import net.alexthecreator.immersive_engines.multiblock.IEMultiblocks;
+import net.alexthecreator.immersive_engines.multiblock.MultiblockDefinition;
+import net.alexthecreator.immersive_engines.simulation.engine.EngineController;
+import net.alexthecreator.immersive_engines.simulation.engine.EngineDefinition;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.tags.TagKey;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.material.Fluid;
+import net.neoforged.neoforge.fluids.FluidStack;
+import org.jetbrains.annotations.Nullable;
+
+import java.util.List;
+import java.util.Objects;
+import java.util.function.Function;
+import java.util.function.Supplier;
+
+/**
+ * One engine type (Prerelease11 engine registration API): everything the mod needs to run an engine multiblock. Register
+ * it with {@link EngineTypes#register} from the mod constructor (before registries fire: the engine controller block
+ * entity type is built from the registered controllers). Everything here is common code; models, sounds and animations
+ * are client-side and keyed by the structure id.
+ *
+ * @param id         the type id (also used in logs)
+ * @param controller the controller block; an {@code EngineControllerBlock}, using the shared controller block entity
+ * @param structure  its multiblock (layout from {@code data/<ns>/structure/multiblock/<id>.nbt}); registered with
+ *                   {@link IEMultiblocks#register} by {@link EngineTypes#register} if it is not built in
+ * @param portSlots  positions where an Engine Port may replace the structure's block, with their outward face
+ * @param definition the engine's limits and tuning (pure Java, see {@link EngineDefinition}); e.g.
+ *                   {@code starterStallTorqueNm = 0} for an engine without a starter, {@code throttleFlowRpm = 0} for one
+ *                   without a throttle plate
+ * @param runtime    creates the engine runtime for a controller, e.g. {@code SparkIgnitionEngineController::new}
+ * @param fuel       the fluids it burns (an Engine Fuel Tank holds anything in {@code #immersive_engines:engine_fuel}, so
+ *                   add the tag there too), or {@code null} for an engine that burns no fluid
+ * @param output     what the engine produces, see {@link Output}
+ */
+public record EngineType(ResourceLocation id, Supplier<? extends Block> controller, MultiblockDefinition structure,
+                         List<IEMultiblocks.PortSlot> portSlots, EngineDefinition definition,
+                         Function<EngineDefinition, ? extends EngineController> runtime, @Nullable TagKey<Fluid> fuel,
+                         Output output) {
+
+    /** What an engine produces. */
+    public enum Output {
+        /** Shaft power through Engine Ports in power-output mode: a member of the high-speed drivetrain. */
+        SHAFT,
+        /**
+         * No shaft power (e.g. a future TurboFan, which turns fuel into thrust directly): not part of the drivetrain;
+         * the controller steps the engine on its own every tick, its power-output ports connect to nothing.
+         */
+        NONE
+    }
+
+    public EngineType {
+        Objects.requireNonNull(id, "id");
+        Objects.requireNonNull(controller, "controller");
+        Objects.requireNonNull(structure, "structure");
+        Objects.requireNonNull(definition, "definition");
+        Objects.requireNonNull(runtime, "runtime");
+        Objects.requireNonNull(output, "output");
+        portSlots = List.copyOf(portSlots);
+    }
+
+    public static Builder builder(ResourceLocation id, Supplier<? extends Block> controller) {
+        return new Builder(id, controller);
+    }
+
+    public boolean hasShaftOutput() {
+        return output == Output.SHAFT;
+    }
+
+    /** Whether this engine burns {@code stack} (false for an engine without fuel). */
+    public boolean burns(FluidStack stack) {
+        return fuel != null && !stack.isEmpty() && stack.is(fuel);
+    }
+
+    /** A new engine runtime for one controller. */
+    public EngineController createRuntime() {
+        return runtime.apply(definition);
+    }
+
+    public static final class Builder {
+        private final ResourceLocation id;
+        private final Supplier<? extends Block> controller;
+        private MultiblockDefinition structure;
+        private List<IEMultiblocks.PortSlot> portSlots = List.of();
+        private EngineDefinition definition;
+        private Function<EngineDefinition, ? extends EngineController> runtime;
+        private @Nullable TagKey<Fluid> fuel;
+        private Output output = Output.SHAFT;
+
+        private Builder(ResourceLocation id, Supplier<? extends Block> controller) {
+            this.id = id;
+            this.controller = controller;
+        }
+
+        public Builder structure(MultiblockDefinition structure, List<IEMultiblocks.PortSlot> portSlots) {
+            this.structure = structure;
+            this.portSlots = portSlots;
+            return this;
+        }
+
+        public Builder engine(EngineDefinition definition, Function<EngineDefinition, ? extends EngineController> runtime) {
+            this.definition = definition;
+            this.runtime = runtime;
+            return this;
+        }
+
+        public Builder fuel(@Nullable TagKey<Fluid> fuel) {
+            this.fuel = fuel;
+            return this;
+        }
+
+        public Builder output(Output output) {
+            this.output = output;
+            return this;
+        }
+
+        public EngineType build() {
+            return new EngineType(id, controller, structure, portSlots, definition, runtime, fuel, output);
+        }
+    }
+}

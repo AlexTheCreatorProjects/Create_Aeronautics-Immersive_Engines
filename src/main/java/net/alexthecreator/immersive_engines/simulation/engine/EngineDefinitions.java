@@ -32,4 +32,22 @@ public final class EngineDefinitions {
             60, 400, 100, 10, 100,
             0.3, 140, 24000,
             120, 90);
+
+    /**
+     * Simple 4 Stroke I4 Diesel Engine (Prerelease11), loosely a small 2 L turbo-less diesel: no throttle plate
+     * (fuel-quantity control with an all-speed governor, {@link CompressionIgnitionEngineController}), lower revs
+     * (idle 700, limiter from 4200, redline 4500), more torque low down (230 N·m @ 2000 RPM, flat curve), heavier crank,
+     * stronger starter (compression; one full failed crank, 120 ticks × 150 FE, fits the 20 000 FE buffer), about 25 % less fuel per kWh than the gasoline I4 (BSFC 225 g/kWh, density 0.84),
+     * little engine braking (constant pumping loss). Tuned values are checked in {@code DieselEngineTest}.
+     */
+    public static final EngineDefinition DIESEL_I4 = new EngineDefinition(
+            700, 4500, 300, 200, 500, 350,
+            230, 2000, 3200, 0.35,
+            0, 0.10, 8.0,
+            12.0, 0.05,
+            8.0, 2.5, 1.6,
+            225, 0.84,
+            110, 350, 150, 20, 120,
+            0.28, 160, 30000,
+            120, 90);
 }

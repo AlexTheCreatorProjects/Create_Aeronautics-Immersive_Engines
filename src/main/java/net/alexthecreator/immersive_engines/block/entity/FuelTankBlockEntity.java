@@ -12,7 +12,7 @@ import net.neoforged.neoforge.fluids.capability.templates.FluidTank;
 
 /**
  * Engine Fuel Tank storage. Exposed as a NeoForge fluid handler capability (pipes, buckets) and drained by the engine
- * controller while its multiblock is formed. Accepts only fluids in {@link IETags.Fluids#GASOLINE}.
+ * controller while its multiblock is formed. Accepts every engine fuel ({@link IETags.Fluids#ENGINE_FUEL}, Prerelease11); the engine it belongs to burns only its own.
  * The fuel belongs to this block: it survives forming/unforming, but is lost if the tank block is broken.
  */
 public class FuelTankBlockEntity extends BlockEntity {
@@ -30,7 +30,7 @@ public class FuelTankBlockEntity extends BlockEntity {
     }
 
     public static boolean isFuel(FluidStack stack) {
-        return stack.is(IETags.Fluids.GASOLINE);
+        return stack.is(IETags.Fluids.ENGINE_FUEL);
     }
 
     public IFluidHandler fluidHandler() {

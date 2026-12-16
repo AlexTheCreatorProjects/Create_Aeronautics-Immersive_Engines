@@ -101,6 +101,16 @@ public abstract class EngineController {
         if (state == EngineState.FAULTED && temperatureC >= definition.restartBelowC()) {
             return setNotice(EngineNotice.TOO_HOT_TO_START);
         }
+        if (!definition.hasStarter()) {
+            // No starter (e.g. a gigantic engine): it only starts when the drivetrain already turns it fast enough to fire.
+            if (rpm < definition.minFiringRpm()) {
+                return setNotice(EngineNotice.NO_STARTER);
+            }
+            state = EngineState.RUNNING;
+            crankTicks = 0;
+            fuelStarved = false;
+            return setNotice(EngineNotice.NONE);
+        }
         if (rpm >= definition.starterNoLoadRpm()) {
             // Bump start: the crank already turns faster than the starter could spin it (driven by the drivetrain or still
             // coasting), so ignition alone starts it: straight to RUNNING, no starter energy, no starter sound (cranking the
@@ -319,7 +329,7 @@ public abstract class EngineController {
                 upgrades.wearFactor());
         chargeFromAlternator(env);
         coolExternally(env);
-        updateState(stepStarterPowered, stepFueled);
+        updateState(stepStarterPowered, stepFueled, env.fuelMismatch());
     }
 
     private double combustionTorque(double currentRpm, boolean fueled) {
@@ -327,7 +337,7 @@ public abstract class EngineController {
                 || currentRpm >= definition.redlineRpm() || !ignitionPossible(currentRpm, temperatureC)) {
             return 0;
         }
-        double throttleEff = definition.cylinderFill(throttleOpening(currentRpm), currentRpm) * definition.limiterFactor(currentRpm);
+        double throttleEff = definition.cylinderFill(fuelOpening(currentRpm), currentRpm) * definition.limiterFactor(currentRpm);
         return throttleEff * definition.peakTorqueNm() * definition.torqueCurve(currentRpm) * maintenance.torqueFactor()
                 * upgrades.torqueFactor(currentRpm, definition.redlineRpm());
     }
@@ -341,7 +351,7 @@ public abstract class EngineController {
         if (state == EngineState.CRANKING) {
             return 0;
         }
-        double fill = state == EngineState.RUNNING ? definition.cylinderFill(throttleOpening(currentRpm), currentRpm) : 0;
+        double fill = state == EngineState.RUNNING ? definition.cylinderFill(fuelOpening(currentRpm), currentRpm) : 0;
         return definition.pumpingTorque(currentRpm, fill);
     }
 
@@ -349,9 +359,10 @@ public abstract class EngineController {
      * Throttle-plate opening in [0, 1]: the player throttle with the idle governor filling the rest of the travel,
      * open = throttle + governor × (1 − throttle), so every throttle step adds air immediately (a plain
      * max(throttle, governor) ignored the throttle below the governor's idle opening). Torque then follows the
-     * air-flow-limited cylinder fill ({@link EngineDefinition#cylinderFill}).
+     * air-flow-limited cylinder fill ({@link EngineDefinition#cylinderFill}). Engine types without a throttle plate
+     * override it with their fuel governor (the opening is then the injected fuel quantity).
      */
-    private double throttleOpening(double currentRpm) {
+    protected double fuelOpening(double currentRpm) {
         double governor = definition.governorThrottle(currentRpm);
         return throttle + governor * (1.0 - throttle);
     }
@@ -425,7 +436,7 @@ public abstract class EngineController {
         return STOPPED_COOLING_FRACTION + (1.0 - STOPPED_COOLING_FRACTION) * turning;
     }
 
-    private void updateState(boolean starterPowered, boolean fueled) {
+    private void updateState(boolean starterPowered, boolean fueled, boolean wrongFuel) {
         if (maintenance.isSeized() && state.isActive()) {
             state = EngineState.FAULTED; // worn out: seized (friction now brakes the drivetrain)
             setNotice(EngineNotice.SEIZED);
@@ -441,10 +452,10 @@ public abstract class EngineController {
                     // Starter energy ran out below firing speed: nothing can turn it over any more, so stop now
                     // instead of "cranking" (sound, GUI) without a starter until the crank timeout.
                     state = EngineState.STALLED;
-                    setNotice(EngineNotice.NO_ENERGY);
+                    setNotice(!fueled && wrongFuel ? EngineNotice.WRONG_FUEL : EngineNotice.NO_ENERGY);
                 } else if (crankTicks >= definition.maxCrankTicks()) {
                     state = EngineState.STALLED;
-                    setNotice(!fueled ? EngineNotice.NO_FUEL : !starterPowered ? EngineNotice.NO_ENERGY : EngineNotice.START_FAILED);
+                    setNotice(!fueled ? (wrongFuel ? EngineNotice.WRONG_FUEL : EngineNotice.NO_FUEL) : !starterPowered ? EngineNotice.NO_ENERGY : EngineNotice.START_FAILED);
                 }
             }
             case RUNNING -> {
@@ -454,7 +465,7 @@ public abstract class EngineController {
                     maintenance.onOverheat();
                 } else if (rpm < definition.stallRpm()) {
                     state = EngineState.STALLED;
-                    setNotice(fuelStarved || !fueled ? EngineNotice.OUT_OF_FUEL : EngineNotice.STALLED);
+                    setNotice(fuelStarved || !fueled ? (wrongFuel ? EngineNotice.WRONG_FUEL : EngineNotice.OUT_OF_FUEL) : EngineNotice.STALLED);
                 }
             }
             case STOPPING -> {

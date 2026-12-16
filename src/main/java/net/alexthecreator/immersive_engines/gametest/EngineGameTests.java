@@ -65,9 +65,14 @@ public class EngineGameTests {
 
     /** Places the I4's blocks (unformed) with the controller at {@code controller}. */
     static void build(GameTestHelper helper, BlockPos controller) {
-        helper.setBlock(controller, IEBlocks.SIMPLE_4_STROKE_I4_GASOLINE_ENGINE_CONTROLLER.get().defaultBlockState()
+        build(helper, controller, IEMultiblocks.SIMPLE_4_STROKE_I4_GASOLINE_ENGINE);
+    }
+
+    /** Places an engine's blocks (unformed) with the controller at {@code controller} (Prerelease11: any engine). */
+    static void build(GameTestHelper helper, BlockPos controller, net.alexthecreator.immersive_engines.multiblock.MultiblockDefinition engine) {
+        helper.setBlock(controller, engine.controller().get().defaultBlockState()
                 .setValue(BlockStateProperties.HORIZONTAL_FACING, FACING));
-        for (MultiblockMember member : IEMultiblocks.SIMPLE_4_STROKE_I4_GASOLINE_ENGINE.members()) {
+        for (MultiblockMember member : engine.members()) {
             BlockState state = member.stateFor(FACING); // exactly as in the structure file (e.g. the hatch faces rearwards)
             helper.setBlock(StructureOrientation.toWorld(controller, FACING, member.offset()), state);
         }

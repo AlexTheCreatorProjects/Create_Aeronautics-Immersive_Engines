@@ -10,7 +10,7 @@ class EngineControllerTest {
     private static final EngineDefinition I4 = EngineDefinitions.GASOLINE_I4;
 
     /** In-memory fuel tank + FE buffer. */
-    static final class FakeEnv implements EngineEnvironment {
+    static class FakeEnv implements EngineEnvironment {
         int fuelMb;
         int energyFe;
         int fuelUsed;

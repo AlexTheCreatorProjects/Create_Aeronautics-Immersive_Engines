@@ -87,6 +87,8 @@ public class EngineControllerBlockEntity extends BlockEntity implements Multiblo
     /** Client sync: send when the load fraction (for engine sound) changed by more than this. */
     private static final double SYNC_LOAD_STEP = 0.08;
 
+    /** This controller's engine type (Prerelease11: from {@link net.alexthecreator.immersive_engines.api.engine.EngineTypes}). */
+    private final net.alexthecreator.immersive_engines.api.engine.EngineType type;
     private final EngineController engine;
     private final EngineEnergyStorage energy = new EngineEnergyStorage(ENERGY_CAPACITY_FE, ENERGY_MAX_INPUT_FE_PER_TICK, this::setChanged);
     /** Upgrade slots (Prerelease5); saved with the engine, so they travel with the controller item. */
@@ -149,13 +151,17 @@ public class EngineControllerBlockEntity extends BlockEntity implements Multiblo
 
     public EngineControllerBlockEntity(BlockPos pos, BlockState state) {
         super(IEBlockEntities.ENGINE_CONTROLLER.get(), pos, state);
-        this.engine = IEEngineTypes.create(state.getBlock())
+        this.type = net.alexthecreator.immersive_engines.api.engine.EngineTypes.byController(state.getBlock())
                 .orElseThrow(() -> new IllegalStateException("No engine type for " + state.getBlock()));
+        this.engine = type.createRuntime();
     }
 
     public MultiblockDefinition definition() {
-        return IEMultiblocks.forController(getBlockState().getBlock())
-                .orElseThrow(() -> new IllegalStateException("No multiblock definition for " + getBlockState().getBlock()));
+        return type.structure();
+    }
+
+    public net.alexthecreator.immersive_engines.api.engine.EngineType engineType() {
+        return type;
     }
 
     public EngineController engine() {
@@ -201,9 +207,13 @@ public class EngineControllerBlockEntity extends BlockEntity implements Multiblo
         }
         engine.clearNotice(EngineNotice.STRUCTURE_UNAVAILABLE);
         tickRedstonePorts();
-        // The engine itself is stepped by the drivetrain solver after all block entities ticked (alone when nothing
-        // is connected to its output port); see afterDrivetrainStep.
-        if (level instanceof ServerLevel serverLevel) {
+        if (!type.hasShaftOutput()) {
+            // No shaft output (Prerelease11, e.g. a future TurboFan): not a drivetrain member, so it steps itself.
+            engine.tick(environment);
+            afterDrivetrainStep();
+        } else if (level instanceof ServerLevel serverLevel) {
+            // The engine itself is stepped by the drivetrain solver after all block entities ticked (alone when nothing
+            // is connected to its output port); see afterDrivetrainStep.
             HighSpeedNetworkManager.get(serverLevel).touch(worldPosition, new NetworkTopology.NodeKey(worldPosition, 0));
         }
         syncToClientsIfNeeded();
@@ -463,12 +473,17 @@ public class EngineControllerBlockEntity extends BlockEntity implements Multiblo
     private final class Environment implements EngineEnvironment {
         @Override
         public int drainFuel(int amountMb, boolean simulate) {
-            int drained = amountMb <= 0 || !isFormed() || !FuelTankBlockEntity.isFuel(fuel.getFluid()) ? 0
+            int drained = amountMb <= 0 || !isFormed() || !type.burns(fuel.getFluid()) ? 0
                     : fuel.drain(amountMb, simulate ? IFluidHandler.FluidAction.SIMULATE : IFluidHandler.FluidAction.EXECUTE).getAmount();
             if (!simulate) {
                 fuelUsedMb += drained;
             }
             return drained;
+        }
+
+        @Override
+        public boolean fuelMismatch() {
+            return !fuel.isEmpty() && !type.burns(fuel.getFluid());
         }
 
         @Override
@@ -511,13 +526,54 @@ public class EngineControllerBlockEntity extends BlockEntity implements Multiblo
         return coolant;
     }
 
-    /** Fluid input for Engine Ports in FUEL_INPUT mode (and the formed fuel tank): the engine's fuel, or null when not formed. */
+    /**
+     * Fluid input for Engine Ports in FUEL_INPUT mode (and the formed fuel tank): the engine's fuel, or null when not
+     * formed. Fills only with what this engine burns (Prerelease11); the store itself also holds other engine fuels that
+     * came in with its tanks (they can be pumped out, the engine reports {@code WRONG_FUEL}).
+     */
     public @Nullable IFluidHandler fuelInputHandler() {
-        return isFormed() ? fuel : null;
+        return isFormed() ? fuelInput : null;
     }
 
+    private final IFluidHandler fuelInput = new IFluidHandler() {
+        @Override
+        public int getTanks() {
+            return fuel.getTanks();
+        }
+
+        @Override
+        public net.neoforged.neoforge.fluids.FluidStack getFluidInTank(int tank) {
+            return fuel.getFluidInTank(tank);
+        }
+
+        @Override
+        public int getTankCapacity(int tank) {
+            return fuel.getTankCapacity(tank);
+        }
+
+        @Override
+        public boolean isFluidValid(int tank, net.neoforged.neoforge.fluids.FluidStack stack) {
+            return type.burns(stack);
+        }
+
+        @Override
+        public int fill(net.neoforged.neoforge.fluids.FluidStack resource, FluidAction action) {
+            return type.burns(resource) ? fuel.fill(resource, action) : 0;
+        }
+
+        @Override
+        public net.neoforged.neoforge.fluids.FluidStack drain(net.neoforged.neoforge.fluids.FluidStack resource, FluidAction action) {
+            return fuel.drain(resource, action);
+        }
+
+        @Override
+        public net.neoforged.neoforge.fluids.FluidStack drain(int maxDrain, FluidAction action) {
+            return fuel.drain(maxDrain, action);
+        }
+    };
+
     private int fuelAmountMb() {
-        return FuelTankBlockEntity.isFuel(fuel.getFluid()) ? fuel.getFluidAmount() : 0;
+        return type.burns(fuel.getFluid()) ? fuel.getFluidAmount() : 0;
     }
 
     private int fuelCapacityMb() {
@@ -606,7 +662,7 @@ public class EngineControllerBlockEntity extends BlockEntity implements Multiblo
 
     @Override
     public @Nullable IFluidHandler partFluidHandler(net.minecraft.core.Vec3i offset, BlockState original, @Nullable Direction side) {
-        return original.getBlock() instanceof FuelTankBlock ? fuel : null;
+        return original.getBlock() instanceof FuelTankBlock ? fuelInput : null; // filtered like the ports (Prerelease11)
     }
 
     // ---------------------------------------------------------------- commands (server only, validated)

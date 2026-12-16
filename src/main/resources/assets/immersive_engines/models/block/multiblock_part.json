@@ -5,6 +5,7 @@
   },
   "split_models": {
     "immersive_engines:simple_4_stroke_i4_gasoline_engine": "immersive_engines:block/formed/i4/engine",
+    "immersive_engines:simple_4_stroke_i4_diesel_engine": "immersive_engines:block/formed/i4/engine",
     "immersive_engines:radiator": "immersive_engines:block/formed/radiator/radiator"
   }
 }

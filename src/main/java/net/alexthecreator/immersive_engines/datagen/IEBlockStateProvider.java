@@ -51,6 +51,10 @@ public class IEBlockStateProvider extends BlockStateProvider {
         splitPart(IEBlocks.SIMPLE_4_STROKE_I4_GASOLINE_ENGINE_CONTROLLER,
                 models().orientable(name(IEBlocks.SIMPLE_4_STROKE_I4_GASOLINE_ENGINE_CONTROLLER), casingTex,
                         tex("simple_4_stroke_i4_gasoline_engine_controller_front"), casingTex), true);
+        // Diesel I4 (Prerelease11): same layout, so the gasoline I4's formed model (TEMPORARY, until it has its own).
+        splitPart(IEBlocks.SIMPLE_4_STROKE_I4_DIESEL_ENGINE_CONTROLLER,
+                models().orientable(name(IEBlocks.SIMPLE_4_STROKE_I4_DIESEL_ENGINE_CONTROLLER), casingTex,
+                        tex("simple_4_stroke_i4_diesel_engine_controller_front"), casingTex), true);
         // Members are plain blocks; formed, they become Multiblock Parts (Prerelease10.3) drawing their cell.
         blockWithItem(IEBlocks.ENGINE_CASING);
         enginePort(sidePort);
@@ -96,6 +100,7 @@ public class IEBlockStateProvider extends BlockStateProvider {
 
         // Gasoline world block: fluids are rendered by the fluid renderer; the model only provides the particle texture.
         simpleBlock(IEBlocks.GASOLINE.get(), models().getBuilder("gasoline").texture("particle", mcLoc("block/water_still")));
+        simpleBlock(IEBlocks.DIESEL.get(), models().getBuilder("diesel").texture("particle", mcLoc("block/water_still")));
         simpleBlock(IEBlocks.COOLANT.get(), models().getBuilder("coolant").texture("particle", mcLoc("block/water_still")));
         simpleBlock(IEBlocks.HOT_COOLANT.get(), models().getBuilder("hot_coolant").texture("particle", mcLoc("block/water_still")));
     }

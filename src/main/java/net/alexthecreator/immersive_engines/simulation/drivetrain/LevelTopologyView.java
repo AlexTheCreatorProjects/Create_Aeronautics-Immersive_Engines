@@ -44,7 +44,8 @@ final class LevelTopologyView implements NetworkTopology.View {
         if (state.getBlock() instanceof EnginePortBlock) {
             return enginePort(pos, state);
         }
-        if (MultiblockFormation.isFormed(state) && level.getBlockEntity(pos) instanceof EngineControllerBlockEntity engine) {
+        if (MultiblockFormation.isFormed(state) && level.getBlockEntity(pos) instanceof EngineControllerBlockEntity engine
+                && engine.engineType().hasShaftOutput()) { // an engine without shaft output is no drivetrain member
             return engineHub(engine);
         }
         if (MultiblockFormation.isFormed(state) && level.getBlockEntity(pos) instanceof GearboxControllerBlockEntity gearbox) {
@@ -75,7 +76,7 @@ final class LevelTopologyView implements NetworkTopology.View {
             return null;
         }
         EngineControllerBlockEntity engine = EnginePortBlock.owner(level, pos, state);
-        if (engine == null) {
+        if (engine == null || !engine.engineType().hasShaftOutput()) {
             return null;
         }
         for (IEMultiblocks.PortSlot slot : IEMultiblocks.portSlots(engine.definition())) {

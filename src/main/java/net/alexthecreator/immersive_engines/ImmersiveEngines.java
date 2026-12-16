@@ -34,6 +34,7 @@ public class ImmersiveEngines {
         IECreativeModeTabs.register(modEventBus);
         IEItems.register(modEventBus);
         IEBlocks.register(modEventBus);
+        net.alexthecreator.immersive_engines.simulation.engine.IEEngineTypes.init(); // engine types (Prerelease11), before the registries fire
         IEBlockEntities.register(modEventBus);
         net.alexthecreator.immersive_engines.component.IEDataComponents.register(modEventBus);
         IEFluidTypes.register(modEventBus);

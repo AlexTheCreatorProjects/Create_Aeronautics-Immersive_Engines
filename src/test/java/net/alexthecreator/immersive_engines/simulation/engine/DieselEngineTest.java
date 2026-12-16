@@ -37,7 +37,7 @@ class DieselEngineTest {
     }
 
     @Test
-    void startsQuicklyAndIdles() {
+    void crankingHeatsItUntilItFiresThenItIdles() {
         EngineControllerTest.FakeEnv env = new EngineControllerTest.FakeEnv(10_000, 100_000);
         CompressionIgnitionEngineController e = new CompressionIgnitionEngineController(D);
         e.requestStart(env);
@@ -47,9 +47,17 @@ class DieselEngineTest {
             ticks++;
         }
         assertEquals(EngineState.RUNNING, e.state());
-        assertTrue(ticks <= 40, "start took " + ticks + " ticks");
+        assertTrue(ticks >= CompressionIgnitionEngineController.COLD_IGNITION_TICKS && ticks <= 90, "cold start took " + ticks + " ticks");
         run(e, env, 200);
         assertTrue(e.rpm() > 650 && e.rpm() < 750, "idle " + e.rpm());
+    }
+
+    @Test
+    void aWarmDieselFiresAlmostAtOnce() {
+        assertEquals(CompressionIgnitionEngineController.COLD_IGNITION_TICKS, CompressionIgnitionEngineController.ignitionDelayTicks(10));
+        assertEquals(CompressionIgnitionEngineController.WARM_IGNITION_TICKS, CompressionIgnitionEngineController.ignitionDelayTicks(85));
+        int mid = CompressionIgnitionEngineController.ignitionDelayTicks(45);
+        assertTrue(mid > 10 && mid < 50, "half warm " + mid);
     }
 
     @Test

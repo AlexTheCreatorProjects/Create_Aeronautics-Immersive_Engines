@@ -850,14 +850,14 @@ public class EngineControllerBlockEntity extends BlockEntity implements Multiblo
                 case EngineControllerMenu.DATA_TEMP_DECI_C -> toShort(engine.temperatureC() * 10);
                 case EngineControllerMenu.DATA_TORQUE_DECI_NM -> toShort(engine.combustionTorqueNm() * 10);
                 case EngineControllerMenu.DATA_POWER_DECA_W -> toShort(engine.combustionPowerW() / 10);
-                case EngineControllerMenu.DATA_FUEL_MB -> toShort(fuelAmountMb());
+                case EngineControllerMenu.DATA_FUEL_MB -> toShort(fuel.getFluidAmount()); // also wrong fuel (flag bit 3)
                 case EngineControllerMenu.DATA_FUEL_CAPACITY_MB -> toShort(fuelCapacityMb());
                 case EngineControllerMenu.DATA_ENERGY_FE -> toShort(energy.getEnergyStored());
                 case EngineControllerMenu.DATA_ENERGY_CAPACITY_FE -> toShort(energy.getMaxEnergyStored());
                 case EngineControllerMenu.DATA_LOAD_DECI_NM -> toShort(engine.shaftTorqueNm() * 10);
                 case EngineControllerMenu.DATA_FUEL_RATE_CENTI_MB_S -> toShort(engine.fuelRateMlPerSec() * 100);
                 case EngineControllerMenu.DATA_FLAGS -> (isFormed() ? 1 : 0) | (structureAvailable ? 2 : 0)
-                        | (isThrottleRedstoneControlled() ? 4 : 0);
+                        | (isThrottleRedstoneControlled() ? 4 : 0) | (environment.fuelMismatch() ? 8 : 0);
                 case EngineControllerMenu.DATA_RUN_MINUTES -> toShort(runningTicks / 1200.0 - 0.5);
                 case EngineControllerMenu.DATA_STARTS -> toShort(successfulStarts);
                 case EngineControllerMenu.DATA_FUEL_USED_L -> toShort(fuelUsedMb / 1000.0 - 0.5);

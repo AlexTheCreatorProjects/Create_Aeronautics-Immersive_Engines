@@ -10,18 +10,29 @@ package net.alexthecreator.immersive_engines.simulation.engine;
  *       the injection pump gives {@code idleBaseThrottle} at the target plus {@code idleGovernorGain} per unit of
  *       relative under-speed, up to full fuel. Unloaded it settles just below the target; loaded it holds the speed and
  *       gives full fuel when the load is more than it can carry (then it lugs down like any engine).</li>
- *   <li>Ignites by compression: fires from {@code minFiringRpm} on, without a spark.</li>
+ *   <li>Ignites by compression: fires from {@code minFiringRpm} on, without a spark, but only once cranking has heated
+ *       the cylinders ({@link #ignitionDelayTicks}): a cold diesel cranks for ≈ 2.5 s, a warm one fires almost at once.</li>
  * </ul>
  * The player's lever ({@link #throttle()}) stays the power demand the drivetrain sees (automatic gearboxes).
  */
 public class CompressionIgnitionEngineController extends EngineController {
+    public static final int COLD_IGNITION_TICKS = 50;
+    public static final int WARM_IGNITION_TICKS = 10;
+
     public CompressionIgnitionEngineController(EngineDefinition definition) {
         super(definition);
     }
 
     @Override
     protected boolean ignitionPossible(double rpm, double temperatureC) {
-        return rpm >= definition.minFiringRpm();
+        return rpm >= definition.minFiringRpm()
+                && (state() != EngineState.CRANKING || crankTicks() >= ignitionDelayTicks(temperatureC));
+    }
+
+    /** Cranking ticks before the first firing (Prerelease11.1): {@value #COLD_IGNITION_TICKS} at ≤ 20 °C, {@value #WARM_IGNITION_TICKS} from 70 °C. */
+    public static int ignitionDelayTicks(double temperatureC) {
+        double cold = Math.max(0, Math.min(1, (70 - temperatureC) / 50));
+        return (int) Math.round(WARM_IGNITION_TICKS + cold * (COLD_IGNITION_TICKS - WARM_IGNITION_TICKS));
     }
 
     /** Lever → governed speed: idle at 0, the start of the limiter band at 1. */

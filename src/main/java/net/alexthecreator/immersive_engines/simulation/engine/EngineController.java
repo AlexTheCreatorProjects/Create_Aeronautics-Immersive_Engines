@@ -544,6 +544,11 @@ public abstract class EngineController {
         return definition;
     }
 
+    /** Ticks spent cranking in the current start attempt. */
+    protected int crankTicks() {
+        return crankTicks;
+    }
+
     public EngineState state() {
         return state;
     }

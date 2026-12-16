@@ -30,7 +30,7 @@ final class EngineSynthSound extends AbstractTickableSoundInstance {
     EngineSynthSound(EngineControllerBlockEntity engine) {
         super(IESounds.ENGINE_LIVE.get(), SoundSource.BLOCKS, SoundInstance.createUnseededRandom());
         this.engine = engine;
-        this.synth = new InlineFourSynth(engine.getBlockPos().asLong());
+        this.synth = new InlineFourSynth(engine.getBlockPos().asLong(), engine.engineType().sound()); // per engine kind (Prerelease11.1)
         this.looping = false; // the stream never ends on its own
         this.delay = 0;
         this.attenuation = Attenuation.NONE;

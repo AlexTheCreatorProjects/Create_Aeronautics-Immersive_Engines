@@ -3,7 +3,7 @@ package net.alexthecreator.immersive_engines.simulation.audio;
 import java.util.Random;
 
 /**
- * Real-time engine sound for a 4-stroke inline-four, synthesized sample by sample from the crank motion. Pure Java (no
+ * Real-time engine sound for a 4-stroke inline-four (petrol or diesel: {@link Voice}), synthesized sample by sample from the crank motion. Pure Java (no
  * Minecraft classes): the client feeds it the synced engine state ({@link #setTarget}) and an audio stream pulls samples
  * ({@link #render}). Nothing is a recording.
  *
@@ -21,6 +21,7 @@ import java.util.Random;
  *       followed by a muffler (low-pass), a chamber resonance and DC removal.</li>
  *   <li><b>Extras:</b> intake hiss on the intake strokes, quiet valve-train ticks, and the starter motor (armature hum,
  *       pinion mesh whine and brush noise) whose speed follows the crank through the ring gear.</li>
+ *   <li>Diesel clatter: a short band-limited knock after each firing ({@link Voice#knock}).</li>
  *   <li>Soft saturation and an overall gain.</li>
  * </ol>
  * Thread use: {@link #setTarget} from the game thread, {@link #render} from the sound thread (the targets are
@@ -34,11 +35,39 @@ public final class InlineFourSynth {
     private static final int[] FIRING_ORDER = {0, 2, 3, 1};
     /** Per-cylinder pulse strength (manufacturing spread). */
     private static final double[] CYLINDER_GAIN = {1.0, 0.92, 1.06, 0.96};
-    /** Exhaust valve open duration, crank degrees. */
-    private static final double PULSE_DEGREES = 120;
-    /** Starter: ring gear / pinion ratio and pinion teeth. */
-    private static final double STARTER_RATIO = 12, PINION_TEETH = 9;
+    /** Starter pinion teeth (the ring-gear ratio is in the {@link Voice}). */
+    private static final double PINION_TEETH = 9;
     private static final double OUTPUT_GAIN = 0.55;
+
+    /**
+     * The character of one engine kind (Prerelease11.1). Pure numbers, so an {@code EngineType} can carry one.
+     *
+     * @param pulseDegrees     crank degrees an exhaust pulse lasts
+     * @param headerMs         header pipe length as a delay (its resonance)
+     * @param tailPipeMs       tail pipe delay
+     * @param mufflerHz        muffler low-pass corner (lower = deeper, duller)
+     * @param chamberHz        muffler chamber resonance (the boom)
+     * @param chamberGain      how much boom
+     * @param idlePulse        combustion pulse strength at no load (0..1; throttled petrol engines are weak at idle,
+     *                         unthrottled diesels are not)
+     * @param knock            combustion clatter at every firing (a diesel's hard, sudden pressure rise), loudest at light load
+     * @param intakeBase       intake hiss without load
+     * @param intakeLoad       extra intake hiss at full load
+     * @param crankUnevenness  speed dip at every compression while cranking (higher compression = deeper)
+     * @param runUnevenness    the same while running (idle lumpiness)
+     * @param compressionPuff  the puff of a compression stroke without combustion
+     * @param starterRatio     ring gear : pinion (starter motor speed per crank speed)
+     */
+    public record Voice(double pulseDegrees, double headerMs, double tailPipeMs, double mufflerHz, double chamberHz,
+                        double chamberGain, double idlePulse, double knock, double intakeBase, double intakeLoad,
+                        double crankUnevenness, double runUnevenness, double compressionPuff, double starterRatio) {
+        /** Petrol inline-four. */
+        public static final Voice GASOLINE = new Voice(120, 3.9, 10.7, 1100, 130, 0.35, 0.4, 0, 0.02, 0.06, 0.28, 0.025, 0.16, 12);
+        /** Diesel inline-four: clatter, deeper and lumpier, constant intake roar, heavy slow cranking. */
+        public static final Voice DIESEL = new Voice(140, 4.6, 13.5, 750, 95, 0.5, 0.65, 1.0, 0.045, 0.015, 0.4, 0.045, 0.24, 10);
+    }
+
+    private final Voice voice;
 
     // ---- targets from the game thread
     private volatile double targetRpm;
@@ -62,10 +91,13 @@ public final class InlineFourSynth {
     private int nextPulse;
 
     // exhaust system
-    private final DelayComb header = new DelayComb(ms(3.9), 0.42, 2600);
-    private final DelayComb tailPipe = new DelayComb(ms(10.7), 0.33, 1500);
-    private final Biquad muffler = Biquad.lowPass(1100, 0.6);
-    private final Biquad chamber = Biquad.bandPass(130, 2.2);
+    private final DelayComb header;
+    private final DelayComb tailPipe;
+    private final Biquad muffler;
+    private final Biquad chamber;
+    private final Biquad knockBand = Biquad.bandPass(2900, 1.6);
+    private final Biquad knockBody = Biquad.bandPass(950, 2.5);
+    private double knockEnv;
     private final Biquad intakeBand = Biquad.bandPass(1400, 1.2);
     private final Biquad tickBand = Biquad.bandPass(3600, 6);
     private final Biquad meshBand = Biquad.bandPass(1, 4);
@@ -74,7 +106,16 @@ public final class InlineFourSynth {
     private double motorPhase, meshPhase;
 
     public InlineFourSynth(long seed) {
-        random = new Random(seed);
+        this(seed, Voice.GASOLINE);
+    }
+
+    public InlineFourSynth(long seed, Voice voice) {
+        this.random = new Random(seed);
+        this.voice = voice;
+        this.header = new DelayComb(ms(voice.headerMs()), 0.42, 2600);
+        this.tailPipe = new DelayComb(ms(voice.tailPipeMs()), 0.33, 1500);
+        this.muffler = Biquad.lowPass(voice.mufflerHz(), 0.6);
+        this.chamber = Biquad.bandPass(voice.chamberHz(), 2.2);
     }
 
     /** Game thread: the engine state to follow. {@code load} = combustion torque / peak, 0..1. */
@@ -112,7 +153,7 @@ public final class InlineFourSynth {
     private double sample() {
         // ---- crank motion: compression strokes slow the crank while cranking (strong) and slightly while running
         double compressionPhase = Math.toRadians(cycleDeg) * 4; // 4 compressions per 720°
-        double unevenness = 0.28 * starterLevel + 0.025 * (1 - starterLevel);
+        double unevenness = voice.crankUnevenness() * starterLevel + voice.runUnevenness() * (1 - starterLevel);
         double instantRpm = rpm * (1 - unevenness * Math.cos(compressionPhase));
         double degPerSample = instantRpm / 60.0 * 360.0 / SAMPLE_RATE;
         double before = cycleDeg;
@@ -143,7 +184,7 @@ public final class InlineFourSynth {
         double y = header.process(x);
         y = tailPipe.process(y);
         double muffled = muffler.process(y);
-        double boom = chamber.process(y) * 0.35;
+        double boom = chamber.process(y) * voice.chamberGain();
         double exhaust = muffled + boom;
         // DC blocker (pressure pulses are all positive)
         double dc = exhaust - dcIn + 0.995 * dcOut;
@@ -154,7 +195,7 @@ public final class InlineFourSynth {
         // ---- intake: hiss on the two intake strokes that are open at any time (louder with throttle / load)
         double intakeOpen = 0.5 + 0.5 * Math.sin(Math.toRadians(cycleDeg) * 4 + 1.0);
         double rpmNorm = Math.min(1.5, rpm / 6000.0);
-        double intake = intakeBand.process(random.nextGaussian()) * intakeOpen * (0.02 + 0.06 * load) * rpmNorm * firingLevel;
+        double intake = intakeBand.process(random.nextGaussian()) * intakeOpen * (voice.intakeBase() + voice.intakeLoad() * load) * rpmNorm * firingLevel;
 
         // ---- valve train: a soft tick at every 45° (16 valves / 720°), quiet
         if ((int) (before / 45) != (int) (cycleDeg / 45) && rpm > 50) {
@@ -163,10 +204,18 @@ public final class InlineFourSynth {
         double ticks = tickBand.process(random.nextGaussian() * tickEnv) * 0.05 * Math.min(1, rpm / 2500.0);
         tickEnv *= 0.93;
 
+        // ---- combustion clatter (diesel): a short, hard knock right after each firing
+        double knock = 0;
+        if (knockEnv > 1e-4) {
+            double n = random.nextGaussian() * knockEnv;
+            knock = (knockBand.process(n) * 0.9 + knockBody.process(n) * 0.5) * 0.22;
+            knockEnv *= 0.965;
+        }
+
         // ---- starter motor (its speed follows the crank through the ring gear)
         double starter = 0;
         if (starterLevel > 0.001) {
-            double motorHz = instantRpm * STARTER_RATIO / 60.0;
+            double motorHz = instantRpm * voice.starterRatio() / 60.0;
             motorPhase += TWO_PI * motorHz * 2 / SAMPLE_RATE; // 2-pole armature hum
             meshPhase += TWO_PI * motorHz * PINION_TEETH / SAMPLE_RATE;
             if (motorPhase > TWO_PI) {
@@ -182,13 +231,13 @@ public final class InlineFourSynth {
             starter = starterLevel * (0.035 * hum + 0.06 * mesh + 0.012 * brush);
         }
 
-        double mix = exhaust + intake + ticks + starter;
+        double mix = exhaust + intake + ticks + knock + starter;
         return Math.tanh(mix * 1.4) * OUTPUT_GAIN;
     }
 
     private void triggerCylinder(int cylinder, double degPerSample) {
-        double combustion = firingLevel * (0.4 + 0.6 * load);
-        double compression = 0.16; // air pushed out without combustion (cranking, coasting, limiter cut)
+        double combustion = firingLevel * (voice.idlePulse() + (1 - voice.idlePulse()) * load);
+        double compression = voice.compressionPuff(); // air pushed out without combustion (cranking, coasting, limiter cut)
         double amp = Math.max(combustion, compression * (1 - 0.6 * firingLevel));
         amp *= CYLINDER_GAIN[cylinder] * (1 + 0.07 * random.nextGaussian());
         // louder at speed, but less than linearly (more, shorter pulses carry the energy)
@@ -196,9 +245,12 @@ public final class InlineFourSynth {
         int p = nextPulse;
         nextPulse = (nextPulse + 1) % 2;
         pulseAge[p] = 0;
-        pulseStep[p] = degPerSample / PULSE_DEGREES;
+        pulseStep[p] = degPerSample / voice.pulseDegrees();
         pulseAmp[p] = amp;
         pulseNoise[p] = 0.25 + 0.35 * firingLevel;
+        if (voice.knock() > 0 && firingLevel > 0.5) {
+            knockEnv = voice.knock() * firingLevel * (1 - 0.45 * load) * CYLINDER_GAIN[cylinder] * (1 + 0.15 * random.nextGaussian());
+        }
     }
 
     private static int ms(double millis) {

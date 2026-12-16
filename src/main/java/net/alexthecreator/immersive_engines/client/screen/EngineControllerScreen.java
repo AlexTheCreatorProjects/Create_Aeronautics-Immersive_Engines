@@ -150,7 +150,7 @@ public class EngineControllerScreen extends AbstractContainerScreen<EngineContro
             return;
         }
         // fuel and energy bars
-        bar(graphics, topPos + 112, menu.fuelMb(), menu.fuelCapacityMb(), 0xFFD0A020);
+        bar(graphics, topPos + 112, menu.fuelMb(), menu.fuelCapacityMb(), menu.isFuelWrong() ? BAD : 0xFFD0A020);
         bar(graphics, topPos + 136, menu.energyFe(), menu.energyCapacityFe(), 0xFFD04040);
     }
 
@@ -203,8 +203,12 @@ public class EngineControllerScreen extends AbstractContainerScreen<EngineContro
         line(graphics, 7, Component.translatable(KEY + "temperature"), Component.literal(fmt(temp) + " °C"),
                 temp >= 110 ? BAD : temp >= 95 ? WARN : TEXT);
 
-        graphics.drawString(font, Component.translatable(KEY + "fuel", menu.fuelMb(), menu.fuelCapacityMb(), fmt(menu.fuelRateMbPerSec())),
-                8, 102, DIM, false);
+        if (menu.isFuelWrong()) { // Prerelease11.1: show what is in the tanks, not "empty"
+            graphics.drawString(font, Component.translatable(KEY + "fuel_wrong", menu.fuelMb(), menu.fuelCapacityMb()), 8, 102, BAD, false);
+        } else {
+            graphics.drawString(font, Component.translatable(KEY + "fuel", menu.fuelMb(), menu.fuelCapacityMb(), fmt(menu.fuelRateMbPerSec())),
+                    8, 102, DIM, false);
+        }
         graphics.drawString(font, Component.translatable(KEY + "energy", menu.energyFe(), menu.energyCapacityFe()),
                 8, 126, DIM, false);
         graphics.drawString(font, Component.translatable(KEY + (menu.isThrottleRedstoneControlled() ? "throttle_redstone" : "throttle_label")),

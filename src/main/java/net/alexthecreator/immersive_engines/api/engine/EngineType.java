@@ -1,5 +1,6 @@
 package net.alexthecreator.immersive_engines.api.engine;
 
+import net.alexthecreator.immersive_engines.simulation.audio.InlineFourSynth;
 import net.alexthecreator.immersive_engines.multiblock.IEMultiblocks;
 import net.alexthecreator.immersive_engines.multiblock.MultiblockDefinition;
 import net.alexthecreator.immersive_engines.simulation.engine.EngineController;
@@ -34,11 +35,12 @@ import java.util.function.Supplier;
  * @param fuel       the fluids it burns (an Engine Fuel Tank holds anything in {@code #immersive_engines:engine_fuel}, so
  *                   add the tag there too), or {@code null} for an engine that burns no fluid
  * @param output     what the engine produces, see {@link Output}
+ * @param sound      the character of its live synthesized sound (pure numbers, used on the client)
  */
 public record EngineType(ResourceLocation id, Supplier<? extends Block> controller, MultiblockDefinition structure,
                          List<IEMultiblocks.PortSlot> portSlots, EngineDefinition definition,
                          Function<EngineDefinition, ? extends EngineController> runtime, @Nullable TagKey<Fluid> fuel,
-                         Output output) {
+                         Output output, InlineFourSynth.Voice sound) {
 
     /** What an engine produces. */
     public enum Output {
@@ -58,6 +60,7 @@ public record EngineType(ResourceLocation id, Supplier<? extends Block> controll
         Objects.requireNonNull(definition, "definition");
         Objects.requireNonNull(runtime, "runtime");
         Objects.requireNonNull(output, "output");
+        Objects.requireNonNull(sound, "sound");
         portSlots = List.copyOf(portSlots);
     }
 
@@ -88,6 +91,7 @@ public record EngineType(ResourceLocation id, Supplier<? extends Block> controll
         private Function<EngineDefinition, ? extends EngineController> runtime;
         private @Nullable TagKey<Fluid> fuel;
         private Output output = Output.SHAFT;
+        private InlineFourSynth.Voice sound = InlineFourSynth.Voice.GASOLINE;
 
         private Builder(ResourceLocation id, Supplier<? extends Block> controller) {
             this.id = id;
@@ -116,8 +120,14 @@ public record EngineType(ResourceLocation id, Supplier<? extends Block> controll
             return this;
         }
 
+        /** Sound character (default: petrol inline-four). */
+        public Builder sound(InlineFourSynth.Voice sound) {
+            this.sound = sound;
+            return this;
+        }
+
         public EngineType build() {
-            return new EngineType(id, controller, structure, portSlots, definition, runtime, fuel, output);
+            return new EngineType(id, controller, structure, portSlots, definition, runtime, fuel, output, sound);
         }
     }
 }

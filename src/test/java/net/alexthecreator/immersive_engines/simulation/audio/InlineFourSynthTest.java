@@ -74,4 +74,26 @@ class InlineFourSynthTest {
             assertTrue(Math.abs(f) < 1e-3, "tail " + f);
         }
     }
+
+    /** Prerelease11.1: the diesel voice stays in range and clatters (more energy at high frequencies) at idle. */
+    @Test
+    void dieselClattersAtIdle() {
+        double petrol = harshness(new InlineFourSynth(5)), diesel = harshness(new InlineFourSynth(5, InlineFourSynth.Voice.DIESEL));
+        assertTrue(diesel > petrol * 1.3, "diesel " + diesel + " vs petrol " + petrol);
+    }
+
+    /** RMS of the sample-to-sample difference over the RMS of the signal (rises with high-frequency content). */
+    private static double harshness(InlineFourSynth synth) {
+        synth.setTarget(750, 0.1, true, false);
+        synth.render(new float[SECOND]);
+        float[] x = new float[SECOND];
+        synth.render(x);
+        double sum = 0, diff = 0;
+        for (int i = 1; i < x.length; i++) {
+            assertTrue(Math.abs(x[i]) <= 1, "clipped");
+            sum += x[i] * x[i];
+            diff += (x[i] - x[i - 1]) * (x[i] - x[i - 1]);
+        }
+        return Math.sqrt(diff / sum);
+    }
 }

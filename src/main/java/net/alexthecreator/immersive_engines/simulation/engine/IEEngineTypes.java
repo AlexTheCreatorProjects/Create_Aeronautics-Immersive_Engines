@@ -25,6 +25,7 @@ public final class IEEngineTypes {
             .structure(IEMultiblocks.SIMPLE_4_STROKE_I4_DIESEL_ENGINE, IEMultiblocks.I4_PORT_SLOTS)
             .engine(EngineDefinitions.DIESEL_I4, CompressionIgnitionEngineController::new)
             .fuel(IETags.Fluids.DIESEL)
+            .sound(net.alexthecreator.immersive_engines.simulation.audio.InlineFourSynth.Voice.DIESEL)
             .build());
 
     private IEEngineTypes() {

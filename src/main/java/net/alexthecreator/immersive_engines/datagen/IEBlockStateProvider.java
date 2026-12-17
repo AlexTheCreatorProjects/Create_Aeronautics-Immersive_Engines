@@ -98,9 +98,6 @@ public class IEBlockStateProvider extends BlockStateProvider {
                 tex("high_speed_converter_back"), tex("large_propeller_mount_front"));
         simpleBlockWithItem(IEBlocks.GIGANTIC_PROPELLER_CASING.get(), cubeAll(IEBlocks.GIGANTIC_PROPELLER_CASING.get()));
 
-        // Gasoline world block: fluids are rendered by the fluid renderer; the model only provides the particle texture.
-        simpleBlock(IEBlocks.GASOLINE.get(), models().getBuilder("gasoline").texture("particle", mcLoc("block/water_still")));
-        simpleBlock(IEBlocks.DIESEL.get(), models().getBuilder("diesel").texture("particle", mcLoc("block/water_still")));
         simpleBlock(IEBlocks.COOLANT.get(), models().getBuilder("coolant").texture("particle", mcLoc("block/water_still")));
         simpleBlock(IEBlocks.HOT_COOLANT.get(), models().getBuilder("hot_coolant").texture("particle", mcLoc("block/water_still")));
     }

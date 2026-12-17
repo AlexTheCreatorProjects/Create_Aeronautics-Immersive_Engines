@@ -1,5 +1,0 @@
-{
-  "parent": "neoforge:item/bucket",
-  "fluid": "immersive_engines:gasoline",
-  "loader": "neoforge:fluid_container"
-}

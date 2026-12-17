@@ -59,7 +59,7 @@ public class AlternatorGameTests {
     private static EngineControllerBlockEntity engineDrivingAlternator(GameTestHelper helper) {
         EngineControllerBlockEntity controller = EngineGameTests.buildAndForm(helper, h -> h.setBlock(RIGHT_PORT,
                 IEBlocks.ENGINE_PORT.get().defaultBlockState().setValue(EnginePortBlock.MODE, EnginePortMode.POWER_OUTPUT)));
-        EngineGameTests.fillFuel(helper, new FluidStack(IEFluids.GASOLINE.get(), 4000));
+        EngineGameTests.fillFuel(helper, new FluidStack(TestFuels.gasoline(), 4000));
         EngineGameTests.charge(helper, 20_000);
         helper.setBlock(GEARBOX, IEBlocks.HIGH_SPEED_GEARBOX.get());
         helper.setBlock(SHAFT, IEBlocks.HIGH_SPEED_SHAFT.get().defaultBlockState().setValue(RotatedPillarBlock.AXIS, Direction.Axis.Z));

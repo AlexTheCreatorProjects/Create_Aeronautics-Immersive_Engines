@@ -60,7 +60,7 @@ public class EngineUpgradeGameTests {
     public static void builtInAlternatorRechargesTheStarterBufferWhileRunning(GameTestHelper helper) {
         EngineControllerBlockEntity controller = EngineGameTests.buildAndForm(helper);
         controller.upgradeInventory().insertItem(0, new ItemStack(IEItems.ALTERNATOR_UPGRADE.get()), false);
-        EngineGameTests.fillFuel(helper, new FluidStack(IEFluids.GASOLINE.get(), 4000));
+        EngineGameTests.fillFuel(helper, new FluidStack(TestFuels.gasoline(), 4000));
         EngineGameTests.charge(helper, 5_000);
         int[] afterStart = new int[1];
         helper.runAfterDelay(2, () -> helper.assertTrue(controller.start() == EngineNotice.NONE, "start refused: " + controller.engine().notice()));

@@ -11,34 +11,11 @@ import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
 /**
- * Gasoline fluid (source + flowing), with a world block and a bucket. Engines accept any fluid in the
- * {@code immersive_engines:gasoline} fluid tag, so other mods' gasoline can be added by data pack.
+ * The mod's fluids: coolant and hot coolant (source + flowing, world block, bucket). Since Prerelease11.4 there is no own
+ * gasoline or diesel: engines burn other mods' fuels through the common fluid tags (see {@code IEFluidTagProvider}).
  */
 public class IEFluids {
     public static final DeferredRegister<Fluid> FLUIDS = DeferredRegister.create(Registries.FLUID, ImmersiveEngines.MOD_ID);
-
-    public static final DeferredHolder<Fluid, BaseFlowingFluid.Source> GASOLINE =
-            FLUIDS.register("gasoline", () -> new BaseFlowingFluid.Source(IEFluids.gasolineProperties()));
-    public static final DeferredHolder<Fluid, BaseFlowingFluid.Flowing> FLOWING_GASOLINE =
-            FLUIDS.register("flowing_gasoline", () -> new BaseFlowingFluid.Flowing(IEFluids.gasolineProperties()));
-
-    private static BaseFlowingFluid.Properties gasolineProperties() {
-        return new BaseFlowingFluid.Properties(IEFluidTypes.GASOLINE, GASOLINE, FLOWING_GASOLINE)
-                .bucket(IEItems.GASOLINE_BUCKET)
-                .block(IEBlocks.GASOLINE);
-    }
-
-    /** Diesel (Prerelease11), burned by diesel engines (tag {@code immersive_engines:diesel}). */
-    public static final DeferredHolder<Fluid, BaseFlowingFluid.Source> DIESEL =
-            FLUIDS.register("diesel", () -> new BaseFlowingFluid.Source(IEFluids.dieselProperties()));
-    public static final DeferredHolder<Fluid, BaseFlowingFluid.Flowing> FLOWING_DIESEL =
-            FLUIDS.register("flowing_diesel", () -> new BaseFlowingFluid.Flowing(IEFluids.dieselProperties()));
-
-    private static BaseFlowingFluid.Properties dieselProperties() {
-        return new BaseFlowingFluid.Properties(IEFluidTypes.DIESEL, DIESEL, FLOWING_DIESEL)
-                .bucket(IEItems.DIESEL_BUCKET)
-                .block(IEBlocks.DIESEL);
-    }
 
     public static final DeferredHolder<Fluid, BaseFlowingFluid.Source> COOLANT =
             FLUIDS.register("coolant", () -> new BaseFlowingFluid.Source(IEFluids.coolantProperties()));

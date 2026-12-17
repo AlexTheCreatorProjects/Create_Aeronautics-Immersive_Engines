@@ -66,7 +66,7 @@ public class PropellerGameTests {
     private static EngineControllerBlockEntity buildEngineWithPropeller(GameTestHelper helper, ThrustDirection direction) {
         EngineControllerBlockEntity engine = EngineGameTests.buildAndForm(helper, h -> h.setBlock(PORT,
                 IEBlocks.ENGINE_PORT.get().defaultBlockState().setValue(EnginePortBlock.MODE, EnginePortMode.POWER_OUTPUT)));
-        EngineGameTests.fillFuel(helper, new FluidStack(IEFluids.GASOLINE.get(), 8000));
+        EngineGameTests.fillFuel(helper, new FluidStack(TestFuels.gasoline(), 8000));
         EngineGameTests.charge(helper, 20_000);
         helper.setBlock(GEARBOX, IEBlocks.HIGH_SPEED_GEARBOX.get());
         helper.setBlock(PROPELLER, IEBlocks.HIGH_SPEED_LARGE_PROPELLER.get().defaultBlockState().setValue(FacingBlock.FACING, Direction.UP));
@@ -198,7 +198,7 @@ public class PropellerGameTests {
                 h.setBlock(port, IEBlocks.ENGINE_PORT.get().defaultBlockState().setValue(EnginePortBlock.MODE, EnginePortMode.POWER_OUTPUT));
             }
         });
-        EngineGameTests.fillFuel(helper, new FluidStack(IEFluids.GASOLINE.get(), 8000));
+        EngineGameTests.fillFuel(helper, new FluidStack(TestFuels.gasoline(), 8000));
         EngineGameTests.charge(helper, 20_000);
         for (BlockPos port : SHIP_PORTS) {
             helper.setBlock(outside(port).above(), IEBlocks.HIGH_SPEED_LARGE_PROPELLER.get().defaultBlockState()
@@ -279,7 +279,7 @@ public class PropellerGameTests {
     public static void formedEngineSurvivesARotatedDisassembly(GameTestHelper helper) {
         BlockPos anchor = EngineGameTests.CONTROLLER;
         EngineGameTests.buildAndForm(helper);
-        EngineGameTests.fillFuel(helper, new FluidStack(IEFluids.GASOLINE.get(), 3000));
+        EngineGameTests.fillFuel(helper, new FluidStack(TestFuels.gasoline(), 3000));
         ServerSubLevel[] ship = new ServerSubLevel[1];
         BlockPos goalRel = new BlockPos(anchor.getX(), anchor.getY(), 7);
         helper.runAfterDelay(2, () -> {

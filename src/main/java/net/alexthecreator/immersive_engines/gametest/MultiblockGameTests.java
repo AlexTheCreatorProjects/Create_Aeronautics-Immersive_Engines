@@ -278,7 +278,7 @@ public class MultiblockGameTests {
         buildI4(helper);
         BlockPos tank = memberPos(IEBlocks.ENGINE_FUEL_TANK.get(), 0);
         FuelTankBlockEntity loose = helper.getBlockEntity(tank);
-        loose.fluidHandler().fill(new FluidStack(IEFluids.GASOLINE.get(), 3000), IFluidHandler.FluidAction.EXECUTE);
+        loose.fluidHandler().fill(new FluidStack(TestFuels.gasoline(), 3000), IFluidHandler.FluidAction.EXECUTE);
         form(helper);
         EngineControllerBlockEntity engine = helper.getBlockEntity(CONTROLLER);
         IFluidHandler fuel = engine.fuelInputHandler();

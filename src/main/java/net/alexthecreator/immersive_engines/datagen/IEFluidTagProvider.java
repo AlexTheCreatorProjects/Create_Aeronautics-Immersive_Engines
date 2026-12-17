@@ -21,14 +21,11 @@ public class IEFluidTagProvider extends FluidTagsProvider {
 
     @Override
     protected void addTags(HolderLookup.Provider provider) {
-        // Engines burn anything in these tags. Other mods' fuels come in through the common c: tags (optional entries, so
-        // nothing is required; e.g. Create: Diesel Generators' gasoline, diesel and biodiesel, Prerelease11.3).
-        tag(IETags.Fluids.GASOLINE).add(IEFluids.GASOLINE.get(), IEFluids.FLOWING_GASOLINE.get()).addOptionalTag(common("gasoline"));
-        tag(IETags.Fluids.DIESEL).add(IEFluids.DIESEL.get(), IEFluids.FLOWING_DIESEL.get())
-                .addOptionalTag(common("diesel")).addOptionalTag(common("biodiesel"));
-        // ... and ours are offered to other mods the same way.
-        tag(TagKey.create(Registries.FLUID, common("gasoline"))).add(IEFluids.GASOLINE.get(), IEFluids.FLOWING_GASOLINE.get());
-        tag(TagKey.create(Registries.FLUID, common("diesel"))).add(IEFluids.DIESEL.get(), IEFluids.FLOWING_DIESEL.get());
+        // Engines burn anything in these tags. The mod has no fuels of its own (Prerelease11.4): they come from other mods
+        // through the common c: tags (optional entries, nothing is required), e.g. Create: Diesel Generators' gasoline,
+        // diesel and biodiesel. Modpacks can add more by data pack.
+        tag(IETags.Fluids.GASOLINE).addOptionalTag(common("gasoline"));
+        tag(IETags.Fluids.DIESEL).addOptionalTag(common("diesel")).addOptionalTag(common("biodiesel"));
         // Engine Fuel Tanks hold every engine fuel (Prerelease11); addons add their fuel tags here.
         tag(IETags.Fluids.ENGINE_FUEL).addTag(IETags.Fluids.GASOLINE).addTag(IETags.Fluids.DIESEL);
     }

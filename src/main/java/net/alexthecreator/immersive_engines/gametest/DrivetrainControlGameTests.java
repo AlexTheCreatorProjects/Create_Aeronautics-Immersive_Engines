@@ -55,7 +55,7 @@ public class DrivetrainControlGameTests {
 
     private static EngineControllerBlockEntity fueledEngine(GameTestHelper helper, java.util.function.Consumer<GameTestHelper> ports) {
         EngineControllerBlockEntity controller = EngineGameTests.buildAndForm(helper, ports);
-        EngineGameTests.fillFuel(helper, new FluidStack(IEFluids.GASOLINE.get(), 4000));
+        EngineGameTests.fillFuel(helper, new FluidStack(TestFuels.gasoline(), 4000));
         EngineGameTests.charge(helper, 20_000);
         return controller;
     }
@@ -325,8 +325,11 @@ public class DrivetrainControlGameTests {
     @GameTest(template = "empty_5x5x9")
     public static void anyGasolineTaggedFluidIsAccepted(GameTestHelper helper) {
         EngineGameTests.buildAndForm(helper);
-        // FLOWING_GASOLINE is a second fluid in the gasoline tag: accepted because the tank checks the tag, not one fluid
-        helper.assertTrue(EngineGameTests.fillFuel(helper, new FluidStack(IEFluids.FLOWING_GASOLINE.get(), 300)) == 300,
+        // the flowing variant is a second fluid in the gasoline tag: accepted because the tank checks the tag, not one fluid
+        var gasoline = TestFuels.gasoline();
+        helper.assertTrue(gasoline instanceof net.minecraft.world.level.material.FlowingFluid, "test fuel has no flowing variant");
+        var flowing = ((net.minecraft.world.level.material.FlowingFluid) gasoline).getFlowing();
+        helper.assertTrue(EngineGameTests.fillFuel(helper, new FluidStack(flowing, 300)) == 300,
                 "second tagged fluid rejected");
         helper.succeed();
     }

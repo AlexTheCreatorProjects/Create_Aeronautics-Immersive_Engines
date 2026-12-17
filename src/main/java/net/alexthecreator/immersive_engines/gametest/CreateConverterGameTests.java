@@ -40,7 +40,7 @@ public class CreateConverterGameTests {
     public static void converterDrivesCreateWithinItsLimitsAndCreateLoadsTheEngine(GameTestHelper helper) {
         EngineControllerBlockEntity engine = EngineGameTests.buildAndForm(helper, h -> h.setBlock(PORT,
                 IEBlocks.ENGINE_PORT.get().defaultBlockState().setValue(EnginePortBlock.MODE, EnginePortMode.POWER_OUTPUT)));
-        EngineGameTests.fillFuel(helper, new FluidStack(IEFluids.GASOLINE.get(), 4000));
+        EngineGameTests.fillFuel(helper, new FluidStack(TestFuels.gasoline(), 4000));
         EngineGameTests.charge(helper, 20_000);
         helper.setBlock(GEARBOX, IEBlocks.HIGH_SPEED_GEARBOX.get());
         helper.setBlock(CONVERTER, IEBlocks.HIGH_SPEED_CONVERTER.get().defaultBlockState()

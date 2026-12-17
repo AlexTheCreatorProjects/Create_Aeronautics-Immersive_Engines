@@ -8,7 +8,7 @@ import net.neoforged.fml.ModList;
  * loaded when Cold Sweat is installed:
  * <ul>
  *   <li>the world temperature for engines and radiators ({@code compat/climate/AmbientTemperature});</li>
- *   <li>running engines warm nearby players ({@link EngineBlockTemp}, a Cold Sweat {@code BlockTemp}).</li>
+ *   <li>running engines and working radiators warm nearby players ({@link MultiblockHeatBlockTemp}, a Cold Sweat {@code BlockTemp}).</li>
  * </ul>
  */
 public final class ColdSweatCompat {

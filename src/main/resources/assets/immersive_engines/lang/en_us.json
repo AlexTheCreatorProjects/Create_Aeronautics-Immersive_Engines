@@ -8,7 +8,6 @@
   "block.immersive_engines.alternator": "Alternator",
   "block.immersive_engines.creative_dynamometer": "Creative Dynamometer",
   "block.immersive_engines.creative_energy_source": "Creative Energy Source",
-  "block.immersive_engines.diesel": "Diesel",
   "block.immersive_engines.engine_casing": "Engine Casing",
   "block.immersive_engines.engine_cylinder": "Engine Cylinder",
   "block.immersive_engines.engine_cylinder_head": "Engine Cylinder Head",
@@ -16,7 +15,6 @@
   "block.immersive_engines.engine_maintenance_hatch": "Engine Maintenance Hatch",
   "block.immersive_engines.coolant": "Coolant",
   "block.immersive_engines.engine_port": "Engine Port",
-  "block.immersive_engines.gasoline": "Gasoline",
   "block.immersive_engines.gigantic_propeller_casing": "Gigantic Propeller Casing",
   "block.immersive_engines.gigantic_propeller_controller": "Gigantic Propeller Controller",
   "block.immersive_engines.high_speed_automatic_clutch": "High-Speed Automatic Clutch",
@@ -98,8 +96,6 @@
   "creativetab.immersive_engines": "Create Aero.: Immersive Engines",
 
   "fluid_type.immersive_engines.coolant": "Coolant",
-  "fluid_type.immersive_engines.diesel": "Diesel",
-  "fluid_type.immersive_engines.gasoline": "Gasoline",
   "fluid_type.immersive_engines.hot_coolant": "Hot Coolant",
 
   "gui.immersive_engines.automatic_clutch.apply": "Apply",
@@ -207,11 +203,9 @@
   "item.immersive_engines.air_cooling_upgrade": "Air Cooling Upgrade",
   "item.immersive_engines.coolant_bucket": "Coolant Bucket",
   "item.immersive_engines.alternator_upgrade": "Built-In Alternator Upgrade",
-  "item.immersive_engines.diesel_bucket": "Diesel Bucket",
   "item.immersive_engines.drivetrain_analyzer": "Drivetrain Analyzer",
   "item.immersive_engines.engine_oil": "Engine Oil",
   "item.immersive_engines.engine_repair_kit": "Engine Repair Kit",
-  "item.immersive_engines.gasoline_bucket": "Gasoline Bucket",
 
   "item.immersive_engines.gigantic_rotor_16": "Gigantic Rotor (16-Block Radius)",
   "item.immersive_engines.gigantic_rotor_8": "Gigantic Rotor (8-Block Radius)",

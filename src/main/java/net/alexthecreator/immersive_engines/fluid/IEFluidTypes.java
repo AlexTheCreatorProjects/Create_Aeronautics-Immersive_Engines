@@ -14,26 +14,6 @@ public class IEFluidTypes {
     public static final DeferredRegister<FluidType> FLUID_TYPES =
             DeferredRegister.create(NeoForgeRegistries.Keys.FLUID_TYPES, ImmersiveEngines.MOD_ID);
 
-    /** Gasoline: density ≈ 0.74 g/mL (density in kg/m³ as NeoForge expects), thinner than water. */
-    public static final Supplier<FluidType> GASOLINE = FLUID_TYPES.register("gasoline", () -> new FluidType(
-            FluidType.Properties.create()
-                    .descriptionId("fluid_type." + ImmersiveEngines.MOD_ID + ".gasoline")
-                    .density(740)
-                    .viscosity(600)
-                    .canExtinguish(false)
-                    .sound(SoundActions.BUCKET_FILL, SoundEvents.BUCKET_FILL)
-                    .sound(SoundActions.BUCKET_EMPTY, SoundEvents.BUCKET_EMPTY)));
-
-    /** Diesel (Prerelease11): density ≈ 0.84 g/mL, more viscous than gasoline. */
-    public static final Supplier<FluidType> DIESEL = FLUID_TYPES.register("diesel", () -> new FluidType(
-            FluidType.Properties.create()
-                    .descriptionId("fluid_type." + ImmersiveEngines.MOD_ID + ".diesel")
-                    .density(840)
-                    .viscosity(2500)
-                    .canExtinguish(false)
-                    .sound(SoundActions.BUCKET_FILL, SoundEvents.BUCKET_FILL)
-                    .sound(SoundActions.BUCKET_EMPTY, SoundEvents.BUCKET_EMPTY)));
-
     /** Coolant (Prerelease6): water-glycol-like, cold side of the external cooling loop. */
     public static final Supplier<FluidType> COOLANT = FLUID_TYPES.register("coolant", () -> new FluidType(
             FluidType.Properties.create()

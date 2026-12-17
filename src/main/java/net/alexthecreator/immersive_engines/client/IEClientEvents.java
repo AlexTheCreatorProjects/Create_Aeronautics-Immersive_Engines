@@ -72,8 +72,6 @@ public final class IEClientEvents {
     /** Fluids reuse the vanilla water textures, tinted (TEMPORARY; swap for own textures later). */
     @SubscribeEvent
     public static void registerClientExtensions(RegisterClientExtensionsEvent event) {
-        event.registerFluidType(tintedWater(0xD0E0B040), IEFluidTypes.GASOLINE.get());
-        event.registerFluidType(tintedWater(0xD0B08A30), IEFluidTypes.DIESEL.get()); // Prerelease11
         event.registerFluidType(tintedWater(0xD040D0C8), IEFluidTypes.COOLANT.get()); // Prerelease6
         event.registerFluidType(tintedWater(0xD0E06A30), IEFluidTypes.HOT_COOLANT.get());
     }

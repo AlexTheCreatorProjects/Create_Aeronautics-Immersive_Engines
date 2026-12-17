@@ -45,7 +45,7 @@ import java.util.Locale;
  * <p>Prerelease7: tank levels and cooling power are synced to the client for Create's goggle overlay (here and on the
  * two ports); a formed right-click does nothing (Prerelease8).
  */
-public class RadiatorControllerBlockEntity extends BlockEntity implements MultiblockController, AnalyzerInfoProvider, IHaveGoggleInformation {
+public class RadiatorControllerBlockEntity extends BlockEntity implements MultiblockController, net.alexthecreator.immersive_engines.multiblock.HeatEmitter, AnalyzerInfoProvider, IHaveGoggleInformation {
     private static final String MSG = "message." + ImmersiveEngines.MOD_ID + ".radiator.";
     private static final double BROKEN_MESSAGE_RANGE = 16.0;
     private static final int SYNC_INTERVAL_TICKS = 10;
@@ -100,6 +100,25 @@ public class RadiatorControllerBlockEntity extends BlockEntity implements Multib
     /** Heat rejected, W (averaged); on the client the last synced value. */
     public double coolingW() {
         return coolingW;
+    }
+
+    /**
+     * Its core is about as hot as the Hot Coolant ({@value ExternalCooling#HOT_COOLANT_C} °C) while it works at full
+     * capacity; less as it rejects less (Prerelease11.4, heat felt with Cold Sweat).
+     */
+    @Override
+    public double surfaceExcessK() {
+        double capacity = capacityW();
+        double ambientC = ambient.get(level, worldPosition);
+        if (capacity <= 0 || coolingW <= 0) {
+            return 0;
+        }
+        return Math.max(0, ExternalCooling.HOT_COOLANT_C - ambientC) * Math.min(1, coolingW / capacity);
+    }
+
+    @Override
+    public net.alexthecreator.immersive_engines.multiblock.MultiblockDefinition heatShape() {
+        return net.alexthecreator.immersive_engines.multiblock.IEMultiblocks.RADIATOR;
     }
 
     /** What this radiator could reject right now, W. */

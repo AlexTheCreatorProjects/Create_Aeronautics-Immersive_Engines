@@ -50,7 +50,7 @@ public class NetworkGameTests {
 
     private static EngineControllerBlockEntity engineWithPort(GameTestHelper helper, EnginePortMode mode) {
         EngineControllerBlockEntity controller = EngineGameTests.buildAndForm(helper, h -> h.setBlock(RIGHT_PORT, port(mode)));
-        EngineGameTests.fillFuel(helper, new FluidStack(IEFluids.GASOLINE.get(), 4000));
+        EngineGameTests.fillFuel(helper, new FluidStack(TestFuels.gasoline(), 4000));
         EngineGameTests.charge(helper, 20_000);
         return controller;
     }
@@ -131,7 +131,7 @@ public class NetworkGameTests {
         IFluidHandler handler = helper.getLevel().getCapability(Capabilities.FluidHandler.BLOCK, port, Direction.WEST);
         helper.assertTrue(handler != null, "no fluid handler on the port");
         int before = controller.fuelMb();
-        int filled = handler.fill(new FluidStack(IEFluids.GASOLINE.get(), 500), IFluidHandler.FluidAction.EXECUTE);
+        int filled = handler.fill(new FluidStack(TestFuels.gasoline(), 500), IFluidHandler.FluidAction.EXECUTE);
         helper.assertTrue(filled == 500 && controller.fuelMb() == before + 500, "filled " + filled + ", tank " + before + " -> " + controller.fuelMb());
         helper.succeed();
     }
@@ -151,7 +151,7 @@ public class NetworkGameTests {
             h.setBlock(RIGHT_PORT, port(EnginePortMode.POWER_OUTPUT));
             h.setBlock(LEFT_PORT, port(EnginePortMode.POWER_OUTPUT));
         });
-        EngineGameTests.fillFuel(helper, new FluidStack(IEFluids.GASOLINE.get(), 4000));
+        EngineGameTests.fillFuel(helper, new FluidStack(TestFuels.gasoline(), 4000));
         EngineGameTests.charge(helper, 20_000);
         CreativeDynamometerBlockEntity right = dyno(helper, OUTSIDE_RIGHT_PORT);
         CreativeDynamometerBlockEntity left = dyno(helper, OUTSIDE_LEFT_PORT);
@@ -177,7 +177,7 @@ public class NetworkGameTests {
         });
         IFluidHandler fuel = helper.getLevel().getCapability(Capabilities.FluidHandler.BLOCK, helper.absolutePos(RIGHT_PORT), Direction.WEST);
         helper.assertTrue(fuel != null, "fuel port exposes no fluid handler");
-        helper.assertTrue(fuel.fill(new FluidStack(IEFluids.GASOLINE.get(), 500), IFluidHandler.FluidAction.EXECUTE) == 500, "fuel not accepted");
+        helper.assertTrue(fuel.fill(new FluidStack(TestFuels.gasoline(), 500), IFluidHandler.FluidAction.EXECUTE) == 500, "fuel not accepted");
         IEnergyStorage energy = helper.getLevel().getCapability(Capabilities.EnergyStorage.BLOCK, helper.absolutePos(LEFT_PORT), Direction.EAST);
         boolean plainFeAllowed = !net.alexthecreator.immersive_engines.compat.powergrid.PowerGridCompat.isLoaded()
                 || net.alexthecreator.immersive_engines.config.IEConfig.powerGridAllowsPlainFe();
@@ -258,7 +258,7 @@ public class NetworkGameTests {
         helper.setBlock(new BlockPos(4, 1, 2), axis(IEBlocks.HIGH_SPEED_SHAFT.get(), Direction.Axis.X));
         helper.setBlock(new BlockPos(6, 1, 2), axis(IEBlocks.HIGH_SPEED_SHAFT.get(), Direction.Axis.X));
         CreativeDynamometerBlockEntity dyno = dyno(helper, new BlockPos(10, 1, 2));
-        EngineGameTests.fillFuel(helper, new FluidStack(IEFluids.GASOLINE.get(), 4000));
+        EngineGameTests.fillFuel(helper, new FluidStack(TestFuels.gasoline(), 4000));
         EngineGameTests.charge(helper, 20_000);
         helper.runAfterDelay(2, () -> {
             helper.assertTrue(a.isFormed() && b.isFormed(), "both engines must be formed");

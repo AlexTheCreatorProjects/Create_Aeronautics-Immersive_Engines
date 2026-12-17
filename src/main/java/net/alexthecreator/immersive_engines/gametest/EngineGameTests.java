@@ -105,7 +105,7 @@ public class EngineGameTests {
     @GameTest(template = TEMPLATE, timeoutTicks = 200)
     public static void startsRunsAndStopsWhenAPartBreaks(GameTestHelper helper) {
         EngineControllerBlockEntity controller = buildAndForm(helper);
-        helper.assertTrue(fillFuel(helper, new FluidStack(IEFluids.GASOLINE.get(), 1000)) == 1000, "fuel not accepted");
+        helper.assertTrue(fillFuel(helper, new FluidStack(TestFuels.gasoline(), 1000)) == 1000, "fuel not accepted");
         helper.assertTrue(charge(helper, 10_000) == 10_000, "energy not accepted");
 
         helper.runAfterDelay(2, () -> {
@@ -140,7 +140,7 @@ public class EngineGameTests {
     @GameTest(template = TEMPLATE)
     public static void startIsRefusedWithoutEnergy(GameTestHelper helper) {
         EngineControllerBlockEntity controller = buildAndForm(helper);
-        fillFuel(helper, new FluidStack(IEFluids.GASOLINE.get(), 1000));
+        fillFuel(helper, new FluidStack(TestFuels.gasoline(), 1000));
         helper.runAfterDelay(2, () -> {
             helper.assertTrue(controller.start() == EngineNotice.NO_ENERGY, "expected NO_ENERGY");
             helper.assertTrue(controller.engine().state() == EngineState.STOPPED, "should still be stopped");

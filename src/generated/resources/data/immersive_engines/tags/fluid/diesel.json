@@ -1,7 +1,5 @@
 {
   "values": [
-    "immersive_engines:diesel",
-    "immersive_engines:flowing_diesel",
     {
       "id": "#c:diesel",
       "required": false

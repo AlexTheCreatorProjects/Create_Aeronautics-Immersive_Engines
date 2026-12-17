@@ -199,4 +199,29 @@ public class RadiatorGameTests {
             helper.succeed();
         });
     }
+
+    /** Prerelease11.4, with Cold Sweat: an idle radiator gives no heat, one cooling Hot Coolant warms a mob next to it. */
+    @GameTest(template = TEMPLATE, timeoutTicks = 200)
+    public static void workingRadiatorWarmsNearbyEntities(GameTestHelper helper) {
+        if (!net.alexthecreator.immersive_engines.compat.coldsweat.ColdSweatCompat.isLoaded()) {
+            helper.succeed();
+            return;
+        }
+        BlockPos controller = new BlockPos(2, 2, 1);
+        RadiatorControllerBlockEntity radiator = buildRadiator(helper, controller);
+        var mob = helper.spawn(net.minecraft.world.entity.EntityType.PIG, 2, 2, 0);
+        double idle = net.alexthecreator.immersive_engines.compat.coldsweat.ColdSweatTestSupport.heatPerBlock(radiator, mob)
+                .stream().mapToDouble(Double::doubleValue).sum();
+        helper.assertTrue(idle == 0, "idle radiator heats: " + idle);
+        IFluidHandler in = fluid(helper, at(controller, IEMultiblocks.RADIATOR_INPUT));
+        in.fill(new FluidStack(IEFluids.HOT_COOLANT.get(), 1000), IFluidHandler.FluidAction.EXECUTE);
+        helper.runAfterDelay(60, () -> {
+            var heat = net.alexthecreator.immersive_engines.compat.coldsweat.ColdSweatTestSupport.heatPerBlock(radiator, mob);
+            long sources = heat.stream().filter(h -> h > 0).count();
+            double total = heat.stream().mapToDouble(Double::doubleValue).sum();
+            helper.assertTrue(radiator.surfaceExcessK() > 20, "surface " + radiator.surfaceExcessK() + " K above the air");
+            helper.assertTrue(sources == 1 && total > 0.3 && total <= 1.0, "radiator heat " + heat);
+            helper.succeed();
+        });
+    }
 }

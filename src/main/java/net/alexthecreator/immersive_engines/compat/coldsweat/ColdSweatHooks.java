@@ -14,7 +14,7 @@ public final class ColdSweatHooks {
 
     static void register() {
         // Cold Sweat posts BlockTempRegisterEvent on the game bus (TempModifierInit.buildBlockRegistries) on every reload.
-        NeoForge.EVENT_BUS.addListener(BlockTempRegisterEvent.class, event -> event.register(new EngineBlockTemp()));
+        NeoForge.EVENT_BUS.addListener(BlockTempRegisterEvent.class, event -> event.register(new MultiblockHeatBlockTemp()));
     }
 
     /**

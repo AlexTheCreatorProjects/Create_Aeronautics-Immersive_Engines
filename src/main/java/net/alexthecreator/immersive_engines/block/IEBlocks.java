@@ -108,10 +108,6 @@ public class IEBlocks {
             () -> new LiquidBlock(IEFluids.COOLANT.get(), BlockBehaviour.Properties.ofFullCopy(Blocks.WATER).mapColor(MapColor.COLOR_CYAN)));
     public static final DeferredBlock<LiquidBlock> HOT_COOLANT = BLOCKS.register("hot_coolant",
             () -> new LiquidBlock(IEFluids.HOT_COOLANT.get(), BlockBehaviour.Properties.ofFullCopy(Blocks.WATER).mapColor(MapColor.COLOR_ORANGE)));
-    public static final DeferredBlock<LiquidBlock> GASOLINE = BLOCKS.register("gasoline",
-            () -> new LiquidBlock(IEFluids.GASOLINE.get(), BlockBehaviour.Properties.ofFullCopy(Blocks.WATER).mapColor(MapColor.COLOR_YELLOW)));
-    public static final DeferredBlock<LiquidBlock> DIESEL = BLOCKS.register("diesel",
-            () -> new LiquidBlock(IEFluids.DIESEL.get(), BlockBehaviour.Properties.ofFullCopy(Blocks.WATER).mapColor(MapColor.COLOR_BROWN)));
 
     /**
      * Shared base properties for machined-metal parts. Returns a fresh instance per call.

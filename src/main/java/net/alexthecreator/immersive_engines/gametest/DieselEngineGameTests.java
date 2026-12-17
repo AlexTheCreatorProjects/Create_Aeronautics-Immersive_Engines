@@ -41,8 +41,8 @@ public class DieselEngineGameTests {
         EngineControllerBlockEntity engine = buildDiesel(helper, true);
         helper.assertTrue(engine.engineType() == IEEngineTypes.DIESEL_I4, "engine type " + engine.engineType().id());
         helper.assertTrue(engine.engine().definition() == EngineDefinitions.DIESEL_I4, "wrong definition");
-        helper.assertTrue(EngineGameTests.fillFuel(helper, new FluidStack(IEFluids.GASOLINE.get(), 1000)) == 0, "diesel engine took gasoline");
-        helper.assertTrue(EngineGameTests.fillFuel(helper, new FluidStack(IEFluids.DIESEL.get(), 1000)) == 1000, "diesel not accepted");
+        helper.assertTrue(EngineGameTests.fillFuel(helper, new FluidStack(TestFuels.gasoline(), 1000)) == 0, "diesel engine took gasoline");
+        helper.assertTrue(EngineGameTests.fillFuel(helper, new FluidStack(TestFuels.diesel(), 1000)) == 1000, "diesel not accepted");
         EngineGameTests.charge(helper, 20_000);
         helper.runAfterDelay(2, () -> helper.assertTrue(engine.start() == EngineNotice.NONE, "start refused: " + engine.engine().notice()));
         helper.runAfterDelay(170, // cold start: up to ≈ 140 ticks of cranking (frost)
@@ -57,8 +57,8 @@ public class DieselEngineGameTests {
     @GameTest(template = TEMPLATE)
     public static void gasolineEngineRefusesDiesel(GameTestHelper helper) {
         EngineGameTests.buildAndForm(helper);
-        helper.assertTrue(EngineGameTests.fillFuel(helper, new FluidStack(IEFluids.DIESEL.get(), 1000)) == 0, "gasoline engine took diesel");
-        helper.assertTrue(EngineGameTests.fillFuel(helper, new FluidStack(IEFluids.GASOLINE.get(), 1000)) == 1000, "gasoline not accepted");
+        helper.assertTrue(EngineGameTests.fillFuel(helper, new FluidStack(TestFuels.diesel(), 1000)) == 0, "gasoline engine took diesel");
+        helper.assertTrue(EngineGameTests.fillFuel(helper, new FluidStack(TestFuels.gasoline(), 1000)) == 1000, "gasoline not accepted");
         helper.succeed();
     }
 
@@ -66,7 +66,7 @@ public class DieselEngineGameTests {
     @GameTest(template = TEMPLATE, timeoutTicks = 300)
     public static void wrongFuelFromATankIsKeptAndReported(GameTestHelper helper) {
         EngineControllerBlockEntity engine = buildDiesel(helper, false);
-        helper.assertTrue(EngineGameTests.fillFuel(helper, new FluidStack(IEFluids.GASOLINE.get(), 1000)) == 1000,
+        helper.assertTrue(EngineGameTests.fillFuel(helper, new FluidStack(TestFuels.gasoline(), 1000)) == 1000,
                 "an unformed Engine Fuel Tank takes any engine fuel");
         form(helper);
         helper.assertTrue(engine.fuelInputHandler().getFluidInTank(0).getAmount() == 1000, "gasoline lost when forming");

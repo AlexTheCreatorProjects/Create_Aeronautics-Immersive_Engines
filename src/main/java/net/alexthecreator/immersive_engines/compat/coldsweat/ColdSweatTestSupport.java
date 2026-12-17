@@ -20,13 +20,13 @@ public final class ColdSweatTestSupport {
         return ColdSweatHooks.ambientC(engine.getLevel(), engine.getBlockPos());
     }
 
-    /** Heat each engine block gives {@code entity} (as Cold Sweat would ask: distance block centre → entity). */
-    public static List<Double> heatPerBlock(EngineControllerBlockEntity engine, LivingEntity entity) {
-        EngineBlockTemp temp = new EngineBlockTemp();
-        Level level = engine.getLevel();
+    /** Heat each structure block gives {@code entity} (as Cold Sweat would ask: distance block centre → entity). */
+    public static List<Double> heatPerBlock(net.alexthecreator.immersive_engines.multiblock.HeatEmitter engine, LivingEntity entity) {
+        MultiblockHeatBlockTemp temp = new MultiblockHeatBlockTemp();
+        Level level = ((net.minecraft.world.level.block.entity.BlockEntity) engine).getLevel();
         List<BlockPos> blocks = new ArrayList<>();
         blocks.add(engine.getBlockPos());
-        for (MultiblockMember member : engine.definition().members()) {
+        for (MultiblockMember member : engine.heatShape().members()) {
             blocks.add(StructureOrientation.toWorld(engine.getBlockPos(), engine.facing(), member.offset()));
         }
         List<Double> heat = new ArrayList<>();

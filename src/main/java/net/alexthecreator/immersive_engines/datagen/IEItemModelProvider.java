@@ -31,16 +31,7 @@ public class IEItemModelProvider extends ItemModelProvider {
             withExistingParent(rotor.getId().getPath(), mcLoc("item/generated"))
                     .texture("layer0", modLoc("block/high_speed_large_propeller_side"));
         }
-        // Gasoline bucket: NeoForge dynamic bucket model, tinted by the fluid (no own texture needed).
-        getBuilder(IEItems.GASOLINE_BUCKET.getId().getPath())
-                .parent(new ModelFile.UncheckedModelFile(ResourceLocation.fromNamespaceAndPath("neoforge", "item/bucket")))
-                .customLoader(DynamicFluidContainerModelBuilder::begin)
-                .fluid(IEFluids.GASOLINE.get());
-        getBuilder(IEItems.DIESEL_BUCKET.getId().getPath()) // Prerelease11
-                .parent(new ModelFile.UncheckedModelFile(ResourceLocation.fromNamespaceAndPath("neoforge", "item/bucket")))
-                .customLoader(DynamicFluidContainerModelBuilder::begin)
-                .fluid(IEFluids.DIESEL.get());
-        // Coolant buckets (Prerelease6): same dynamic bucket model.
+        // Coolant buckets (Prerelease6): NeoForge dynamic bucket model, tinted by the fluid (no own texture needed).
         getBuilder(IEItems.COOLANT_BUCKET.getId().getPath())
                 .parent(new ModelFile.UncheckedModelFile(ResourceLocation.fromNamespaceAndPath("neoforge", "item/bucket")))
                 .customLoader(DynamicFluidContainerModelBuilder::begin)

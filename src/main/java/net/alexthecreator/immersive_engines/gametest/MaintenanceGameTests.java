@@ -66,7 +66,7 @@ public class MaintenanceGameTests {
     @GameTest(template = TEMPLATE, timeoutTicks = 300)
     public static void noServiceWhileTheEngineRuns(GameTestHelper helper) {
         EngineControllerBlockEntity engine = EngineGameTests.buildAndForm(helper);
-        EngineGameTests.fillFuel(helper, new FluidStack(IEFluids.GASOLINE.get(), 4000));
+        EngineGameTests.fillFuel(helper, new FluidStack(TestFuels.gasoline(), 4000));
         EngineGameTests.charge(helper, 20_000);
         engine.engine().maintenance().restore(0.5, 0.5);
         helper.assertTrue(engine.start() == EngineNotice.NONE, "start refused");

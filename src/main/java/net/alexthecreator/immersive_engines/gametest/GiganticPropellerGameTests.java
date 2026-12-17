@@ -75,7 +75,7 @@ public class GiganticPropellerGameTests {
     private static EngineControllerBlockEntity buildEngine(GameTestHelper helper) {
         EngineControllerBlockEntity engine = EngineGameTests.buildAndForm(helper, h -> h.setBlock(PORT,
                 IEBlocks.ENGINE_PORT.get().defaultBlockState().setValue(EnginePortBlock.MODE, EnginePortMode.POWER_OUTPUT)));
-        EngineGameTests.fillFuel(helper, new FluidStack(IEFluids.GASOLINE.get(), 8000));
+        EngineGameTests.fillFuel(helper, new FluidStack(TestFuels.gasoline(), 8000));
         EngineGameTests.charge(helper, 20_000);
         return engine;
     }

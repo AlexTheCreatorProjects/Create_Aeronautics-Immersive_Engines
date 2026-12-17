@@ -53,7 +53,7 @@ import java.util.Locale;
  * All simulation runs server-side. Clients receive only the state and RPM (for animations); the open GUI receives its
  * values through menu data slots.
  */
-public class EngineControllerBlockEntity extends BlockEntity implements MultiblockController, MenuProvider, DrivetrainMemberHost,
+public class EngineControllerBlockEntity extends BlockEntity implements net.alexthecreator.immersive_engines.multiblock.HeatEmitter, MultiblockController, MenuProvider, DrivetrainMemberHost,
         net.alexthecreator.immersive_engines.simulation.drivetrain.DisplayedSpeed {
     private static final String MSG = "message." + ImmersiveEngines.MOD_ID + ".multiblock.";
     public static final String MSG_FORMED = MSG + "formed";
@@ -191,6 +191,16 @@ public class EngineControllerBlockEntity extends BlockEntity implements Multiblo
     /** The air temperature around the engine, °C (cached, see {@link net.alexthecreator.immersive_engines.compat.climate.AmbientTemperature}). */
     public double ambientC() {
         return ambient.get(level, worldPosition);
+    }
+
+    @Override
+    public double surfaceExcessK() {
+        return Math.max(0, engineTemperatureC() - ambientC());
+    }
+
+    @Override
+    public net.alexthecreator.immersive_engines.multiblock.MultiblockDefinition heatShape() {
+        return definition();
     }
 
     /** Engine temperature for displays: the ambient temperature until the engine has been stepped once. */
@@ -650,7 +660,7 @@ public class EngineControllerBlockEntity extends BlockEntity implements Multiblo
                         ? net.minecraft.world.ItemInteractionResult.SUCCESS
                         : net.minecraft.world.ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
             }
-            return net.neoforged.neoforge.fluids.FluidUtil.interactWithFluidHandler(player, hand, fuel)
+            return net.alexthecreator.immersive_engines.util.FluidContainerSounds.interact(player, hand, level, hit.getBlockPos(), fuelInput)
                     ? net.minecraft.world.ItemInteractionResult.CONSUME
                     : net.minecraft.world.ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
         }

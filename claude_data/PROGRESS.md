@@ -76,6 +76,7 @@ All paths in this file use the current layout (old names were rewritten in Prere
 | Prerelease11.1 (diesel feedback: wrong fuel shown, hitbox, diesel sound, slower cold start) | **Implemented; 177 unit + 94 GameTests (with and without Power Grid)** | Client not launched; sound not listened to. |
 | Prerelease11.2 (ambient temperature from Cold Sweat → Power Grid → 15 °C; engines heat players with Cold Sweat; wrong-fuel text line removed; no 0 °C before the first step) | **Implemented; 177 unit + 96 GameTests in 4 setups (Cold Sweat + Power Grid, each alone, neither)** | Client not launched; heat felt in-game not checked. |
 | Prerelease11.3 (redstone temperature from ambient, fuel bar colour back, longer cold diesel starts, whole engine radiates heat, Diesel Generators fuels, gameTestAll task) | **Implemented; 177 unit + 97 GameTests in 4 setups via `gameTestAll`** | Client not launched; heat and start times not checked in a world. |
+| Prerelease11.4 (radiators heat players with Cold Sweat, bucket sounds for other mods' fluids, own Gasoline and Diesel removed) | **Implemented; 177 unit + 98 GameTests in 4 setups via `gameTestAll`** | Client not launched. Without a mod providing c: fuels (Diesel Generators) the engines have no fuel; 43 fuel GameTests then fail by design (mod loads fine). |
 | 12 (`prompts/new/12`) | Not started | Old `prompts/old/06–08` are superseded; do not use. |
 
 ## User decisions
@@ -786,6 +787,12 @@ Before: user confirmed the alternator works (a 120 V bulb is just a tiny load: G
 - **Turbo stats ran past the GUI:** effect lines now wrap at the panel width (9 px rows) and the turbo text is shorter.
 - **Converter item shows its shaft** (user request): datagen now builds `block/high_speed_converter_item` (the same 12 px body + a static copy of Create's `shaft_half` geometry with `create:block/axis` / `axis_top`, on the Create side = model UP) and the item model points at it; the placed block keeps its shaftless model (its shaft is Create's rotating partial). `runData` wrote only those 2 files; client loaded without missing textures. Not seen in game.
 - Results: `build --offline` **155/155**; `runGameTestServer --offline` **83/83 with and without Power Grid**. Not seen in game by Claude.
+
+## Stage Prerelease11.4 (user feedback on 11.3) — 2026-12-17
+
+- **Radiators heat players (Cold Sweat):** new common interface `multiblock/HeatEmitter` (formed, `surfaceExcessK`, `heatShape`, facing, position), implemented by the engine (engine temperature − ambient) and the radiator ((90 °C Hot Coolant − ambient) × cooling / capacity). `compat/coldsweat/EngineBlockTemp` → `MultiblockHeatBlockTemp` (any HeatEmitter: controllers, parts, ports via `MultiblockFormation.findOwner`). GameTest `RadiatorGameTests.workingRadiatorWarmsNearbyEntities`.
+- **Bucket sounds:** `util/FluidContainerSounds.interact` plays the vanilla bucket sounds when the fluid type defines none (Diesel Generators' fluids); used by the loose Engine Fuel Tank and the formed tank (which now also fills through the engine's filtered fuel input).
+- **Own Gasoline and Diesel removed** (fluids, fluid types, buckets, liquid blocks, tints, models, lang). `#immersive_engines:gasoline` = optional `#c:gasoline`; `#immersive_engines:diesel` = optional `#c:diesel` + `#c:biodiesel`; nothing of ours in `c:` tags any more. Old worlds lose those fluids/buckets (prerelease). GameTests take their fuel from the tags (`gametest/TestFuels`), so they need Create: Diesel Generators (in the dev runtime by default).
 
 ## Stage Prerelease11.3 (user feedback on 11.2) — 2026-12-17
 

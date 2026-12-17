@@ -76,8 +76,9 @@ public class EngineControllerBlockEntity extends BlockEntity implements Multiblo
     public static final int ENERGY_CAPACITY_FE = 20_000;
     public static final int COOLANT_CAPACITY_MB = 1000;
     public static final int ENERGY_MAX_INPUT_FE_PER_TICK = 1_000;
-    /** Fixed ambient temperature for now (biome/altitude effects are a later refinement); also the Radiator's. */
-    public static final double AMBIENT_C = 20.0;
+    /** Air temperature here (Prerelease11.2: Cold Sweat → Power Grid biome temperature → 15 °C). */
+    private final net.alexthecreator.immersive_engines.compat.climate.AmbientTemperature.Cache ambient =
+            new net.alexthecreator.immersive_engines.compat.climate.AmbientTemperature.Cache();
     private static final double THROTTLE_STEP = 0.1;
 
     /** Client sync: send when RPM changed by more than this fraction/absolute amount, at most every N ticks. */
@@ -186,6 +187,11 @@ public class EngineControllerBlockEntity extends BlockEntity implements Multiblo
     }
 
     // ---------------------------------------------------------------- server tick
+
+    /** The air temperature around the engine, °C (cached, see {@link net.alexthecreator.immersive_engines.compat.climate.AmbientTemperature}). */
+    public double ambientC() {
+        return ambient.get(level, worldPosition);
+    }
 
     public void serverTick() {
         if (!isFormed()) {
@@ -364,7 +370,7 @@ public class EngineControllerBlockEntity extends BlockEntity implements Multiblo
 
         @Override
         public boolean isAtRest() {
-            return engine.isAtRest(AMBIENT_C);
+            return engine.isAtRest(ambientC());
         }
 
         @Override
@@ -508,7 +514,7 @@ public class EngineControllerBlockEntity extends BlockEntity implements Multiblo
 
         @Override
         public double ambientTemperatureC() {
-            return AMBIENT_C;
+            return ambientC();
         }
     }
 

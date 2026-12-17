@@ -74,6 +74,7 @@ All paths in this file use the current layout (old names were rewritten in Prere
 | Prerelease10.5 (clutch overheating with 2 I4 + large propeller, port looks, casing joints, propeller goggles) | **Implemented; 168 unit + 91 GameTests (with and without Power Grid)** | Client not launched for this stage. Not seen in a world. Gearboxes formed before 10.5 need re-forming for the casing joints. |
 | Prerelease11 (Diesel engine + engine type API: no-shaft-output and starterless engines, per-engine fuels) | **Implemented; 175 unit + 94 GameTests (with and without Power Grid)** | Client not launched. Not seen in a world. Diesel uses the gasoline I4's formed model, sounds and animation (TEMPORARY); its controller front texture is a recoloured placeholder; no Ponder scene and no recipe (the gasoline controller has none either). |
 | Prerelease11.1 (diesel feedback: wrong fuel shown, hitbox, diesel sound, slower cold start) | **Implemented; 177 unit + 94 GameTests (with and without Power Grid)** | Client not launched; sound not listened to. |
+| Prerelease11.2 (ambient temperature from climate mods; wrong-fuel text line removed) | **Partly implemented; 177 unit + 95 GameTests (with and without Power Grid)** | Cold Sweat part (its temperature, engine as heater) **blocked**: Cold Sweat jar not downloaded yet (needs the user's OK, 2.4.5, 2.7 MB). Client not launched. |
 | 12 (`prompts/new/12`) | Not started | Old `prompts/old/06–08` are superseded; do not use. |
 
 ## User decisions
@@ -784,6 +785,13 @@ Before: user confirmed the alternator works (a 120 V bulb is just a tiny load: G
 - **Turbo stats ran past the GUI:** effect lines now wrap at the panel width (9 px rows) and the turbo text is shorter.
 - **Converter item shows its shaft** (user request): datagen now builds `block/high_speed_converter_item` (the same 12 px body + a static copy of Create's `shaft_half` geometry with `create:block/axis` / `axis_top`, on the Create side = model UP) and the item model points at it; the placed block keeps its shaftless model (its shaft is Create's rotating partial). `runData` wrote only those 2 files; client loaded without missing textures. Not seen in game.
 - Results: `build --offline` **155/155**; `runGameTestServer --offline` **83/83 with and without Power Grid**. Not seen in game by Claude.
+
+## Stage Prerelease11.2 (climate) — 2026-12-17
+
+- GUI: the red "Wrong fuel" text line is gone again (normal Fuel line with the amount); the bar stays red and the notice says "Wrong fuel".
+- **Ambient temperature** `compat/climate/AmbientTemperature` (+ per block entity `Cache`, refreshed every 100 ticks): Cold Sweat (planned, not wired) → Power Grid `ThermalBehaviour.getAmbientTemperature(level, pos)` (verified in 0.6.2: 13.65 × biome base temperature + 7.1 °C; via `compat/powergrid/PowerGridClimate`, loaded only with Power Grid; failures logged once, then skipped) → 15 °C. Used by the engine (thermal model, rest check, external cooling) and the radiator. `EngineControllerBlockEntity.AMBIENT_C` removed; `EngineRedstone` temperature output still scales from a fixed 20 °C.
+- Tests: `ClimateGameTests` (Power Grid formula with it, 15 °C without), `RadiatorGameTests` cooling expectation now follows the ambient temperature.
+- **Blocked: Cold Sweat** (optional): world temperature as the first source and the running engine as a Cold Sweat heat source (BlockTemp; Power Grid does it in `compat/cold_sweat/ColdSweatBridge` via `BlockTempRegisterEvent`). Needs the Cold Sweat 2.4.5 jar (Modrinth version `LTu4f6QB`, 2.7 MB) to verify its API.
 
 ## Stage Prerelease11.1 (user feedback on 11) — 2026-12-16
 

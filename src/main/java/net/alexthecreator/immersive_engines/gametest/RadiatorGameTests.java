@@ -83,8 +83,11 @@ public class RadiatorGameTests {
             helper.assertTrue(helper.getBlockState(output).getValue(EnginePortBlock.MODE) == RadiatorControllerBlockEntity.OUTPUT_PORT_MODE,
                     "output port mode " + helper.getBlockState(output).getValue(EnginePortBlock.MODE));
             int cooled = radiator.loop().outputMb();
-            // 2.625 mB/tick (21 kW at 20 °C, still air) ≈ 262 mB in 100 ticks (minus the first ticks)
-            helper.assertTrue(cooled >= 220 && cooled <= 265, "radiator cooled " + cooled + " mB in 100 ticks");
+            // still air, at the climate's ambient temperature (Prerelease11.2; 2.625 mB/tick at 20 °C), minus the first ticks
+            double ambient = net.alexthecreator.immersive_engines.compat.climate.AmbientTemperature.at(helper.getLevel(), radiator.getBlockPos());
+            double expected = 100 * net.alexthecreator.immersive_engines.simulation.engine.ExternalCooling.radiatorMbPerTick(ambient,
+                    net.alexthecreator.immersive_engines.simulation.engine.ExternalCooling.airflowFactor(0));
+            helper.assertTrue(cooled >= expected * 0.83 && cooled <= expected + 3, "radiator cooled " + cooled + " mB in 100 ticks, expected ≈ " + expected);
             helper.assertTrue(radiator.loop().inputMb() + cooled == 1000, "coolant not conserved");
             FluidStack drained = out.drain(1000, IFluidHandler.FluidAction.EXECUTE);
             helper.assertTrue(drained.getFluid() == IEFluids.COOLANT.get() && drained.getAmount() == cooled, "output drain " + drained.getAmount());

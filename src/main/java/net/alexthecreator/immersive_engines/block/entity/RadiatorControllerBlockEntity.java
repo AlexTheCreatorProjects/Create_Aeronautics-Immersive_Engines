@@ -104,8 +104,12 @@ public class RadiatorControllerBlockEntity extends BlockEntity implements Multib
 
     /** What this radiator could reject right now, W. */
     public double capacityW() {
-        return ExternalCooling.radiatorW(EngineControllerBlockEntity.AMBIENT_C, ExternalCooling.airflowFactor(airSpeedMs));
+        return ExternalCooling.radiatorW(ambient.get(level, worldPosition), ExternalCooling.airflowFactor(airSpeedMs));
     }
+
+    /** Air temperature here (Prerelease11.2), see {@link net.alexthecreator.immersive_engines.compat.climate.AmbientTemperature}. */
+    private final net.alexthecreator.immersive_engines.compat.climate.AmbientTemperature.Cache ambient =
+            new net.alexthecreator.immersive_engines.compat.climate.AmbientTemperature.Cache();
 
     public void serverTick() {
         tickCooling();
@@ -131,7 +135,7 @@ public class RadiatorControllerBlockEntity extends BlockEntity implements Multib
             return;
         }
         airSpeedMs = airSpeed.sample(level, worldPosition);
-        carryMb += ExternalCooling.radiatorMbPerTick(EngineControllerBlockEntity.AMBIENT_C, ExternalCooling.airflowFactor(airSpeedMs));
+        carryMb += ExternalCooling.radiatorMbPerTick(ambient.get(level, worldPosition), ExternalCooling.airflowFactor(airSpeedMs));
         int whole = (int) Math.floor(carryMb);
         lastCooledMb = whole > 0 ? loop.transfer(whole) : 0;
         carryMb = lastCooledMb < whole ? Math.min(carryMb - lastCooledMb, 1.0) : carryMb - whole;

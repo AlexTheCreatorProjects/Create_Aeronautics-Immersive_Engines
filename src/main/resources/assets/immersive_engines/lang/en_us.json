@@ -115,7 +115,6 @@
   "gui.immersive_engines.engine.button.throttle_up": "+",
   "gui.immersive_engines.engine.energy": "Starter energy: %1$s / %2$s FE",
   "gui.immersive_engines.engine.fuel": "Fuel: %1$s / %2$s mB (%3$s mB/s)",
-  "gui.immersive_engines.engine.fuel_wrong": "Wrong fuel: %1$s / %2$s mB - this engine cannot burn it",
   "gui.immersive_engines.engine.load": "Shaft output",
   "gui.immersive_engines.engine.notice.driven_while_off": "Engine off - being turned by the drivetrain",
   "gui.immersive_engines.engine.notice.drivetrain_unavailable": "Drivetrain paused: part of it is unloaded or not ticking",

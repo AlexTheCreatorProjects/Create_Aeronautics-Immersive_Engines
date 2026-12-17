@@ -193,6 +193,11 @@ public class EngineControllerBlockEntity extends BlockEntity implements Multiblo
         return ambient.get(level, worldPosition);
     }
 
+    /** Engine temperature for displays: the ambient temperature until the engine has been stepped once. */
+    public double engineTemperatureC() {
+        return engine.temperatureOr(ambientC());
+    }
+
     public void serverTick() {
         if (!isFormed()) {
             structureAvailable = false;
@@ -277,7 +282,7 @@ public class EngineControllerBlockEntity extends BlockEntity implements Multiblo
                     outputs++;
                     if (writeOutputs) {
                         int value = EngineRedstone.outputLevel(mode, engine.state(), engine.rpm(), engine.shaftTorqueNm(),
-                                engine.temperatureC(), fuelAmountMb(), fuelCapacityMb(), engine.definition());
+                                engineTemperatureC(), fuelAmountMb(), fuelCapacityMb(), engine.definition());
                         if (value != port.getValue(EnginePortBlock.POWER)) {
                             level.setBlock(portPos, port.setValue(EnginePortBlock.POWER, value), Block.UPDATE_ALL);
                         }
@@ -733,7 +738,7 @@ public class EngineControllerBlockEntity extends BlockEntity implements Multiblo
                     : Component.translatable(MSG_SERVICE + "repaired", percent(engine.maintenance().condition()));
             case ENGINE_RUNNING -> Component.translatable(MSG_SERVICE + "engine_running");
             case TOO_HOT -> Component.translatable(MSG_SERVICE + "too_hot",
-                    Math.round(engine.temperatureC()), Math.round(EngineMaintenance.SERVICE_MAX_C));
+                    Math.round(engineTemperatureC()), Math.round(EngineMaintenance.SERVICE_MAX_C));
             case NOT_NEEDED -> Component.translatable(MSG_SERVICE + (oil ? "oil_fresh" : "not_worn"));
         };
         player.displayClientMessage(message, true);
@@ -760,7 +765,7 @@ public class EngineControllerBlockEntity extends BlockEntity implements Multiblo
     public Component serviceReport() {
         EngineMaintenance m = engine.maintenance();
         Component report = Component.translatable(MSG_SERVICE + "report",
-                percent(m.condition()), percent(m.oilLife()), Math.round(engine.temperatureC()),
+                percent(m.condition()), percent(m.oilLife()), Math.round(engineTemperatureC()),
                 String.format(Locale.ROOT, "%.1f", runningTicks / 72_000.0));
         if (m.isSeized()) {
             return report.copy().append(Component.translatable(MSG_SERVICE + "advice.seized"));
@@ -853,7 +858,7 @@ public class EngineControllerBlockEntity extends BlockEntity implements Multiblo
                 case EngineControllerMenu.DATA_NOTICE -> engine.notice().ordinal();
                 case EngineControllerMenu.DATA_RPM -> toShort(engine.rpm());
                 case EngineControllerMenu.DATA_THROTTLE_PCT -> toShort(engine.throttle() * 100);
-                case EngineControllerMenu.DATA_TEMP_DECI_C -> toShort(engine.temperatureC() * 10);
+                case EngineControllerMenu.DATA_TEMP_DECI_C -> toShort(engineTemperatureC() * 10);
                 case EngineControllerMenu.DATA_TORQUE_DECI_NM -> toShort(engine.combustionTorqueNm() * 10);
                 case EngineControllerMenu.DATA_POWER_DECA_W -> toShort(engine.combustionPowerW() / 10);
                 case EngineControllerMenu.DATA_FUEL_MB -> toShort(fuel.getFluidAmount()); // also wrong fuel (flag bit 3)

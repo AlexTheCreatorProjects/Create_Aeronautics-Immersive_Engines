@@ -565,6 +565,11 @@ public abstract class EngineController {
         return Double.isNaN(temperatureC) ? 0 : temperatureC;
     }
 
+    /** The temperature, or {@code ambientC} while it has never been stepped (instead of 0 °C; Prerelease11.2). */
+    public double temperatureOr(double ambientC) {
+        return Double.isNaN(temperatureC) ? ambientC : temperatureC;
+    }
+
     public double throttle() {
         return throttle;
     }

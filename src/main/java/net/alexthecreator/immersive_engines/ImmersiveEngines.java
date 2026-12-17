@@ -44,6 +44,7 @@ public class ImmersiveEngines {
         net.alexthecreator.immersive_engines.advancement.IECriteriaTriggers.register(modEventBus);
         RecipeEnabledCondition.register(modEventBus);
         net.alexthecreator.immersive_engines.network.IENetwork.register(modEventBus);
+        net.alexthecreator.immersive_engines.compat.coldsweat.ColdSweatCompat.init(); // optional (Prerelease11.2)
         modContainer.registerConfig(ModConfig.Type.COMMON, IEConfig.SPEC);
     }
 

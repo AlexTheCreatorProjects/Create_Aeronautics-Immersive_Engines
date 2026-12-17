@@ -173,6 +173,13 @@ dependencies {
         localRuntime("maven.modrinth:power-grid:${powergrid_modrinth_version}")
         localRuntime("maven.modrinth:architectury-api:${architectury_modrinth_version}")
     }
+    // Optional: Cold Sweat (Prerelease11.2). compileOnly for compat/coldsweat only (its classes load only when Cold Sweat is
+    // installed): world temperature for the multiblocks and running engines as heat sources. Dev runtime includes it
+    // unless -Pie_coldsweat_runtime=false.
+    compileOnly("maven.modrinth:cold-sweat:${coldsweat_modrinth_version}") { transitive = false }
+    if (project.findProperty("ie_coldsweat_runtime") != "false") {
+        localRuntime("maven.modrinth:cold-sweat:${coldsweat_modrinth_version}") { transitive = false }
+    }
 
     // Example mod dependency using a mod jar from ./libs with a flat dir repository
     // This maps to ./libs/coolmod-${mc_version}-${coolmod_version}.jar

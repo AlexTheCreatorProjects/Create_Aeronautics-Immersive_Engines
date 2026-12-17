@@ -91,7 +91,7 @@ public final class EnginePeripheral implements IPeripheral {
 
     @LuaFunction(mainThread = true)
     public final double getTemperature() {
-        return engine.engine().temperatureC();
+        return engine.engineTemperatureC();
     }
 
     /** Engine condition in percent (100 = new, 0 = seized). */

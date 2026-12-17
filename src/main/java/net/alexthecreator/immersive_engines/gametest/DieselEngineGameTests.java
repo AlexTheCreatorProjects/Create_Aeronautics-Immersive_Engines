@@ -43,9 +43,10 @@ public class DieselEngineGameTests {
         helper.assertTrue(engine.engine().definition() == EngineDefinitions.DIESEL_I4, "wrong definition");
         helper.assertTrue(EngineGameTests.fillFuel(helper, new FluidStack(IEFluids.GASOLINE.get(), 1000)) == 0, "diesel engine took gasoline");
         helper.assertTrue(EngineGameTests.fillFuel(helper, new FluidStack(IEFluids.DIESEL.get(), 1000)) == 1000, "diesel not accepted");
-        EngineGameTests.charge(helper, 10_000);
+        EngineGameTests.charge(helper, 20_000);
         helper.runAfterDelay(2, () -> helper.assertTrue(engine.start() == EngineNotice.NONE, "start refused: " + engine.engine().notice()));
-        helper.runAfterDelay(100, () -> {
+        helper.runAfterDelay(170, // cold start: up to ≈ 140 ticks of cranking (frost)
+                () -> {
             helper.assertTrue(engine.engine().state() == EngineState.RUNNING,
                     "expected RUNNING, got " + engine.engine().state() + " / " + engine.engine().notice());
             helper.assertTrue(engine.engine().rpm() > 600 && engine.engine().rpm() < 800, "idle rpm " + engine.engine().rpm());
@@ -77,5 +78,22 @@ public class DieselEngineGameTests {
             helper.assertTrue(engine.fuelInputHandler().getFluidInTank(0).getAmount() == 1000, "wrong fuel was burnt");
             helper.succeed();
         });
+    }
+
+    /** Prerelease11.3: other mods' fuels through the common c: tags (Create: Diesel Generators when installed). */
+    @GameTest(template = TEMPLATE)
+    public static void otherModsFuelsAreAccepted(GameTestHelper helper) {
+        var diesel = net.minecraft.core.registries.BuiltInRegistries.FLUID.get(
+                net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("createdieselgenerators", "diesel"));
+        if (diesel == net.minecraft.world.level.material.Fluids.EMPTY) {
+            helper.succeed(); // Create: Diesel Generators not installed
+            return;
+        }
+        buildDiesel(helper, true);
+        helper.assertTrue(EngineGameTests.fillFuel(helper, new FluidStack(diesel, 1000)) == 1000, "Diesel Generators' diesel refused");
+        var gasoline = net.minecraft.core.registries.BuiltInRegistries.FLUID.get(
+                net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("createdieselgenerators", "gasoline"));
+        helper.assertTrue(EngineGameTests.fillFuel(helper, new FluidStack(gasoline, 1000)) == 0, "diesel engine took their gasoline");
+        helper.succeed();
     }
 }

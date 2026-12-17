@@ -37,8 +37,7 @@ public class EngineControllerMenu extends AbstractContainerMenu {
     public static final int DATA_LOAD_DECI_NM = 11;
     public static final int DATA_FUEL_RATE_CENTI_MB_S = 12;
     /**
-     * bit 0: formed, bit 1: structure available (complete and loaded), bit 2: throttle controlled by redstone, bit 3: the
-     * fuel store holds a fuel this engine does not burn ({@link #DATA_FUEL_MB} is then that amount)
+     * bit 0: formed, bit 1: structure available (complete and loaded), bit 2: throttle controlled by redstone
      */
     public static final int DATA_FLAGS = 13;
     // Telemetry page (diagnostics only)
@@ -271,11 +270,6 @@ public class EngineControllerMenu extends AbstractContainerMenu {
 
     public boolean isThrottleRedstoneControlled() {
         return (data.get(DATA_FLAGS) & 4) != 0;
-    }
-
-    /** The tanks hold a fuel this engine does not burn (Prerelease11.1). */
-    public boolean isFuelWrong() {
-        return (data.get(DATA_FLAGS) & 8) != 0;
     }
 
     /** Raw synced value (telemetry page). */

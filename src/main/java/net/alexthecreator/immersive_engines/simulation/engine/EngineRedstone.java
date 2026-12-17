@@ -22,7 +22,6 @@ import net.alexthecreator.immersive_engines.block.custom.EnginePortMode;
  */
 public final class EngineRedstone {
     public static final int OUTPUT_INTERVAL_TICKS = 4;
-    private static final double AMBIENT_C = 20.0;
 
     private EngineRedstone() {
     }
@@ -81,14 +80,14 @@ public final class EngineRedstone {
         return 1 + (int) Math.floor(14.0 * Math.min(1.0, (double) amount / capacity));
     }
 
-    /** Output level of a redstone-output port mode (0 for other modes). */
+    /** Output level of a redstone-output port mode (0 for other modes). Temperature: 0 at the ambient temperature, 15 at overheating (Prerelease11.3). */
     public static int outputLevel(EnginePortMode mode, EngineState state, double rpm, double shaftTorqueNm,
-                                  double temperatureC, int fuelMb, int fuelCapacityMb, EngineDefinition def) {
+                                  double temperatureC, double ambientC, int fuelMb, int fuelCapacityMb, EngineDefinition def) {
         return switch (mode) {
             case REDSTONE_OUTPUT_RUNNING -> state == EngineState.RUNNING ? 15 : 0;
             case REDSTONE_OUTPUT_RPM -> proportional(rpm, def.redlineRpm());
             case REDSTONE_OUTPUT_LOAD -> proportional(shaftTorqueNm, def.peakTorqueNm());
-            case REDSTONE_OUTPUT_TEMPERATURE -> proportional(temperatureC - AMBIENT_C, def.overheatC() - AMBIENT_C);
+            case REDSTONE_OUTPUT_TEMPERATURE -> proportional(temperatureC - ambientC, def.overheatC() - ambientC);
             case REDSTONE_OUTPUT_FUEL -> fillLevel(fuelMb, fuelCapacityMb);
             default -> 0;
         };

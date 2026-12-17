@@ -11,13 +11,17 @@ package net.alexthecreator.immersive_engines.simulation.engine;
  *       relative under-speed, up to full fuel. Unloaded it settles just below the target; loaded it holds the speed and
  *       gives full fuel when the load is more than it can carry (then it lugs down like any engine).</li>
  *   <li>Ignites by compression: fires from {@code minFiringRpm} on, without a spark, but only once cranking has heated
- *       the cylinders ({@link #ignitionDelayTicks}): a cold diesel cranks for ≈ 2.5 s, a warm one fires almost at once.</li>
+ *       the cylinders ({@link #ignitionDelayTicks}): 3 s at 20 °C, 5 s at 0 °C, 7 s in frost, ½ s warm.</li>
  * </ul>
  * The player's lever ({@link #throttle()}) stays the power demand the drivetrain sees (automatic gearboxes).
  */
 public class CompressionIgnitionEngineController extends EngineController {
-    public static final int COLD_IGNITION_TICKS = 50;
+    /** Cranking ticks before the first firing at 20 °C. */
+    public static final int COLD_IGNITION_TICKS = 60;
+    /** ... from 70 °C (a warm engine). */
     public static final int WARM_IGNITION_TICKS = 10;
+    /** ... at −20 °C and below (frost). */
+    public static final int FROST_IGNITION_TICKS = 140;
 
     public CompressionIgnitionEngineController(EngineDefinition definition) {
         super(definition);
@@ -29,10 +33,19 @@ public class CompressionIgnitionEngineController extends EngineController {
                 && (state() != EngineState.CRANKING || crankTicks() >= ignitionDelayTicks(temperatureC));
     }
 
-    /** Cranking ticks before the first firing (Prerelease11.1): {@value #COLD_IGNITION_TICKS} at ≤ 20 °C, {@value #WARM_IGNITION_TICKS} from 70 °C. */
+    /**
+     * Cranking ticks before the first firing (Prerelease11.1, longer in the cold since 11.3): {@value #WARM_IGNITION_TICKS}
+     * from 70 °C, {@value #COLD_IGNITION_TICKS} at 20 °C, then 2 more per K colder, at most {@value #FROST_IGNITION_TICKS}
+     * (−20 °C). NaN counts as cold.
+     */
     public static int ignitionDelayTicks(double temperatureC) {
-        double cold = Math.max(0, Math.min(1, (70 - temperatureC) / 50));
-        return (int) Math.round(WARM_IGNITION_TICKS + cold * (COLD_IGNITION_TICKS - WARM_IGNITION_TICKS));
+        if (Double.isNaN(temperatureC)) {
+            return COLD_IGNITION_TICKS;
+        }
+        double ticks = temperatureC >= 20
+                ? COLD_IGNITION_TICKS - (COLD_IGNITION_TICKS - WARM_IGNITION_TICKS) * Math.min(1, (temperatureC - 20) / 50)
+                : Math.min(FROST_IGNITION_TICKS, COLD_IGNITION_TICKS + 2 * (20 - temperatureC));
+        return (int) Math.round(ticks);
     }
 
     /** Lever → governed speed: idle at 0, the start of the limiter band at 1. */

@@ -75,6 +75,7 @@ All paths in this file use the current layout (old names were rewritten in Prere
 | Prerelease11 (Diesel engine + engine type API: no-shaft-output and starterless engines, per-engine fuels) | **Implemented; 175 unit + 94 GameTests (with and without Power Grid)** | Client not launched. Not seen in a world. Diesel uses the gasoline I4's formed model, sounds and animation (TEMPORARY); its controller front texture is a recoloured placeholder; no Ponder scene and no recipe (the gasoline controller has none either). |
 | Prerelease11.1 (diesel feedback: wrong fuel shown, hitbox, diesel sound, slower cold start) | **Implemented; 177 unit + 94 GameTests (with and without Power Grid)** | Client not launched; sound not listened to. |
 | Prerelease11.2 (ambient temperature from Cold Sweat → Power Grid → 15 °C; engines heat players with Cold Sweat; wrong-fuel text line removed; no 0 °C before the first step) | **Implemented; 177 unit + 96 GameTests in 4 setups (Cold Sweat + Power Grid, each alone, neither)** | Client not launched; heat felt in-game not checked. |
+| Prerelease11.3 (redstone temperature from ambient, fuel bar colour back, longer cold diesel starts, whole engine radiates heat, Diesel Generators fuels, gameTestAll task) | **Implemented; 177 unit + 97 GameTests in 4 setups via `gameTestAll`** | Client not launched; heat and start times not checked in a world. |
 | 12 (`prompts/new/12`) | Not started | Old `prompts/old/06–08` are superseded; do not use. |
 
 ## User decisions
@@ -785,6 +786,15 @@ Before: user confirmed the alternator works (a 120 V bulb is just a tiny load: G
 - **Turbo stats ran past the GUI:** effect lines now wrap at the panel width (9 px rows) and the turbo text is shorter.
 - **Converter item shows its shaft** (user request): datagen now builds `block/high_speed_converter_item` (the same 12 px body + a static copy of Create's `shaft_half` geometry with `create:block/axis` / `axis_top`, on the Create side = model UP) and the item model points at it; the placed block keeps its shaftless model (its shaft is Create's rotating partial). `runData` wrote only those 2 files; client loaded without missing textures. Not seen in game.
 - Results: `build --offline` **155/155**; `runGameTestServer --offline` **83/83 with and without Power Grid**. Not seen in game by Claude.
+
+## Stage Prerelease11.3 (user feedback on 11.2) — 2026-12-17
+
+- **Redstone temperature output:** 0 at the ambient temperature (was a fixed 20 °C), 15 at overheating (`EngineRedstone.outputLevel(..., ambientC, ...)`).
+- **Fuel bar:** normal colour again; the wrong-fuel flag (`DATA_FLAGS` bit 3, `isFuelWrong`) is removed. The amount shown still includes fuel the engine cannot burn; the notice says "Wrong fuel".
+- **Diesel cold start:** ignition delay 10 ticks from 70 °C, 60 at 20 °C, +2 per K colder, at most 140 (−20 °C). Diesel starter 100 FE/tick, crank timeout 180 ticks (fits the 20 000 FE buffer).
+- **Whole engine radiates (Cold Sweat):** `EngineBlockTemp` covers the controller, Multiblock Parts and Engine Ports of formed engines; only the engine block nearest to the entity heats it (no stacking), group cap 2.0 (two engines), own fade (Cold Sweat fade off). Verified Cold Sweat sums a BlockTemp's blocks and clamps to [min, max effect].
+- **Create: Diesel Generators** (1.21.1-1.3.16, Modrinth `yzsE99E2`, dev runtime only, `-Pie_cdg_runtime=false`): no code dependency. Our `#gasoline` includes optional `#c:gasoline`, `#diesel` includes optional `#c:diesel` and `#c:biodiesel`; ours are added to `#c:gasoline` / `#c:diesel` for other mods. GameTest `otherModsFuelsAreAccepted`.
+- **GameTest tasks:** `gameTestWithAllMods`, `gameTestWithoutPowerGrid`, `gameTestWithoutColdSweat`, `gameTestWithoutOptional` (each a separate `gradlew runGameTestServer` process; `--offline` passed on) and `gameTestAll` (all four in order), group verification. `./gradlew gameTestAll --offline`: 97/97 in each setup.
 
 ## Stage Prerelease11.2 (climate) — 2026-12-17
 

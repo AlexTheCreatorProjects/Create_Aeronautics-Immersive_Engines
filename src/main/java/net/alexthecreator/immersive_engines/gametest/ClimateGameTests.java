@@ -33,7 +33,10 @@ public class ClimateGameTests {
         helper.succeed();
     }
 
-    /** With Cold Sweat: a cold engine gives no heat, a hot one warms a nearby mob, less further away. */
+    /**
+     * With Cold Sweat: a cold engine gives no heat; a hot one warms a nearby mob through exactly one engine block (the
+     * nearest, so the whole engine radiates without counting many times), and not from far away.
+     */
     @GameTest(template = "empty_5x5x9")
     public static void hotEngineWarmsNearbyEntities(GameTestHelper helper) {
         if (!ColdSweatCompat.isLoaded()) {
@@ -41,16 +44,21 @@ public class ClimateGameTests {
             return;
         }
         EngineControllerBlockEntity engine = EngineGameTests.buildAndForm(helper);
-        var mob = helper.spawn(net.minecraft.world.entity.EntityType.PIG, 2, 2, 4);
-        double cold = ColdSweatTestSupport.heat(engine, mob, 1);
+        var mob = helper.spawn(net.minecraft.world.entity.EntityType.PIG, 2, 1, 7);
+        double cold = ColdSweatTestSupport.heatPerBlock(engine, mob).stream().mapToDouble(Double::doubleValue).sum();
         helper.assertTrue(cold == 0, "cold engine heats: " + cold);
         engine.engine().restore(new net.alexthecreator.immersive_engines.simulation.engine.EngineController.Snapshot(
                 net.alexthecreator.immersive_engines.simulation.engine.EngineState.STOPPED,
                 net.alexthecreator.immersive_engines.simulation.engine.EngineNotice.NONE, 0, 95, 0, 0, 0, false));
-        double near = ColdSweatTestSupport.heat(engine, mob, 1), far = ColdSweatTestSupport.heat(engine, mob, 5);
-        helper.assertTrue(near > 0.5 && near <= 1.0, "hot engine near " + near);
-        helper.assertTrue(far < near, "far " + far + " near " + near);
-        helper.assertTrue(ColdSweatTestSupport.heat(engine, mob, 20) == 0, "reaches 20 blocks");
+        var heat = ColdSweatTestSupport.heatPerBlock(engine, mob);
+        long sources = heat.stream().filter(h -> h > 0).count();
+        double total = heat.stream().mapToDouble(Double::doubleValue).sum();
+        helper.assertTrue(sources == 1, "heating blocks: " + sources + " " + heat);
+        helper.assertTrue(heat.get(0) == 0, "the controller is not the nearest block here but heats");
+        helper.assertTrue(total > 0.5 && total <= 1.0, "hot engine heat " + total);
+        mob.teleportTo(mob.getX(), mob.getY(), mob.getZ() + 30);
+        double far = ColdSweatTestSupport.heatPerBlock(engine, mob).stream().mapToDouble(Double::doubleValue).sum();
+        helper.assertTrue(far == 0, "reaches 30 blocks: " + far);
         helper.succeed();
     }
 }

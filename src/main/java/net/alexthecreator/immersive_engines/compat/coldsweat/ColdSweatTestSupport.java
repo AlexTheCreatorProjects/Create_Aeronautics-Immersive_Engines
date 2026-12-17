@@ -1,7 +1,15 @@
 package net.alexthecreator.immersive_engines.compat.coldsweat;
 
 import net.alexthecreator.immersive_engines.block.entity.EngineControllerBlockEntity;
+import net.alexthecreator.immersive_engines.multiblock.MultiblockMember;
+import net.alexthecreator.immersive_engines.multiblock.StructureOrientation;
+import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.Vec3;
+
+import java.util.ArrayList;
+import java.util.List;
 
 /** GameTest helpers that touch Cold Sweat classes; call only when {@link ColdSweatCompat#isLoaded()}. */
 public final class ColdSweatTestSupport {
@@ -12,12 +20,21 @@ public final class ColdSweatTestSupport {
         return ColdSweatHooks.ambientC(engine.getLevel(), engine.getBlockPos());
     }
 
-    /** The heat the engine's controller gives {@code entity} at {@code distance}, Cold Sweat units. */
-    public static double heat(EngineControllerBlockEntity engine, LivingEntity entity, double distance) {
+    /** Heat each engine block gives {@code entity} (as Cold Sweat would ask: distance block centre → entity). */
+    public static List<Double> heatPerBlock(EngineControllerBlockEntity engine, LivingEntity entity) {
         EngineBlockTemp temp = new EngineBlockTemp();
-        if (!temp.hasBlock(engine.getBlockState().getBlock())) {
-            return Double.NaN;
+        Level level = engine.getLevel();
+        List<BlockPos> blocks = new ArrayList<>();
+        blocks.add(engine.getBlockPos());
+        for (MultiblockMember member : engine.definition().members()) {
+            blocks.add(StructureOrientation.toWorld(engine.getBlockPos(), engine.facing(), member.offset()));
         }
-        return temp.getTemperature(engine.getLevel(), entity, engine.getBlockState(), engine.getBlockPos(), distance);
+        List<Double> heat = new ArrayList<>();
+        for (BlockPos pos : blocks) {
+            var state = level.getBlockState(pos);
+            heat.add(temp.hasBlock(state.getBlock())
+                    ? temp.getTemperature(level, entity, state, pos, Vec3.atCenterOf(pos).distanceTo(entity.position())) : 0.0);
+        }
+        return heat;
     }
 }

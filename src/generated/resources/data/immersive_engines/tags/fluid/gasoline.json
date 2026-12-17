@@ -1,6 +1,10 @@
 {
   "values": [
     "immersive_engines:gasoline",
-    "immersive_engines:flowing_gasoline"
+    "immersive_engines:flowing_gasoline",
+    {
+      "id": "#c:gasoline",
+      "required": false
+    }
   ]
 }

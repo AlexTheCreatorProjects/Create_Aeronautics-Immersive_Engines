@@ -282,7 +282,7 @@ public class EngineControllerBlockEntity extends BlockEntity implements Multiblo
                     outputs++;
                     if (writeOutputs) {
                         int value = EngineRedstone.outputLevel(mode, engine.state(), engine.rpm(), engine.shaftTorqueNm(),
-                                engineTemperatureC(), fuelAmountMb(), fuelCapacityMb(), engine.definition());
+                                engineTemperatureC(), ambientC(), fuelAmountMb(), fuelCapacityMb(), engine.definition());
                         if (value != port.getValue(EnginePortBlock.POWER)) {
                             level.setBlock(portPos, port.setValue(EnginePortBlock.POWER, value), Block.UPDATE_ALL);
                         }
@@ -868,7 +868,7 @@ public class EngineControllerBlockEntity extends BlockEntity implements Multiblo
                 case EngineControllerMenu.DATA_LOAD_DECI_NM -> toShort(engine.shaftTorqueNm() * 10);
                 case EngineControllerMenu.DATA_FUEL_RATE_CENTI_MB_S -> toShort(engine.fuelRateMlPerSec() * 100);
                 case EngineControllerMenu.DATA_FLAGS -> (isFormed() ? 1 : 0) | (structureAvailable ? 2 : 0)
-                        | (isThrottleRedstoneControlled() ? 4 : 0) | (environment.fuelMismatch() ? 8 : 0);
+                        | (isThrottleRedstoneControlled() ? 4 : 0);
                 case EngineControllerMenu.DATA_RUN_MINUTES -> toShort(runningTicks / 1200.0 - 0.5);
                 case EngineControllerMenu.DATA_STARTS -> toShort(successfulStarts);
                 case EngineControllerMenu.DATA_FUEL_USED_L -> toShort(fuelUsedMb / 1000.0 - 0.5);

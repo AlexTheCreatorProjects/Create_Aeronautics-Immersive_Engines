@@ -3,6 +3,10 @@
     "engine": {
       "model": "immersive_engines:block/formed/i4/side_port_redstone_control"
     },
+    "engine_cross": {
+      "model": "immersive_engines:block/formed/i4/side_port_redstone_control",
+      "y": 90
+    },
     "gearbox_input": {
       "model": "immersive_engines:block/formed/gearbox/port_input"
     },

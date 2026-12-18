@@ -261,7 +261,7 @@ public class GearboxControllerBlockEntity extends BlockEntity implements Multibl
 
         @Override
         public void endStep(double rpm) {
-            inputRpm = rpm < 0.5 ? 0 : rpm;
+            inputRpm = rpm < 0.5 && rpm <= inputRpm ? 0 : rpm; // snap to rest only while slowing down (Prerelease12.1)
         }
 
         @Override
@@ -306,7 +306,7 @@ public class GearboxControllerBlockEntity extends BlockEntity implements Multibl
 
         @Override
         public void endStep(double rpm) {
-            outputRpm = rpm < 0.5 ? 0 : rpm;
+            outputRpm = rpm < 0.5 && rpm <= outputRpm ? 0 : rpm; // snap to rest only while slowing down (Prerelease12.1)
         }
     };
 

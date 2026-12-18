@@ -17,7 +17,12 @@ public enum EnginePortKind implements StringRepresentable {
     /** Gearbox end face connecting through the gearbox's right face. */
     GEARBOX_OUTPUT,
     /** Radiator port: fixed role by position (hot coolant in / cold coolant out); mode chosen by the radiator. */
-    RADIATOR;
+    RADIATOR,
+    /**
+     * Engine port on the structure's front or back face (Prerelease12.1, the marine diesel): the {@link #ENGINE} look
+     * turned 90°, so the stub or pipe runs through its outer face. Behaves like {@link #ENGINE}.
+     */
+    ENGINE_CROSS;
 
     private static final EnginePortKind[] VALUES = values();
 

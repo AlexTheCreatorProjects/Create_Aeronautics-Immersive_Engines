@@ -244,6 +244,7 @@ public class IEBlockStateProvider extends BlockStateProvider {
             formedByMode.put(mode, models().getBuilder("block/formed/port/" + mode.getSerializedName())
                     .customLoader(EnginePortLoaderBuilder::new)
                     .kind(EnginePortKind.ENGINE, pipe ? fuelPipe : engineByGroup.get(group), pipe ? 90 : 0)
+                    .kind(EnginePortKind.ENGINE_CROSS, pipe ? fuelPipe : engineByGroup.get(group), pipe ? 180 : 90)
                     .kind(EnginePortKind.GEARBOX_INPUT, gearboxInput, 0)
                     .kind(EnginePortKind.GEARBOX_OUTPUT, gearboxOutput, 0)
                     .kind(EnginePortKind.RADIATOR, mode == RadiatorControllerBlockEntity.OUTPUT_PORT_MODE ? radiatorPortOut : radiatorPortIn, 0)

@@ -99,6 +99,10 @@ public final class IEMultiblocks {
         MultiblockDefinition.Builder builder = MultiblockDefinition.builder(id(id), controller);
         for (PortSlot slot : slots) {
             builder.alternative(slot.offset(), IEBlocks.ENGINE_PORT);
+            if (slot.outward() == MultiblockMember.RelativeFacing.FRONT || slot.outward() == MultiblockMember.RelativeFacing.BACK) {
+                // the side-port look runs left-right: turn it for ports on the front and back faces
+                builder.piece(slot.offset(), net.alexthecreator.immersive_engines.block.custom.EnginePortKind.ENGINE_CROSS.ordinal());
+            }
         }
         return builder.build();
     }

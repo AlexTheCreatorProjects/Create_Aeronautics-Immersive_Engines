@@ -4,6 +4,10 @@
       "model": "immersive_engines:block/formed/i4/side_port_fuel_pipe",
       "y": 90
     },
+    "engine_cross": {
+      "model": "immersive_engines:block/formed/i4/side_port_fuel_pipe",
+      "y": 180
+    },
     "gearbox_input": {
       "model": "immersive_engines:block/formed/gearbox/port_input"
     },

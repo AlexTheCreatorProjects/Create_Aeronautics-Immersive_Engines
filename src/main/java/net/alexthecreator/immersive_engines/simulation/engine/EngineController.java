@@ -52,8 +52,6 @@ public abstract class EngineController {
     private double temperatureC = Double.NaN; // NaN = not yet initialised to ambient
     private double throttle;
     private int crankTicks;
-    /** A driven start (no starter) fails once the speed drops below this fraction of the minimum firing speed. */
-    static final double NO_STARTER_DROP_FRACTION = 0.8;
     private double fuelDebtMl;
     private boolean fuelStarved;
 
@@ -104,10 +102,11 @@ public abstract class EngineController {
             return setNotice(EngineNotice.TOO_HOT_TO_START);
         }
         if (!definition.hasStarter()) {
-            // No starter (e.g. the Gigantic Marine Diesel): it only starts while the drivetrain turns it fast enough to fire.
-            // Since Prerelease12 it is then "cranked" by the drivetrain (CRANKING without starter torque or energy) until it
-            // fires and runs on its own, so the ignition delay of a cold diesel applies to it too.
-            if (rpm < definition.minFiringRpm()) {
+            // No starter (e.g. the Gigantic Marine Diesel): it only starts while the drivetrain turns it. It is then "cranked"
+            // by the drivetrain (CRANKING: no starter torque or energy, decompressed, i.e. no pumping loss) and fires once it
+            // turns past its minimum firing speed and the ignition delay of a cold diesel has passed (Prerelease12.1: any
+            // speed is enough to request it; before, the full pumping loss kept one I4 from reaching the firing speed).
+            if (rpm < REST_RPM) {
                 return setNotice(EngineNotice.NO_STARTER);
             }
             state = EngineState.CRANKING;
@@ -317,8 +316,11 @@ public abstract class EngineController {
             throw new IllegalStateException("endStep without beginStep");
         }
         stepEnv = null;
+        double previousRpm = rpm;
         rpm = Math.max(0, finalRpm);
-        if (rpm < REST_RPM && !state.isCombustionAllowed()) {
+        // Coasting to a stop ends at 0. Only while slowing down: a heavy engine driven from rest (the marine diesel's
+        // flywheel) gains less than REST_RPM per tick at first and would otherwise never break away (Prerelease12.1).
+        if (rpm < REST_RPM && rpm <= previousRpm && !state.isCombustionAllowed()) {
             rpm = 0;
         }
         int n = Math.max(1, stepSubsteps);
@@ -453,8 +455,8 @@ public abstract class EngineController {
                 if (rpm >= definition.runningRpm() && crankTicks >= definition.minCrankTicks()) {
                     state = EngineState.RUNNING;
                     setNotice(EngineNotice.NONE);
-                } else if (!definition.hasStarter() && rpm < NO_STARTER_DROP_FRACTION * definition.minFiringRpm()) {
-                    // Driven start (no starter): the drivetrain no longer turns it fast enough.
+                } else if (!definition.hasStarter() && rpm < REST_RPM) {
+                    // Driven start (no starter): the drivetrain stopped turning it.
                     state = EngineState.STALLED;
                     setNotice(EngineNotice.NO_STARTER);
                 } else if (!starterPowered && definition.starterEnergyPerTick() > 0 && rpm < definition.minFiringRpm()) {

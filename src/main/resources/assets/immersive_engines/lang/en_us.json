@@ -117,7 +117,7 @@
   "gui.immersive_engines.engine.notice.drivetrain_unavailable": "Drivetrain paused: part of it is unloaded or not ticking",
   "gui.immersive_engines.engine.notice.no_energy": "Not enough starter energy (FE)",
   "gui.immersive_engines.engine.notice.no_fuel": "No fuel - failed to start",
-  "gui.immersive_engines.engine.notice.no_starter": "No starter - it only starts while the drivetrain turns it",
+  "gui.immersive_engines.engine.notice.no_starter": "No starter: turn it to start",
   "gui.immersive_engines.engine.notice.none": "",
   "gui.immersive_engines.engine.notice.not_formed": "Engine structure not formed",
   "gui.immersive_engines.engine.notice.out_of_fuel": "Out of fuel",

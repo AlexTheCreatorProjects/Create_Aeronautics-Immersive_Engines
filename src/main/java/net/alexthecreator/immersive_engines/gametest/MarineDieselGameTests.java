@@ -58,6 +58,14 @@ public class MarineDieselGameTests {
         helper.assertTrue(engine.engine().definition() == EngineDefinitions.GIGANTIC_MARINE_DIESEL, "wrong definition");
         helper.assertTrue(engine.fuelCapacity() == 4 * 8000, "fuel capacity " + engine.fuelCapacity());
         helper.assertTrue(engine.start() == EngineNotice.NO_STARTER, "starts at rest: " + engine.engine().notice());
+        // front and back ports get the turned look (stub through their outer face), end ports the normal one
+        for (BlockPos port : new BlockPos[] {at(-5, -1, 0), at(0, -1, 3), at(5, -1, 2)}) {
+            var expected = port.equals(at(5, -1, 2)) ? net.alexthecreator.immersive_engines.block.custom.EnginePortKind.ENGINE
+                    : net.alexthecreator.immersive_engines.block.custom.EnginePortKind.ENGINE_CROSS;
+            var kind = helper.getLevel().getBlockEntity(helper.absolutePos(port)) instanceof net.alexthecreator.immersive_engines.block.entity.EnginePortBlockEntity p
+                    ? p.kind() : null;
+            helper.assertTrue(kind == expected, "port " + port + " kind " + kind);
+        }
         helper.succeed();
     }
 
@@ -81,5 +89,67 @@ public class MarineDieselGameTests {
         helper.assertTrue(tank.fill(new FluidStack(TestFuels.diesel(), 20_000), IFluidHandler.FluidAction.EXECUTE) == 20_000, "diesel not accepted");
         helper.assertFalse(helper.getBlockState(at(0, 2, -1)).is(Blocks.AIR), "walkway fell off");
         helper.succeed();
+    }
+
+    /**
+     * I4 (controller (2,1,1)) → left port (3,1,2) → shaft → Mechanical Gearbox (input (5,1,2), output (9,1,2)) → shaft
+     * (10,1,2) → the marine diesel's west end port (11,1,2), marine controller (16,2,1) facing north.
+     */
+    @GameTest(template = "empty_24x9x8", timeoutTicks = 1300)
+    public static void anI4StartsTheMarineDieselThroughAGearbox(GameTestHelper helper) {
+        net.minecraft.world.level.block.state.BlockState powerOut = IEBlocks.ENGINE_PORT.get().defaultBlockState()
+                .setValue(net.alexthecreator.immersive_engines.block.custom.EnginePortBlock.MODE,
+                        net.alexthecreator.immersive_engines.block.custom.EnginePortMode.POWER_OUTPUT);
+        EngineControllerBlockEntity i4 = EngineGameTests.buildAndForm(helper, h -> h.setBlock(new BlockPos(3, 1, 2), powerOut));
+        EngineGameTests.fillFuel(helper, new FluidStack(TestFuels.gasoline(), 4000));
+        EngineGameTests.charge(helper, 20_000);
+        for (BlockPos shaft : new BlockPos[] {new BlockPos(4, 1, 2), new BlockPos(10, 1, 2)}) {
+            helper.setBlock(shaft, IEBlocks.HIGH_SPEED_SHAFT.get().defaultBlockState()
+                    .setValue(net.minecraft.world.level.block.RotatedPillarBlock.AXIS, Direction.Axis.X));
+        }
+        BlockPos gearboxPos = new BlockPos(7, 1, 3);
+        helper.setBlock(gearboxPos, IEBlocks.MECHANICAL_GEARBOX_CONTROLLER.get().defaultBlockState()
+                .setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.SOUTH));
+        for (var member : IEMultiblocks.MECHANICAL_GEARBOX.members()) {
+            helper.setBlock(StructureOrientation.toWorld(gearboxPos, Direction.SOUTH, member.offset()),
+                    member.block() == IEBlocks.ENGINE_PORT.get() ? powerOut : member.stateFor(Direction.SOUTH));
+        }
+        MultiblockFormation.tryForm(helper.getLevel(), helper.absolutePos(gearboxPos), IEMultiblocks.MECHANICAL_GEARBOX);
+        net.alexthecreator.immersive_engines.block.entity.GearboxControllerBlockEntity gearbox = helper.getBlockEntity(gearboxPos);
+        helper.assertTrue(gearbox.isFormed(), "gearbox did not form");
+        gearbox.setTargetRpm(100);
+
+        BlockPos marinePos = new BlockPos(16, 2, 1);
+        EngineGameTests.build(helper, marinePos, IEMultiblocks.GIGANTIC_MARINE_DIESEL);
+        BlockPos marinePort = StructureOrientation.toWorld(marinePos, EngineGameTests.FACING, new Vec3i(5, -1, 1));
+        helper.assertTrue(marinePort.equals(new BlockPos(11, 1, 2)), "marine port at " + marinePort);
+        helper.setBlock(marinePort, powerOut);
+        MultiblockFormation.tryForm(helper.getLevel(), helper.absolutePos(marinePos), IEMultiblocks.GIGANTIC_MARINE_DIESEL);
+        helper.assertTrue(MultiblockFormation.isFormed(helper.getBlockState(marinePos)), "marine diesel did not form");
+        EngineControllerBlockEntity marine = helper.getBlockEntity(marinePos);
+        IFluidHandler tank = helper.getLevel().getCapability(net.neoforged.neoforge.capabilities.Capabilities.FluidHandler.BLOCK,
+                helper.absolutePos(StructureOrientation.toWorld(marinePos, EngineGameTests.FACING, new Vec3i(5, 0, -1))), Direction.UP);
+        tank.fill(new FluidStack(TestFuels.diesel(), 8000), IFluidHandler.FluidAction.EXECUTE);
+
+        helper.runAfterDelay(2, () -> {
+            helper.assertTrue(i4.start() == EngineNotice.NONE, "I4 start refused: " + i4.engine().notice());
+            i4.engine().setThrottle(1.0);
+        });
+        helper.runAfterDelay(100, () -> helper.assertTrue(marine.start() == EngineNotice.NONE,
+                "marine start refused while turned: " + marine.engine().notice() + " at " + marine.engine().rpm() + " RPM"));
+        helper.runAfterDelay(300, () -> {
+            String status = "I4 " + i4.engine().state() + " " + Math.round(i4.engine().rpm()) + " RPM throttle " + i4.engine().throttle() + " shaft " + Math.round(i4.engine().shaftTorqueNm()) + " N·m, gearbox in "
+                    + Math.round(gearbox.inputRpm()) + " out " + Math.round(gearbox.outputRpm()) + " ratio " + gearbox.ratio()
+                    + " clutch " + gearbox.clutchState() + " " + Math.round(gearbox.clutchTorqueOutNm()) + " N·m, marine "
+                    + Math.round(marine.engine().rpm()) + " RPM";
+            System.out.println("marine chain: " + status);
+            helper.assertTrue(marine.engine().rpm() > EngineDefinitions.GIGANTIC_MARINE_DIESEL.minFiringRpm(), "not turned: " + status);
+        });
+        helper.runAfterDelay(1150, () -> { // up to 3 × 140 ticks of ignition delay in a cold test biome
+            System.out.println("marine chain end: marine " + marine.engine().state() + " " + Math.round(marine.engine().rpm()) + " RPM");
+            helper.assertTrue(marine.engine().state() == net.alexthecreator.immersive_engines.simulation.engine.EngineState.RUNNING,
+                    "marine " + marine.engine().state() + " / " + marine.engine().notice());
+            helper.succeed();
+        });
     }
 }

@@ -60,6 +60,25 @@ class MarineDieselTest {
     }
 
     @Test
+    void aStartCanBeRequestedWhileTurnedSlowlyAndFiresPastTheFiringSpeed() {
+        EngineControllerTest.FakeEnv env = new EngineControllerTest.FakeEnv(1_000_000, 0);
+        CompressionIgnitionEngineController e = marine();
+        drivenTick(e, env, 30);
+        assertEquals(EngineNotice.NONE, e.requestStart(env), "turning (decompressed) is enough to request it");
+        assertEquals(EngineState.CRANKING, e.state());
+        for (int i = 0; i < 300; i++) {
+            drivenTick(e, env, 30);
+        }
+        assertEquals(EngineState.CRANKING, e.state(), "never fires below its firing speed");
+        int ticks = 0;
+        while (e.state() == EngineState.CRANKING && ticks < 200) {
+            drivenTick(e, env, 80);
+            ticks++;
+        }
+        assertEquals(EngineState.RUNNING, e.state(), "fires once turned past 60 RPM: " + e.notice());
+    }
+
+    @Test
     void aDrivenStartFailsWhenTheDriveStops() {
         EngineControllerTest.FakeEnv env = new EngineControllerTest.FakeEnv(1_000_000, 0);
         CompressionIgnitionEngineController e = marine();

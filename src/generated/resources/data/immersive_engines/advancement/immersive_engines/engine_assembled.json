@@ -1,6 +1,12 @@
 {
   "parent": "immersive_engines:immersive_engines/root",
   "criteria": {
+    "gigantic_marine_diesel": {
+      "conditions": {
+        "multiblock": "immersive_engines:gigantic_marine_diesel"
+      },
+      "trigger": "immersive_engines:multiblock_formed"
+    },
     "simple_4_stroke_i4_diesel_engine": {
       "conditions": {
         "multiblock": "immersive_engines:simple_4_stroke_i4_diesel_engine"
@@ -29,7 +35,8 @@
   "requirements": [
     [
       "simple_4_stroke_i4_gasoline_engine",
-      "simple_4_stroke_i4_diesel_engine"
+      "simple_4_stroke_i4_diesel_engine",
+      "gigantic_marine_diesel"
     ]
   ],
   "sends_telemetry_event": true

@@ -129,12 +129,22 @@ public final class GearboxMath {
     public static final double DOWNSHIFT_RPM_FULL = 4500;
     /** Upshift speed for a power demand 0..1 ({@code NaN}: no engine on the input, 0 = no shift point). */
     public static double upshiftRpm(double demand) {
-        return shiftRpm(demand, UPSHIFT_RPM_IDLE, UPSHIFT_RPM_FULL);
+        return upshiftRpm(demand, ClutchMode.STANDARD);
+    }
+
+    /** As above, scaled for the clutch mode ({@link ClutchMode#shiftScale}). */
+    public static double upshiftRpm(double demand, ClutchMode mode) {
+        return shiftRpm(demand, UPSHIFT_RPM_IDLE, UPSHIFT_RPM_FULL) * mode.shiftScale();
     }
 
     /** Downshift speed for a power demand 0..1 ({@code NaN}: no engine on the input, 0 = no shift point). */
     public static double downshiftRpm(double demand) {
-        return shiftRpm(demand, DOWNSHIFT_RPM_IDLE, DOWNSHIFT_RPM_FULL);
+        return downshiftRpm(demand, ClutchMode.STANDARD);
+    }
+
+    /** As above, scaled for the clutch mode ({@link ClutchMode#shiftScale}). */
+    public static double downshiftRpm(double demand, ClutchMode mode) {
+        return shiftRpm(demand, DOWNSHIFT_RPM_IDLE, DOWNSHIFT_RPM_FULL) * mode.shiftScale();
     }
 
     private static double shiftRpm(double demand, double idle, double full) {
@@ -268,15 +278,21 @@ public final class GearboxMath {
      */
     public static double desiredRatio(double currentRatio, double inputRpm, double outputRpm, double outputTorqueNm, double demand,
                                       int targetRpm) {
-        double up = upshiftRpm(demand);
-        double down = downshiftRpm(demand);
+        return desiredRatio(currentRatio, inputRpm, outputRpm, outputTorqueNm, demand, targetRpm, ClutchMode.STANDARD);
+    }
+
+    /** As above for a clutch mode (its capacity and shift points). */
+    public static double desiredRatio(double currentRatio, double inputRpm, double outputRpm, double outputTorqueNm, double demand,
+                                      int targetRpm, ClutchMode mode) {
+        double up = upshiftRpm(demand, mode);
+        double down = downshiftRpm(demand, mode);
         if (!(inputRpm >= MIN_INPUT_RPM)) {
             return currentRatio;
         }
         int target = clampTarget(targetRpm);
         double output = Math.max(0, outputRpm);
         double desired = target == 0 ? MIN_DESIRED_RATIO : target / inputRpm;
-        if (isClutchSaturated(currentRatio, inputRpm, output, outputTorqueNm)) {
+        if (isClutchSaturated(currentRatio, inputRpm, output, outputTorqueNm, mode)) {
             // Clutch slipping (output behind the gears: standstill, overload, governing): the ratio the output turns at, so
             // it can lock instead of turning engine power into clutch heat.
             desired = Math.min(desired, output / inputRpm);
@@ -288,7 +304,7 @@ public final class GearboxMath {
             // the square of its speed (propellers; at a held engine speed the output speed grows with r): r³ · T / r0² ≤ limit.
             // Without that a big upshift (0.83 → 1.6) slipped at the clutch's capacity, shifted back and repeated until seized.
             double limit = Math.min(down > 0 ? output / down : Double.MAX_VALUE,
-                    outputTorqueNm > 0 ? Math.cbrt(UPSHIFT_CLUTCH_LOAD * CLUTCH_RATED_NM * currentRatio * currentRatio / outputTorqueNm)
+                    outputTorqueNm > 0 ? Math.cbrt(UPSHIFT_CLUTCH_LOAD * mode.ratedNm() * currentRatio * currentRatio / outputTorqueNm)
                             : Double.MAX_VALUE);
             desired = inputRpm < up ? currentRatio : Math.min(desired, Math.max(currentRatio, limit));
         }
@@ -304,10 +320,15 @@ public final class GearboxMath {
      * after a ratio step the output always lags for a moment (a speed test made the CVT step back and forth: flicker).
      */
     public static boolean isClutchSaturated(double ratio, double inputRpm, double outputRpm, double outputTorqueNm) {
+        return isClutchSaturated(ratio, inputRpm, outputRpm, outputTorqueNm, ClutchMode.STANDARD);
+    }
+
+    /** As above for a clutch mode. */
+    public static boolean isClutchSaturated(double ratio, double inputRpm, double outputRpm, double outputTorqueNm, ClutchMode mode) {
         if (!(ratio * inputRpm - Math.max(0, outputRpm) > 1)) {
             return false;
         }
-        double capacity = clutchCapacityNm(inputRpm);
+        double capacity = mode.capacityNm(inputRpm);
         return capacity <= 0 || ratio * Math.max(0, outputTorqueNm) >= SATURATED_LOAD * capacity;
     }
 
@@ -340,12 +361,18 @@ public final class GearboxMath {
      */
     public static int selectCompoundIndex(double inputRpm, double outputRpm, double outputTorqueNm, double demand, int targetRpm,
                                           int currentIndex) {
+        return selectCompoundIndex(inputRpm, outputRpm, outputTorqueNm, demand, targetRpm, currentIndex, ClutchMode.STANDARD);
+    }
+
+    /** As above for a clutch mode. */
+    public static int selectCompoundIndex(double inputRpm, double outputRpm, double outputTorqueNm, double demand, int targetRpm,
+                                          int currentIndex, ClutchMode mode) {
         if (!(inputRpm >= MIN_INPUT_RPM)) {
             return currentIndex;
         }
-        double desired = desiredRatio(COMPOUND_RATIOS.get(currentIndex).ratio(), inputRpm, outputRpm, outputTorqueNm, demand, targetRpm);
+        double desired = desiredRatio(COMPOUND_RATIOS.get(currentIndex).ratio(), inputRpm, outputRpm, outputTorqueNm, demand, targetRpm, mode);
         double current = COMPOUND_RATIOS.get(currentIndex).ratio();
-        if (desired < current && (inputRpm < downshiftRpm(demand) || isClutchSaturated(current, inputRpm, outputRpm, outputTorqueNm))) {
+        if (desired < current && (inputRpm < downshiftRpm(demand, mode) || isClutchSaturated(current, inputRpm, outputRpm, outputTorqueNm, mode))) {
             // Forced downshift (lugging engine or slipping clutch): the next gear at or below the desired ratio, at once
             // (with the hysteresis a coarse gear step could leave the engine lugging for good).
             int below = 0;
@@ -387,10 +414,16 @@ public final class GearboxMath {
     /** CVT: next ratio from the current one (see class doc and {@link #desiredRatio}). */
     public static double nextCvtRatio(double currentRatio, double inputRpm, double outputRpm, double outputTorqueNm, double demand,
                                       int targetRpm) {
+        return nextCvtRatio(currentRatio, inputRpm, outputRpm, outputTorqueNm, demand, targetRpm, ClutchMode.STANDARD);
+    }
+
+    /** As above for a clutch mode. */
+    public static double nextCvtRatio(double currentRatio, double inputRpm, double outputRpm, double outputTorqueNm, double demand,
+                                      int targetRpm, ClutchMode mode) {
         if (!(inputRpm >= MIN_INPUT_RPM)) {
             return currentRatio;
         }
-        double desired = clampCvt(desiredRatio(currentRatio, inputRpm, outputRpm, outputTorqueNm, demand, targetRpm));
+        double desired = clampCvt(desiredRatio(currentRatio, inputRpm, outputRpm, outputTorqueNm, demand, targetRpm, mode));
         double delta = Math.log(desired / currentRatio);
         if (Math.abs(delta) < CVT_DEADBAND) {
             return currentRatio;
@@ -419,10 +452,7 @@ public final class GearboxMath {
 
     /** Torque the centrifugal clutch can transmit, referred to the input shaft, NÂ·m. */
     public static double clutchCapacityNm(double inputRpm) {
-        if (!(inputRpm > CLUTCH_ENGAGE_RPM)) {
-            return 0;
-        }
-        return CLUTCH_RATED_NM * Math.min(1.0, (inputRpm - CLUTCH_ENGAGE_RPM) / (CLUTCH_FULL_RPM - CLUTCH_ENGAGE_RPM));
+        return ClutchMode.STANDARD.capacityNm(inputRpm);
     }
 
     /**

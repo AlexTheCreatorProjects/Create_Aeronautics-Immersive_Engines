@@ -52,6 +52,8 @@ public abstract class EngineController {
     private double temperatureC = Double.NaN; // NaN = not yet initialised to ambient
     private double throttle;
     private int crankTicks;
+    /** A driven start (no starter) fails once the speed drops below this fraction of the minimum firing speed. */
+    static final double NO_STARTER_DROP_FRACTION = 0.8;
     private double fuelDebtMl;
     private boolean fuelStarved;
 
@@ -102,11 +104,13 @@ public abstract class EngineController {
             return setNotice(EngineNotice.TOO_HOT_TO_START);
         }
         if (!definition.hasStarter()) {
-            // No starter (e.g. a gigantic engine): it only starts when the drivetrain already turns it fast enough to fire.
+            // No starter (e.g. the Gigantic Marine Diesel): it only starts while the drivetrain turns it fast enough to fire.
+            // Since Prerelease12 it is then "cranked" by the drivetrain (CRANKING without starter torque or energy) until it
+            // fires and runs on its own, so the ignition delay of a cold diesel applies to it too.
             if (rpm < definition.minFiringRpm()) {
                 return setNotice(EngineNotice.NO_STARTER);
             }
-            state = EngineState.RUNNING;
+            state = EngineState.CRANKING;
             crankTicks = 0;
             fuelStarved = false;
             return setNotice(EngineNotice.NONE);
@@ -391,7 +395,8 @@ public abstract class EngineController {
             lastExternalCoolingW = 0;
             return;
         }
-        double demandJ = ExternalCooling.engineDemandW(temperatureC, env.ambientTemperatureC()) * EngineUnits.SECONDS_PER_TICK;
+        double demandJ = ExternalCooling.engineDemandW(temperatureC, env.ambientTemperatureC(), ExternalCooling.sizeScale(definition))
+                * EngineUnits.SECONDS_PER_TICK;
         coolantCarryMb += ExternalCooling.coolantMbFor(demandJ);
         int whole = (int) Math.floor(coolantCarryMb);
         int moved = whole > 0 ? env.circulateCoolant(whole) : 0;
@@ -448,6 +453,10 @@ public abstract class EngineController {
                 if (rpm >= definition.runningRpm() && crankTicks >= definition.minCrankTicks()) {
                     state = EngineState.RUNNING;
                     setNotice(EngineNotice.NONE);
+                } else if (!definition.hasStarter() && rpm < NO_STARTER_DROP_FRACTION * definition.minFiringRpm()) {
+                    // Driven start (no starter): the drivetrain no longer turns it fast enough.
+                    state = EngineState.STALLED;
+                    setNotice(EngineNotice.NO_STARTER);
                 } else if (!starterPowered && definition.starterEnergyPerTick() > 0 && rpm < definition.minFiringRpm()) {
                     // Starter energy ran out below firing speed: nothing can turn it over any more, so stop now
                     // instead of "cranking" (sound, GUI) without a starter until the crank timeout.

@@ -29,6 +29,7 @@
   "block.immersive_engines.multiblock_part": "Multiblock Part",
   "block.immersive_engines.radiator_controller": "Radiator Controller",
   "block.immersive_engines.simple_4_stroke_i4_diesel_engine_controller": "Simple 4 Stroke I4 Diesel Engine Controller",
+  "block.immersive_engines.gigantic_marine_diesel_controller": "Gigantic Marine Diesel Controller",
   "block.immersive_engines.simple_4_stroke_i4_gasoline_engine_controller": "Simple 4 Stroke I4 Gasoline Engine Controller",
 
   "container.immersive_engines.advanced_gearbox": "Advanced Gearbox (CVT)",
@@ -175,6 +176,10 @@
   "gui.immersive_engines.engine.warning.worn": "Engine worn - repair at the Maintenance Hatch",
 
   "gui.immersive_engines.gearbox.apply": "Apply",
+  "gui.immersive_engines.gearbox.clutch_mode": "Clutch: %1$s",
+  "gui.immersive_engines.gearbox.clutch_mode.heavy_duty": "Heavy duty",
+  "gui.immersive_engines.gearbox.clutch_mode.standard": "Standard",
+  "gui.immersive_engines.gearbox.clutch_mode.tooltip": "Standard: for fast engines (engages from 1000 RPM). Heavy duty: for slow engines with huge torque like the Gigantic Marine Diesel (engages from 150 RPM, holds 15000 N·m, shifts at low input speeds).",
   "gui.immersive_engines.gearbox.clutch": "Clutch",
   "gui.immersive_engines.gearbox.clutch.locked": "engaged",
   "gui.immersive_engines.gearbox.clutch.open": "open (freewheeling)",
@@ -269,6 +274,9 @@
   "message.immersive_engines.gearbox.analyzer.clutch.open": "open (freewheeling)",
   "message.immersive_engines.gearbox.analyzer.clutch.seized": "SEIZED (overheated)",
   "message.immersive_engines.gearbox.analyzer.clutch.slipping": "slipping",
+  "message.immersive_engines.gearbox.analyzer.clutch_mode": "Clutch mode: %1$s",
+  "message.immersive_engines.gearbox.analyzer.clutch_mode.heavy_duty": "Heavy duty",
+  "message.immersive_engines.gearbox.analyzer.clutch_mode.standard": "Standard",
   "message.immersive_engines.gearbox.analyzer.clutch_heat": "Clutch heat: %1$s %%",
   "message.immersive_engines.gearbox.analyzer.clutch_seized": "Clutch overheated and seized: it grips solid until it cools down. Lighten the load or lower the target.",
   "message.immersive_engines.gearbox.analyzer.loss": "Gear + clutch loss: %1$s kW",

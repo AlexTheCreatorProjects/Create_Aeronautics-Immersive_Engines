@@ -28,6 +28,19 @@ public final class IEEngineTypes {
             .sound(net.alexthecreator.immersive_engines.simulation.audio.InlineFourSynth.Voice.DIESEL)
             .build());
 
+    /**
+     * Gigantic Marine Diesel (Prerelease12): no starter, driven start with 3× the diesel ignition delay; run it through
+     * a gearbox in HEAVY_DUTY clutch mode.
+     */
+    public static final double MARINE_IGNITION_DELAY_SCALE = 3.0;
+    public static final EngineType GIGANTIC_MARINE_DIESEL = EngineTypes.register(EngineType.builder(id("gigantic_marine_diesel"),
+                    IEBlocks.GIGANTIC_MARINE_DIESEL_CONTROLLER)
+            .structure(IEMultiblocks.GIGANTIC_MARINE_DIESEL, IEMultiblocks.MARINE_PORT_SLOTS)
+            .engine(EngineDefinitions.GIGANTIC_MARINE_DIESEL, def -> new CompressionIgnitionEngineController(def, MARINE_IGNITION_DELAY_SCALE))
+            .fuel(IETags.Fluids.DIESEL)
+            .sound(net.alexthecreator.immersive_engines.simulation.audio.InlineFourSynth.Voice.MARINE_DIESEL)
+            .build());
+
     private IEEngineTypes() {
     }
 

@@ -37,7 +37,7 @@ public class IEAdvancements extends AdvancementProvider {
 
     /** Engines whose first formation grants "engine_assembled" (any one of them is enough). */
     private static final List<MultiblockDefinition> ENGINES = List.of(IEMultiblocks.SIMPLE_4_STROKE_I4_GASOLINE_ENGINE,
-            IEMultiblocks.SIMPLE_4_STROKE_I4_DIESEL_ENGINE);
+            IEMultiblocks.SIMPLE_4_STROKE_I4_DIESEL_ENGINE, IEMultiblocks.GIGANTIC_MARINE_DIESEL);
 
     public IEAdvancements(PackOutput output, CompletableFuture<HolderLookup.Provider> registries, ExistingFileHelper existingFileHelper) {
         super(output, registries, existingFileHelper, List.of(new ImmersiveEnginesAdvancements()));

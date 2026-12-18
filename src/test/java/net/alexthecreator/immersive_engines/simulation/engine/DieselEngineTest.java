@@ -125,7 +125,7 @@ class DieselEngineTest {
         // turned by the drivetrain (another engine) to 1000 RPM
         e.restore(new EngineController.Snapshot(EngineState.STOPPED, EngineNotice.NONE, 1000, 20, 0, 0, 0, false));
         assertEquals(EngineNotice.NONE, e.requestStart(env));
-        assertEquals(EngineState.RUNNING, e.state());
+        assertEquals(EngineState.CRANKING, e.state(), "Prerelease12: cranked by the drivetrain until it fires");
         run(e, env, 200);
         assertEquals(EngineState.RUNNING, e.state(), "keeps running on its own");
         assertEquals(0, env.energyUsed, "never drew starter energy");

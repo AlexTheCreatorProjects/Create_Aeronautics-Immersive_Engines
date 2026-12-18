@@ -34,7 +34,7 @@ public class GearboxScreen extends AbstractContainerScreen<GearboxMenu> {
     public GearboxScreen(GearboxMenu menu, Inventory playerInventory, Component title) {
         super(menu, playerInventory, title);
         imageWidth = 224;
-        imageHeight = 140;
+        imageHeight = 164; // room for the clutch mode button (Prerelease12)
     }
 
     @Override
@@ -46,7 +46,20 @@ public class GearboxScreen extends AbstractContainerScreen<GearboxMenu> {
         addRenderableWidget(targetBox);
         addRenderableWidget(Button.builder(Component.translatable(KEY + "apply"), b -> apply())
                 .bounds(leftPos + imageWidth - 68, topPos + imageHeight - 26, 60, 20).build());
+        // Clutch mode (Prerelease12): STANDARD for fast engines, HEAVY_DUTY for slow ones with huge torque.
+        clutchButton = addRenderableWidget(Button.builder(clutchLabel(), b -> minecraft.gameMode.handleInventoryButtonClick(
+                        menu.containerId, GearboxMenu.BUTTON_CLUTCH_MODE))
+                .bounds(leftPos + 8, topPos + imageHeight - 26, 120, 20)
+                .tooltip(net.minecraft.client.gui.components.Tooltip.create(Component.translatable(KEY + "clutch_mode.tooltip")))
+                .build());
         fieldInitialised = false;
+    }
+
+    private Button clutchButton;
+
+    private Component clutchLabel() {
+        return Component.translatable(KEY + "clutch_mode", Component.translatable(KEY + "clutch_mode."
+                + (menu.hasFlag(GearboxMenu.FLAG_HEAVY_CLUTCH) ? "heavy_duty" : "standard")));
     }
 
     private void apply() {
@@ -61,6 +74,9 @@ public class GearboxScreen extends AbstractContainerScreen<GearboxMenu> {
     @Override
     protected void containerTick() {
         super.containerTick();
+        if (clutchButton != null) {
+            clutchButton.setMessage(clutchLabel());
+        }
         if (!fieldInitialised && menu.hasFlag(1) && !targetBox.isFocused()) {
             targetBox.setValue(Integer.toString(menu.value(GearboxMenu.DATA_TARGET)));
             fieldInitialised = true;

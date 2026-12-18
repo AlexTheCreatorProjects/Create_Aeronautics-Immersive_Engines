@@ -92,7 +92,9 @@ public final class MultiblockMember {
     private static final class Ignored {
         static final Set<Property<?>> PROPERTIES = Set.of(MultiblockFormation.FORMED,
                 EnginePortBlock.MODE, EnginePortBlock.GEARBOX, BlockStateProperties.WATERLOGGED, BlockStateProperties.POWERED, BlockStateProperties.ENABLED,
-                BlockStateProperties.LIT);
+                BlockStateProperties.LIT,
+                // Scaffolding (Prerelease12, the marine diesel's walkway): its support distance depends on what is below
+                BlockStateProperties.STABILITY_DISTANCE, BlockStateProperties.BOTTOM);
     }
 
     public static boolean isIgnored(Property<?> property) {

@@ -34,7 +34,22 @@ public final class ExternalCooling {
 
     /** Heat the loop would take from an engine at {@code engineC} (W, ≥ 0), with enough coolant available. */
     public static double engineDemandW(double engineC, double ambientC) {
-        return Math.max(0, ENGINE_W_PER_K * (engineC - (ambientC + COOLANT_ABOVE_AMBIENT_C)));
+        return engineDemandW(engineC, ambientC, 1.0);
+    }
+
+    /**
+     * As above for an engine whose water jacket is {@code sizeScale} times an I4's (Prerelease12: {@link #sizeScale}).
+     */
+    public static double engineDemandW(double engineC, double ambientC, double sizeScale) {
+        return Math.max(0, ENGINE_W_PER_K * sizeScale * (engineC - (ambientC + COOLANT_ABOVE_AMBIENT_C)));
+    }
+
+    /**
+     * How much larger an engine's coolant transfer is than an I4's: its own cooling over the I4 diesel's 160 W/K, never
+     * below 1 (both I4s: 1).
+     */
+    public static double sizeScale(EngineDefinition definition) {
+        return Math.max(1.0, definition.coolingWattsPerKelvin() / 160.0);
     }
 
     /** Coolant (mB) needed to carry {@code joules}. */

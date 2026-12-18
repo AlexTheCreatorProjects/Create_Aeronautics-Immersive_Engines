@@ -24,12 +24,12 @@ public final class CompoundGearSelector implements RatioControl {
     }
 
     @Override
-    public boolean tick(double inputRpm, double outputRpm, double outputTorqueNm, double demand, int targetRpm) {
+    public boolean tick(double inputRpm, double outputRpm, double outputTorqueNm, double demand, int targetRpm, ClutchMode mode) {
         if (ticksSinceShift < GearboxMath.SHIFT_DWELL_TICKS) {
             ticksSinceShift++;
             return false;
         }
-        int next = GearboxMath.selectCompoundIndex(inputRpm, outputRpm, outputTorqueNm, demand, targetRpm, index);
+        int next = GearboxMath.selectCompoundIndex(inputRpm, outputRpm, outputTorqueNm, demand, targetRpm, index, mode);
         if (next == index) {
             return false;
         }

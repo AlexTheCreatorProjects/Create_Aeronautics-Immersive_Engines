@@ -13,7 +13,12 @@ public sealed interface RatioControl permits CompoundGearSelector, CvtRatioContr
      *
      * @return true when {@link #ratio()} changed (the drivetrain topology must be rebuilt)
      */
-    boolean tick(double inputRpm, double outputRpm, double outputTorqueNm, double demand, int targetRpm);
+    boolean tick(double inputRpm, double outputRpm, double outputTorqueNm, double demand, int targetRpm, ClutchMode mode);
+
+    /** As above with the standard clutch. */
+    default boolean tick(double inputRpm, double outputRpm, double outputTorqueNm, double demand, int targetRpm) {
+        return tick(inputRpm, outputRpm, outputTorqueNm, demand, targetRpm, ClutchMode.STANDARD);
+    }
 
     /** Persisted state as one number (compound index, or CVT ratio). */
     double saveState();

@@ -69,6 +69,40 @@ public final class IEMultiblocks {
     public static final MultiblockDefinition SIMPLE_4_STROKE_I4_DIESEL_ENGINE = i4("simple_4_stroke_i4_diesel_engine",
             IEBlocks.SIMPLE_4_STROKE_I4_DIESEL_ENGINE_CONTROLLER);
 
+    /**
+     * Gigantic Marine Diesel (Prerelease12), structure file {@code gigantic_marine_diesel.nbt}: 4 wide × 7 high × 11 long
+     * plus the four fuel tanks and the scaffolding walkway on the front side. The controller sits in the middle of the
+     * front face, one block above the floor (local (0,0,0)); the body is right −5..5, up −1..5, back 0..3. Engine Ports
+     * may replace the casing anywhere around the bottom layer (up = −1), see {@link #MARINE_PORT_SLOTS}.
+     */
+    public static final List<PortSlot> MARINE_PORT_SLOTS = marinePortSlots();
+
+    public static final MultiblockDefinition GIGANTIC_MARINE_DIESEL = withPortSlots("gigantic_marine_diesel",
+            IEBlocks.GIGANTIC_MARINE_DIESEL_CONTROLLER, MARINE_PORT_SLOTS);
+
+    private static List<PortSlot> marinePortSlots() {
+        List<PortSlot> slots = new java.util.ArrayList<>();
+        for (int right = -5; right <= 3; right++) { // front face, not behind the fuel tanks (right 4..5)
+            slots.add(new PortSlot(new Vec3i(right, -1, 0), MultiblockMember.RelativeFacing.FRONT));
+        }
+        for (int right = -5; right <= 5; right++) { // back face
+            slots.add(new PortSlot(new Vec3i(right, -1, 3), MultiblockMember.RelativeFacing.BACK));
+        }
+        for (int back = 1; back <= 2; back++) { // both ends
+            slots.add(new PortSlot(new Vec3i(-5, -1, back), MultiblockMember.RelativeFacing.LEFT));
+            slots.add(new PortSlot(new Vec3i(5, -1, back), MultiblockMember.RelativeFacing.RIGHT));
+        }
+        return List.copyOf(slots);
+    }
+
+    private static MultiblockDefinition withPortSlots(String id, Supplier<? extends Block> controller, List<PortSlot> slots) {
+        MultiblockDefinition.Builder builder = MultiblockDefinition.builder(id(id), controller);
+        for (PortSlot slot : slots) {
+            builder.alternative(slot.offset(), IEBlocks.ENGINE_PORT);
+        }
+        return builder.build();
+    }
+
     private static MultiblockDefinition i4(String id, Supplier<? extends Block> controller) {
         MultiblockDefinition.Builder builder = MultiblockDefinition.builder(id(id), controller);
         for (PortSlot slot : I4_PORT_SLOTS) {

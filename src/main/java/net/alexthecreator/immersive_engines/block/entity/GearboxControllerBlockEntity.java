@@ -165,6 +165,17 @@ public class GearboxControllerBlockEntity extends BlockEntity implements Multibl
         }
     }
 
+    /** The clutch mode (Prerelease12): STANDARD for fast engines, HEAVY_DUTY for slow high-torque ones. */
+    public net.alexthecreator.immersive_engines.simulation.gearbox.ClutchMode clutchMode() {
+        return clutch.mode();
+    }
+
+    /** Server-side: switches to the next clutch mode (GUI button). */
+    public void cycleClutchMode() {
+        clutch.setMode(clutch.mode().next());
+        setChanged();
+    }
+
     /** True when the target cannot be reached with the available ratios (the range end is used). */
     public boolean isTargetOutOfRange() {
         if (inputRpm < GearboxMath.MIN_INPUT_RPM || targetRpm <= 0) {
@@ -194,7 +205,7 @@ public class GearboxControllerBlockEntity extends BlockEntity implements Multibl
             return; // not touched: its network freezes instead of running with a missing gearbox
         }
         HighSpeedNetworkManager manager = HighSpeedNetworkManager.get(serverLevel);
-        if (ratioControl.tick(inputRpm, outputRpm, clutch.torqueOutNm(), manager.powerDemandAt(worldPosition), targetRpm)) {
+        if (ratioControl.tick(inputRpm, outputRpm, clutch.torqueOutNm(), manager.powerDemandAt(worldPosition), targetRpm, clutch.mode())) {
             setChanged(); // the clutch takes up the new ratio; no network rebuild
         }
         updateClutch(manager);
@@ -399,6 +410,8 @@ public class GearboxControllerBlockEntity extends BlockEntity implements Multibl
                 .withStyle(ChatFormatting.GRAY));
         lines.add(Component.translatable(ANALYZER + "clutch", Component.translatable(ANALYZER + "clutch." + clutchState().name().toLowerCase(Locale.ROOT)),
                 value(Math.round(clutch.torqueInNm()))).withStyle(ChatFormatting.GRAY));
+        lines.add(Component.translatable(ANALYZER + "clutch_mode", Component.translatable(ANALYZER + "clutch_mode." + clutch.mode().name().toLowerCase(Locale.ROOT)))
+                .withStyle(ChatFormatting.GRAY));
         lines.add(Component.translatable(ANALYZER + "clutch_heat", value(Math.round(clutch.heatFraction() * 100)))
                 .withStyle(clutch.isSeized() ? ChatFormatting.RED : clutch.heatFraction() > 0.7 ? ChatFormatting.GOLD : ChatFormatting.GRAY));
         if (clutch.isSeized()) {
@@ -453,7 +466,8 @@ public class GearboxControllerBlockEntity extends BlockEntity implements Multibl
                 case GearboxMenu.DATA_LOSS_W -> clampShort(lossW());
                 case GearboxMenu.DATA_CLUTCH -> clutchState().ordinal();
                 case GearboxMenu.DATA_FLAGS -> (isFormed() ? 1 : 0) | (structureAvailable ? 2 : 0)
-                        | (kind == GearboxKind.ADVANCED ? 4 : 0) | (isTargetOutOfRange() ? 8 : 0);
+                        | (kind == GearboxKind.ADVANCED ? 4 : 0) | (isTargetOutOfRange() ? 8 : 0)
+                        | (clutch.mode() == net.alexthecreator.immersive_engines.simulation.gearbox.ClutchMode.HEAVY_DUTY ? 16 : 0);
                 default -> 0;
             };
         }
@@ -474,10 +488,19 @@ public class GearboxControllerBlockEntity extends BlockEntity implements Multibl
 
     // ---------------------------------------------------------------- persistence
 
+    private static net.alexthecreator.immersive_engines.simulation.gearbox.ClutchMode parseClutchMode(String name) {
+        try {
+            return net.alexthecreator.immersive_engines.simulation.gearbox.ClutchMode.valueOf(name);
+        } catch (IllegalArgumentException e) {
+            return net.alexthecreator.immersive_engines.simulation.gearbox.ClutchMode.STANDARD;
+        }
+    }
+
     @Override
     protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.saveAdditional(tag, registries);
         tag.putInt("TargetRpm", targetRpm);
+        tag.putString("ClutchMode", clutch.mode().name());
         tag.putDouble("RatioState", ratioControl.saveState());
         tag.putDouble("InputRpm", inputRpm);
         tag.putDouble("OutputRpm", outputRpm);
@@ -496,6 +519,8 @@ public class GearboxControllerBlockEntity extends BlockEntity implements Multibl
         }
         inputRpm = Math.max(0, tag.getDouble("InputRpm"));
         outputRpm = Math.max(0, tag.getDouble("OutputRpm"));
+        clutch.setMode(tag.contains("ClutchMode") ? parseClutchMode(tag.getString("ClutchMode"))
+                : net.alexthecreator.immersive_engines.simulation.gearbox.ClutchMode.STANDARD);
         clutch.reset(inputRpm, outputRpm);
         clutch.restoreHeat(tag.getDouble("ClutchHeat"), tag.getBoolean("ClutchSeized"));
     }

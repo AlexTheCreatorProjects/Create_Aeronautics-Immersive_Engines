@@ -50,6 +50,8 @@ The exact class and block-entity arrangement should follow NeoForge 1.21.1 patte
 
 **Decided (Prerelease11): Simple 4 Stroke I4 Diesel Engine** (`simple_4_stroke_i4_diesel_engine`, controller `simple_4_stroke_i4_diesel_engine_controller`, fuel Diesel): same layout and port slots as the gasoline I4 for now; compression ignition, all-speed governor (lever = target speed), 230 N·m @ 2000 RPM, limiter 4200–4500, ≈ 30 % less fuel per kWh, heavier crank. Formed look, sounds and Ponder are the gasoline I4's until the user makes its own.
 
+**Decided (Prerelease12): Gigantic Marine Diesel** (`gigantic_marine_diesel`, controller `gigantic_marine_diesel_controller`, fuel Diesel): the user's 4 × 7 × 11 structure with 4 fuel tanks and a scaffolding walkway; Engine Port slots all around the bottom layer. Very slow (idle 120, governed ≈ 540 RPM) with enormous torque (12 000 N·m), large resistance and flywheel, high fuel use and heat (several Radiators needed at full load). No starter: another engine must turn it (through a gearbox) past 60 RPM, and it keeps needing that for the long cold-diesel ignition delay (3× the I4's). Gearboxes have a player-set **clutch mode**: Standard (fast engines) or Heavy duty (engages from 150 input RPM, 15 000 N·m, low shift points) for this engine.
+
 ### 4.2 Engine operating model
 
 The long-term engine simulation should support, where relevant to the engine type:

@@ -20,6 +20,16 @@ public final class ClutchCoupling {
     /** Stored slip heat, J, and whether the clutch is seized (both saved by the gearbox). */
     private double heatJ;
     private boolean seized;
+    /** Clutch size (Prerelease12, the gearbox's clutch mode): capacity, heat limit, cooling, seized grip. */
+    private ClutchMode mode = ClutchMode.STANDARD;
+
+    public void setMode(ClutchMode mode) {
+        this.mode = mode;
+    }
+
+    public ClutchMode mode() {
+        return mode;
+    }
 
     /**
      * Weight of the newest estimate of the other torques (exponential smoothing). The estimate is J·a from last tick,
@@ -45,9 +55,10 @@ public final class ClutchCoupling {
         if (seized) {
             // Seized: grips at any speed and does not govern (only the freewheel still lets an overrunning output go).
             torqueOutNm = GearboxMath.couplingTorqueOutNm(ratio, inputRpm, outputRpm, jIn, jOut, qInOther, qOutOther, dtSeconds,
-                    1e9, GearboxMath.CLUTCH_SEIZED_NM);
+                    1e9, GearboxMath.CLUTCH_SEIZED_NM * mode.heatScale());
         } else {
-            torqueOutNm = GearboxMath.couplingTorqueOutNm(ratio, inputRpm, outputRpm, jIn, jOut, qInOther, qOutOther, dtSeconds, maxOutputRpm);
+            torqueOutNm = GearboxMath.couplingTorqueOutNm(ratio, inputRpm, outputRpm, jIn, jOut, qInOther, qOutOther, dtSeconds, maxOutputRpm,
+                    mode.capacityNm(inputRpm));
         }
         updateHeat(slipLossW(inputRpm, outputRpm), dtSeconds);
         return torqueOutNm;
@@ -55,13 +66,18 @@ public final class ClutchCoupling {
 
     /** Adds slip heat, removes cooling, seizes at the limit and releases once cool (see {@link GearboxMath}). */
     void updateHeat(double slipW, double dtSeconds) {
-        heatJ += (slipW - GearboxMath.CLUTCH_COOLING_W - GearboxMath.CLUTCH_COOLING_PER_SECOND * heatJ) * dtSeconds;
+        heatJ += (slipW - GearboxMath.CLUTCH_COOLING_W * mode.heatScale() - GearboxMath.CLUTCH_COOLING_PER_SECOND * heatJ) * dtSeconds;
         heatJ = Math.max(0, heatJ);
-        if (heatJ >= GearboxMath.CLUTCH_HEAT_LIMIT_J) {
+        if (heatJ >= heatLimitJ()) {
             seized = true;
-        } else if (seized && heatJ <= GearboxMath.CLUTCH_RELEASE_FRACTION * GearboxMath.CLUTCH_HEAT_LIMIT_J) {
+        } else if (seized && heatJ <= GearboxMath.CLUTCH_RELEASE_FRACTION * heatLimitJ()) {
             seized = false;
         }
+    }
+
+    /** Slip energy that seizes this clutch, J (scaled with its mode). */
+    public double heatLimitJ() {
+        return GearboxMath.CLUTCH_HEAT_LIMIT_J * mode.heatScale();
     }
 
     public double heatJ() {
@@ -70,7 +86,7 @@ public final class ClutchCoupling {
 
     /** Heat as a fraction of the seizing limit, 0..1. */
     public double heatFraction() {
-        return Math.min(1.0, heatJ / GearboxMath.CLUTCH_HEAT_LIMIT_J);
+        return Math.min(1.0, heatJ / heatLimitJ());
     }
 
     public boolean isSeized() {

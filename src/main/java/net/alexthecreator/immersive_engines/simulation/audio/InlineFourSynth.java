@@ -65,6 +65,8 @@ public final class InlineFourSynth {
         public static final Voice GASOLINE = new Voice(120, 3.9, 10.7, 1100, 130, 0.35, 0.4, 0, 0.02, 0.06, 0.28, 0.025, 0.16, 12);
         /** Diesel inline-four: clatter, deeper and lumpier, constant intake roar, heavy slow cranking. */
         public static final Voice DIESEL = new Voice(140, 4.6, 13.5, 750, 95, 0.5, 0.65, 1.0, 0.045, 0.015, 0.4, 0.045, 0.24, 10);
+        /** Gigantic Marine Diesel (Prerelease12): long, deep thumps from big pipes; a slow, heavy, lumpy beat. */
+        public static final Voice MARINE_DIESEL = new Voice(165, 9.5, 30.0, 380, 48, 0.85, 0.8, 0.6, 0.06, 0.02, 0.5, 0.06, 0.4, 8);
     }
 
     private final Voice voice;

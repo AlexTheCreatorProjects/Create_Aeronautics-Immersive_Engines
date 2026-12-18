@@ -28,7 +28,10 @@ public class GearboxMenu extends AbstractContainerMenu {
     public static final int DATA_STAGE1 = 4;
     public static final int DATA_STAGE2 = 5;
     public static final int DATA_LOSS_W = 6;
-    /** bit 0 formed, bit 1 available, bit 2 advanced (CVT), bit 3 target out of range */
+    /** bit 0 formed, bit 1 available, bit 2 advanced (CVT), bit 3 target out of range, bit 4 heavy-duty clutch */
+    public static final int FLAG_HEAVY_CLUTCH = 16;
+    /** Button id that switches the clutch mode (ids 0..MAX_TARGET_RPM set the target). */
+    public static final int BUTTON_CLUTCH_MODE = GearboxMath.MAX_TARGET_RPM + 1;
     public static final int DATA_FLAGS = 7;
     /** GearboxControllerBlockEntity.ClutchState ordinal */
     public static final int DATA_CLUTCH = 8;
@@ -63,12 +66,16 @@ public class GearboxMenu extends AbstractContainerMenu {
 
     @Override
     public boolean clickMenuButton(Player player, int id) {
-        if (id < 0 || id > GearboxMath.MAX_TARGET_RPM) {
+        if (id < 0 || id > BUTTON_CLUTCH_MODE) {
             return false;
         }
         return access.evaluate((level, pos) -> {
             if (level.isClientSide || !(level.getBlockEntity(pos) instanceof GearboxControllerBlockEntity gearbox)) {
                 return false;
+            }
+            if (id == BUTTON_CLUTCH_MODE) {
+                gearbox.cycleClutchMode();
+                return true;
             }
             gearbox.setTargetRpm(id);
             return true;

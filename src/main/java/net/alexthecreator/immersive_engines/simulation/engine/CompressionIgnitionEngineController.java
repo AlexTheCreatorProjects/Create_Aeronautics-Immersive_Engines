@@ -23,14 +23,27 @@ public class CompressionIgnitionEngineController extends EngineController {
     /** ... at −20 °C and below (frost). */
     public static final int FROST_IGNITION_TICKS = 140;
 
+    /** Multiplier on {@link #ignitionDelayTicks} (big engines need much longer to heat their cylinders). */
+    private final double ignitionDelayScale;
+
     public CompressionIgnitionEngineController(EngineDefinition definition) {
+        this(definition, 1.0);
+    }
+
+    public CompressionIgnitionEngineController(EngineDefinition definition, double ignitionDelayScale) {
         super(definition);
+        this.ignitionDelayScale = ignitionDelayScale;
+    }
+
+    /** This engine's cranking ticks before the first firing at {@code temperatureC}. */
+    public int ignitionDelayTicksFor(double temperatureC) {
+        return (int) Math.round(ignitionDelayTicks(temperatureC) * ignitionDelayScale);
     }
 
     @Override
     protected boolean ignitionPossible(double rpm, double temperatureC) {
         return rpm >= definition.minFiringRpm()
-                && (state() != EngineState.CRANKING || crankTicks() >= ignitionDelayTicks(temperatureC));
+                && (state() != EngineState.CRANKING || crankTicks() >= ignitionDelayTicksFor(temperatureC));
     }
 
     /**

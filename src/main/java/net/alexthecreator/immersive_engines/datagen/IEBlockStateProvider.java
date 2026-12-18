@@ -55,6 +55,10 @@ public class IEBlockStateProvider extends BlockStateProvider {
         splitPart(IEBlocks.SIMPLE_4_STROKE_I4_DIESEL_ENGINE_CONTROLLER,
                 models().orientable(name(IEBlocks.SIMPLE_4_STROKE_I4_DIESEL_ENGINE_CONTROLLER), casingTex,
                         tex("simple_4_stroke_i4_diesel_engine_controller_front"), casingTex), true);
+        // Gigantic Marine Diesel (Prerelease12): no formed model yet (TEMPORARY): its parts keep their own look.
+        ModelFile marine = models().orientable(name(IEBlocks.GIGANTIC_MARINE_DIESEL_CONTROLLER), casingTex,
+                tex("gigantic_marine_diesel_controller_front"), casingTex);
+        formedPart(IEBlocks.GIGANTIC_MARINE_DIESEL_CONTROLLER, marine, true, marine);
         // Members are plain blocks; formed, they become Multiblock Parts (Prerelease10.3) drawing their cell.
         blockWithItem(IEBlocks.ENGINE_CASING);
         enginePort(sidePort);

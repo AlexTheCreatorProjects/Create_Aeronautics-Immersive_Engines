@@ -50,4 +50,24 @@ public final class EngineDefinitions {
             110, 350, 100, 20, 180,
             0.28, 160, 30000,
             120, 90);
+
+    /**
+     * Gigantic Marine Diesel (Prerelease12): a slow-running ship engine (8 cylinders in the structure). Very slow (idle 120,
+     * governed up to 540, redline 600 RPM) with enormous torque (12 000 N·m @ 350 RPM, ≈ 500 kW): a gearbox in HEAVY_DUTY
+     * clutch mode brings it to propeller speed (9× ≈ 4900 RPM). No starter: it must be turned past 60 RPM by the
+     * drivetrain (another engine through a gearbox) and, being a big cold diesel, keeps needing that for a while (3× the
+     * diesel ignition delay: ≈ 9 s at 20 °C). Huge resistance (300 N·m static, 12 N·m per rad/s, 250 N·m pumping) and
+     * flywheel (300 kg·m²). About 38 mB/s at full power, and ≈ 160 kW of heat: its own cooling (600 W/K) handles a third;
+     * the rest needs several Radiators (its coolant transfer is 3.75× an I4's, see {@code ExternalCooling#sizeScale}).
+     */
+    public static final EngineDefinition GIGANTIC_MARINE_DIESEL = new EngineDefinition(
+            120, 600, 60, 60, 100, 70,
+            12_000, 350, 500, 0.4,
+            0, 0.12, 6.0,
+            300.0, 12.0,
+            250.0, 150.0, 300.0,
+            215, 0.84,
+            0, 0, 0, 40, 600,
+            0.30, 600, 600_000,
+            120, 90);
 }

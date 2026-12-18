@@ -37,6 +37,8 @@ public class IEBlocks {
             registerBlock("simple_4_stroke_i4_gasoline_engine_controller", () -> new EngineControllerBlock(metal()));
     public static final DeferredBlock<EngineControllerBlock> SIMPLE_4_STROKE_I4_DIESEL_ENGINE_CONTROLLER =
             registerBlock("simple_4_stroke_i4_diesel_engine_controller", () -> new EngineControllerBlock(metal()));
+    public static final DeferredBlock<EngineControllerBlock> GIGANTIC_MARINE_DIESEL_CONTROLLER =
+            registerBlock("gigantic_marine_diesel_controller", () -> new EngineControllerBlock(metal()));
     public static final DeferredBlock<Block> ENGINE_CASING =
             registerBlock("engine_casing", () -> new Block(metal()));
     public static final DeferredBlock<EnginePortBlock> ENGINE_PORT =

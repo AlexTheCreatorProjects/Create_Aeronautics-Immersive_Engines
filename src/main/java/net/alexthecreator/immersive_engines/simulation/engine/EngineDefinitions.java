@@ -57,7 +57,7 @@ public final class EngineDefinitions {
      * clutch mode brings it to propeller speed (9× ≈ 4900 RPM). No starter: it must be turned past 60 RPM by the
      * drivetrain (another engine through a gearbox) and, being a big cold diesel, keeps needing that for a while (3× the
      * diesel ignition delay: ≈ 9 s at 20 °C). Huge resistance (300 N·m static, 12 N·m per rad/s, 250 N·m pumping) and
-     * flywheel (300 kg·m²). About 38 mB/s at full power, and ≈ 160 kW of heat: its own cooling (600 W/K) handles a third;
+     * flywheel (300 kg·m²). About 38 mB/s at full power, and much heat (Prerelease12.3: 50 % of the fuel energy to the coolant, own cooling 600 W/K);
      * the rest needs several Radiators (its coolant transfer is 3.75× an I4's, see {@code ExternalCooling#sizeScale}).
      */
     public static final EngineDefinition GIGANTIC_MARINE_DIESEL = new EngineDefinition(
@@ -68,6 +68,6 @@ public final class EngineDefinitions {
             250.0, 150.0, 300.0,
             215, 0.84,
             0, 0, 0, 40, 600,
-            0.30, 600, 600_000,
+            0.50, 600, 600_000,
             120, 90);
 }

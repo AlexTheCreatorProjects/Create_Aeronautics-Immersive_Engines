@@ -354,8 +354,8 @@ public abstract class EngineController {
      * the heavy crank its engine braking. Not applied while cranking (the starter tuning already covers it).
      */
     private double pumpingTorque(double currentRpm) {
-        if (state == EngineState.CRANKING) {
-            return 0;
+        if (state == EngineState.CRANKING || (!definition.hasStarter() && !state.isActive())) {
+            return 0; // starterless engines (marine diesel) turn decompressed while not running (Prerelease12.3)
         }
         double fill = state == EngineState.RUNNING ? definition.cylinderFill(fuelOpening(currentRpm), currentRpm) : 0;
         return definition.pumpingTorque(currentRpm, fill);

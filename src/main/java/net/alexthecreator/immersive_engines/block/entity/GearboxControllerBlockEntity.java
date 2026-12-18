@@ -296,6 +296,12 @@ public class GearboxControllerBlockEntity extends BlockEntity implements Multibl
         }
 
         @Override
+        public double maxDrivenRpm() {
+            double drive = ratio() * inputRpm;
+            return clutch.isSeized() ? drive : Math.min(drive, GearboxMath.guardRpm(kind, targetRpm));
+        }
+
+        @Override
         public double resistTorqueNm(double rpm) {
             return rpm > 0 ? OUTPUT_DRAG_NM + OUTPUT_DRAG_NM_PER_KRPM * rpm / 1000.0 : 0;
         }

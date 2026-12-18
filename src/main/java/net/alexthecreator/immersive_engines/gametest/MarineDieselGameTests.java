@@ -95,18 +95,32 @@ public class MarineDieselGameTests {
      * I4 (controller (2,1,1)) → left port (3,1,2) → shaft → Mechanical Gearbox (input (5,1,2), output (9,1,2)) → shaft
      * (10,1,2) → the marine diesel's west end port (11,1,2), marine controller (16,2,1) facing north.
      */
+    /** The chain's blocks (Prerelease12.3: shared by the start and the clutch tests). */
+    private record Chain(EngineControllerBlockEntity i4, net.alexthecreator.immersive_engines.block.entity.GearboxControllerBlockEntity gearbox,
+                         EngineControllerBlockEntity marine) {
+    }
+
     @GameTest(template = "empty_24x9x8", timeoutTicks = 1300)
     public static void anI4StartsTheMarineDieselThroughAGearbox(GameTestHelper helper) {
+        Chain chain = buildChain(helper, IEBlocks.HIGH_SPEED_SHAFT.get().defaultBlockState()
+                .setValue(net.minecraft.world.level.block.RotatedPillarBlock.AXIS, Direction.Axis.X));
+        EngineControllerBlockEntity i4 = chain.i4();
+        var gearbox = chain.gearbox();
+        EngineControllerBlockEntity marine = chain.marine();
+        startAndCheck(helper, i4, gearbox, marine);
+    }
+
+    /** Builds the chain; {@code link} is the block at (10,1,2) between the gearbox output and the marine port. */
+    private static Chain buildChain(GameTestHelper helper, net.minecraft.world.level.block.state.BlockState link) {
         net.minecraft.world.level.block.state.BlockState powerOut = IEBlocks.ENGINE_PORT.get().defaultBlockState()
                 .setValue(net.alexthecreator.immersive_engines.block.custom.EnginePortBlock.MODE,
                         net.alexthecreator.immersive_engines.block.custom.EnginePortMode.POWER_OUTPUT);
         EngineControllerBlockEntity i4 = EngineGameTests.buildAndForm(helper, h -> h.setBlock(new BlockPos(3, 1, 2), powerOut));
         EngineGameTests.fillFuel(helper, new FluidStack(TestFuels.gasoline(), 4000));
         EngineGameTests.charge(helper, 20_000);
-        for (BlockPos shaft : new BlockPos[] {new BlockPos(4, 1, 2), new BlockPos(10, 1, 2)}) {
-            helper.setBlock(shaft, IEBlocks.HIGH_SPEED_SHAFT.get().defaultBlockState()
-                    .setValue(net.minecraft.world.level.block.RotatedPillarBlock.AXIS, Direction.Axis.X));
-        }
+        helper.setBlock(new BlockPos(4, 1, 2), IEBlocks.HIGH_SPEED_SHAFT.get().defaultBlockState()
+                .setValue(net.minecraft.world.level.block.RotatedPillarBlock.AXIS, Direction.Axis.X));
+        helper.setBlock(new BlockPos(10, 1, 2), link);
         BlockPos gearboxPos = new BlockPos(7, 1, 3);
         helper.setBlock(gearboxPos, IEBlocks.MECHANICAL_GEARBOX_CONTROLLER.get().defaultBlockState()
                 .setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.SOUTH));
@@ -130,7 +144,12 @@ public class MarineDieselGameTests {
         IFluidHandler tank = helper.getLevel().getCapability(net.neoforged.neoforge.capabilities.Capabilities.FluidHandler.BLOCK,
                 helper.absolutePos(StructureOrientation.toWorld(marinePos, EngineGameTests.FACING, new Vec3i(5, 0, -1))), Direction.UP);
         tank.fill(new FluidStack(TestFuels.diesel(), 8000), IFluidHandler.FluidAction.EXECUTE);
+        return new Chain(i4, gearbox, marine);
+    }
 
+    private static void startAndCheck(GameTestHelper helper, EngineControllerBlockEntity i4,
+                                      net.alexthecreator.immersive_engines.block.entity.GearboxControllerBlockEntity gearbox,
+                                      EngineControllerBlockEntity marine) {
         helper.runAfterDelay(2, () -> {
             helper.assertTrue(i4.start() == EngineNotice.NONE, "I4 start refused: " + i4.engine().notice());
             i4.engine().setThrottle(1.0);
@@ -149,6 +168,31 @@ public class MarineDieselGameTests {
             System.out.println("marine chain end: marine " + marine.engine().state() + " " + Math.round(marine.engine().rpm()) + " RPM");
             helper.assertTrue(marine.engine().state() == net.alexthecreator.immersive_engines.simulation.engine.EngineState.RUNNING,
                     "marine " + marine.engine().state() + " / " + marine.engine().notice());
+            helper.succeed();
+        });
+    }
+
+    /** Prerelease12.3: toggling a clutch between a gearbox and the marine diesel's flywheel must not create speed. */
+    @GameTest(template = "empty_24x9x8", timeoutTicks = 700)
+    public static void togglingAClutchOnTheMarineDieselCreatesNoSpeed(GameTestHelper helper) {
+        Chain chain = buildChain(helper, IEBlocks.HIGH_SPEED_CLUTCH.get().defaultBlockState()
+                .setValue(net.minecraft.world.level.block.RotatedPillarBlock.AXIS, Direction.Axis.X)
+                .setValue(net.alexthecreator.immersive_engines.block.custom.HighSpeedClutchBlock.ENGAGED, false));
+        BlockPos clutch = new BlockPos(10, 1, 2);
+        helper.runAfterDelay(2, () -> {
+            helper.assertTrue(chain.i4().start() == EngineNotice.NONE, "I4 start refused: " + chain.i4().engine().notice());
+            chain.i4().engine().setThrottle(1.0);
+        });
+        for (int t = 150; t < 600; t += 30) {
+            boolean engage = (t / 30) % 2 == 1;
+            helper.runAfterDelay(t, () -> helper.setBlock(clutch, helper.getBlockState(clutch)
+                    .setValue(net.alexthecreator.immersive_engines.block.custom.HighSpeedClutchBlock.ENGAGED, engage)));
+        }
+        double[] maxOutput = {0};
+        helper.onEachTick(() -> maxOutput[0] = Math.max(maxOutput[0], chain.gearbox().outputRpm()));
+        helper.runAfterDelay(620, () -> {
+            System.out.println("clutch toggling: max gearbox output " + maxOutput[0] + " RPM");
+            helper.assertTrue(maxOutput[0] < 1000, "gearbox output reached " + maxOutput[0] + " RPM (target 100)");
             helper.succeed();
         });
     }

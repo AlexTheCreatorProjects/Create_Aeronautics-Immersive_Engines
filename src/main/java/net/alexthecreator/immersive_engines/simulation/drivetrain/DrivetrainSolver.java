@@ -69,6 +69,8 @@ public final class DrivetrainSolver {
             double rpmRef = EngineUnits.radPerSecToRpm(omega);
             double totalDrive = 0;
             double totalResist = 0;
+            double cappedDrive = 0;
+            double ceilingRad = Double.POSITIVE_INFINITY;
             for (int i = 0; i < n; i++) {
                 Entry e = entries.get(i);
                 double rpm = e.k() * rpmRef;
@@ -76,12 +78,22 @@ public final class DrivetrainSolver {
                 resist[i] = e.member().resistTorqueNm(rpm);
                 totalDrive += e.k() * drive[i];
                 totalResist += e.k() * resist[i];
+                double cap = e.member().maxDrivenRpm();
+                if (drive[i] > 0 && e.k() > 0 && cap < Double.POSITIVE_INFINITY) {
+                    cappedDrive += e.k() * drive[i];
+                    ceilingRad = Math.min(ceilingRad, EngineUnits.rpmToRadPerSec(Math.max(0, cap) / e.k()));
+                }
             }
             double next;
             if (locked || massless || (omega <= 0 && totalDrive <= totalResist)) {
                 next = 0; // jammed, or at rest and unable to break away
             } else {
                 next = Math.max(0, omega + (totalDrive - totalResist) / inertia * dt);
+                if (cappedDrive > 0 && next > ceilingRad) {
+                    // capped drivers (clutches) only up to their ceiling; whatever else drives may go further
+                    double without = Math.max(0, omega + (totalDrive - cappedDrive - totalResist) / inertia * dt);
+                    next = Math.min(next, Math.max(without, Math.max(omega, ceilingRad)));
+                }
             }
             double alpha = (next - omega) / dt;
             omega = next;

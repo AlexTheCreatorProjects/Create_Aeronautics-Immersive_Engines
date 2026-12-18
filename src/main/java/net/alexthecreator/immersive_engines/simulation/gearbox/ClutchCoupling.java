@@ -40,9 +40,25 @@ public final class ClutchCoupling {
      */
     static final double ESTIMATE_SMOOTHING = 0.35;
 
+    private double previousJIn;
+    private double previousJOut;
+
+    private static boolean inertiaJumped(double j, double previous) {
+        return previous > 0 && (j > 2 * previous || j < 0.5 * previous);
+    }
+
     public double update(double ratio, double inputRpm, double outputRpm, double jIn, double jOut, double dtSeconds,
                          double maxOutputRpm) {
         double toRad = Math.PI / 30.0;
+        if (inertiaJumped(jIn, previousJIn) || inertiaJumped(jOut, previousJOut)) {
+            // the network changed (e.g. a manual clutch toggled): last tick's load estimates belong to another network
+            qInOtherFiltered = 0;
+            qOutOtherFiltered = 0;
+            previousInputRpm = inputRpm;
+            previousOutputRpm = outputRpm;
+        }
+        previousJIn = jIn;
+        previousJOut = jOut;
         double aIn = (inputRpm - previousInputRpm) * toRad / dtSeconds;
         double aOut = (outputRpm - previousOutputRpm) * toRad / dtSeconds;
         qInOtherFiltered += ESTIMATE_SMOOTHING * (jIn * aIn + this.ratio * torqueOutNm - qInOtherFiltered);

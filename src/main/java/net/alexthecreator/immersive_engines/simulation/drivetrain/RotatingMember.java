@@ -40,6 +40,14 @@ public interface RotatingMember {
      * Power request of a driving member, 0..1 (an engine: its throttle while running, else 0); {@code NaN} for members that
      * do not drive. Read by automatic gearboxes for their shift points ({@code GearboxMath#upshiftRpm}).
      */
+    /**
+     * Speed this member can drive the shaft to at most, RPM (Prerelease12.3: a clutch never pushes its output past the
+     * speed its gears turn it). Infinite = no limit.
+     */
+    default double maxDrivenRpm() {
+        return Double.POSITIVE_INFINITY;
+    }
+
     default double powerDemand() {
         return Double.NaN;
     }

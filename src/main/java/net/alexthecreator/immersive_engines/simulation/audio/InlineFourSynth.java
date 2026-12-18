@@ -57,22 +57,19 @@ public final class InlineFourSynth {
      * @param runUnevenness    the same while running (idle lumpiness)
      * @param compressionPuff  the puff of a compression stroke without combustion
      * @param starterRatio     ring gear : pinion (starter motor speed per crank speed)
-     * @param blast            the detonation itself (Prerelease12.2, huge cylinders): a sub-bass thump falling in pitch plus a
-     *                         rumble at every firing, scaled by the combustion strength; 0 = none (the I4s)
      */
     public record Voice(double pulseDegrees, double headerMs, double tailPipeMs, double mufflerHz, double chamberHz,
                         double chamberGain, double idlePulse, double knock, double intakeBase, double intakeLoad,
-                        double crankUnevenness, double runUnevenness, double compressionPuff, double starterRatio,
-                        double blast) {
+                        double crankUnevenness, double runUnevenness, double compressionPuff, double starterRatio) {
         /** Petrol inline-four. */
-        public static final Voice GASOLINE = new Voice(120, 3.9, 10.7, 1100, 130, 0.35, 0.4, 0, 0.02, 0.06, 0.28, 0.025, 0.16, 12, 0);
+        public static final Voice GASOLINE = new Voice(120, 3.9, 10.7, 1100, 130, 0.35, 0.4, 0, 0.02, 0.06, 0.28, 0.025, 0.16, 12);
         /** Diesel inline-four: clatter, deeper and lumpier, constant intake roar, heavy slow cranking. */
-        public static final Voice DIESEL = new Voice(140, 4.6, 13.5, 750, 95, 0.5, 0.65, 1.0, 0.045, 0.015, 0.4, 0.045, 0.24, 10, 0);
+        public static final Voice DIESEL = new Voice(140, 4.6, 13.5, 750, 95, 0.5, 0.65, 1.0, 0.045, 0.015, 0.4, 0.045, 0.24, 10);
         /**
-         * Gigantic Marine Diesel (Prerelease12, blast since 12.2): every firing is a massive detonation (sub-bass thump
-         * and rumble), through huge pipes (long header and tail pipe, 300 Hz muffler, 42 Hz chamber); a slow, lumpy beat.
+         * Gigantic Marine Diesel (Prerelease12.4): the diesel voice made heavier: longer pulses, bigger pipes, a deeper
+         * muffler and chamber with more boom, stronger clatter and compression puffs, lumpier.
          */
-        public static final Voice MARINE_DIESEL = new Voice(170, 11.0, 34.0, 300, 42, 1.0, 1.0, 0.8, 0.06, 0.03, 0.5, 0.07, 0.45, 8, 1.0);
+        public static final Voice MARINE_DIESEL = new Voice(155, 7.0, 21.0, 480, 62, 0.75, 0.75, 1.2, 0.05, 0.02, 0.45, 0.06, 0.32, 10);
     }
 
     private final Voice voice;
@@ -106,17 +103,6 @@ public final class InlineFourSynth {
     private final Biquad knockBand = Biquad.bandPass(2900, 1.6);
     private final Biquad knockBody = Biquad.bandPass(950, 2.5);
     private double knockEnv;
-    // detonation (Voice.blast): sine thump with falling pitch + low-passed noise rumble
-    private double blastEnv;
-    private double blastPhase;
-    private double blastHz;
-    private double blastRumble;
-    private static final double BLAST_START_HZ = 78;
-    private static final double BLAST_END_HZ = 33;
-    /** Per-sample decays: pitch fall ≈ 60 ms, loudness ≈ 0.22 s. */
-    private static final double BLAST_PITCH_DECAY = Math.exp(-1.0 / (0.06 * SAMPLE_RATE));
-    private static final double BLAST_DECAY = Math.exp(-1.0 / (0.22 * SAMPLE_RATE));
-    private static final double BLAST_RUMBLE_K = 1 - Math.exp(-TWO_PI * 140 / SAMPLE_RATE);
     private final Biquad intakeBand = Biquad.bandPass(1400, 1.2);
     private final Biquad tickBand = Biquad.bandPass(3600, 6);
     private final Biquad meshBand = Biquad.bandPass(1, 4);
@@ -250,20 +236,7 @@ public final class InlineFourSynth {
             starter = starterLevel * (0.035 * hum + 0.06 * mesh + 0.012 * brush);
         }
 
-        // ---- detonation (huge cylinders): a thump that drops in pitch, and a rumble
-        double blast = 0;
-        if (blastEnv > 1e-4) {
-            blastHz = BLAST_END_HZ + (blastHz - BLAST_END_HZ) * BLAST_PITCH_DECAY;
-            blastPhase += TWO_PI * blastHz / SAMPLE_RATE;
-            if (blastPhase > TWO_PI) {
-                blastPhase -= TWO_PI;
-            }
-            blastRumble += (random.nextGaussian() - blastRumble) * BLAST_RUMBLE_K;
-            blast = blastEnv * (0.9 * Math.sin(blastPhase) + 2.2 * blastRumble);
-            blastEnv *= BLAST_DECAY;
-        }
-
-        double mix = exhaust + intake + ticks + knock + starter + blast;
+        double mix = exhaust + intake + ticks + knock + starter;
         return Math.tanh(mix * 1.4) * OUTPUT_GAIN;
     }
 
@@ -280,11 +253,6 @@ public final class InlineFourSynth {
         pulseStep[p] = degPerSample / voice.pulseDegrees();
         pulseAmp[p] = amp;
         pulseNoise[p] = 0.25 + 0.35 * firingLevel;
-        if (voice.blast() > 0 && firingLevel > 0.3) {
-            blastEnv = voice.blast() * combustion * CYLINDER_GAIN[cylinder] * (1 + 0.12 * random.nextGaussian());
-            blastHz = BLAST_START_HZ * (1 + 0.05 * random.nextGaussian());
-            blastPhase = 0;
-        }
         if (voice.knock() > 0 && firingLevel > 0.5) {
             knockEnv = voice.knock() * firingLevel * (1 - 0.45 * load) * CYLINDER_GAIN[cylinder] * (1 + 0.15 * random.nextGaussian());
         }

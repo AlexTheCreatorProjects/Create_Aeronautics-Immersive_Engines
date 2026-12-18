@@ -279,9 +279,7 @@ public class EngineControllerBlockEntity extends BlockEntity implements net.alex
             switch (mode.group()) {
                 case POWER -> powerPorts++;
                 case REDSTONE_CONTROL -> {
-                    Direction outward = slot.outward().resolve(facing);
-                    BlockPos source = portPos.relative(outward);
-                    int signal = level.isLoaded(source) ? level.getSignal(source, outward) : 0;
+                    int signal = controlSignal(portPos);
                     if (mode == EnginePortMode.REDSTONE_START_STOP) {
                         startStop = Math.max(startStop, signal);
                     } else {
@@ -320,6 +318,21 @@ public class EngineControllerBlockEntity extends BlockEntity implements net.alex
                 setChanged();
             }
         }
+    }
+
+    /**
+     * Redstone reaching a control port from any side (Prerelease12.2; before, only its outer face). Neighbouring
+     * Engine Ports are skipped, so a redstone output port next to it cannot feed back into it.
+     */
+    private int controlSignal(BlockPos portPos) {
+        int signal = 0;
+        for (Direction side : Direction.values()) {
+            BlockPos source = portPos.relative(side);
+            if (level.isLoaded(source) && !(level.getBlockState(source).getBlock() instanceof EnginePortBlock)) {
+                signal = Math.max(signal, level.getSignal(source, side));
+            }
+        }
+        return signal;
     }
 
     /** Whether a formed throttle port currently owns the throttle (GUI/computer throttle commands are refused). */

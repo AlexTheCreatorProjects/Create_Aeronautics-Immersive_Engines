@@ -44,7 +44,7 @@ public class ClimateGameTests {
             return;
         }
         EngineControllerBlockEntity engine = EngineGameTests.buildAndForm(helper);
-        var mob = helper.spawn(net.minecraft.world.entity.EntityType.PIG, 2, 1, 7);
+        var mob = helper.spawnWithNoFreeWill(net.minecraft.world.entity.EntityType.PIG, 2, 1, 7); // must not wander out of range
         double cold = ColdSweatTestSupport.heatPerBlock(engine, mob).stream().mapToDouble(Double::doubleValue).sum();
         helper.assertTrue(cold == 0, "cold engine heats: " + cold);
         engine.engine().restore(new net.alexthecreator.immersive_engines.simulation.engine.EngineController.Snapshot(

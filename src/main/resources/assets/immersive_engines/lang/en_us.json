@@ -179,7 +179,7 @@
   "gui.immersive_engines.gearbox.clutch_mode": "Clutch: %1$s",
   "gui.immersive_engines.gearbox.clutch_mode.heavy_duty": "Heavy duty",
   "gui.immersive_engines.gearbox.clutch_mode.standard": "Standard",
-  "gui.immersive_engines.gearbox.clutch_mode.tooltip": "Standard: for fast engines (engages from 1000 RPM). Heavy duty: for slow engines with huge torque like the Gigantic Marine Diesel (engages from 150 RPM, holds 15000 N·m, shifts at low input speeds).",
+  "gui.immersive_engines.gearbox.clutch_mode.tooltip": "§lStandard:§r for fast engines (engages from 1000 RPM).\n§lHeavy duty:§r for slow engines with huge torque like the Gigantic Marine Diesel (engages from 150 RPM, holds 15000 N·m, shifts at low input speeds).",
   "gui.immersive_engines.gearbox.clutch": "Clutch",
   "gui.immersive_engines.gearbox.clutch.locked": "engaged",
   "gui.immersive_engines.gearbox.clutch.open": "open (freewheeling)",

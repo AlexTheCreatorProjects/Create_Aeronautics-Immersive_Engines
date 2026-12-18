@@ -156,6 +156,9 @@ public class EnginePortBlock extends FormedMemberBlock implements net.minecraft.
 
     @Override
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hitResult) {
+        if (!MultiblockFormation.isFormed(state)) {
+            return InteractionResult.PASS; // unassembled: a plain block (Prerelease12.2), modes only matter once formed
+        }
         if (isRadiatorPiece(level, pos, state)) {
             return InteractionResult.PASS; // fixed role (goggles show it); nothing to do on click
         }

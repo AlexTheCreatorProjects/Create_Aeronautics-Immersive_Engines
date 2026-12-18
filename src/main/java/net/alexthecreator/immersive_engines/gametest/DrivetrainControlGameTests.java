@@ -278,6 +278,18 @@ public class DrivetrainControlGameTests {
         });
     }
 
+    /** Prerelease12.2: a control port takes redstone from any side, here from below. */
+    @GameTest(timeoutTicks = 100, template = "empty_5x5x9")
+    public static void redstoneControlPortTakesSignalsFromAnySide(GameTestHelper helper) {
+        EngineControllerBlockEntity engine = fueledEngine(helper, h -> h.setBlock(LEFT_PORT, port(EnginePortMode.REDSTONE_THROTTLE)));
+        helper.setBlock(LEFT_PORT.below(), Blocks.REDSTONE_BLOCK);
+        helper.runAfterDelay(3, () -> {
+            helper.assertTrue(engine.isThrottleRedstoneControlled(), "signal from below ignored");
+            helper.assertTrue(engine.engine().throttle() == 1.0, "throttle " + engine.engine().throttle());
+            helper.succeed();
+        });
+    }
+
     @GameTest(timeoutTicks = 100, template = "empty_5x5x9")
     public static void redstoneThrottleOwnsTheThrottle(GameTestHelper helper) {
         EngineControllerBlockEntity engine = fueledEngine(helper, h -> h.setBlock(LEFT_PORT, port(EnginePortMode.REDSTONE_THROTTLE)));

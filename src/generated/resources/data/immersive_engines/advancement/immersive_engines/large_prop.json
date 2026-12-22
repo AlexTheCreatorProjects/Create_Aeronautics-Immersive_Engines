@@ -1,0 +1,36 @@
+{
+  "parent": "immersive_engines:immersive_engines/engine_assembled",
+  "criteria": {
+    "placed": {
+      "conditions": {
+        "location": [
+          {
+            "block": "immersive_engines:high_speed_large_propeller",
+            "condition": "minecraft:block_state_property"
+          }
+        ]
+      },
+      "trigger": "minecraft:placed_block"
+    }
+  },
+  "display": {
+    "description": {
+      "color": "gold",
+      "translate": "advancement.immersive_engines.large_prop.description"
+    },
+    "icon": {
+      "count": 1,
+      "id": "immersive_engines:high_speed_large_propeller"
+    },
+    "show_toast": false,
+    "title": {
+      "translate": "advancement.immersive_engines.large_prop.title"
+    }
+  },
+  "requirements": [
+    [
+      "placed"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

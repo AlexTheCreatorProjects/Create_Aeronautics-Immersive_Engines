@@ -57,4 +57,17 @@ class ClutchCouplingTest {
         double seized = GearboxMath.couplingTorqueOutNm(1, 800, 0, 0.5, 0.5, 0, -50, DT, 1e9, GearboxMath.CLUTCH_SEIZED_NM);
         assertTrue(seized > 50, "seized clutch drives: " + seized);
     }
+
+    /** Prerelease12.6: a seized clutch with an engine on the input and a free, light output (manual clutch open) still cools. */
+    @Test
+    void aSeizedClutchCoolsEvenWhileItsOutputSlips() {
+        ClutchCoupling clutch = new ClutchCoupling();
+        clutch.restoreHeat(clutch.heatLimitJ(), true);
+        double out = 0;
+        for (int i = 0; i < 20 * 600 && clutch.isSeized(); i++) {
+            clutch.update(1.0, 2000, out, 0.5, 0.02, 0.05, 1e9);
+            out = (i % 2 == 0) ? 0 : 3000; // the output keeps jumping around: slip every tick
+        }
+        assertFalse(clutch.isSeized(), "still seized after 10 min, heat " + clutch.heatJ() + " of " + clutch.heatLimitJ());
+    }
 }

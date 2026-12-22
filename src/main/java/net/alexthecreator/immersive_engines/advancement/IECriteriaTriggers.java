@@ -16,6 +16,8 @@ public final class IECriteriaTriggers {
 
     public static final DeferredHolder<CriterionTrigger<?>, MultiblockFormedTrigger> MULTIBLOCK_FORMED =
             TRIGGERS.register("multiblock_formed", MultiblockFormedTrigger::new);
+    public static final DeferredHolder<CriterionTrigger<?>, EngineServicedTrigger> ENGINE_SERVICED =
+            TRIGGERS.register("engine_serviced", EngineServicedTrigger::new);
 
     private IECriteriaTriggers() {
     }
@@ -24,6 +26,13 @@ public final class IECriteriaTriggers {
     public static void multiblockFormed(Player player, net.minecraft.resources.ResourceLocation multiblockId) {
         if (player instanceof ServerPlayer serverPlayer) {
             MULTIBLOCK_FORMED.get().trigger(serverPlayer, multiblockId);
+        }
+    }
+
+    /** Server side: call when {@code player} serviced an engine ({@link EngineServicedTrigger#OIL} or {@link EngineServicedTrigger#REPAIR}). */
+    public static void engineServiced(Player player, String service) {
+        if (player instanceof ServerPlayer serverPlayer) {
+            ENGINE_SERVICED.get().trigger(serverPlayer, service);
         }
     }
 

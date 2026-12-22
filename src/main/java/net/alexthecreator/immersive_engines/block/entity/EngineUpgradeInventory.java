@@ -15,16 +15,23 @@ import org.jetbrains.annotations.NotNull;
  */
 public class EngineUpgradeInventory extends ItemStackHandler {
     private final Runnable onChanged;
+    private final java.util.function.Predicate<EngineUpgrade> allowed;
 
     public EngineUpgradeInventory(Runnable onChanged) {
+        this(onChanged, upgrade -> true);
+    }
+
+    /** {@code allowed}: upgrade types this engine takes (Prerelease12.6, {@code EngineType#allowsUpgrade}). */
+    public EngineUpgradeInventory(Runnable onChanged, java.util.function.Predicate<EngineUpgrade> allowed) {
         super(EngineUpgrades.SLOTS);
         this.onChanged = onChanged;
+        this.allowed = allowed;
     }
 
     @Override
     public boolean isItemValid(int slot, @NotNull ItemStack stack) {
         EngineUpgrade type = EngineUpgradeItem.typeOf(stack);
-        if (type == null) {
+        if (type == null || !allowed.test(type)) {
             return false;
         }
         for (int other = 0; other < getSlots(); other++) {
@@ -60,7 +67,11 @@ public class EngineUpgradeInventory extends ItemStackHandler {
     public EngineUpgrades upgrades() {
         java.util.List<ItemStack> stacks = new java.util.ArrayList<>();
         for (int slot = 0; slot < getSlots(); slot++) {
-            stacks.add(getStackInSlot(slot));
+            ItemStack stack = getStackInSlot(slot);
+            EngineUpgrade type = EngineUpgradeItem.typeOf(stack);
+            if (type != null && allowed.test(type)) { // ones put in before this rule do nothing
+                stacks.add(stack);
+            }
         }
         return summarize(stacks);
     }

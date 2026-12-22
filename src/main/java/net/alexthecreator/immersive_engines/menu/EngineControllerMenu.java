@@ -88,9 +88,18 @@ public class EngineControllerMenu extends AbstractContainerMenu {
 
     /** Client constructor (from the open-menu packet). */
     public EngineControllerMenu(int containerId, Inventory playerInventory, RegistryFriendlyByteBuf extraData) {
-        this(containerId, playerInventory, extraData.readBlockPos(), new SimpleContainerData(DATA_COUNT),
-                new net.alexthecreator.immersive_engines.block.entity.EngineUpgradeInventory(() -> {
-                }));
+        this(containerId, playerInventory, extraData.readBlockPos(), new SimpleContainerData(DATA_COUNT));
+    }
+
+    private EngineControllerMenu(int containerId, Inventory playerInventory, BlockPos pos, ContainerData data) {
+        this(containerId, playerInventory, pos, data, new net.alexthecreator.immersive_engines.block.entity.EngineUpgradeInventory(() -> {
+        }, upgrade -> !(playerInventory.player.level().getBlockEntity(pos) instanceof EngineControllerBlockEntity be)
+                || be.engineType().allowsUpgrade(upgrade)));
+    }
+
+    /** Client and server: the engine type (Prerelease12.6), or null if the controller is gone. */
+    public net.alexthecreator.immersive_engines.api.engine.@org.jetbrains.annotations.Nullable EngineType engineType() {
+        return access.evaluate((level, pos) -> level.getBlockEntity(pos) instanceof EngineControllerBlockEntity be ? be.engineType() : null, null);
     }
 
     /** Server constructor. */

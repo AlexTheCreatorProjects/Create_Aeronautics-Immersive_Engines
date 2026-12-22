@@ -204,8 +204,15 @@ public class EngineControllerScreen extends AbstractContainerScreen<EngineContro
                 temp >= 110 ? BAD : temp >= 95 ? WARN : TEXT);
 
         // amount includes fuel this engine cannot burn (the notice then says "Wrong fuel")
-        graphics.drawString(font, Component.translatable(KEY + "fuel", menu.fuelMb(), menu.fuelCapacityMb(), fmt(menu.fuelRateMbPerSec())),
-                8, 102, DIM, false);
+        var engineType = menu.engineType();
+        if (engineType != null && engineType.isElectric()) {
+            // Prerelease12.6: an electric engine burns no fuel; its "fuel units" are FE from the energy buffer
+            graphics.drawString(font, Component.translatable(KEY + "energy_use", fmt(menu.fuelRateMbPerSec() * engineType.fePerFuelUnit() / 20.0)),
+                    8, 102, DIM, false);
+        } else {
+            graphics.drawString(font, Component.translatable(KEY + "fuel", menu.fuelMb(), menu.fuelCapacityMb(), fmt(menu.fuelRateMbPerSec())),
+                    8, 102, DIM, false);
+        }
         graphics.drawString(font, Component.translatable(KEY + "energy", menu.energyFe(), menu.energyCapacityFe()),
                 8, 126, DIM, false);
         graphics.drawString(font, Component.translatable(KEY + (menu.isThrottleRedstoneControlled() ? "throttle_redstone" : "throttle_label")),

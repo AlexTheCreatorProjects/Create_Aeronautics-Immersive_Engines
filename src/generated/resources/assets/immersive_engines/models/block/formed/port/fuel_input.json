@@ -9,11 +9,12 @@
       "y": 180
     },
     "engine_full": {
-      "model": "immersive_engines:block/formed/port_full/fuel"
+      "model": "immersive_engines:block/formed/port_full_pipe",
+      "y": 90
     },
     "engine_full_cross": {
-      "model": "immersive_engines:block/formed/port_full/fuel",
-      "y": 90
+      "model": "immersive_engines:block/formed/port_full_pipe",
+      "y": 180
     },
     "gearbox_input": {
       "model": "immersive_engines:block/formed/gearbox/port_input"

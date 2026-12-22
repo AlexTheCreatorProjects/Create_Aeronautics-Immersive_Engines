@@ -13,6 +13,7 @@ import net.minecraft.advancements.AdvancementRequirements;
 import net.minecraft.advancements.AdvancementType;
 import net.minecraft.advancements.critereon.InventoryChangeTrigger;
 import net.minecraft.core.HolderLookup;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.data.PackOutput;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
@@ -37,7 +38,8 @@ public class IEAdvancements extends AdvancementProvider {
 
     /** Engines whose first formation grants "engine_assembled" (any one of them is enough). */
     private static final List<MultiblockDefinition> ENGINES = List.of(IEMultiblocks.SIMPLE_4_STROKE_I4_GASOLINE_ENGINE,
-            IEMultiblocks.SIMPLE_4_STROKE_I4_DIESEL_ENGINE, IEMultiblocks.GIGANTIC_MARINE_DIESEL);
+            IEMultiblocks.SIMPLE_4_STROKE_I4_DIESEL_ENGINE, IEMultiblocks.GIGANTIC_MARINE_DIESEL, IEMultiblocks.ELECTRIC_ENGINE,
+            IEMultiblocks.TURBOFAN);
 
     public IEAdvancements(PackOutput output, CompletableFuture<HolderLookup.Provider> registries, ExistingFileHelper existingFileHelper) {
         super(output, registries, existingFileHelper, List.of(new ImmersiveEnginesAdvancements()));
@@ -46,6 +48,9 @@ public class IEAdvancements extends AdvancementProvider {
     private static final class ImmersiveEnginesAdvancements implements AdvancementProvider.AdvancementGenerator {
         @Override
         public void generate(HolderLookup.Provider registries, Consumer<AdvancementHolder> saver, ExistingFileHelper existingFileHelper) {
+            var items =  registries.lookupOrThrow(Registries.ITEM);
+
+
             AdvancementHolder root = Advancement.Builder.advancement()
                     .display(IEItems.ENGINE_OIL,
                             Component.translatable(LANG + "root.title"),
@@ -59,21 +64,86 @@ public class IEAdvancements extends AdvancementProvider {
                     .addCriterion("award_immediately", InventoryChangeTrigger.TriggerInstance.hasItems(new ItemLike[]{}))
                     .save(saver, SAVE_LOC + "root");
 
-            Advancement.Builder engineAssembled = Advancement.Builder.advancement()
+            Advancement.Builder engineAssembledBuilder = Advancement.Builder.advancement()
                     .parent(root)
                     .display(IEBlocks.SIMPLE_4_STROKE_I4_GASOLINE_ENGINE_CONTROLLER.get(),
                             Component.translatable(LANG + "engine_assembled.title"),
-                            Component.translatable(LANG + "engine_assembled" + DESC),
+                            Component.translatable(LANG + "engine_assembled" + DESC).withStyle(ChatFormatting.GOLD),
                             null,
                             AdvancementType.TASK,
-                            true,
+                            false,
                             true,
                             false)
                     .requirements(AdvancementRequirements.Strategy.OR);
             for (MultiblockDefinition engine : ENGINES) {
-                engineAssembled.addCriterion(engine.id().getPath(), MultiblockFormedTrigger.TriggerInstance.formed(engine.id()));
+                engineAssembledBuilder.addCriterion(engine.id().getPath(), MultiblockFormedTrigger.TriggerInstance.formed(engine.id()));
             }
-            engineAssembled.save(saver, SAVE_LOC + "engine_assembled");
+            AdvancementHolder engineAssembled = engineAssembledBuilder.save(saver, SAVE_LOC + "engine_assembled");
+
+            Advancement.Builder simpleGearboxBuiltBuilder = Advancement.Builder.advancement()
+                    .parent(engineAssembled)
+                    .display(IEBlocks.MECHANICAL_GEARBOX_CONTROLLER.get(),
+                            Component.translatable(LANG + "simple_gearbox_built.title"),
+                            Component.translatable(LANG + "simple_gearbox_built" + DESC).withStyle(ChatFormatting.GOLD),
+                            null,
+                            AdvancementType.TASK,
+                            false,
+                            true,
+                            false)
+                    .addCriterion("formed", MultiblockFormedTrigger.TriggerInstance.formed(IEMultiblocks.MECHANICAL_GEARBOX.id()));
+            AdvancementHolder simpleGearboxBuilt = simpleGearboxBuiltBuilder.save(saver, SAVE_LOC + "simple_gearbox_built");
+
+            Advancement.Builder advancedGearboxBuiltBuilder = Advancement.Builder.advancement()
+                    .parent(simpleGearboxBuilt)
+                    .display(IEBlocks.ADVANCED_GEARBOX_CONTROLLER.get(),
+                            Component.translatable(LANG + "advanced_gearbox_built.title"),
+                            Component.translatable(LANG + "advanced_gearbox_built" + DESC).withStyle(ChatFormatting.GOLD),
+                            null,
+                            AdvancementType.TASK,
+                            false,
+                            true,
+                            false)
+                    .addCriterion("formed", MultiblockFormedTrigger.TriggerInstance.formed(IEMultiblocks.ADVANCED_GEARBOX.id()));
+            AdvancementHolder advancedGearboxBuilt = advancedGearboxBuiltBuilder.save(saver, SAVE_LOC + "advanced_gearbox_built");
+
+            Advancement.Builder oilAnEngineBuilder = Advancement.Builder.advancement()
+                    .parent(engineAssembled)
+                    .display(IEItems.ENGINE_OIL,
+                            Component.translatable(LANG + "oil_an_engine.title"),
+                            Component.translatable(LANG + "oil_an_engine" + DESC).withStyle(ChatFormatting.GOLD),
+                            null,
+                            AdvancementType.TASK,
+                            false,
+                            true,
+                            false)
+                    .addCriterion("oil_changed", net.alexthecreator.immersive_engines.advancement.EngineServicedTrigger.TriggerInstance.serviced(net.alexthecreator.immersive_engines.advancement.EngineServicedTrigger.OIL));
+            AdvancementHolder oilAnEngine = oilAnEngineBuilder.save(saver, SAVE_LOC + "oil_an_engine");
+
+            Advancement.Builder maintainAnEngineBuilder = Advancement.Builder.advancement()
+                    .parent(oilAnEngine)
+                    .display(IEItems.ENGINE_REPAIR_KIT,
+                            Component.translatable(LANG + "maintain_an_engine.title"),
+                            Component.translatable(LANG + "maintain_an_engine" + DESC).withStyle(ChatFormatting.GOLD),
+                            null,
+                            AdvancementType.TASK,
+                            false,
+                            true,
+                            false)
+                    .addCriterion("repaired", net.alexthecreator.immersive_engines.advancement.EngineServicedTrigger.TriggerInstance.serviced(net.alexthecreator.immersive_engines.advancement.EngineServicedTrigger.REPAIR));
+            AdvancementHolder maintainAnEngine = maintainAnEngineBuilder.save(saver, SAVE_LOC + "maintain_an_engine");
+
+            Advancement.Builder largePropBuilder = Advancement.Builder.advancement()
+                    .parent(engineAssembled)
+                    .display(IEBlocks.HIGH_SPEED_LARGE_PROPELLER,
+                            Component.translatable(LANG + "large_prop.title"),
+                            Component.translatable(LANG + "large_prop" + DESC).withStyle(ChatFormatting.GOLD),
+                            null,
+                            AdvancementType.TASK,
+                            false,
+                            true,
+                            false)
+                    .addCriterion("placed", net.minecraft.advancements.critereon.ItemUsedOnLocationTrigger.TriggerInstance.placedBlock(IEBlocks.HIGH_SPEED_LARGE_PROPELLER.get()));
+            AdvancementHolder largeProp = largePropBuilder.save(saver, SAVE_LOC + "large_prop");
         }
     }
 }

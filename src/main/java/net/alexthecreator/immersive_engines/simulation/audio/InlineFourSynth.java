@@ -173,10 +173,10 @@ public final class InlineFourSynth {
 
     private double sample() {
         if (voice.kind() == Voice.Kind.ELECTRIC) {
-            return Math.tanh(electricSample() * 1.4) * OUTPUT_GAIN;
+            return Math.tanh(electricSample() * 0.5) * OUTPUT_GAIN; // Prerelease12.6: much quieter than a combustion engine
         }
         if (voice.kind() == Voice.Kind.TURBINE) {
-            return Math.tanh(turbineSample() * 1.4) * OUTPUT_GAIN;
+            return Math.tanh(turbineSample() * 0.55) * OUTPUT_GAIN;
         }
         // ---- crank motion: compression strokes slow the crank while cranking (strong) and slightly while running
         double compressionPhase = Math.toRadians(cycleDeg) * 4; // 4 compressions per 720°
@@ -298,10 +298,10 @@ public final class InlineFourSynth {
 
     /** Turbine: compressor whine, fan buzz, combustion rumble and an exhaust roar growing with the square of the speed. */
     private double turbineSample() {
-        double n = Math.min(1.2, rpm / 10_000.0);
-        phaseA = advance(phaseA, rpm / 60.0 * 22);  // compressor blades
+        double n = Math.min(1.2, rpm / 4_000.0); // fan (N1) speed, full power ≈ 4000
+        phaseA = advance(phaseA, rpm / 60.0 * 40);  // compressor blades (core spins faster than the fan)
         phaseB = advance(phaseB, rpm / 60.0 * 3.2); // fan, geared down
-        double whine = Math.sin(phaseA) * 0.05 * Math.min(1, rpm / 1500.0);
+        double whine = Math.sin(phaseA) * 0.05 * Math.min(1, rpm / 600.0);
         double buzz = (Math.sin(phaseB) + 0.4 * Math.sin(2 * phaseB) + 0.2 * Math.sin(3 * phaseB)) * 0.08 * n;
         noiseLow += (random.nextGaussian() - noiseLow) * onePole(250 + rpm * 0.22);
         noiseLow2 += (noiseLow - noiseLow2) * onePole(180 + rpm * 0.12);

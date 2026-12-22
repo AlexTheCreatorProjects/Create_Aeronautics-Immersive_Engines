@@ -24,7 +24,9 @@ public final class CasingConnectedTextures {
     /** From client setup (needs the registered block instances). */
     public static void registerConnectivity() {
         // Multiblock Parts (Prerelease10.3): a part drawing an Andesite Casing (gearboxes) joins its neighbours like one.
-        CreateClient.CASING_CONNECTIVITY.makeCasing(IEBlocks.MULTIBLOCK_PART.get(), AllSpriteShifts.ANDESITE_CASING);
+        // Prerelease12.6: only parts that were Andesite Casings (engine casing parts must not join andesite casings).
+        CreateClient.CASING_CONNECTIVITY.make(IEBlocks.MULTIBLOCK_PART.get(), AllSpriteShifts.ANDESITE_CASING,
+                (state, face) -> state.getValue(net.alexthecreator.immersive_engines.block.custom.MultiblockPartBlock.ANDESITE));
         CreateClient.CASING_CONNECTIVITY.make(IEBlocks.ENGINE_PORT.get(), AllSpriteShifts.ANDESITE_CASING,
                 (state, face) -> state.getValue(EnginePortBlock.GEARBOX));
     }

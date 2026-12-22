@@ -58,10 +58,16 @@ public class MultiblockPartBlock extends Block implements EntityBlock {
     public static final MapCodec<MultiblockPartBlock> CODEC = simpleCodec(MultiblockPartBlock::new);
     /** The structure facing (= controller facing; UP/DOWN only for vertical-capable multiblocks). */
     public static final DirectionProperty FACING = BlockStateProperties.FACING;
+    /**
+     * Prerelease12.6: the part replaced a Create Andesite Casing (gearbox walls). Only these join Andesite Casings with
+     * connected textures; Create's casing connectivity sees only the blockstate, so engine parts would join them too.
+     */
+    public static final net.minecraft.world.level.block.state.properties.BooleanProperty ANDESITE =
+            net.minecraft.world.level.block.state.properties.BooleanProperty.create("andesite");
 
     public MultiblockPartBlock(Properties properties) {
         super(properties);
-        registerDefaultState(stateDefinition.any().setValue(FACING, Direction.NORTH));
+        registerDefaultState(stateDefinition.any().setValue(FACING, Direction.NORTH).setValue(ANDESITE, false));
     }
 
     @Override
@@ -71,7 +77,7 @@ public class MultiblockPartBlock extends Block implements EntityBlock {
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-        builder.add(FACING);
+        builder.add(FACING, ANDESITE);
     }
 
     @Override

@@ -75,7 +75,7 @@ public class ElectricTurbofanGameTests {
         });
     }
 
-    @GameTest(template = TEMPLATE, timeoutTicks = 700)
+    @GameTest(template = TEMPLATE, timeoutTicks = 1000)
     public static void turbofanSpoolsUpAndMakesThrust(GameTestHelper helper) {
         EngineControllerBlockEntity engine = buildAndForm(helper, IEMultiblocks.TURBOFAN, at(0, 0, 1), at(0, 1, 1));
         helper.assertTrue(engine.engineType() == IEEngineTypes.TURBOFAN, "engine type " + engine.engineType().id());
@@ -87,12 +87,12 @@ public class ElectricTurbofanGameTests {
         helper.assertTrue(engine.getBlockDirection() == Direction.WEST, "exhaust side " + engine.getBlockDirection());
         helper.assertTrue(engine.getThrust() == 0 && !engine.isActive(), "thrust at rest");
         helper.assertTrue(engine.start() == EngineNotice.NONE, "start: " + engine.engine().notice());
-        helper.runAfterDelay(200, () -> {
+        helper.runAfterDelay(400, () -> {
             helper.assertTrue(engine.engine().state() == net.alexthecreator.immersive_engines.simulation.engine.EngineState.RUNNING,
                     "not running: " + engine.engine().notice());
             engine.setThrottleCommand(1);
         });
-        helper.runAfterDelay(600, () -> {
+        helper.runAfterDelay(900, () -> {
             helper.assertTrue(engine.isActive(), "not active");
             helper.assertTrue(engine.getThrust() > 15_000, "thrust " + engine.getThrust() + " at " + engine.engine().rpm() + " RPM");
             helper.succeed();

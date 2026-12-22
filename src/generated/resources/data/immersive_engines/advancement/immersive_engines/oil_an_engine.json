@@ -1,0 +1,31 @@
+{
+  "parent": "immersive_engines:immersive_engines/engine_assembled",
+  "criteria": {
+    "oil_changed": {
+      "conditions": {
+        "service": "oil"
+      },
+      "trigger": "immersive_engines:engine_serviced"
+    }
+  },
+  "display": {
+    "description": {
+      "color": "gold",
+      "translate": "advancement.immersive_engines.oil_an_engine.description"
+    },
+    "icon": {
+      "count": 1,
+      "id": "immersive_engines:engine_oil"
+    },
+    "show_toast": false,
+    "title": {
+      "translate": "advancement.immersive_engines.oil_an_engine.title"
+    }
+  },
+  "requirements": [
+    [
+      "oil_changed"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

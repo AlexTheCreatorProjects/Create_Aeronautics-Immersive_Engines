@@ -41,7 +41,7 @@ public final class IEEngineTypes {
             .sound(net.alexthecreator.immersive_engines.simulation.audio.InlineFourSynth.Voice.MARINE_DIESEL)
             .build());
 
-    /** Electric Engine (Prerelease12.5): runs on its energy buffer (100 FE per unit, ≈ 960 FE/tick at full power). */
+    /** Electric Engine (Prerelease12.5): runs on its energy buffer (100 FE per unit, ≈ 260 FE/tick at full power). */
     public static final EngineType ELECTRIC_ENGINE = EngineTypes.register(EngineType.builder(id("electric_engine"),
                     IEBlocks.ELECTRIC_ENGINE_CONTROLLER)
             .structure(IEMultiblocks.ELECTRIC_ENGINE, IEMultiblocks.ELECTRIC_PORT_SLOTS)
@@ -52,7 +52,7 @@ public final class IEEngineTypes {
             .build());
 
     /**
-     * Turbofan (Prerelease12.5): no shaft; its fan makes up to ≈ 26 000 thrust on a Sable ship (about four large
+     * Turbofan (Prerelease12.5): no shaft; its fan makes up to ≈ 24 000 thrust on a Sable ship (about four large
      * propellers). Burns diesel (kerosene-like).
      */
     public static final EngineType TURBOFAN = EngineTypes.register(EngineType.builder(id("turbofan"), IEBlocks.TURBOFAN_CONTROLLER)
@@ -60,7 +60,7 @@ public final class IEEngineTypes {
             .engine(EngineDefinitions.TURBOFAN, SparkIgnitionEngineController::new)
             .fuel(IETags.Fluids.DIESEL)
             .output(EngineType.Output.NONE)
-            .thrust(new ThrustModel(10_000, 24_000, 120, 140))
+            .thrust(new ThrustModel(4_000, 24_000, 380, 140))
             .sound(net.alexthecreator.immersive_engines.simulation.audio.InlineFourSynth.Voice.TURBINE)
             .build());
 

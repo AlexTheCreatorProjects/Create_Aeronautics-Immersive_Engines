@@ -50,24 +50,44 @@ class ElectricAndTurbofanTest {
 
     @Test
     void turbofanSpoolsUpAndMakesThrust() {
-        ThrustModel fan = new ThrustModel(10_000, 24_000, 120, 140);
+        ThrustModel fan = new ThrustModel(4_000, 24_000, 380, 140);
         EngineControllerTest.FakeEnv env = new EngineControllerTest.FakeEnv(1_000_000, 1_000_000);
         SparkIgnitionEngineController e = new SparkIgnitionEngineController(EngineDefinitions.TURBOFAN);
         assertEquals(EngineNotice.NONE, e.requestStart(env));
-        for (int i = 0; i < 400; i++) {
+        int startTicks = 0;
+        for (int i = 0; i < 600; i++) {
+            if (e.state() == EngineState.CRANKING) {
+                startTicks++;
+            }
             e.setLoadTorqueNm(fan.loadTorqueNm(e.rpm()));
             e.tick(env);
         }
         assertEquals(EngineState.RUNNING, e.state(), "notice " + e.notice());
         double idle = e.rpm();
         e.setThrottle(1);
-        for (int i = 0; i < 600; i++) {
+        int spool = -1;
+        for (int i = 0; i < 800; i++) {
             e.setLoadTorqueNm(fan.loadTorqueNm(e.rpm()));
             e.tick(env);
+            if (spool < 0 && e.rpm() > 3600) {
+                spool = i;
+            }
         }
-        System.out.println("turbofan: idle " + idle + " RPM (" + fan.thrustPn(idle) + "), full " + e.rpm() + " RPM (" + fan.thrustPn(e.rpm()) + ")");
-        assertTrue(e.rpm() > 9000 && e.rpm() < 11_000, "full power speed " + e.rpm());
-        assertTrue(fan.thrustPn(e.rpm()) > 20_000, "thrust at full power");
-        assertTrue(fan.thrustPn(idle) < 0.2 * fan.thrustPn(e.rpm()), "little thrust at idle");
+        double full = e.rpm();
+        e.requestStop();
+        int coast = 0;
+        while (e.rpm() > 500 && coast < 5000) {
+            e.setLoadTorqueNm(fan.loadTorqueNm(e.rpm()));
+            e.tick(env);
+            coast++;
+        }
+        System.out.println("turbofan: start " + startTicks + " t, spool to 3600 in " + spool + " t, run-down to 500 RPM " + coast + " t");
+        assertTrue(startTicks >= 60, "starts too fast: " + startTicks);
+        assertTrue(spool >= 80, "spools up too fast: " + spool);
+        assertTrue(coast >= 200, "runs down too fast: " + coast);
+        System.out.println("turbofan: idle " + idle + " RPM (" + fan.thrustPn(idle) + "), full " + full + " RPM (" + fan.thrustPn(full) + ")");
+        assertTrue(full > 3600 && full < 4400, "full power speed " + full);
+        assertTrue(fan.thrustPn(full) > 18_000, "thrust at full power");
+        assertTrue(fan.thrustPn(idle) < 0.2 * fan.thrustPn(full), "little thrust at idle");
     }
 }

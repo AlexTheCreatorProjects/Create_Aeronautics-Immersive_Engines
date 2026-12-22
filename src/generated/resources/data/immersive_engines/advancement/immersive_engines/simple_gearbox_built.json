@@ -1,0 +1,31 @@
+{
+  "parent": "immersive_engines:immersive_engines/engine_assembled",
+  "criteria": {
+    "formed": {
+      "conditions": {
+        "multiblock": "immersive_engines:mechanical_gearbox"
+      },
+      "trigger": "immersive_engines:multiblock_formed"
+    }
+  },
+  "display": {
+    "description": {
+      "color": "gold",
+      "translate": "advancement.immersive_engines.simple_gearbox_built.description"
+    },
+    "icon": {
+      "count": 1,
+      "id": "immersive_engines:mechanical_gearbox_controller"
+    },
+    "show_toast": false,
+    "title": {
+      "translate": "advancement.immersive_engines.simple_gearbox_built.title"
+    }
+  },
+  "requirements": [
+    [
+      "formed"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

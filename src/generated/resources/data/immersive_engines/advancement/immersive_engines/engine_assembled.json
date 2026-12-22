@@ -1,6 +1,12 @@
 {
   "parent": "immersive_engines:immersive_engines/root",
   "criteria": {
+    "electric_engine": {
+      "conditions": {
+        "multiblock": "immersive_engines:electric_engine"
+      },
+      "trigger": "immersive_engines:multiblock_formed"
+    },
     "gigantic_marine_diesel": {
       "conditions": {
         "multiblock": "immersive_engines:gigantic_marine_diesel"
@@ -18,16 +24,24 @@
         "multiblock": "immersive_engines:simple_4_stroke_i4_gasoline_engine"
       },
       "trigger": "immersive_engines:multiblock_formed"
+    },
+    "turbofan": {
+      "conditions": {
+        "multiblock": "immersive_engines:turbofan"
+      },
+      "trigger": "immersive_engines:multiblock_formed"
     }
   },
   "display": {
     "description": {
+      "color": "gold",
       "translate": "advancement.immersive_engines.engine_assembled.description"
     },
     "icon": {
       "count": 1,
       "id": "immersive_engines:simple_4_stroke_i4_gasoline_engine_controller"
     },
+    "show_toast": false,
     "title": {
       "translate": "advancement.immersive_engines.engine_assembled.title"
     }
@@ -36,7 +50,9 @@
     [
       "simple_4_stroke_i4_gasoline_engine",
       "simple_4_stroke_i4_diesel_engine",
-      "gigantic_marine_diesel"
+      "gigantic_marine_diesel",
+      "electric_engine",
+      "turbofan"
     ]
   ],
   "sends_telemetry_event": true

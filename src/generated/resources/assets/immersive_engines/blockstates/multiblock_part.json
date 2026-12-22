@@ -1,25 +1,48 @@
 {
   "variants": {
-    "facing=down": {
+    "andesite=false,facing=down": {
       "model": "immersive_engines:block/multiblock_part",
       "x": 90
     },
-    "facing=east": {
+    "andesite=false,facing=east": {
       "model": "immersive_engines:block/multiblock_part",
       "y": 90
     },
-    "facing=north": {
+    "andesite=false,facing=north": {
       "model": "immersive_engines:block/multiblock_part"
     },
-    "facing=south": {
+    "andesite=false,facing=south": {
       "model": "immersive_engines:block/multiblock_part",
       "y": 180
     },
-    "facing=up": {
+    "andesite=false,facing=up": {
       "model": "immersive_engines:block/multiblock_part",
       "x": 270
     },
-    "facing=west": {
+    "andesite=false,facing=west": {
+      "model": "immersive_engines:block/multiblock_part",
+      "y": 270
+    },
+    "andesite=true,facing=down": {
+      "model": "immersive_engines:block/multiblock_part",
+      "x": 90
+    },
+    "andesite=true,facing=east": {
+      "model": "immersive_engines:block/multiblock_part",
+      "y": 90
+    },
+    "andesite=true,facing=north": {
+      "model": "immersive_engines:block/multiblock_part"
+    },
+    "andesite=true,facing=south": {
+      "model": "immersive_engines:block/multiblock_part",
+      "y": 180
+    },
+    "andesite=true,facing=up": {
+      "model": "immersive_engines:block/multiblock_part",
+      "x": 270
+    },
+    "andesite=true,facing=west": {
       "model": "immersive_engines:block/multiblock_part",
       "y": 270
     }

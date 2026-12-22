@@ -237,13 +237,15 @@ public class IEBlockStateProvider extends BlockStateProvider {
         // (RadiatorControllerBlockEntity.syncPortLooks): cold side = bottom = "out", anything else = top = "in".
         ModelFile radiatorPortIn = models().getExistingFile(modLoc("block/formed/radiator/radiator_port_in"));
         ModelFile radiatorPortOut = models().getExistingFile(modLoc("block/formed/radiator/radiator_port_out"));
+        // Prerelease12.6: fuel and coolant ports in solid walls carry a Create pipe (like the I4 skirt's fuel pipe), along Z.
+        ModelFile fullPipe = models().getExistingFile(modLoc("block/formed/port_full_pipe"));
         // Prerelease12.5: ports in solid walls (marine diesel, electric engine, turbofan): a whole Engine Casing block with the
         // stub (mode group texture) through it, 1 px proud of both faces; along X (ENGINE_FULL), turned for ENGINE_FULL_CROSS.
         Map<EnginePortMode.Group, ModelFile> fullByGroup = new EnumMap<>(EnginePortMode.Group.class);
         for (EnginePortMode.Group group : EnginePortMode.Group.values()) {
             String id = group.name().toLowerCase(java.util.Locale.ROOT);
             BlockModelBuilder full = models().getBuilder("block/formed/port_full/" + id).parent(models().getExistingFile(mcLoc("block/block")))
-                    .texture("casing", tex("engine_casing")).texture("port", tex("engine_port_" + id)).texture("particle", tex("engine_casing"));
+                    .texture("casing", tex("formed/plate")).texture("port", tex("engine_port_" + id)).texture("particle", tex("formed/plate"));
             full.element().from(0, 0, 0).to(16, 16, 16).allFaces((dir, face) -> face.texture("#casing"));
             full.element().from(-1, 5, 5).to(17, 11, 11).allFaces((dir, face) -> {
                 face.texture("#port");
@@ -266,8 +268,8 @@ public class IEBlockStateProvider extends BlockStateProvider {
                     .customLoader(EnginePortLoaderBuilder::new)
                     .kind(EnginePortKind.ENGINE, pipe ? fuelPipe : engineByGroup.get(group), pipe ? 90 : 0)
                     .kind(EnginePortKind.ENGINE_CROSS, pipe ? fuelPipe : engineByGroup.get(group), pipe ? 180 : 90)
-                    .kind(EnginePortKind.ENGINE_FULL, fullByGroup.get(group), 0)
-                    .kind(EnginePortKind.ENGINE_FULL_CROSS, fullByGroup.get(group), 90)
+                    .kind(EnginePortKind.ENGINE_FULL, pipe ? fullPipe : fullByGroup.get(group), pipe ? 90 : 0)
+                    .kind(EnginePortKind.ENGINE_FULL_CROSS, pipe ? fullPipe : fullByGroup.get(group), pipe ? 180 : 90)
                     .kind(EnginePortKind.GEARBOX_INPUT, gearboxInput, 0)
                     .kind(EnginePortKind.GEARBOX_OUTPUT, gearboxOutput, 0)
                     .kind(EnginePortKind.RADIATOR, mode == RadiatorControllerBlockEntity.OUTPUT_PORT_MODE ? radiatorPortOut : radiatorPortIn, 0)

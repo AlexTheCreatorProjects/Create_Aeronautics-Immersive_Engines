@@ -76,7 +76,9 @@ public final class ClutchCoupling {
             torqueOutNm = GearboxMath.couplingTorqueOutNm(ratio, inputRpm, outputRpm, jIn, jOut, qInOther, qOutOther, dtSeconds, maxOutputRpm,
                     mode.capacityNm(inputRpm));
         }
-        updateHeat(slipLossW(inputRpm, outputRpm), dtSeconds);
+        // Prerelease12.6: a seized clutch is welded, it makes no slip heat and only cools (it could sit at the limit for ever
+        // when its grip kept fighting a disconnected output, e.g. a manual clutch opened behind it)
+        updateHeat(seized ? 0 : slipLossW(inputRpm, outputRpm), dtSeconds);
         return torqueOutNm;
     }
 

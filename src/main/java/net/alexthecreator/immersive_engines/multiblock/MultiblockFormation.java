@@ -253,7 +253,8 @@ public final class MultiblockFormation {
                 controller.absorbMember(member.offset(), state, original);
             }
             Clearable.tryClear(original); // contents now belong to the controller; never spill them
-            level.setBlock(pos, partState, Block.UPDATE_ALL);
+            level.setBlock(pos, partState.setValue(MultiblockPartBlock.ANDESITE,
+                    state.is(com.simibubi.create.AllBlocks.ANDESITE_CASING.get())), Block.UPDATE_ALL);
             if (level.getBlockEntity(pos) instanceof MultiblockPartBlockEntity part) {
                 part.setup(def.id(), member.offset());
             }

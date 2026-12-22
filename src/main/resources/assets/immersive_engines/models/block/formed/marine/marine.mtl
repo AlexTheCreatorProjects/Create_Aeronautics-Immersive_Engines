@@ -1,6 +1,9 @@
 # Generated (Prerelease12.5)
-newmtl casing
-map_Kd #casing
+newmtl plate
+map_Kd #plate
+
+newmtl steel
+map_Kd #steel
 
 newmtl paint
 map_Kd #paint
@@ -22,9 +25,6 @@ map_Kd #turbo
 
 newmtl brass
 map_Kd #brass
-
-newmtl steel
-map_Kd #steel
 
 newmtl panel
 map_Kd #panel

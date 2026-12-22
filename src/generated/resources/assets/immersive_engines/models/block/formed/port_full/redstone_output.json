@@ -91,8 +91,8 @@
     }
   ],
   "textures": {
-    "casing": "immersive_engines:block/engine_casing",
-    "particle": "immersive_engines:block/engine_casing",
+    "casing": "immersive_engines:block/formed/plate",
+    "particle": "immersive_engines:block/formed/plate",
     "port": "immersive_engines:block/engine_port_redstone_output"
   }
 }

@@ -68,6 +68,18 @@ public record EngineType(ResourceLocation id, Supplier<? extends Block> controll
         portSlots = List.copyOf(portSlots);
     }
 
+    /**
+     * Upgrades that make sense on this engine (Prerelease12.6). Insulation (quieter) and Air Cooling fit every engine;
+     * no Turbocharger on an electric motor or a turbine, no Alternator on an electric motor (it has no starter to charge).
+     */
+    public boolean allowsUpgrade(net.alexthecreator.immersive_engines.simulation.engine.EngineUpgrade upgrade) {
+        return switch (upgrade) {
+            case INSULATION, AIR_COOLING -> true;
+            case TURBOCHARGER -> !isElectric() && output == Output.SHAFT;
+            case ALTERNATOR -> !isElectric();
+        };
+    }
+
     /** Electric (Prerelease12.5): it runs on the energy buffer ({@link #fePerFuelUnit} FE per fuel unit) instead of fluid fuel. */
     public boolean isElectric() {
         return fePerFuelUnit > 0;

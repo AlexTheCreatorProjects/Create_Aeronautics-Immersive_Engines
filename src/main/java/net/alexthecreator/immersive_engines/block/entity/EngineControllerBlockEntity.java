@@ -95,7 +95,7 @@ public class EngineControllerBlockEntity extends BlockEntity implements net.alex
     /** Energy buffer: the starter's, or an electric engine's supply (Prerelease12.5: size per engine type). */
     private final EngineEnergyStorage energy;
     /** Upgrade slots (Prerelease5); saved with the engine, so they travel with the controller item. */
-    private final EngineUpgradeInventory upgrades = new EngineUpgradeInventory(this::onUpgradesChanged);
+    private final EngineUpgradeInventory upgrades;
     /** External cooling (Prerelease6): Coolant in (COOLANT_COLD_IN ports) → Hot Coolant out (COOLANT_HOT_OUT ports). */
     private final net.alexthecreator.immersive_engines.compat.sable.AirSpeedSampler airSpeed = new net.alexthecreator.immersive_engines.compat.sable.AirSpeedSampler();
     private final CoolantLoop coolant = new CoolantLoop(COOLANT_CAPACITY_MB,
@@ -157,6 +157,7 @@ public class EngineControllerBlockEntity extends BlockEntity implements net.alex
         this.type = net.alexthecreator.immersive_engines.api.engine.EngineTypes.byController(state.getBlock())
                 .orElseThrow(() -> new IllegalStateException("No engine type for " + state.getBlock()));
         this.energy = new EngineEnergyStorage(type.energyCapacityFe(), type.energyMaxInputFe(), this::setChanged);
+        this.upgrades = new EngineUpgradeInventory(this::onUpgradesChanged, type::allowsUpgrade);
         this.engine = type.createRuntime();
     }
 
@@ -814,6 +815,9 @@ public class EngineControllerBlockEntity extends BlockEntity implements net.alex
         if (result != EngineController.ServiceResult.DONE || level == null) {
             return;
         }
+        net.alexthecreator.immersive_engines.advancement.IECriteriaTriggers.engineServiced(player, oil
+                ? net.alexthecreator.immersive_engines.advancement.EngineServicedTrigger.OIL
+                : net.alexthecreator.immersive_engines.advancement.EngineServicedTrigger.REPAIR);
         if (!player.getAbilities().instabuild) {
             stack.shrink(1);
             if (oil) {

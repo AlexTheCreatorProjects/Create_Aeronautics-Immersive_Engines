@@ -54,7 +54,8 @@ import java.util.Locale;
  * values through menu data slots.
  */
 public class EngineControllerBlockEntity extends BlockEntity implements net.alexthecreator.immersive_engines.multiblock.HeatEmitter, MultiblockController, MenuProvider, DrivetrainMemberHost,
-        net.alexthecreator.immersive_engines.simulation.drivetrain.DisplayedSpeed {
+        net.alexthecreator.immersive_engines.simulation.drivetrain.DisplayedSpeed,
+        dev.ryanhcode.sable.api.block.propeller.BlockEntityPropeller, dev.ryanhcode.sable.api.block.propeller.BlockEntitySubLevelPropellerActor {
     private static final String MSG = "message." + ImmersiveEngines.MOD_ID + ".multiblock.";
     public static final String MSG_FORMED = MSG + "formed";
     public static final String MSG_ALREADY_FORMED = MSG + "already_formed";
@@ -91,7 +92,8 @@ public class EngineControllerBlockEntity extends BlockEntity implements net.alex
     /** This controller's engine type (Prerelease11: from {@link net.alexthecreator.immersive_engines.api.engine.EngineTypes}). */
     private final net.alexthecreator.immersive_engines.api.engine.EngineType type;
     private final EngineController engine;
-    private final EngineEnergyStorage energy = new EngineEnergyStorage(ENERGY_CAPACITY_FE, ENERGY_MAX_INPUT_FE_PER_TICK, this::setChanged);
+    /** Energy buffer: the starter's, or an electric engine's supply (Prerelease12.5: size per engine type). */
+    private final EngineEnergyStorage energy;
     /** Upgrade slots (Prerelease5); saved with the engine, so they travel with the controller item. */
     private final EngineUpgradeInventory upgrades = new EngineUpgradeInventory(this::onUpgradesChanged);
     /** External cooling (Prerelease6): Coolant in (COOLANT_COLD_IN ports) → Hot Coolant out (COOLANT_HOT_OUT ports). */
@@ -154,6 +156,7 @@ public class EngineControllerBlockEntity extends BlockEntity implements net.alex
         super(IEBlockEntities.ENGINE_CONTROLLER.get(), pos, state);
         this.type = net.alexthecreator.immersive_engines.api.engine.EngineTypes.byController(state.getBlock())
                 .orElseThrow(() -> new IllegalStateException("No engine type for " + state.getBlock()));
+        this.energy = new EngineEnergyStorage(type.energyCapacityFe(), type.energyMaxInputFe(), this::setChanged);
         this.engine = type.createRuntime();
     }
 
@@ -180,6 +183,35 @@ public class EngineControllerBlockEntity extends BlockEntity implements net.alex
     /** Whether the formed structure is currently complete and fully loaded. */
     public boolean isStructureAvailable() {
         return structureAvailable;
+    }
+
+    // ---------------------------------------------------------------- thrust (Prerelease12.5, Sable propeller actor)
+
+    /** Exhaust side: the structure's right end. Sable pushes the ship towards the opposite side (the intake). */
+    @Override
+    public Direction getBlockDirection() {
+        return net.alexthecreator.immersive_engines.multiblock.MultiblockMember.RelativeFacing.RIGHT.resolve(facing());
+    }
+
+    @Override
+    public double getAirflow() {
+        return type.thrust() == null ? 0 : type.thrust().airflowMs(engine.rpm());
+    }
+
+    @Override
+    public double getThrust() {
+        return isActive() ? type.thrust().thrustPn(engine.rpm()) : 0;
+    }
+
+    /** Only formed engines with a fan make thrust. */
+    @Override
+    public boolean isActive() {
+        return type.thrust() != null && isFormed() && engine.rpm() > 1;
+    }
+
+    @Override
+    public dev.ryanhcode.sable.api.block.propeller.BlockEntityPropeller getPropeller() {
+        return this;
     }
 
     public Direction facing() {
@@ -229,7 +261,9 @@ public class EngineControllerBlockEntity extends BlockEntity implements net.alex
         engine.clearNotice(EngineNotice.STRUCTURE_UNAVAILABLE);
         tickRedstonePorts();
         if (!type.hasShaftOutput()) {
-            // No shaft output (Prerelease11, e.g. a future TurboFan): not a drivetrain member, so it steps itself.
+            // No shaft output (Prerelease11; the Turbofan since 12.5): not a drivetrain member, so it steps itself; its fan
+            // (if any) is the load, and Sable takes the thrust from the BlockEntityPropeller methods below.
+            engine.setLoadTorqueNm(type.thrust() == null ? 0 : type.thrust().loadTorqueNm(engine.rpm()));
             engine.tick(environment);
             afterDrivetrainStep();
         } else if (level instanceof ServerLevel serverLevel) {
@@ -507,6 +541,18 @@ public class EngineControllerBlockEntity extends BlockEntity implements net.alex
     private final class Environment implements EngineEnvironment {
         @Override
         public int drainFuel(int amountMb, boolean simulate) {
+            if (type.isElectric()) {
+                // electric (Prerelease12.5): one fuel unit = fePerFuelUnit FE from the energy buffer, whole units only
+                if (amountMb <= 0 || !isFormed()) {
+                    return 0;
+                }
+                int per = type.fePerFuelUnit();
+                int units = Math.min(amountMb, energy.consume(amountMb * per, true) / per);
+                if (!simulate && units > 0) {
+                    energy.consume(units * per, false);
+                }
+                return units;
+            }
             int drained = amountMb <= 0 || !isFormed() || !type.burns(fuel.getFluid()) ? 0
                     : fuel.drain(amountMb, simulate ? IFluidHandler.FluidAction.SIMULATE : IFluidHandler.FluidAction.EXECUTE).getAmount();
             if (!simulate) {
@@ -517,7 +563,7 @@ public class EngineControllerBlockEntity extends BlockEntity implements net.alex
 
         @Override
         public boolean fuelMismatch() {
-            return !fuel.isEmpty() && !type.burns(fuel.getFluid());
+            return !type.isElectric() && !fuel.isEmpty() && !type.burns(fuel.getFluid());
         }
 
         @Override

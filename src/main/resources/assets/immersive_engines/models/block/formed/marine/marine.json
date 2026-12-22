@@ -1,0 +1,25 @@
+{
+  "loader": "neoforge:obj",
+  "model": "immersive_engines:models/block/formed/marine/marine.obj",
+  "automatic_culling": false,
+  "flip_v": true,
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "particle": "immersive_engines:block/formed/marine/paint",
+    "casing": "immersive_engines:block/engine_casing",
+    "paint": "immersive_engines:block/formed/marine/paint",
+    "door": "immersive_engines:block/formed/marine/door",
+    "head": "immersive_engines:block/formed/marine/head",
+    "rocker": "immersive_engines:block/formed/marine/rocker",
+    "pipe": "immersive_engines:block/formed/pipe_exhaust",
+    "turbo": "immersive_engines:block/formed/marine/turbo",
+    "brass": "immersive_engines:block/formed/brass",
+    "steel": "immersive_engines:block/formed/steel_dark",
+    "panel": "immersive_engines:block/formed/marine/panel",
+    "rubber": "immersive_engines:block/formed/rubber",
+    "hatch": "immersive_engines:block/engine_maintenance_hatch_front",
+    "grate": "immersive_engines:block/formed/grate",
+    "hazard": "immersive_engines:block/formed/hazard",
+    "tank": "immersive_engines:block/formed/marine/tank"
+  }
+}

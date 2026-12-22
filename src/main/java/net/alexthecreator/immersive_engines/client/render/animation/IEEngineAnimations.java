@@ -22,5 +22,12 @@ public final class IEEngineAnimations {
                     .spinWithCrank(8, 4, 3, Direction.Axis.Z, 1.0F)
                     .add();
         }
+        // Turbofan (Prerelease12.5): the fan in the intake duct (left end, layout right −1) turns with the spool, slowed down
+        // for the eye. Pivot = centre of the 2×2 face (10, 16, 16 px in that cell), axis X (along the engine).
+        EngineFlywheelApi.engine(IEMultiblocks.TURBOFAN.id())
+                .visualSpeed(EngineFlywheelApi.DEFAULT_VISUAL_SPEED)
+                .part("block/formed/turbofan/moving/fan", -1, 0, 0)
+                .spinWithCrank(10, 16, 16, Direction.Axis.X, 0.15F)
+                .add();
     }
 }

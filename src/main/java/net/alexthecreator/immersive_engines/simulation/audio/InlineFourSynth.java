@@ -57,19 +57,35 @@ public final class InlineFourSynth {
      * @param runUnevenness    the same while running (idle lumpiness)
      * @param compressionPuff  the puff of a compression stroke without combustion
      * @param starterRatio     ring gear : pinion (starter motor speed per crank speed)
+     * @param kind             what makes the sound (Prerelease12.5): pistons (everything above), or an electric motor or
+     *                         turbine voice (then only the starter values are used)
      */
     public record Voice(double pulseDegrees, double headerMs, double tailPipeMs, double mufflerHz, double chamberHz,
                         double chamberGain, double idlePulse, double knock, double intakeBase, double intakeLoad,
-                        double crankUnevenness, double runUnevenness, double compressionPuff, double starterRatio) {
+                        double crankUnevenness, double runUnevenness, double compressionPuff, double starterRatio,
+                        Kind kind) {
+        /** Sound source (Prerelease12.5). */
+        public enum Kind {
+            PISTON,
+            /** Motor tone and inverter whine rising with speed, louder under load. */
+            ELECTRIC,
+            /** Spool whine, fan buzz and an exhaust roar growing with speed. */
+            TURBINE
+        }
+
         /** Petrol inline-four. */
-        public static final Voice GASOLINE = new Voice(120, 3.9, 10.7, 1100, 130, 0.35, 0.4, 0, 0.02, 0.06, 0.28, 0.025, 0.16, 12);
+        public static final Voice GASOLINE = new Voice(120, 3.9, 10.7, 1100, 130, 0.35, 0.4, 0, 0.02, 0.06, 0.28, 0.025, 0.16, 12, Kind.PISTON);
         /** Diesel inline-four: clatter, deeper and lumpier, constant intake roar, heavy slow cranking. */
-        public static final Voice DIESEL = new Voice(140, 4.6, 13.5, 750, 95, 0.5, 0.65, 1.0, 0.045, 0.015, 0.4, 0.045, 0.24, 10);
+        public static final Voice DIESEL = new Voice(140, 4.6, 13.5, 750, 95, 0.5, 0.65, 1.0, 0.045, 0.015, 0.4, 0.045, 0.24, 10, Kind.PISTON);
         /**
          * Gigantic Marine Diesel (Prerelease12.4): the diesel voice made heavier: longer pulses, bigger pipes, a deeper
          * muffler and chamber with more boom, stronger clatter and compression puffs, lumpier.
          */
-        public static final Voice MARINE_DIESEL = new Voice(155, 7.0, 21.0, 480, 62, 0.75, 0.75, 1.2, 0.05, 0.02, 0.45, 0.06, 0.32, 10);
+        public static final Voice MARINE_DIESEL = new Voice(155, 7.0, 21.0, 480, 62, 0.75, 0.75, 1.2, 0.05, 0.02, 0.45, 0.06, 0.32, 10, Kind.PISTON);
+        /** Electric Engine (Prerelease12.5). */
+        public static final Voice ELECTRIC = new Voice(140, 4.6, 13.5, 750, 95, 0.5, 0.65, 0, 0.045, 0.015, 0.4, 0.045, 0.24, 10, Kind.ELECTRIC);
+        /** Turbofan (Prerelease12.5). */
+        public static final Voice TURBINE = new Voice(140, 4.6, 13.5, 750, 95, 0.5, 0.65, 0, 0.045, 0.015, 0.4, 0.045, 0.24, 8, Kind.TURBINE);
     }
 
     private final Voice voice;
@@ -156,6 +172,12 @@ public final class InlineFourSynth {
     }
 
     private double sample() {
+        if (voice.kind() == Voice.Kind.ELECTRIC) {
+            return Math.tanh(electricSample() * 1.4) * OUTPUT_GAIN;
+        }
+        if (voice.kind() == Voice.Kind.TURBINE) {
+            return Math.tanh(turbineSample() * 1.4) * OUTPUT_GAIN;
+        }
         // ---- crank motion: compression strokes slow the crank while cranking (strong) and slightly while running
         double compressionPhase = Math.toRadians(cycleDeg) * 4; // 4 compressions per 720°
         double unevenness = voice.crankUnevenness() * starterLevel + voice.runUnevenness() * (1 - starterLevel);
@@ -238,6 +260,59 @@ public final class InlineFourSynth {
 
         double mix = exhaust + intake + ticks + knock + starter;
         return Math.tanh(mix * 1.4) * OUTPUT_GAIN;
+    }
+
+    // ------------------------------------------------------------------ electric and turbine voices (Prerelease12.5)
+
+    private double phaseA, phaseB, phaseC;
+    private double noiseLow, noiseLow2;
+    private final Biquad hissBand = Biquad.bandPass(6500, 1.5);
+    private final Biquad rumbleBand = Biquad.bandPass(70, 1.2);
+
+    private double advance(double phase, double hz) {
+        phase += TWO_PI * hz / SAMPLE_RATE;
+        return phase > TWO_PI ? phase - TWO_PI : phase;
+    }
+
+    private static double onePole(double cutoffHz) {
+        return 1 - Math.exp(-TWO_PI * Math.min(cutoffHz, SAMPLE_RATE * 0.45) / SAMPLE_RATE);
+    }
+
+    /** Electric motor: pole tone and its harmonics, an inverter whine a fifth above, a little hiss and air noise. */
+    private double electricSample() {
+        double on = firingLevel;
+        double speed = Math.min(1, rpm / 300.0);
+        double pole = Math.max(30, rpm / 60.0 * 8);
+        phaseA = advance(phaseA, pole);
+        phaseB = advance(phaseB, pole * 1.5 + 900);
+        phaseC = advance(phaseC, 100);
+        double drive = 0.25 + 0.75 * load;
+        double tone = (Math.sin(phaseA) + 0.35 * Math.sin(2 * phaseA) + 0.15 * Math.sin(3 * phaseA)) * 0.09 * drive * speed;
+        double whine = Math.sin(phaseB) * 0.035 * drive * speed;
+        double hum = Math.sin(phaseC) * 0.015;
+        double hiss = hissBand.process(random.nextGaussian()) * 0.02 * drive;
+        noiseLow += (random.nextGaussian() - noiseLow) * onePole(150 + rpm * 0.3);
+        double air = noiseLow * 0.25 * Math.min(1, rpm / 6000.0);
+        return on * (tone + whine + hum + hiss) + air;
+    }
+
+    /** Turbine: compressor whine, fan buzz, combustion rumble and an exhaust roar growing with the square of the speed. */
+    private double turbineSample() {
+        double n = Math.min(1.2, rpm / 10_000.0);
+        phaseA = advance(phaseA, rpm / 60.0 * 22);  // compressor blades
+        phaseB = advance(phaseB, rpm / 60.0 * 3.2); // fan, geared down
+        double whine = Math.sin(phaseA) * 0.05 * Math.min(1, rpm / 1500.0);
+        double buzz = (Math.sin(phaseB) + 0.4 * Math.sin(2 * phaseB) + 0.2 * Math.sin(3 * phaseB)) * 0.08 * n;
+        noiseLow += (random.nextGaussian() - noiseLow) * onePole(250 + rpm * 0.22);
+        noiseLow2 += (noiseLow - noiseLow2) * onePole(180 + rpm * 0.12);
+        double roar = noiseLow2 * 3.2 * n * n * (0.45 + 0.55 * load) * (0.3 + 0.7 * firingLevel);
+        double rumble = rumbleBand.process(random.nextGaussian()) * 0.35 * firingLevel * (0.3 + 0.7 * load);
+        double starterWhine = 0;
+        if (starterLevel > 0.001) {
+            motorPhase = advance(motorPhase, rpm * voice.starterRatio() / 60.0 * 2);
+            starterWhine = starterLevel * 0.04 * Math.sin(motorPhase);
+        }
+        return whine + buzz + roar + rumble + starterWhine;
     }
 
     private void triggerCylinder(int cylinder, double degPerSample) {

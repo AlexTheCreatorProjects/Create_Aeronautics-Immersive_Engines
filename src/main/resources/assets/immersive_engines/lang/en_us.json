@@ -30,6 +30,8 @@
   "block.immersive_engines.radiator_controller": "Radiator Controller",
   "block.immersive_engines.simple_4_stroke_i4_diesel_engine_controller": "Simple 4 Stroke I4 Diesel Engine Controller",
   "block.immersive_engines.gigantic_marine_diesel_controller": "Gigantic Marine Diesel Controller",
+  "block.immersive_engines.electric_engine_controller": "Electric Engine Controller",
+  "block.immersive_engines.turbofan_controller": "Turbofan Controller",
   "block.immersive_engines.simple_4_stroke_i4_gasoline_engine_controller": "Simple 4 Stroke I4 Gasoline Engine Controller",
 
   "container.immersive_engines.advanced_gearbox": "Advanced Gearbox (CVT)",

@@ -80,6 +80,29 @@ public final class IEMultiblocks {
     public static final MultiblockDefinition GIGANTIC_MARINE_DIESEL = withPortSlots("gigantic_marine_diesel",
             IEBlocks.GIGANTIC_MARINE_DIESEL_CONTROLLER, MARINE_PORT_SLOTS);
 
+    /**
+     * Electric Engine (Prerelease12.5), structure file {@code electric_engine.nbt}: a 3×3×3 motor, controller in the
+     * middle of the front face (local (0,0,0)), body right −1..1, up −1..1, back 0..2. Engine Ports may replace the
+     * casings in the centres of the two end faces (energy in on one, shaft out on the other; any mode on either).
+     */
+    public static final List<PortSlot> ELECTRIC_PORT_SLOTS = List.of(
+            new PortSlot(new Vec3i(-1, 0, 1), MultiblockMember.RelativeFacing.LEFT),
+            new PortSlot(new Vec3i(1, 0, 1), MultiblockMember.RelativeFacing.RIGHT));
+    public static final MultiblockDefinition ELECTRIC_ENGINE = withPortSlots("electric_engine", IEBlocks.ELECTRIC_ENGINE_CONTROLLER,
+            ELECTRIC_PORT_SLOTS);
+
+    /**
+     * Turbofan (Prerelease12.5), structure file {@code turbofan.nbt}: 3 long × 2 × 2, controller at the bottom of the
+     * middle segment's front face (local (0,0,0)), body right −1..1, up 0..1, back 0..1. The intake is the left end
+     * (right = −1), the exhaust the right end (right = +1); on a ship it pushes towards the intake.
+     * One Engine Fuel Tank inside. Engine Ports may replace the two casings in the middle of the back face (fuel, energy
+     * for the starter, redstone control).
+     */
+    public static final List<PortSlot> TURBOFAN_PORT_SLOTS = List.of(
+            new PortSlot(new Vec3i(0, 0, 1), MultiblockMember.RelativeFacing.BACK),
+            new PortSlot(new Vec3i(0, 1, 1), MultiblockMember.RelativeFacing.BACK));
+    public static final MultiblockDefinition TURBOFAN = withPortSlots("turbofan", IEBlocks.TURBOFAN_CONTROLLER, TURBOFAN_PORT_SLOTS);
+
     private static List<PortSlot> marinePortSlots() {
         List<PortSlot> slots = new java.util.ArrayList<>();
         for (int right = -5; right <= 3; right++) { // front face, not behind the fuel tanks (right 4..5)
@@ -95,14 +118,15 @@ public final class IEMultiblocks {
         return List.copyOf(slots);
     }
 
+    /** Engine with Engine Port slots in solid walls (Prerelease12.5: ports look like full casing blocks with a stub). */
     private static MultiblockDefinition withPortSlots(String id, Supplier<? extends Block> controller, List<PortSlot> slots) {
         MultiblockDefinition.Builder builder = MultiblockDefinition.builder(id(id), controller);
         for (PortSlot slot : slots) {
             builder.alternative(slot.offset(), IEBlocks.ENGINE_PORT);
-            if (slot.outward() == MultiblockMember.RelativeFacing.FRONT || slot.outward() == MultiblockMember.RelativeFacing.BACK) {
-                // the side-port look runs left-right: turn it for ports on the front and back faces
-                builder.piece(slot.offset(), net.alexthecreator.immersive_engines.block.custom.EnginePortKind.ENGINE_CROSS.ordinal());
-            }
+            // the port look runs left-right: turned for ports on the front and back faces
+            boolean cross = slot.outward() == MultiblockMember.RelativeFacing.FRONT || slot.outward() == MultiblockMember.RelativeFacing.BACK;
+            builder.piece(slot.offset(), (cross ? net.alexthecreator.immersive_engines.block.custom.EnginePortKind.ENGINE_FULL_CROSS
+                    : net.alexthecreator.immersive_engines.block.custom.EnginePortKind.ENGINE_FULL).ordinal());
         }
         return builder.build();
     }

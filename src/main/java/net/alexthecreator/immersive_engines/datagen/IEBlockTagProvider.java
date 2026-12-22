@@ -52,6 +52,7 @@ public class IEBlockTagProvider extends BlockTagsProvider {
         // the engine blocks they mostly are. Sable reads these tags only when it is installed.
         tag(SABLE_HEAVY).add(IEBlocks.SIMPLE_4_STROKE_I4_GASOLINE_ENGINE_CONTROLLER.get(), IEBlocks.SIMPLE_4_STROKE_I4_DIESEL_ENGINE_CONTROLLER.get(),
                 IEBlocks.GIGANTIC_MARINE_DIESEL_CONTROLLER.get(),
+                IEBlocks.ELECTRIC_ENGINE_CONTROLLER.get(), IEBlocks.TURBOFAN_CONTROLLER.get(),
                 IEBlocks.ENGINE_CASING.get(),
                 IEBlocks.ENGINE_PORT.get(), IEBlocks.ENGINE_CYLINDER.get(), IEBlocks.ENGINE_CYLINDER_HEAD.get(),
                 IEBlocks.ENGINE_MAINTENANCE_HATCH.get(), IEBlocks.MECHANICAL_GEARBOX_CONTROLLER.get(),

@@ -1,0 +1,19 @@
+{
+  "loader": "neoforge:obj",
+  "model": "immersive_engines:models/block/formed/turbofan/turbofan.obj",
+  "automatic_culling": false,
+  "flip_v": true,
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "particle": "immersive_engines:block/formed/turbofan/nacelle",
+    "nacelle": "immersive_engines:block/formed/turbofan/nacelle",
+    "stator": "immersive_engines:block/formed/turbofan/stator",
+    "duct": "immersive_engines:block/formed/turbofan/duct",
+    "lip": "immersive_engines:block/formed/turbofan/lip",
+    "warning": "immersive_engines:block/formed/turbofan/warning",
+    "steel": "immersive_engines:block/formed/steel_dark",
+    "nozzle": "immersive_engines:block/formed/turbofan/nozzle",
+    "pipe": "immersive_engines:block/formed/pipe_exhaust",
+    "panel": "immersive_engines:block/formed/turbofan/panel"
+  }
+}

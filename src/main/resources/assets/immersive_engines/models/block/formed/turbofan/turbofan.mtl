@@ -1,0 +1,28 @@
+# Generated (Prerelease12.5)
+newmtl nacelle
+map_Kd #nacelle
+
+newmtl stator
+map_Kd #stator
+
+newmtl duct
+map_Kd #duct
+
+newmtl lip
+map_Kd #lip
+
+newmtl warning
+map_Kd #warning
+
+newmtl steel
+map_Kd #steel
+
+newmtl nozzle
+map_Kd #nozzle
+
+newmtl pipe
+map_Kd #pipe
+
+newmtl panel
+map_Kd #panel
+

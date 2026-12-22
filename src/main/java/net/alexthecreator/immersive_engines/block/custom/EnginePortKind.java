@@ -22,7 +22,11 @@ public enum EnginePortKind implements StringRepresentable {
      * Engine port on the structure's front or back face (Prerelease12.1, the marine diesel): the {@link #ENGINE} look
      * turned 90°, so the stub or pipe runs through its outer face. Behaves like {@link #ENGINE}.
      */
-    ENGINE_CROSS;
+    ENGINE_CROSS,
+    /** Engine port in a solid wall (Prerelease12.5: marine diesel, electric engine, turbofan): a full casing block with the stub or pipe running left-right. */
+    ENGINE_FULL,
+    /** {@link #ENGINE_FULL} turned 90° (ports on a structure's front or back face). */
+    ENGINE_FULL_CROSS;
 
     private static final EnginePortKind[] VALUES = values();
 

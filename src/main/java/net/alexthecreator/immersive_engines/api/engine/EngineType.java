@@ -40,7 +40,8 @@ import java.util.function.Supplier;
 public record EngineType(ResourceLocation id, Supplier<? extends Block> controller, MultiblockDefinition structure,
                          List<IEMultiblocks.PortSlot> portSlots, EngineDefinition definition,
                          Function<EngineDefinition, ? extends EngineController> runtime, @Nullable TagKey<Fluid> fuel,
-                         Output output, InlineFourSynth.Voice sound) {
+                         Output output, InlineFourSynth.Voice sound, int fePerFuelUnit, int energyCapacityFe,
+                         int energyMaxInputFe, @Nullable net.alexthecreator.immersive_engines.simulation.engine.ThrustModel thrust) {
 
     /** What an engine produces. */
     public enum Output {
@@ -61,7 +62,15 @@ public record EngineType(ResourceLocation id, Supplier<? extends Block> controll
         Objects.requireNonNull(runtime, "runtime");
         Objects.requireNonNull(output, "output");
         Objects.requireNonNull(sound, "sound");
+        if (fePerFuelUnit < 0 || energyCapacityFe <= 0 || energyMaxInputFe <= 0) {
+            throw new IllegalArgumentException("invalid energy values");
+        }
         portSlots = List.copyOf(portSlots);
+    }
+
+    /** Electric (Prerelease12.5): it runs on the energy buffer ({@link #fePerFuelUnit} FE per fuel unit) instead of fluid fuel. */
+    public boolean isElectric() {
+        return fePerFuelUnit > 0;
     }
 
     public static Builder builder(ResourceLocation id, Supplier<? extends Block> controller) {
@@ -92,6 +101,10 @@ public record EngineType(ResourceLocation id, Supplier<? extends Block> controll
         private @Nullable TagKey<Fluid> fuel;
         private Output output = Output.SHAFT;
         private InlineFourSynth.Voice sound = InlineFourSynth.Voice.GASOLINE;
+        private int fePerFuelUnit;
+        private int energyCapacityFe = 20_000;
+        private int energyMaxInputFe = 1_000;
+        private @Nullable net.alexthecreator.immersive_engines.simulation.engine.ThrustModel thrust;
 
         private Builder(ResourceLocation id, Supplier<? extends Block> controller) {
             this.id = id;
@@ -126,8 +139,30 @@ public record EngineType(ResourceLocation id, Supplier<? extends Block> controll
             return this;
         }
 
+        /**
+         * Runs on electricity (Prerelease12.5): every fuel unit the engine burns is {@code fePerUnit} FE from its energy
+         * buffer (fed by Energy Input ports); no fluid fuel.
+         */
+        public Builder electric(int fePerUnit) {
+            this.fePerFuelUnit = fePerUnit;
+            return this;
+        }
+
+        /** Size of the energy buffer (starter, or an electric engine's supply) and its input rate per tick. Below 32767. */
+        public Builder energyBuffer(int capacityFe, int maxInputFePerTick) {
+            this.energyCapacityFe = capacityFe;
+            this.energyMaxInputFe = maxInputFePerTick;
+            return this;
+        }
+
+        /** A fan that makes thrust (Prerelease12.5): for {@link Output#NONE} engines on a Sable ship. */
+        public Builder thrust(net.alexthecreator.immersive_engines.simulation.engine.ThrustModel thrust) {
+            this.thrust = thrust;
+            return this;
+        }
+
         public EngineType build() {
-            return new EngineType(id, controller, structure, portSlots, definition, runtime, fuel, output, sound);
+            return new EngineType(id, controller, structure, portSlots, definition, runtime, fuel, output, sound, fePerFuelUnit, energyCapacityFe, energyMaxInputFe, thrust);
         }
     }
 }

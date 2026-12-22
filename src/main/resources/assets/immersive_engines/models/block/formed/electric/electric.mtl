@@ -1,0 +1,31 @@
+# Generated (Prerelease12.5)
+newmtl steel
+map_Kd #steel
+
+newmtl paint
+map_Kd #paint
+
+newmtl fins
+map_Kd #fins
+
+newmtl end
+map_Kd #end
+
+newmtl shaft
+map_Kd #shaft
+
+newmtl copper
+map_Kd #copper
+
+newmtl terminal
+map_Kd #terminal
+
+newmtl rubber
+map_Kd #rubber
+
+newmtl panel
+map_Kd #panel
+
+newmtl brass
+map_Kd #brass
+

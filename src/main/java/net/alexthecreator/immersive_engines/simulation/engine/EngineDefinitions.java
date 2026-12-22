@@ -70,4 +70,37 @@ public final class EngineDefinitions {
             0, 0, 0, 40, 600,
             0.50, 600, 600_000,
             120, 90);
+
+    /**
+     * Electric Engine (Prerelease12.5), a 3×3×3 motor: 200 N·m from standstill falling with speed (≈ 48 kW at
+     * 3500 RPM), redline 6500, no idle (lever 0 = no torque), never stalls. Energy: 1 FE = 2.5 J, 92 % efficient; the
+     * engine type turns each fuel unit into 100 FE, so "BSFC" = 3.6 MJ / 250 J / 0.92 = 15 652 units per shaft kWh
+     * (≈ 960 FE/tick at 48 kW). Losses heat it a little.
+     */
+    public static final EngineDefinition ELECTRIC_MOTOR = new EngineDefinition(
+            20, 6500, 300, 0, 10, 0,
+            200, 0, 6000, 0.3,
+            0, 0, 0,
+            1.0, 0.01,
+            0, 0, 0.15,
+            15_652, 1.0,
+            0, 0, 0, 0, 1,
+            0.09, 250, 60_000,
+            120, 90);
+
+    /**
+     * Turbofan (Prerelease12.5): a small gas turbine, idle 3000, design 10 000, limiter from 10 600, redline 11 000 RPM;
+     * 170 N·m near the top (≈ 160 kW). Electric starter. Its fan ({@code IEEngineTypes} thrust model) takes the power
+     * and makes the thrust. Thirsty (420 g/kWh: ≈ 23 mB/s at full power); most heat leaves with the exhaust.
+     */
+    public static final EngineDefinition TURBOFAN = new EngineDefinition(
+            3000, 11_000, 400, 1200, 2200, 1800,
+            170, 9000, 9000, 0.25,
+            11_000, 0.10, 2.0,
+            3.0, 0.01,
+            2.0, 0.5, 0.12,
+            420, 0.83,
+            40, 4000, 150, 20, 200,
+            0.15, 400, 80_000,
+            130, 100);
 }

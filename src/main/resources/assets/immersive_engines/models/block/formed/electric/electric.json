@@ -1,0 +1,20 @@
+{
+  "loader": "neoforge:obj",
+  "model": "immersive_engines:models/block/formed/electric/electric.obj",
+  "automatic_culling": false,
+  "flip_v": true,
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "particle": "immersive_engines:block/formed/electric/paint",
+    "steel": "immersive_engines:block/formed/steel_dark",
+    "paint": "immersive_engines:block/formed/electric/paint",
+    "fins": "immersive_engines:block/formed/electric/fins",
+    "end": "immersive_engines:block/formed/electric/end",
+    "shaft": "immersive_engines:block/formed/electric/shaft",
+    "copper": "immersive_engines:block/formed/electric/copper",
+    "terminal": "immersive_engines:block/formed/electric/terminal",
+    "rubber": "immersive_engines:block/formed/rubber",
+    "panel": "immersive_engines:block/formed/electric/panel",
+    "brass": "immersive_engines:block/formed/brass"
+  }
+}

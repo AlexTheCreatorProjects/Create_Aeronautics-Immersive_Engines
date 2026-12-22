@@ -60,8 +60,8 @@ public class MarineDieselGameTests {
         helper.assertTrue(engine.start() == EngineNotice.NO_STARTER, "starts at rest: " + engine.engine().notice());
         // front and back ports get the turned look (stub through their outer face), end ports the normal one
         for (BlockPos port : new BlockPos[] {at(-5, -1, 0), at(0, -1, 3), at(5, -1, 2)}) {
-            var expected = port.equals(at(5, -1, 2)) ? net.alexthecreator.immersive_engines.block.custom.EnginePortKind.ENGINE
-                    : net.alexthecreator.immersive_engines.block.custom.EnginePortKind.ENGINE_CROSS;
+            var expected = port.equals(at(5, -1, 2)) ? net.alexthecreator.immersive_engines.block.custom.EnginePortKind.ENGINE_FULL
+                    : net.alexthecreator.immersive_engines.block.custom.EnginePortKind.ENGINE_FULL_CROSS;
             var kind = helper.getLevel().getBlockEntity(helper.absolutePos(port)) instanceof net.alexthecreator.immersive_engines.block.entity.EnginePortBlockEntity p
                     ? p.kind() : null;
             helper.assertTrue(kind == expected, "port " + port + " kind " + kind);

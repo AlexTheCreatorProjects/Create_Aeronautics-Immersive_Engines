@@ -1,0 +1,20 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "particle": "immersive_engines:block/formed/turbofan/blade",
+    "blade": "immersive_engines:block/formed/turbofan/blade",
+    "spinner": "immersive_engines:block/formed/turbofan/spinner"
+  },
+  "elements": [
+    {"from": [9.5, 18, 15], "to": [10.5, 29, 17], "faces": {"north": {"texture": "#blade"}, "south": {"texture": "#blade"}, "east": {"texture": "#blade"}, "west": {"texture": "#blade"}, "up": {"texture": "#blade"}, "down": {"texture": "#blade"}}},
+    {"from": [9.5, 18, 15], "to": [10.5, 29, 17], "rotation": {"origin": [10, 16, 16], "axis": "x", "angle": 45}, "faces": {"north": {"texture": "#blade"}, "south": {"texture": "#blade"}, "east": {"texture": "#blade"}, "west": {"texture": "#blade"}, "up": {"texture": "#blade"}, "down": {"texture": "#blade"}}},
+    {"from": [9.5, 3, 15], "to": [10.5, 14, 17], "faces": {"north": {"texture": "#blade"}, "south": {"texture": "#blade"}, "east": {"texture": "#blade"}, "west": {"texture": "#blade"}, "up": {"texture": "#blade"}, "down": {"texture": "#blade"}}},
+    {"from": [9.5, 3, 15], "to": [10.5, 14, 17], "rotation": {"origin": [10, 16, 16], "axis": "x", "angle": 45}, "faces": {"north": {"texture": "#blade"}, "south": {"texture": "#blade"}, "east": {"texture": "#blade"}, "west": {"texture": "#blade"}, "up": {"texture": "#blade"}, "down": {"texture": "#blade"}}},
+    {"from": [9.5, 15, 18], "to": [10.5, 17, 29], "faces": {"north": {"texture": "#blade"}, "south": {"texture": "#blade"}, "east": {"texture": "#blade"}, "west": {"texture": "#blade"}, "up": {"texture": "#blade"}, "down": {"texture": "#blade"}}},
+    {"from": [9.5, 15, 18], "to": [10.5, 17, 29], "rotation": {"origin": [10, 16, 16], "axis": "x", "angle": 45}, "faces": {"north": {"texture": "#blade"}, "south": {"texture": "#blade"}, "east": {"texture": "#blade"}, "west": {"texture": "#blade"}, "up": {"texture": "#blade"}, "down": {"texture": "#blade"}}},
+    {"from": [9.5, 15, 3], "to": [10.5, 17, 14], "faces": {"north": {"texture": "#blade"}, "south": {"texture": "#blade"}, "east": {"texture": "#blade"}, "west": {"texture": "#blade"}, "up": {"texture": "#blade"}, "down": {"texture": "#blade"}}},
+    {"from": [9.5, 15, 3], "to": [10.5, 17, 14], "rotation": {"origin": [10, 16, 16], "axis": "x", "angle": 45}, "faces": {"north": {"texture": "#blade"}, "south": {"texture": "#blade"}, "east": {"texture": "#blade"}, "west": {"texture": "#blade"}, "up": {"texture": "#blade"}, "down": {"texture": "#blade"}}},
+    {"from": [9, 13, 13], "to": [12, 19, 19], "faces": {"north": {"texture": "#spinner"}, "south": {"texture": "#spinner"}, "east": {"texture": "#spinner"}, "west": {"texture": "#spinner"}, "up": {"texture": "#spinner"}, "down": {"texture": "#spinner"}}},
+    {"from": [12, 14.5, 14.5], "to": [13.5, 17.5, 17.5], "faces": {"north": {"texture": "#spinner"}, "south": {"texture": "#spinner"}, "east": {"texture": "#spinner"}, "west": {"texture": "#spinner"}, "up": {"texture": "#spinner"}, "down": {"texture": "#spinner"}}}
+  ]
+}

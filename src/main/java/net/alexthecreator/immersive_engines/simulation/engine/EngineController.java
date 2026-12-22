@@ -87,6 +87,11 @@ public abstract class EngineController {
     /** Whether combustion can ignite at this speed/temperature (spark ignition: speed only; diesel would differ). */
     protected abstract boolean ignitionPossible(double rpm, double temperatureC);
 
+    /** An electric motor (Prerelease12.5): starts at once, torque from standstill, energy as fuel. */
+    protected boolean isElectric() {
+        return false;
+    }
+
     // ------------------------------------------------------------------ commands (server side)
 
     /** Request a start. Returns the reason if refused, otherwise {@link EngineNotice#NONE}. */
@@ -100,6 +105,13 @@ public abstract class EngineController {
         }
         if (state == EngineState.FAULTED && temperatureC >= definition.restartBelowC()) {
             return setNotice(EngineNotice.TOO_HOT_TO_START);
+        }
+        if (isElectric()) {
+            // Electric motor (Prerelease12.5): on at once; it makes torque from standstill while it has energy.
+            state = EngineState.RUNNING;
+            crankTicks = 0;
+            fuelStarved = false;
+            return setNotice(EngineNotice.NONE);
         }
         if (!definition.hasStarter()) {
             // No starter (e.g. the Gigantic Marine Diesel): it only starts while the drivetrain turns it. It is then "cranked"
@@ -272,7 +284,17 @@ public abstract class EngineController {
                 stepStarterPowered = env.extractStarterEnergy(fe, false) >= fe;
             }
         }
+        if (isElectric()) {
+            fuelStarved = false; // an empty energy buffer only pauses an electric motor (Prerelease12.5)
+        }
         stepFueled = !fuelStarved && (fuelDebtMl < 0 || env.drainFuel(1, true) >= 1);
+        if (isElectric() && state == EngineState.RUNNING) {
+            if (!stepFueled) {
+                setNotice(EngineNotice.NO_ENERGY);
+            } else if (notice == EngineNotice.NO_ENERGY) {
+                setNotice(EngineNotice.NONE);
+            }
+        }
         stepCombustionWorkJ = 0;
         stepCombustionSum = 0;
         stepPumpingSum = 0;

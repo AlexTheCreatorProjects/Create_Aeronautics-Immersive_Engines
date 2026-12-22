@@ -7,6 +7,13 @@
       "model": "immersive_engines:block/formed/i4/side_port_power",
       "y": 90
     },
+    "engine_full": {
+      "model": "immersive_engines:block/formed/port_full/power"
+    },
+    "engine_full_cross": {
+      "model": "immersive_engines:block/formed/port_full/power",
+      "y": 90
+    },
     "gearbox_input": {
       "model": "immersive_engines:block/formed/gearbox/port_input"
     },

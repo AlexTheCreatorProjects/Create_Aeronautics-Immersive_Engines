@@ -84,6 +84,7 @@ public final class IEMultiblocks {
      * Electric Engine (Prerelease12.5), structure file {@code electric_engine.nbt}: a 3×3×3 motor, controller in the
      * middle of the front face (local (0,0,0)), body right −1..1, up −1..1, back 0..2. Engine Ports may replace the
      * casings in the centres of the two end faces (energy in on one, shaft out on the other; any mode on either).
+     * A Maintenance Hatch sits in the centre of the back face (Prerelease12.7).
      */
     public static final List<PortSlot> ELECTRIC_PORT_SLOTS = List.of(
             new PortSlot(new Vec3i(-1, 0, 1), MultiblockMember.RelativeFacing.LEFT),
@@ -95,7 +96,7 @@ public final class IEMultiblocks {
      * Turbofan (Prerelease12.5), structure file {@code turbofan.nbt}: 3 long × 2 × 2, controller at the bottom of the
      * middle segment's front face (local (0,0,0)), body right −1..1, up 0..1, back 0..1. The intake is the left end
      * (right = −1), the exhaust the right end (right = +1); on a ship it pushes towards the intake.
-     * One Engine Fuel Tank inside. Engine Ports may replace the two casings in the middle of the back face (fuel, energy
+     * A Maintenance Hatch above the controller (Prerelease12.7). One Engine Fuel Tank inside. Engine Ports may replace the two casings in the middle of the back face (fuel, energy
      * for the starter, redstone control).
      */
     public static final List<PortSlot> TURBOFAN_PORT_SLOTS = List.of(

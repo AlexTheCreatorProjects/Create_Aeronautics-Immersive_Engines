@@ -13,6 +13,8 @@
   "advancement.immersive_engines.maintain_an_engine.title": "Good as New",
   "advancement.immersive_engines.large_prop.description": "Place a High-Speed Large Propeller and give your engine something to push",
   "advancement.immersive_engines.large_prop.title": "Big Blades",
+  "advancement.immersive_engines.giga_prop.description": "Form a Gigantic Propeller and make sure your engines are powerful enough",
+  "advancement.immersive_engines.giga_prop.title": "Even Bigger Blades",
 
   "block.immersive_engines.advanced_gearbox_controller": "Advanced Gearbox Controller",
   "block.immersive_engines.alternator": "Alternator",

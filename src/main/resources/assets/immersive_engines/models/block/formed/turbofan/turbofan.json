@@ -14,6 +14,7 @@
     "steel": "immersive_engines:block/formed/steel_dark",
     "nozzle": "immersive_engines:block/formed/turbofan/nozzle",
     "pipe": "immersive_engines:block/formed/pipe_exhaust",
-    "panel": "immersive_engines:block/formed/turbofan/panel"
+    "panel": "immersive_engines:block/formed/turbofan/panel",
+    "hatch": "immersive_engines:block/engine_maintenance_hatch_front"
   }
 }

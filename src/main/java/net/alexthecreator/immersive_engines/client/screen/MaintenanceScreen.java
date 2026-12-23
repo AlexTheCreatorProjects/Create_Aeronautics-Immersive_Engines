@@ -29,8 +29,11 @@ public class MaintenanceScreen extends AbstractContainerScreen<MaintenanceMenu> 
     private static final int BAD = 0xFFE05050;
     private static final int ROW_Y = 26;
     private static final int ROW_H = 24;
-    private static final int BAR_X = 96;
     private static final int BAR_W = 70;
+    private static final int PERCENT_W = 30;
+    private static final int BUTTON_W = 64;
+    /** Bar column: right of the widest part name (measured in {@link #init}, so long translations do not overlap). */
+    private int barX = 96;
 
     /** Rows in display order: a part ordinal, or {@link #ROW_OIL} / {@link #ROW_DEPOSITS}. */
     private final List<Integer> rows = new ArrayList<>();
@@ -40,18 +43,29 @@ public class MaintenanceScreen extends AbstractContainerScreen<MaintenanceMenu> 
 
     public MaintenanceScreen(MaintenanceMenu menu, Inventory playerInventory, Component title) {
         super(menu, playerInventory, title);
-        imageWidth = 250;
+        imageWidth = 250; // recomputed from the text widths in init
         imageHeight = ROW_Y + 6 * ROW_H + 30;
     }
 
     @Override
     protected void init() {
+        int names = 0;
+        for (String name : List.of("oil", "deposits", "engine_block", "cooling", "fuel_system", "starter")) {
+            names = Math.max(names, font.width(Component.translatable(KEY + "part." + name)));
+        }
+        barX = 8 + names + 8;
+        int width = barX + BAR_W + 4 + PERCENT_W + 6 + BUTTON_W + 8;
+        for (String text : List.of("deposits.hint", "status.ready", "status.running")) {
+            width = Math.max(width, 16 + font.width(Component.translatable(KEY + text)));
+        }
+        width = Math.max(width, 16 + font.width(Component.translatable(KEY + "status.hot", 999, 999)));
+        imageWidth = width;
         super.init();
         buttons.clear();
         for (int i = 0; i < 6; i++) {
             final int row = i;
             Button button = Button.builder(Component.empty(), b -> click(row))
-                    .bounds(leftPos + imageWidth - 72, topPos + ROW_Y + i * ROW_H - 2, 64, 18).build();
+                    .bounds(leftPos + imageWidth - 8 - BUTTON_W, topPos + ROW_Y + i * ROW_H - 4, BUTTON_W, 16).build();
             buttons.add(addRenderableWidget(button));
         }
         layoutRows();
@@ -125,7 +139,7 @@ public class MaintenanceScreen extends AbstractContainerScreen<MaintenanceMenu> 
                 double low = row == ROW_OIL ? EngineMaintenance.OIL_LOW : EngineMaintenance.WORN;
                 color = fraction <= 0 ? BAD : fraction < low ? WARN : GOOD;
             }
-            int x = leftPos + BAR_X;
+            int x = leftPos + barX;
             graphics.fill(x - 1, y - 1, x + BAR_W + 1, y + 7, BORDER);
             graphics.fill(x, y, x + BAR_W, y + 6, 0xFF101214);
             graphics.fill(x, y, x + (int) Math.round(BAR_W * Math.max(0, Math.min(1, fraction))), y + 6, color);
@@ -142,7 +156,7 @@ public class MaintenanceScreen extends AbstractContainerScreen<MaintenanceMenu> 
             graphics.drawString(font, Component.translatable(KEY + "part." + name), 8, y, TEXT, false);
             int value = row == ROW_OIL ? menu.value(MaintenanceMenu.DATA_OIL)
                     : row == ROW_DEPOSITS ? menu.value(MaintenanceMenu.DATA_DEPOSITS) : menu.value(MaintenanceMenu.DATA_PARTS + row);
-            graphics.drawString(font, Math.round(value / 10.0) + " %", BAR_X + BAR_W + 4, y, DIM, false);
+            graphics.drawString(font, Math.round(value / 10.0) + " %", barX + BAR_W + 4, y, DIM, false);
             if (row == ROW_DEPOSITS) {
                 graphics.drawString(font, Component.translatable(KEY + "deposits.hint"), 8, y + 10, DIM, false);
             }

@@ -15,6 +15,7 @@
     "terminal": "immersive_engines:block/formed/electric/terminal",
     "rubber": "immersive_engines:block/formed/rubber",
     "panel": "immersive_engines:block/formed/electric/panel",
+    "hatch": "immersive_engines:block/engine_maintenance_hatch_front",
     "brass": "immersive_engines:block/formed/brass"
   }
 }

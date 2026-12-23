@@ -52,7 +52,7 @@ public class IEAdvancements extends AdvancementProvider {
 
 
             AdvancementHolder root = Advancement.Builder.advancement()
-                    .display(IEItems.ENGINE_OIL,
+                    .display(IEItems.DRIVETRAIN_ANALYZER,
                             Component.translatable(LANG + "root.title"),
                             Component.translatable(LANG + "root" + DESC).withStyle(ChatFormatting.GOLD),
                             BACKGROUND,
@@ -144,6 +144,19 @@ public class IEAdvancements extends AdvancementProvider {
                             false)
                     .addCriterion("placed", net.minecraft.advancements.critereon.ItemUsedOnLocationTrigger.TriggerInstance.placedBlock(IEBlocks.HIGH_SPEED_LARGE_PROPELLER.get()));
             AdvancementHolder largeProp = largePropBuilder.save(saver, SAVE_LOC + "large_prop");
+
+            Advancement.Builder gigaPropBuilder = Advancement.Builder.advancement()
+                    .parent(largeProp)
+                    .display(IEBlocks.GIGANTIC_PROPELLER_CONTROLLER,
+                            Component.translatable(LANG + "giga_prop.title"),
+                            Component.translatable(LANG + "giga_prop" + DESC).withStyle(ChatFormatting.GOLD),
+                            null,
+                            AdvancementType.TASK,
+                            false,
+                            true,
+                            false)
+                    .addCriterion("formed", MultiblockFormedTrigger.TriggerInstance.formed(IEMultiblocks.GIGANTIC_PROPELLER.id()));
+            AdvancementHolder gigaProp = gigaPropBuilder.save(saver, SAVE_LOC + "giga_prop");
         }
     }
 }

@@ -26,6 +26,9 @@ map_Kd #rubber
 newmtl panel
 map_Kd #panel
 
+newmtl hatch
+map_Kd #hatch
+
 newmtl brass
 map_Kd #brass
 

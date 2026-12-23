@@ -77,6 +77,14 @@ public final class IEClientEvents {
         event.registerFluidType(tintedWater(0xD0E06A30), IEFluidTypes.HOT_COOLANT.get());
     }
 
+    /** Coolant buckets (NeoForge dynamic bucket model): the fluid layer is tinted only through this item colour handler. */
+    @SubscribeEvent
+    public static void registerItemColors(net.neoforged.neoforge.client.event.RegisterColorHandlersEvent.Item event) {
+        event.register(new net.neoforged.neoforge.client.model.DynamicFluidContainerModel.Colors(),
+                net.alexthecreator.immersive_engines.item.IEItems.COOLANT_BUCKET.get(),
+                net.alexthecreator.immersive_engines.item.IEItems.HOT_COOLANT_BUCKET.get());
+    }
+
     private static IClientFluidTypeExtensions tintedWater(int argb) {
         return new IClientFluidTypeExtensions() {
             @Override

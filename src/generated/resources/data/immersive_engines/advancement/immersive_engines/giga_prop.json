@@ -1,0 +1,31 @@
+{
+  "parent": "immersive_engines:immersive_engines/large_prop",
+  "criteria": {
+    "formed": {
+      "conditions": {
+        "multiblock": "immersive_engines:gigantic_propeller"
+      },
+      "trigger": "immersive_engines:multiblock_formed"
+    }
+  },
+  "display": {
+    "description": {
+      "color": "gold",
+      "translate": "advancement.immersive_engines.giga_prop.description"
+    },
+    "icon": {
+      "count": 1,
+      "id": "immersive_engines:gigantic_propeller_controller"
+    },
+    "show_toast": false,
+    "title": {
+      "translate": "advancement.immersive_engines.giga_prop.title"
+    }
+  },
+  "requirements": [
+    [
+      "formed"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

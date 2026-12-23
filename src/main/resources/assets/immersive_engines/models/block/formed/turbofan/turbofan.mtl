@@ -26,3 +26,6 @@ map_Kd #pipe
 newmtl panel
 map_Kd #panel
 
+newmtl hatch
+map_Kd #hatch
+

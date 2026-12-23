@@ -4,8 +4,8 @@
     "particle": "immersive_engines:block/engine_casing"
   },
   "split_models": {
-    "immersive_engines:simple_4_stroke_i4_gasoline_engine": "immersive_engines:block/formed/i4/engine",
-    "immersive_engines:simple_4_stroke_i4_diesel_engine": "immersive_engines:block/formed/i4/engine",
+    "immersive_engines:simple_4_stroke_i4_gasoline_engine": "immersive_engines:block/formed/i4/gasoline",
+    "immersive_engines:simple_4_stroke_i4_diesel_engine": "immersive_engines:block/formed/i4/diesel",
     "immersive_engines:radiator": "immersive_engines:block/formed/radiator/radiator",
     "immersive_engines:gigantic_marine_diesel": "immersive_engines:block/formed/marine/marine",
     "immersive_engines:electric_engine": "immersive_engines:block/formed/electric/electric",

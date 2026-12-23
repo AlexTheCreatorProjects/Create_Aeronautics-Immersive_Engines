@@ -1,0 +1,37 @@
+# Generated (Prerelease12.5)
+newmtl casing
+map_Kd #casing
+
+newmtl steel
+map_Kd #steel
+
+newmtl block
+map_Kd #block
+
+newmtl brass
+map_Kd #brass
+
+newmtl cyl
+map_Kd #cyl
+
+newmtl head
+map_Kd #head
+
+newmtl cover
+map_Kd #cover
+
+newmtl pipe
+map_Kd #pipe
+
+newmtl turbo
+map_Kd #turbo
+
+newmtl panel
+map_Kd #panel
+
+newmtl tank
+map_Kd #tank
+
+newmtl hatch
+map_Kd #hatch
+

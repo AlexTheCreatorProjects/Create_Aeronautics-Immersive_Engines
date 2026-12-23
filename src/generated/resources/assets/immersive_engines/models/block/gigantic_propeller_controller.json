@@ -2,7 +2,7 @@
   "parent": "minecraft:block/cube_bottom_top",
   "textures": {
     "bottom": "immersive_engines:block/high_speed_converter_back",
-    "side": "immersive_engines:block/large_propeller_mount_side",
-    "top": "immersive_engines:block/large_propeller_mount_front"
+    "side": "immersive_engines:block/gigantic_propeller_controller_side",
+    "top": "immersive_engines:block/gigantic_propeller_controller_front"
   }
 }

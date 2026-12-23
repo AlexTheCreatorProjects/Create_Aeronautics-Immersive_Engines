@@ -39,7 +39,7 @@ import java.util.function.Function;
  * Engineering uses for its multiblocks). Loader {@code immersive_engines:split_cell}:
  * <pre>{@code
  * { "loader": "immersive_engines:split_cell",
- *   "model": "immersive_engines:block/formed/i4/engine",   // any model: OBJ, JSON, ...
+ *   "model": "immersive_engines:block/formed/i4/gasoline", // any model: OBJ, JSON, ...
  *   "cell": [right, up, back] }                                                // layout offset of this block
  * }</pre>
  * At bake time the whole model is baked once (unrotated; vanilla caches it), every face whose centre lies in this

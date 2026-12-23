@@ -32,7 +32,7 @@ import java.util.Map;
 
 /**
  * Blockstates, block models and block-item models.
- * All textures referenced here are TEMPORARY placeholders.
+ * Textures: generated pixel art (Prerelease12.7, scratch Art.java), meant to be replaced by hand-made ones freely.
  */
 public class IEBlockStateProvider extends BlockStateProvider {
     private static final ResourceLocation ANDESITE_CASING = ResourceLocation.fromNamespaceAndPath("create", "block/andesite_casing");
@@ -51,7 +51,7 @@ public class IEBlockStateProvider extends BlockStateProvider {
         splitPart(IEBlocks.SIMPLE_4_STROKE_I4_GASOLINE_ENGINE_CONTROLLER,
                 models().orientable(name(IEBlocks.SIMPLE_4_STROKE_I4_GASOLINE_ENGINE_CONTROLLER), casingTex,
                         tex("simple_4_stroke_i4_gasoline_engine_controller_front"), casingTex), true);
-        // Diesel I4 (Prerelease11): same layout, so the gasoline I4's formed model (TEMPORARY, until it has its own).
+        // Diesel I4 (Prerelease11; its own formed model since 12.7).
         splitPart(IEBlocks.SIMPLE_4_STROKE_I4_DIESEL_ENGINE_CONTROLLER,
                 models().orientable(name(IEBlocks.SIMPLE_4_STROKE_I4_DIESEL_ENGINE_CONTROLLER), casingTex,
                         tex("simple_4_stroke_i4_diesel_engine_controller_front"), casingTex), true);
@@ -99,10 +99,10 @@ public class IEBlockStateProvider extends BlockStateProvider {
                 tex("high_speed_large_propeller_side"), tex("high_speed_large_propeller_front"));
         facingWithItem(IEBlocks.LARGE_PROPELLER_MOUNT, tex("large_propeller_mount_side"),
                 tex("large_propeller_mount_side"), tex("large_propeller_mount_front"));
-        // Gigantic propeller (TEMPORARY looks, reusing propeller textures): controller = high-speed port on its back,
-        // casing = plain cube (formed or not). The rotor is drawn by the client from models/block/rotor/*.json.
-        facingWithItem(IEBlocks.GIGANTIC_PROPELLER_CONTROLLER, tex("large_propeller_mount_side"),
-                tex("high_speed_converter_back"), tex("large_propeller_mount_front"));
+        // Gigantic propeller (own textures since Prerelease12.7): controller = hub face, high-speed port on its back, casing =
+        // plain cube (formed or not). The rotor is drawn by the client from models/block/rotor/*.json.
+        facingWithItem(IEBlocks.GIGANTIC_PROPELLER_CONTROLLER, tex("gigantic_propeller_controller_side"),
+                tex("high_speed_converter_back"), tex("gigantic_propeller_controller_front"));
         simpleBlockWithItem(IEBlocks.GIGANTIC_PROPELLER_CASING.get(), cubeAll(IEBlocks.GIGANTIC_PROPELLER_CASING.get()));
 
         simpleBlock(IEBlocks.COOLANT.get(), models().getBuilder("coolant").texture("particle", mcLoc("block/water_still")));
@@ -112,7 +112,7 @@ public class IEBlockStateProvider extends BlockStateProvider {
     /**
      * Per-type models still used by the formed I4 (everything else is the split engine model, see {@link #splitPart}):
      * the crank pulley (a moving part) and the Engine Port's side piece (its texture depends on the port mode).
-     * Authored for a controller facing NORTH. TEMPORARY placeholder geometry.
+     * Authored for a controller facing NORTH. Simple geometry.
      *
      * @return the side-port piece
      */
@@ -148,20 +148,20 @@ public class IEBlockStateProvider extends BlockStateProvider {
      * by the renderer/visual is visible in the open 4 px on the Create side. directionalBlock rotates up to FACING.
      */
     /**
-     * TEMPORARY placeholder look for the Alternator (Power Grid only): existing textures, terminal face = energy-port
-     * texture on the front (north), shaft side = converter back. The user makes the real model.
+     * Alternator (Power Grid only, own textures since Prerelease12.7): terminal face on the front (north), shaft side =
+     * converter back (high-speed port).
      */
     private void alternator() {
         String name = name(IEBlocks.ALTERNATOR);
         BlockModelBuilder model = models().getBuilder(name)
                 .parent(models().getExistingFile(mcLoc("block/cube")))
-                .texture("particle", tex("high_speed_converter_side"))
-                .texture("north", tex("engine_port_energy"))
+                .texture("particle", tex("alternator_side"))
+                .texture("north", tex("alternator_front"))
                 .texture("south", tex("high_speed_converter_back"))
-                .texture("east", tex("high_speed_converter_side"))
-                .texture("west", tex("high_speed_converter_side"))
-                .texture("up", tex("high_speed_converter_side"))
-                .texture("down", tex("high_speed_converter_side"));
+                .texture("east", tex("alternator_side"))
+                .texture("west", tex("alternator_side"))
+                .texture("up", tex("alternator_side"))
+                .texture("down", tex("alternator_side"));
         horizontalBlock(IEBlocks.ALTERNATOR.get(), model);
         simpleBlockItem(IEBlocks.ALTERNATOR.get(), model);
     }
@@ -200,7 +200,7 @@ public class IEBlockStateProvider extends BlockStateProvider {
         return model;
     }
 
-    /** Gearbox controllers. TEMPORARY placeholder look for the controllers. */
+    /** Gearbox controllers: Andesite Casing with their own front. */
     private void gearboxes() {
         ResourceLocation casing = ANDESITE_CASING;
         for (DeferredBlock<? extends Block> controller : List.of(IEBlocks.MECHANICAL_GEARBOX_CONTROLLER, IEBlocks.ADVANCED_GEARBOX_CONTROLLER)) {
@@ -214,7 +214,7 @@ public class IEBlockStateProvider extends BlockStateProvider {
      * <ul>
      *   <li>Unformed: plain cube.</li>
      *   <li>Formed into an engine: the side-skirt piece (rotated to the engine) whose shaft stub texture shows the mode
-     *       group, {@code engine_port_<group>} (TEMPORARY placeholder textures, meant to be replaced).</li>
+     *       group, {@code engine_port_<group>} (generated textures, replace freely).</li>
      *   <li>Formed into a gearbox: {@link #gearboxPortModel} (Andesite Casing look with a shaft stub). The mode does not
      *       matter there.</li>
      * </ul>
@@ -309,19 +309,20 @@ public class IEBlockStateProvider extends BlockStateProvider {
     }
 
     /** Hand-written whole-structure models (src/main/resources/.../models/block/formed/<dir>/*.json; OBJ). */
-    private static final String I4_ENGINE_MODEL = "block/formed/i4/engine";
     private static final String RADIATOR_MODEL = "block/formed/radiator/radiator";
 
     /** A split whole-structure model: its definition, model and the folder its cell models go to. */
     private record SplitModel(MultiblockDefinition def, String model, String dir) {
     }
 
-    private static final SplitModel I4_SPLIT = new SplitModel(IEMultiblocks.SIMPLE_4_STROKE_I4_GASOLINE_ENGINE, I4_ENGINE_MODEL, "i4");
+    // Prerelease12.7: each I4 has its own generated model (were one shared placeholder)
+    private static final SplitModel I4_SPLIT = new SplitModel(IEMultiblocks.SIMPLE_4_STROKE_I4_GASOLINE_ENGINE, "block/formed/i4/gasoline", "i4");
+    private static final SplitModel DIESEL_I4_SPLIT = new SplitModel(IEMultiblocks.SIMPLE_4_STROKE_I4_DIESEL_ENGINE, "block/formed/i4/diesel", "i4_diesel");
     private static final SplitModel RADIATOR_SPLIT = new SplitModel(IEMultiblocks.RADIATOR, RADIATOR_MODEL, "radiator");
     private final Map<String, ModelFile> splitCells = new HashMap<>();
 
     /** The split model a formed controller shows (its cell 0,0,0). */
-    // Prerelease12.5: generated blocky models (scratch generator ModelGen), see models/block/formed/<dir>/
+    // Prerelease12.5: generated blocky models (scratch generator Gen.java), see models/block/formed/<dir>/
     private static final SplitModel MARINE_SPLIT = new SplitModel(IEMultiblocks.GIGANTIC_MARINE_DIESEL, "block/formed/marine/marine", "marine");
     private static final SplitModel ELECTRIC_SPLIT = new SplitModel(IEMultiblocks.ELECTRIC_ENGINE, "block/formed/electric/electric", "electric");
     private static final SplitModel TURBOFAN_SPLIT = new SplitModel(IEMultiblocks.TURBOFAN, "block/formed/turbofan/turbofan", "turbofan");
@@ -338,6 +339,9 @@ public class IEBlockStateProvider extends BlockStateProvider {
         }
         if (state.is(IEBlocks.TURBOFAN_CONTROLLER.get())) {
             return TURBOFAN_SPLIT;
+        }
+        if (state.is(IEBlocks.SIMPLE_4_STROKE_I4_DIESEL_ENGINE_CONTROLLER.get())) {
+            return DIESEL_I4_SPLIT;
         }
         return I4_SPLIT;
     }

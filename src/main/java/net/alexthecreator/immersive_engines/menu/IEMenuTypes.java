@@ -28,6 +28,10 @@ public class IEMenuTypes {
     public static final Supplier<MenuType<MaintenanceMenu>> MAINTENANCE =
             MENUS.register("maintenance", () -> IMenuTypeExtension.create(MaintenanceMenu::new));
 
+    /** Engine Port mode screen (Prerelease12.7.1). */
+    public static final Supplier<MenuType<PortModeMenu>> PORT_MODE =
+            MENUS.register("port_mode", () -> IMenuTypeExtension.create(PortModeMenu::new));
+
     public static void register(IEventBus eventBus) {
         MENUS.register(eventBus);
     }

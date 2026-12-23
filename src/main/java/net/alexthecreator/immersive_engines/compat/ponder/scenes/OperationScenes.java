@@ -123,7 +123,7 @@ public class OperationScenes {
 
         // Configure Port Modes
         scene.overlay().showOutlineWithText(port2, 45)
-                .text("Right-click an Engine Port to cycle its mode")
+                .text("Right-click an Engine Port to choose its mode")
                 .placeNearTarget()
                 .colored(PonderPalette.GREEN);
 

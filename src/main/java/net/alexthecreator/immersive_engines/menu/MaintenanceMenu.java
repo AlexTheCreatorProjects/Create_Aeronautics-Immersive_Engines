@@ -38,9 +38,29 @@ public class MaintenanceMenu extends AbstractContainerMenu {
     private final ContainerLevelAccess access;
     private final ContainerData data;
 
-    /** Client constructor (from the open-menu packet). */
+    /**
+     * Client constructor (from the open-menu packet). The packet carries the current values too (12.7.1), so the
+     * screen opens with the right rows and buttons instead of showing all of them until the first data sync (flicker).
+     */
     public MaintenanceMenu(int containerId, Inventory playerInventory, RegistryFriendlyByteBuf extraData) {
-        this(containerId, playerInventory, extraData.readBlockPos(), new SimpleContainerData(DATA_COUNT));
+        this(containerId, playerInventory, extraData.readBlockPos(), readData(extraData));
+    }
+
+    /** Open-menu packet: the controller position, then every data value (read by the client constructor). */
+    public static void writeOpenData(RegistryFriendlyByteBuf buf, EngineControllerBlockEntity controller) {
+        buf.writeBlockPos(controller.getBlockPos());
+        ContainerData data = controller.maintenanceData();
+        for (int i = 0; i < DATA_COUNT; i++) {
+            buf.writeInt(data.get(i));
+        }
+    }
+
+    private static ContainerData readData(RegistryFriendlyByteBuf buf) {
+        SimpleContainerData data = new SimpleContainerData(DATA_COUNT);
+        for (int i = 0; i < DATA_COUNT; i++) {
+            data.set(i, buf.readInt());
+        }
+        return data;
     }
 
     /** Server constructor. */

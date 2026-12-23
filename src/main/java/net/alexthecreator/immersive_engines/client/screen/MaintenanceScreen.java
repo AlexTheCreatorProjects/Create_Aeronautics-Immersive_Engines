@@ -1,6 +1,7 @@
 package net.alexthecreator.immersive_engines.client.screen;
 
 import net.alexthecreator.immersive_engines.ImmersiveEngines;
+import net.alexthecreator.immersive_engines.item.IEItems;
 import net.alexthecreator.immersive_engines.menu.MaintenanceMenu;
 import net.alexthecreator.immersive_engines.simulation.engine.EngineMaintenance;
 import net.alexthecreator.immersive_engines.simulation.engine.EnginePart;
@@ -94,9 +95,18 @@ public class MaintenanceScreen extends AbstractContainerScreen<MaintenanceMenu> 
             boolean oil = row == ROW_OIL;
             int value = oil ? menu.value(MaintenanceMenu.DATA_OIL) : menu.value(MaintenanceMenu.DATA_PARTS + row);
             button.setMessage(Component.translatable(KEY + (oil ? "change_oil" : "repair")));
-            button.active = value < 999 && (oil ? !menu.isActive() : !blocked);
-            button.setTooltip(Tooltip.create(Component.translatable(KEY + (oil ? "change_oil.tooltip" : "repair.tooltip"))));
+            // greyed out without the item (creative: free), so a click never silently does nothing (12.7.1)
+            boolean hasItem = hasItem(oil ? IEItems.ENGINE_OIL.get() : IEItems.ENGINE_REPAIR_KIT.get());
+            button.active = hasItem && value < 999 && (oil ? !menu.isActive() : !blocked);
+            button.setTooltip(Tooltip.create(hasItem
+                    ? Component.translatable(KEY + (oil ? "change_oil.tooltip" : "repair.tooltip"))
+                    : Component.translatable("message." + ImmersiveEngines.MOD_ID + ".service." + (oil ? "need_oil" : "need_kit"))));
         }
+    }
+
+    private boolean hasItem(net.minecraft.world.item.Item item) {
+        var player = minecraft.player;
+        return player != null && (player.getAbilities().instabuild || player.getInventory().contains(stack -> stack.is(item)));
     }
 
     private void click(int index) {
@@ -133,7 +143,7 @@ public class MaintenanceScreen extends AbstractContainerScreen<MaintenanceMenu> 
             int color;
             if (row == ROW_DEPOSITS) {
                 fraction = menu.value(MaintenanceMenu.DATA_DEPOSITS) / 1000.0;
-                color = fraction > 0.6 ? BAD : fraction > 0.3 ? WARN : GOOD;
+                color = BAD; // deposits are always bad: red (12.7.1)
             } else {
                 fraction = (row == ROW_OIL ? menu.value(MaintenanceMenu.DATA_OIL) : menu.value(MaintenanceMenu.DATA_PARTS + row)) / 1000.0;
                 double low = row == ROW_OIL ? EngineMaintenance.OIL_LOW : EngineMaintenance.WORN;

@@ -228,8 +228,16 @@ public class DrivetrainControlGameTests {
         helper.assertTrue(gearbox.isFormed(), "gearbox unformed by the click");
         EngineControllerBlockEntity engine = EngineGameTests.buildAndForm(helper, h -> h.setBlock(LEFT_PORT, port(EnginePortMode.POWER_OUTPUT)));
         helper.assertTrue(engine.isFormed(), "engine did not form");
+        // 12.7.1: right-click opens the mode screen; its buttons apply the mode through applyMode (server checks)
         helper.useBlock(LEFT_PORT, player);
-        helper.assertTrue(helper.getBlockState(LEFT_PORT).getValue(EnginePortBlock.MODE) != EnginePortMode.POWER_OUTPUT,
+        helper.assertTrue(helper.getBlockState(LEFT_PORT).getValue(EnginePortBlock.MODE) == EnginePortMode.POWER_OUTPUT,
+                "a plain right-click changed the mode");
+        helper.assertFalse(EnginePortBlock.applyMode(helper.getLevel(), helper.absolutePos(new BlockPos(10, 1, 7)), player, EnginePortMode.FUEL_INPUT),
+                "loose port accepted a mode");
+        helper.assertFalse(EnginePortBlock.applyMode(helper.getLevel(), helper.absolutePos(new BlockPos(9, 1, 2)), player, EnginePortMode.POWER_OUTPUT),
+                "gearbox port accepted a mode");
+        helper.assertTrue(EnginePortBlock.applyMode(helper.getLevel(), helper.absolutePos(LEFT_PORT), player, EnginePortMode.FUEL_INPUT)
+                && helper.getBlockState(LEFT_PORT).getValue(EnginePortBlock.MODE) == EnginePortMode.FUEL_INPUT,
                 "assembled engine port did not change mode");
         helper.succeed();
     }

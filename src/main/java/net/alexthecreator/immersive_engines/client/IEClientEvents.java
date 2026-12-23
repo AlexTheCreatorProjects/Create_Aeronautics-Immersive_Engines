@@ -37,6 +37,7 @@ public final class IEClientEvents {
         event.register(IEMenuTypes.AUTOMATIC_CLUTCH.get(), AutomaticClutchScreen::new);
         event.register(IEMenuTypes.GEARBOX.get(), GearboxScreen::new);
         event.register(IEMenuTypes.MAINTENANCE.get(), net.alexthecreator.immersive_engines.client.screen.MaintenanceScreen::new);
+        event.register(IEMenuTypes.PORT_MODE.get(), net.alexthecreator.immersive_engines.client.screen.PortModeScreen::new);
         event.register(IEMenuTypes.GIGANTIC_PROPELLER.get(), GiganticPropellerScreen::new);
     }
 

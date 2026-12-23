@@ -756,7 +756,7 @@ public class EngineControllerBlockEntity extends BlockEntity implements net.alex
             serverPlayer.openMenu(new net.minecraft.world.SimpleMenuProvider(
                     (id, inventory, p) -> new net.alexthecreator.immersive_engines.menu.MaintenanceMenu(id, inventory, this),
                     Component.translatable("gui." + ImmersiveEngines.MOD_ID + ".maintenance.title", getBlockState().getBlock().getName())),
-                    buf -> buf.writeBlockPos(worldPosition));
+                    buf -> net.alexthecreator.immersive_engines.menu.MaintenanceMenu.writeOpenData(buf, this));
         }
         return net.minecraft.world.InteractionResult.sidedSuccess(client);
     }

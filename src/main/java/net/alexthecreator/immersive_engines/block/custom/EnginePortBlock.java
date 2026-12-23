@@ -28,7 +28,8 @@ import org.jetbrains.annotations.Nullable;
  * Engine Port: an optional replacement for an Engine Casing in a port slot of an engine, and the input/output of a
  * gearbox (see
  * {@link net.alexthecreator.immersive_engines.multiblock.IEMultiblocks#portSlots}).
- * Right-click cycles its {@link EnginePortMode} group, sneak + right-click (empty hand) the redstone sub-mode — only
+ * Right-click opens the mode screen (one button per {@link EnginePortMode}), sneak + right-click (empty hand) steps to the
+ * next sub-mode of its group — only
  * while it is assembled into an engine (on a gearbox the mode is irrelevant: it always connects). Its
  * function only works while the engine is formed; the drivetrain and redstone-control connection is the port's outer
  * face (away from the engine).
@@ -54,7 +55,6 @@ public class EnginePortBlock extends FormedMemberBlock implements net.minecraft.
     public static final int PIECE_GEARBOX_OUTPUT = 2;
     public static final int PIECE_RADIATOR = 3;
     public static final String MSG_NOT_ASSEMBLED = "message." + ImmersiveEngines.MOD_ID + ".engine_port.not_assembled";
-    public static final String MSG_GEARBOX = "message." + ImmersiveEngines.MOD_ID + ".engine_port.gearbox";
 
     /** Data-less block entity so Create pipes connect (see {@link net.alexthecreator.immersive_engines.block.entity.EnginePortBlockEntity}). */
     @Override
@@ -159,27 +159,42 @@ public class EnginePortBlock extends FormedMemberBlock implements net.minecraft.
         if (!MultiblockFormation.isFormed(state)) {
             return InteractionResult.PASS; // unassembled: a plain block (Prerelease12.2), modes only matter once formed
         }
-        if (isRadiatorPiece(level, pos, state)) {
-            return InteractionResult.PASS; // fixed role (goggles show it); nothing to do on click
+        if (isRadiatorPiece(level, pos, state) || isGearboxPiece(level, pos, state)) {
+            return InteractionResult.PASS; // fixed role (goggles show it; a gearbox port always connects): nothing to do on click
         }
         if (!level.isClientSide) {
-            // Modes only mean something on an assembled engine; a gearbox port always connects.
-            if (isGearboxPiece(level, pos, state)) {
-                player.displayClientMessage(Component.translatable(MSG_GEARBOX), true);
-                return InteractionResult.SUCCESS;
-            }
             if (owner(level, pos, state) == null) {
                 player.displayClientMessage(Component.translatable(MSG_NOT_ASSEMBLED), true);
                 return InteractionResult.SUCCESS;
             }
-            EnginePortMode current = state.getValue(MODE);
-            EnginePortMode mode = player.isShiftKeyDown() ? current.nextInGroup() : current.next();
-            if (mode != current) {
-                level.setBlock(pos, state.setValue(MODE, mode).setValue(POWER, 0), Block.UPDATE_ALL);
+            if (player.isShiftKeyDown()) { // shortcut: next sub-mode of the current group
+                applyMode(level, pos, player, state.getValue(MODE).nextInGroup());
+            } else if (player instanceof net.minecraft.server.level.ServerPlayer serverPlayer) { // 12.7.1: the mode screen
+                serverPlayer.openMenu(new net.minecraft.world.SimpleMenuProvider(
+                        (id, inventory, p) -> new net.alexthecreator.immersive_engines.menu.PortModeMenu(id, inventory, pos),
+                        Component.translatable("gui." + ImmersiveEngines.MOD_ID + ".port_mode.title")), buf -> buf.writeBlockPos(pos));
             }
-            player.displayClientMessage(Component.translatable(MSG_MODE, Component.translatable(MODE_KEY + mode.getSerializedName())), true);
         }
         return InteractionResult.sidedSuccess(level.isClientSide);
+    }
+
+    /**
+     * Sets a port's mode (server; right-click screen and sneak shortcut): only for a port of an assembled engine and a
+     * mode whose group is offered. Tells the player the new mode.
+     *
+     * @return whether the port is a configurable engine port
+     */
+    public static boolean applyMode(Level level, BlockPos pos, Player player, EnginePortMode mode) {
+        BlockState state = level.getBlockState(pos);
+        if (!(state.getBlock() instanceof EnginePortBlock) || !MultiblockFormation.isFormed(state) || isRadiatorPiece(level, pos, state)
+                || isGearboxPiece(level, pos, state) || owner(level, pos, state) == null || !mode.group().isAvailable()) {
+            return false;
+        }
+        if (state.getValue(MODE) != mode) {
+            level.setBlock(pos, state.setValue(MODE, mode).setValue(POWER, 0), Block.UPDATE_ALL);
+        }
+        player.displayClientMessage(Component.translatable(MSG_MODE, Component.translatable(MODE_KEY + mode.getSerializedName())), true);
+        return true;
     }
 
     // ---------------------------------------------------------------- redstone output

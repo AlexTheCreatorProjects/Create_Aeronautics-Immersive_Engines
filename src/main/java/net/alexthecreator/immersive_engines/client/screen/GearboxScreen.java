@@ -114,19 +114,13 @@ public class GearboxScreen extends AbstractContainerScreen<GearboxMenu> {
         graphics.drawString(font, Component.translatable(KEY + "target"), 8, 24, DIM, false);
         double ratio = menu.value(GearboxMenu.DATA_RATIO_MILLI) / 1000.0;
         row(graphics, 0, Component.translatable(KEY + "ratio"), Component.literal(GearboxControllerBlockEntity.fmtRatio(ratio)));
-        int s1 = menu.value(GearboxMenu.DATA_STAGE1);
-        int s2 = menu.value(GearboxMenu.DATA_STAGE2);
-        Component stages = s1 < 0 || s1 >= GearboxMath.STAGE_PAIRS.size() || s2 < 0 || s2 >= GearboxMath.STAGE_PAIRS.size()
-                ? Component.translatable(KEY + "stages.cvt")
-                : Component.literal(GearboxMath.STAGE_PAIRS.get(s1).label() + " + " + GearboxMath.STAGE_PAIRS.get(s2).label());
-        row(graphics, 1, Component.translatable(KEY + "stages"), stages);
-        row(graphics, 2, Component.translatable(KEY + "input"), Component.literal(menu.value(GearboxMenu.DATA_INPUT_RPM) + " RPM"));
-        row(graphics, 3, Component.translatable(KEY + "output"), Component.literal(menu.value(GearboxMenu.DATA_OUTPUT_RPM) + " RPM"));
+        row(graphics, 1, Component.translatable(KEY + "input"), Component.literal(menu.value(GearboxMenu.DATA_INPUT_RPM) + " RPM"));
+        row(graphics, 2, Component.translatable(KEY + "output"), Component.literal(menu.value(GearboxMenu.DATA_OUTPUT_RPM) + " RPM"));
         ClutchCoupling.State[] states = ClutchCoupling.State.values();
         int clutch = Math.max(0, Math.min(states.length - 1, menu.value(GearboxMenu.DATA_CLUTCH)));
-        row(graphics, 5, Component.translatable(KEY + "clutch"),
+        row(graphics, 4, Component.translatable(KEY + "clutch"),
                 Component.translatable(KEY + "clutch." + states[clutch].name().toLowerCase(Locale.ROOT)));
-        row(graphics, 4, Component.translatable(KEY + "loss"),
+        row(graphics, 3, Component.translatable(KEY + "loss"),
                 Component.literal(String.format(Locale.ROOT, "%.2f kW", menu.value(GearboxMenu.DATA_LOSS_W) / 1000.0)));
         if (!menu.hasFlag(2)) {
             graphics.drawString(font, Component.translatable(KEY + "unavailable"), 8, 112, WARN, false);

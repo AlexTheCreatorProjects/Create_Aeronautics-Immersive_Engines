@@ -1,6 +1,8 @@
 {
   "values": [
     "#immersive_engines:gasoline",
-    "#immersive_engines:diesel"
+    "#immersive_engines:diesel",
+    "#immersive_engines:kerosene",
+    "#immersive_engines:heavy_oil"
   ]
 }

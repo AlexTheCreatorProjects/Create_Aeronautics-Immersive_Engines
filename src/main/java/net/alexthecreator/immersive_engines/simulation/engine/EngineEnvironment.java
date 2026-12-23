@@ -47,4 +47,16 @@ public interface EngineEnvironment {
 
     /** Ambient temperature for cooling. */
     double ambientTemperatureC();
+
+    /**
+     * Prerelease12.7: takes {@code demandMb} of intake air (optional, other mods' air) and returns the share supplied,
+     * 0..1. Default: none (the engine breathes on its own).
+     */
+    default double supplyIntakeAir(double demandMb) {
+        return 0;
+    }
+
+    /** Prerelease12.7: exhaust gas made this tick, mB (optional, other mods' exhaust fluid). Default: vented. */
+    default void emitExhaust(double mb) {
+    }
 }

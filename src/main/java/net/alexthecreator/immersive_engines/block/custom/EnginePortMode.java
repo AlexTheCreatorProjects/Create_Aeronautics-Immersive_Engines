@@ -35,14 +35,24 @@ public enum EnginePortMode implements StringRepresentable {
     /** Emits ceil(15 · (T − 20 °C) / (overheat − 20 °C)), so 15 = overheat. */
     REDSTONE_OUTPUT_TEMPERATURE(Group.REDSTONE_OUTPUT),
     /** Emits like a comparator on a container: 0 empty, 1..15 by fuel fill. */
-    REDSTONE_OUTPUT_FUEL(Group.REDSTONE_OUTPUT);
+    REDSTONE_OUTPUT_FUEL(Group.REDSTONE_OUTPUT),
+    /** Prerelease12.7: intake air from another mod (#immersive_engines:intake_air) in (fill only): more power. */
+    AIR_INPUT(Group.AIR),
+    /** Prerelease12.7: the engine's exhaust gas (first fluid of #immersive_engines:exhaust) out (drain only). */
+    EXHAUST_OUTPUT(Group.AIR);
 
     public enum Group {
-        // External cooling last (Prerelease7), so the cycle the Ponder scenes show stays the same.
-        POWER, FUEL, ENERGY, REDSTONE_CONTROL, REDSTONE_OUTPUT, COOLANT;
+        // External cooling last (Prerelease7), so the cycle the Ponder scenes show stays the same. Air last (Prerelease12.7).
+        POWER, FUEL, ENERGY, REDSTONE_CONTROL, REDSTONE_OUTPUT, COOLANT, AIR;
 
         public boolean hasSubModes() {
-            return this == COOLANT || this == REDSTONE_CONTROL || this == REDSTONE_OUTPUT;
+            return this == COOLANT || this == REDSTONE_CONTROL || this == REDSTONE_OUTPUT || this == AIR;
+        }
+
+        /** Whether the group is offered (Prerelease12.7): air and exhaust only when some mod has such a fluid. */
+        public boolean isAvailable() {
+            return this != AIR || net.alexthecreator.immersive_engines.util.IETags.Fluids.hasAny(net.alexthecreator.immersive_engines.util.IETags.Fluids.INTAKE_AIR)
+                    || net.alexthecreator.immersive_engines.util.IETags.Fluids.hasAny(net.alexthecreator.immersive_engines.util.IETags.Fluids.EXHAUST);
         }
     }
 
@@ -67,7 +77,11 @@ public enum EnginePortMode implements StringRepresentable {
 
     /** First mode of the next group (right-click). */
     public EnginePortMode next() {
-        Group nextGroup = Group.values()[(group.ordinal() + 1) % Group.values().length];
+        Group[] groups = Group.values();
+        Group nextGroup = groups[(group.ordinal() + 1) % groups.length];
+        for (int i = 2; !nextGroup.isAvailable() && i <= groups.length; i++) {
+            nextGroup = groups[(group.ordinal() + i) % groups.length];
+        }
         for (EnginePortMode mode : values()) {
             if (mode.group == nextGroup) {
                 return mode;

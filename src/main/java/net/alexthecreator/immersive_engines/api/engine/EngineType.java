@@ -40,8 +40,10 @@ import java.util.function.Supplier;
 public record EngineType(ResourceLocation id, Supplier<? extends Block> controller, MultiblockDefinition structure,
                          List<IEMultiblocks.PortSlot> portSlots, EngineDefinition definition,
                          Function<EngineDefinition, ? extends EngineController> runtime, @Nullable TagKey<Fluid> fuel,
+                         @Nullable TagKey<Fluid> preferredFuel,
                          Output output, InlineFourSynth.Voice sound, int fePerFuelUnit, int energyCapacityFe,
-                         int energyMaxInputFe, @Nullable net.alexthecreator.immersive_engines.simulation.engine.ThrustModel thrust) {
+                         int energyMaxInputFe, @Nullable net.alexthecreator.immersive_engines.simulation.engine.ThrustModel thrust,
+                         double airBoost) {
 
     /** What an engine produces. */
     public enum Output {
@@ -95,7 +97,20 @@ public record EngineType(ResourceLocation id, Supplier<? extends Block> controll
 
     /** Whether this engine burns {@code stack} (false for an engine without fuel). */
     public boolean burns(FluidStack stack) {
-        return fuel != null && !stack.isEmpty() && stack.is(fuel);
+        TagKey<Fluid> active = activeFuel();
+        return active != null && !stack.isEmpty() && stack.is(active);
+    }
+
+    /**
+     * The fuel tag this engine burns now (Prerelease12.7): its preferred fuel (kerosene, heavy oil) when any loaded mod
+     * puts a fluid into that tag, otherwise {@link #fuel}. Read live, so it follows data pack reloads.
+     */
+    public @Nullable TagKey<Fluid> activeFuel() {
+        if (preferredFuel != null && net.minecraft.core.registries.BuiltInRegistries.FLUID.getTag(preferredFuel)
+                .map(set -> set.size() > 0).orElse(false)) {
+            return preferredFuel;
+        }
+        return fuel;
     }
 
     /** A new engine runtime for one controller. */
@@ -111,12 +126,14 @@ public record EngineType(ResourceLocation id, Supplier<? extends Block> controll
         private EngineDefinition definition;
         private Function<EngineDefinition, ? extends EngineController> runtime;
         private @Nullable TagKey<Fluid> fuel;
+        private @Nullable TagKey<Fluid> preferredFuel;
         private Output output = Output.SHAFT;
         private InlineFourSynth.Voice sound = InlineFourSynth.Voice.GASOLINE;
         private int fePerFuelUnit;
         private int energyCapacityFe = 20_000;
         private int energyMaxInputFe = 1_000;
         private @Nullable net.alexthecreator.immersive_engines.simulation.engine.ThrustModel thrust;
+        private double airBoost = 0.05;
 
         private Builder(ResourceLocation id, Supplier<? extends Block> controller) {
             this.id = id;
@@ -137,6 +154,13 @@ public record EngineType(ResourceLocation id, Supplier<? extends Block> controll
 
         public Builder fuel(@Nullable TagKey<Fluid> fuel) {
             this.fuel = fuel;
+            return this;
+        }
+
+        /** Burns {@code preferred} instead of {@code fallback} once any mod fills that tag (Prerelease12.7). */
+        public Builder fuel(TagKey<Fluid> preferred, TagKey<Fluid> fallback) {
+            this.preferredFuel = preferred;
+            this.fuel = fallback;
             return this;
         }
 
@@ -173,8 +197,17 @@ public record EngineType(ResourceLocation id, Supplier<? extends Block> controll
             return this;
         }
 
+        /**
+         * Torque gain with a full supply of intake air from an Air In port (Prerelease12.7). Default 5 % (engines that
+         * breathe on their own); much more for engines built around forced air (marine diesel, turbofan).
+         */
+        public Builder airBoost(double airBoost) {
+            this.airBoost = airBoost;
+            return this;
+        }
+
         public EngineType build() {
-            return new EngineType(id, controller, structure, portSlots, definition, runtime, fuel, output, sound, fePerFuelUnit, energyCapacityFe, energyMaxInputFe, thrust);
+            return new EngineType(id, controller, structure, portSlots, definition, runtime, fuel, preferredFuel, output, sound, fePerFuelUnit, energyCapacityFe, energyMaxInputFe, thrust, airBoost);
         }
     }
 }

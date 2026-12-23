@@ -96,6 +96,8 @@ public class EngineControllerBlockEntity extends BlockEntity implements net.alex
     private final EngineEnergyStorage energy;
     /** Upgrade slots (Prerelease5); saved with the engine, so they travel with the controller item. */
     private final EngineUpgradeInventory upgrades;
+    /** Optional intake air and exhaust (Prerelease12.7). */
+    private final AirExhaust airExhaust = new AirExhaust(this::setChanged);
     /** External cooling (Prerelease6): Coolant in (COOLANT_COLD_IN ports) → Hot Coolant out (COOLANT_HOT_OUT ports). */
     private final net.alexthecreator.immersive_engines.compat.sable.AirSpeedSampler airSpeed = new net.alexthecreator.immersive_engines.compat.sable.AirSpeedSampler();
     private final CoolantLoop coolant = new CoolantLoop(COOLANT_CAPACITY_MB,
@@ -159,6 +161,7 @@ public class EngineControllerBlockEntity extends BlockEntity implements net.alex
         this.energy = new EngineEnergyStorage(type.energyCapacityFe(), type.energyMaxInputFe(), this::setChanged);
         this.upgrades = new EngineUpgradeInventory(this::onUpgradesChanged, type::allowsUpgrade);
         this.engine = type.createRuntime();
+        engine.setAirBoost(type.airBoost());
     }
 
     public MultiblockDefinition definition() {
@@ -591,6 +594,16 @@ public class EngineControllerBlockEntity extends BlockEntity implements net.alex
         public double ambientTemperatureC() {
             return ambientC();
         }
+
+        @Override
+        public double supplyIntakeAir(double demandMb) {
+            return airExhaust.takeAir(demandMb);
+        }
+
+        @Override
+        public void emitExhaust(double mb) {
+            airExhaust.emitExhaust(mb);
+        }
     }
 
     /** Coolant input for Engine Ports in COOLANT_COLD_IN mode (fill only). */
@@ -601,6 +614,10 @@ public class EngineControllerBlockEntity extends BlockEntity implements net.alex
     /** Hot Coolant output for Engine Ports in COOLANT_HOT_OUT mode (drain only). */
     public IFluidHandler coolantOutputHandler() {
         return coolant.outputHandler();
+    }
+
+    public AirExhaust airExhaust() {
+        return airExhaust;
     }
 
     public CoolantLoop coolantLoop() {
@@ -727,7 +744,7 @@ public class EngineControllerBlockEntity extends BlockEntity implements net.alex
         return net.minecraft.world.ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
     }
 
-    /** Maintenance hatch, empty hand: the service report. */
+    /** Maintenance hatch, empty hand: the maintenance screen (Prerelease12.7; was the service report). */
     @Override
     public net.minecraft.world.InteractionResult useWithoutItemOnPart(net.minecraft.core.Vec3i offset, BlockState original, Player player,
                                                                       net.minecraft.world.phys.BlockHitResult hit) {
@@ -735,8 +752,11 @@ public class EngineControllerBlockEntity extends BlockEntity implements net.alex
             return net.minecraft.world.InteractionResult.PASS;
         }
         boolean client = level == null || level.isClientSide;
-        if (!client) {
-            player.displayClientMessage(serviceReport(), true);
+        if (!client && player instanceof net.minecraft.server.level.ServerPlayer serverPlayer) {
+            serverPlayer.openMenu(new net.minecraft.world.SimpleMenuProvider(
+                    (id, inventory, p) -> new net.alexthecreator.immersive_engines.menu.MaintenanceMenu(id, inventory, this),
+                    Component.translatable("gui." + ImmersiveEngines.MOD_ID + ".maintenance.title", getBlockState().getBlock().getName())),
+                    buf -> buf.writeBlockPos(worldPosition));
         }
         return net.minecraft.world.InteractionResult.sidedSuccess(client);
     }
@@ -798,14 +818,44 @@ public class EngineControllerBlockEntity extends BlockEntity implements net.alex
      * Always tells the player the outcome in the action bar.
      */
     public void service(Player player, InteractionHand hand, ItemStack stack) {
-        boolean oil = stack.is(IEItems.ENGINE_OIL.get());
-        EngineController.ServiceResult result = oil
-                ? engine.changeOil()
-                : engine.repair(EngineMaintenance.REPAIR_KIT_AMOUNT);
+        performService(player, hand, stack, stack.is(IEItems.ENGINE_OIL.get()), null);
+    }
+
+    /**
+     * From the maintenance screen (Prerelease12.7): repairs {@code part} with one Engine Repair Kit, or changes the oil
+     * ({@code part} null) with one Engine Oil, taken from anywhere in the player's inventory (free in creative).
+     */
+    public void serviceFromScreen(Player player, @Nullable net.alexthecreator.immersive_engines.simulation.engine.EnginePart part) {
+        net.minecraft.world.item.Item item = part == null ? IEItems.ENGINE_OIL.get() : IEItems.ENGINE_REPAIR_KIT.get();
+        ItemStack stack = ItemStack.EMPTY;
+        for (ItemStack candidate : player.getInventory().items) {
+            if (candidate.is(item)) {
+                stack = candidate;
+                break;
+            }
+        }
+        if (stack.isEmpty() && player.getOffhandItem().is(item)) {
+            stack = player.getOffhandItem();
+        }
+        if (stack.isEmpty()) {
+            if (!player.getAbilities().instabuild) {
+                player.displayClientMessage(Component.translatable(MSG_SERVICE + (part == null ? "need_oil" : "need_kit")), true);
+                return;
+            }
+            stack = new ItemStack(item); // creative: free
+        }
+        performService(player, null, stack, part == null, part);
+    }
+
+    private void performService(Player player, @Nullable InteractionHand hand, ItemStack stack, boolean oil,
+                                @Nullable net.alexthecreator.immersive_engines.simulation.engine.EnginePart part) {
+        net.alexthecreator.immersive_engines.simulation.engine.EnginePart target = oil ? null : part != null ? part : engine.mostWornPart();
+        EngineController.ServiceResult result = oil ? engine.changeOil() : engine.repair(target, EngineMaintenance.REPAIR_KIT_AMOUNT);
         Component message = switch (result) {
             case DONE -> oil
                     ? Component.translatable(MSG_SERVICE + "oil_changed")
-                    : Component.translatable(MSG_SERVICE + "repaired", percent(engine.maintenance().condition()));
+                    : Component.translatable(MSG_SERVICE + "repaired", Component.translatable("gui." + ImmersiveEngines.MOD_ID
+                    + ".maintenance.part." + target.id()), percent(engine.maintenance().part(target)));
             case ENGINE_RUNNING -> Component.translatable(MSG_SERVICE + "engine_running");
             case TOO_HOT -> Component.translatable(MSG_SERVICE + "too_hot",
                     Math.round(engineTemperatureC()), Math.round(EngineMaintenance.SERVICE_MAX_C));
@@ -822,7 +872,7 @@ public class EngineControllerBlockEntity extends BlockEntity implements net.alex
             stack.shrink(1);
             if (oil) {
                 ItemStack bottle = new ItemStack(Items.GLASS_BOTTLE);
-                if (stack.isEmpty()) {
+                if (stack.isEmpty() && hand != null) {
                     player.setItemInHand(hand, bottle);
                 } else if (!player.getInventory().add(bottle)) {
                     player.drop(bottle, false);
@@ -834,22 +884,34 @@ public class EngineControllerBlockEntity extends BlockEntity implements net.alex
         setChanged();
     }
 
-    /** One-line service report for the action bar (empty-hand use of the Maintenance Hatch). */
-    public Component serviceReport() {
-        EngineMaintenance m = engine.maintenance();
-        Component report = Component.translatable(MSG_SERVICE + "report",
-                percent(m.condition()), percent(m.oilLife()), Math.round(engineTemperatureC()),
-                String.format(Locale.ROOT, "%.1f", runningTicks / 72_000.0));
-        if (m.isSeized()) {
-            return report.copy().append(Component.translatable(MSG_SERVICE + "advice.seized"));
-        }
-        if (m.condition() < EngineMaintenance.WORN) {
-            return report.copy().append(Component.translatable(MSG_SERVICE + "advice.repair"));
-        }
-        if (m.oilLife() < EngineMaintenance.OIL_LOW) {
-            return report.copy().append(Component.translatable(MSG_SERVICE + "advice.oil"));
-        }
-        return report;
+    /** Live values for the maintenance screen (Prerelease12.7), see {@link net.alexthecreator.immersive_engines.menu.MaintenanceMenu}. */
+    public net.minecraft.world.inventory.ContainerData maintenanceData() {
+        return new net.minecraft.world.inventory.ContainerData() {
+            @Override
+            public int get(int index) {
+                var parts = net.alexthecreator.immersive_engines.simulation.engine.EnginePart.values();
+                EngineMaintenance m = engine.maintenance();
+                if (index >= 0 && index < parts.length) {
+                    return engine.hasPart(parts[index]) ? (int) Math.round(m.part(parts[index]) * 1000) : -1;
+                }
+                return switch (index - parts.length) {
+                    case 0 -> (int) Math.round(m.oilLife() * 1000);
+                    case 1 -> engine.hasDeposits() ? (int) Math.round(m.deposits() * 1000) : -1;
+                    case 2 -> (int) Math.round(engineTemperatureC());
+                    case 3 -> engine.state().isActive() ? net.alexthecreator.immersive_engines.menu.MaintenanceMenu.FLAG_ACTIVE : 0;
+                    default -> 0;
+                };
+            }
+
+            @Override
+            public void set(int index, int value) {
+            }
+
+            @Override
+            public int getCount() {
+                return net.alexthecreator.immersive_engines.menu.MaintenanceMenu.DATA_COUNT;
+            }
+        };
     }
 
     private static long percent(double fraction) {
@@ -1041,6 +1103,11 @@ public class EngineControllerBlockEntity extends BlockEntity implements net.alex
         e.putBoolean("FuelStarved", s.fuelStarved());
         e.putDouble("Condition", s.condition());
         e.putDouble("OilLife", s.oilLife());
+        // Prerelease12.7: the individually worn parts
+        e.putDouble("Cooling", engine.maintenance().part(net.alexthecreator.immersive_engines.simulation.engine.EnginePart.COOLING));
+        e.putDouble("FuelSystem", engine.maintenance().part(net.alexthecreator.immersive_engines.simulation.engine.EnginePart.FUEL_SYSTEM));
+        e.putDouble("Starter", engine.maintenance().part(net.alexthecreator.immersive_engines.simulation.engine.EnginePart.STARTER));
+        e.putDouble("Deposits", engine.maintenance().deposits());
         tag.put("Engine", e);
         CompoundTag t = new CompoundTag();
         t.putLong("RunningTicks", runningTicks);
@@ -1050,6 +1117,7 @@ public class EngineControllerBlockEntity extends BlockEntity implements net.alex
         tag.put("Telemetry", t);
         tag.put("Upgrades", upgrades.serializeNBT(registries));
         tag.put("Coolant", coolant.save(registries));
+        tag.put("AirExhaust", airExhaust.save(registries));
         tag.put("Fuel", fuel.writeToNBT(registries, new CompoundTag()));
     }
 
@@ -1058,6 +1126,9 @@ public class EngineControllerBlockEntity extends BlockEntity implements net.alex
         super.loadAdditional(tag, registries);
         if (tag.contains("Coolant")) {
             coolant.load(tag.getCompound("Coolant"), registries);
+        }
+        if (tag.contains("AirExhaust")) {
+            airExhaust.load(tag.getCompound("AirExhaust"), registries);
         }
         fuel.setCapacity(fuelCapacityMbWhenFormed());
         fuel.readFromNBT(registries, tag.getCompound("Fuel"));
@@ -1081,6 +1152,10 @@ public class EngineControllerBlockEntity extends BlockEntity implements net.alex
                     e.getBoolean("FuelStarved"),
                     e.contains("Condition") ? e.getDouble("Condition") : 1.0,
                     e.contains("OilLife") ? e.getDouble("OilLife") : 1.0));
+            engine.maintenance().restoreParts(e.contains("Cooling") ? e.getDouble("Cooling") : 1.0,
+                    e.contains("FuelSystem") ? e.getDouble("FuelSystem") : 1.0,
+                    e.contains("Starter") ? e.getDouble("Starter") : 1.0,
+                    e.contains("Deposits") ? e.getDouble("Deposits") : 0.0);
         }
         if (tag.contains("Telemetry")) {
             CompoundTag t = tag.getCompound("Telemetry");

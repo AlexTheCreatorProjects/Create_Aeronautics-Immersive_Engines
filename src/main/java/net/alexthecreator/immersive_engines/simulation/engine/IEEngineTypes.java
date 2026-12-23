@@ -37,7 +37,8 @@ public final class IEEngineTypes {
                     IEBlocks.GIGANTIC_MARINE_DIESEL_CONTROLLER)
             .structure(IEMultiblocks.GIGANTIC_MARINE_DIESEL, IEMultiblocks.MARINE_PORT_SLOTS)
             .engine(EngineDefinitions.GIGANTIC_MARINE_DIESEL, def -> new CompressionIgnitionEngineController(def, MARINE_IGNITION_DELAY_SCALE))
-            .fuel(IETags.Fluids.DIESEL)
+            .fuel(IETags.Fluids.HEAVY_OIL, IETags.Fluids.DIESEL) // heavy oil if any mod has it (Prerelease12.7)
+            .airBoost(0.35) // Prerelease12.7: a big two-stroke lives on charge air
             .sound(net.alexthecreator.immersive_engines.simulation.audio.InlineFourSynth.Voice.MARINE_DIESEL)
             .build());
 
@@ -58,7 +59,8 @@ public final class IEEngineTypes {
     public static final EngineType TURBOFAN = EngineTypes.register(EngineType.builder(id("turbofan"), IEBlocks.TURBOFAN_CONTROLLER)
             .structure(IEMultiblocks.TURBOFAN, IEMultiblocks.TURBOFAN_PORT_SLOTS)
             .engine(EngineDefinitions.TURBOFAN, SparkIgnitionEngineController::new)
-            .fuel(IETags.Fluids.DIESEL)
+            .fuel(IETags.Fluids.KEROSENE, IETags.Fluids.DIESEL) // kerosene if any mod has it (Prerelease12.7)
+            .airBoost(0.4)
             .output(EngineType.Output.NONE)
             .thrust(new ThrustModel(4_000, 24_000, 380, 140))
             .sound(net.alexthecreator.immersive_engines.simulation.audio.InlineFourSynth.Voice.TURBINE)

@@ -53,7 +53,8 @@ public final class IECapabilities {
                         && found.controller() instanceof RadiatorControllerBlockEntity radiator ? radiator.portHandler(pos) : null;
             }
             EnginePortMode mode = state.getValue(EnginePortBlock.MODE);
-            if (mode != EnginePortMode.FUEL_INPUT && mode != EnginePortMode.COOLANT_COLD_IN && mode != EnginePortMode.COOLANT_HOT_OUT) {
+            if (mode != EnginePortMode.FUEL_INPUT && mode != EnginePortMode.COOLANT_COLD_IN && mode != EnginePortMode.COOLANT_HOT_OUT
+                    && mode != EnginePortMode.AIR_INPUT && mode != EnginePortMode.EXHAUST_OUTPUT) {
                 return null;
             }
             EngineControllerBlockEntity owner = EnginePortBlock.owner(level, pos, state);
@@ -63,6 +64,8 @@ public final class IECapabilities {
             return switch (mode) {
                 case COOLANT_COLD_IN -> owner.coolantInputHandler();
                 case COOLANT_HOT_OUT -> owner.coolantOutputHandler();
+                case AIR_INPUT -> owner.airExhaust().airInputHandler();
+                case EXHAUST_OUTPUT -> owner.airExhaust().exhaustOutputHandler();
                 default -> owner.fuelInputHandler();
             };
         }, IEBlocks.ENGINE_PORT.get());

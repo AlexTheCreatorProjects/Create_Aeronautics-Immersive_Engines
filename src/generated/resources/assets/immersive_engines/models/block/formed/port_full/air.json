@@ -1,0 +1,98 @@
+{
+  "parent": "minecraft:block/block",
+  "elements": [
+    {
+      "faces": {
+        "down": {
+          "texture": "#casing"
+        },
+        "east": {
+          "texture": "#casing"
+        },
+        "north": {
+          "texture": "#casing"
+        },
+        "south": {
+          "texture": "#casing"
+        },
+        "up": {
+          "texture": "#casing"
+        },
+        "west": {
+          "texture": "#casing"
+        }
+      },
+      "from": [
+        0,
+        0,
+        0
+      ],
+      "to": [
+        16,
+        16,
+        16
+      ]
+    },
+    {
+      "faces": {
+        "down": {
+          "texture": "#port",
+          "uv": [
+            0.0,
+            5.0,
+            16.0,
+            11.0
+          ]
+        },
+        "east": {
+          "texture": "#port"
+        },
+        "north": {
+          "texture": "#port",
+          "uv": [
+            0.0,
+            5.0,
+            16.0,
+            11.0
+          ]
+        },
+        "south": {
+          "texture": "#port",
+          "uv": [
+            0.0,
+            5.0,
+            16.0,
+            11.0
+          ]
+        },
+        "up": {
+          "texture": "#port",
+          "uv": [
+            0.0,
+            5.0,
+            16.0,
+            11.0
+          ]
+        },
+        "west": {
+          "texture": "#port"
+        }
+      },
+      "from": [
+        -1,
+        5,
+        5
+      ],
+      "to": [
+        17,
+        11,
+        11
+      ]
+    }
+  ],
+  "textures": {
+    "casing": "immersive_engines:block/formed/plate",
+    "particle": "immersive_engines:block/formed/plate",
+    "port": "immersive_engines:block/engine_port_air"
+  }
+}

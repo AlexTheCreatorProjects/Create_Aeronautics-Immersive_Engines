@@ -26,8 +26,18 @@ public class IEFluidTagProvider extends FluidTagsProvider {
         // diesel and biodiesel. Modpacks can add more by data pack.
         tag(IETags.Fluids.GASOLINE).addOptionalTag(common("gasoline"));
         tag(IETags.Fluids.DIESEL).addOptionalTag(common("diesel")).addOptionalTag(common("biodiesel"));
+        // Prerelease12.7: used only when some mod adds them (EngineType#activeFuel), else those engines burn diesel
+        tag(IETags.Fluids.KEROSENE).addOptionalTag(common("kerosene"));
+        tag(IETags.Fluids.HEAVY_OIL).addOptionalTag(common("heavy_oil"));
+        // Prerelease12.7: optional air intake and exhaust (Create: The Factory Must Grow has both; ids not checked against
+        // its jar, all entries optional, so a wrong id only means nothing is matched)
+        tag(IETags.Fluids.INTAKE_AIR).addOptionalTag(common("air"))
+                .addOptional(ResourceLocation.fromNamespaceAndPath("tfmg", "air"));
+        tag(IETags.Fluids.EXHAUST).addOptionalTag(common("exhaust")).addOptionalTag(common("carbon_dioxide"))
+                .addOptional(ResourceLocation.fromNamespaceAndPath("tfmg", "carbon_dioxide"));
         // Engine Fuel Tanks hold every engine fuel (Prerelease11); addons add their fuel tags here.
-        tag(IETags.Fluids.ENGINE_FUEL).addTag(IETags.Fluids.GASOLINE).addTag(IETags.Fluids.DIESEL);
+        tag(IETags.Fluids.ENGINE_FUEL).addTag(IETags.Fluids.GASOLINE).addTag(IETags.Fluids.DIESEL)
+                .addTag(IETags.Fluids.KEROSENE).addTag(IETags.Fluids.HEAVY_OIL);
     }
 
     private static ResourceLocation common(String path) {

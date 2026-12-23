@@ -84,6 +84,7 @@ All paths in this file use the current layout (old names were rewritten in Prere
 | Prerelease12.4 (marine sound: detonation blast removed, a heavier diesel voice instead) | **Implemented; build 185 unit** | GameTests not re-run (sound only); not listened to. |
 | Prerelease12.5 (Electric Engine 3×3×3, Turbofan 3×2×2 with Sable thrust, generated textured models for marine / electric / turbofan, full-block port look) | **Implemented; build 188 unit, gameTestAll 107/107 ×4 (one setup re-run after a Create registry flake), runData OK** | Client never launched: models, textures, fan animation, sounds and Sable thrust in flight unverified. IEAdvancements not touched (user WIP). |
 | Prerelease12.6 (tester round: plate bedplate + Create pipe on full ports, andesite CT fix, seized clutch cools, "Energy" wording, quieter/cheaper electric, per-engine upgrades, electric energy-use line, turbofan N1 speeds + heavy spool, z-fight fix, advancement criteria + translations) | **Implemented; build 189 unit, gameTestAll 107/107 ×4, runData OK** | Client never launched. Old formed gearboxes lose andesite CT until re-formed (new `andesite` part state). |
+| Prerelease12.7a (preferred fuels kerosene/heavy oil, gear stage line + specific fuel use removed, per-part maintenance + universal maintenance screen + exhaust deposits, optional air in / exhaust out ports) | **Implemented; build 195 unit, gameTestAll 107/107 ×4, runData OK** | Client never launched; maintenance screen, air/exhaust with a real air mod (e.g. TFMG) unverified; TFMG fluid ids not checked. |
 | 12 (`prompts/new/12`) | Not started | Old `prompts/old/06–08` are superseded; do not use. |
 
 ## Prerelease12 summary (Gigantic Marine Diesel, 2026-12-18)
@@ -116,6 +117,14 @@ All paths in this file use the current layout (old names were rewritten in Prere
 - Electric: 1 FE = 10 J (≈ 260 FE/t at 48 kW), synth much quieter; GUI shows "Energy use" instead of the fuel line. `EngineType.allowsUpgrade`: Insulation + Air Cooling on every engine; no Turbocharger on electric/turbofan, no Alternator on electric.
 - Turbofan: RPM = fan N1: idle 1000, full ≈ 4000, redline 4600, inertia 4 kg·m² (start ≈ 4 s, spool to full ≈ 7 s, run-down ≈ 23 s), `ThrustModel(4000, 24000, 380, 140)`, quieter turbine synth.
 - Advancements (user's tree): criteria simple/advanced gearbox formed, `engine_serviced` trigger (new, oil / repair from the Maintenance Hatch), large prop = placed High-Speed Large Propeller; translations added; new engines count for engine_assembled.
+
+## Prerelease12.7 summary (2026-12-23, user: one of the last versions before 1.0)
+
+- `EngineType.fuel(preferred, fallback)` + `activeFuel()`: marine burns `#immersive_engines:heavy_oil` (#c:heavy_oil), turbofan `#immersive_engines:kerosene` (#c:kerosene) when any mod fills them, else diesel.
+- Removed: gearbox GUI gear-stage row, engine telemetry "Specific fuel use" (code + lang), the hatch's action-bar service report.
+- Maintenance: `EnginePart` {ENGINE_BLOCK (old condition), COOLING (worn fast within 15 K of overheat, −10 % per overheat), FUEL_SYSTEM (worn faster with deposits; torque and fuel economy), STARTER (worn by cranking)} + oil + exhaust deposits (build up when idling/low load, ≈45 min to full = −12 % torque / +15 % fuel; burn off in ≈90 s above 70 % load and 60 % peak-torque speed). Electric: no fuel system, starter or deposits. Saved as Engine/Cooling, FuelSystem, Starter, Deposits.
+- Universal `MaintenanceMenu`/`MaintenanceScreen` (empty hand on any formed Maintenance Hatch): repair a part with one kit from the inventory (+25 %), change oil with one Engine Oil; kit used on the hatch repairs the most worn part.
+- Air/exhaust: port group AIR (AIR_INPUT, EXHAUST_OUTPUT), offered only when `#immersive_engines:intake_air` or `#immersive_engines:exhaust` has a fluid (#c:air, tfmg:air / #c:exhaust, #c:carbon_dioxide, tfmg:carbon_dioxide, all optional). `AirExhaust` buffers (air 4000, exhaust 8000 mB; 20 mB per mL fuel each). Torque × (1 + airBoost × air share): default 5 %, marine 35 %, turbofan 40 %. Exhaust overflow vents.
 
 ## User decisions
 

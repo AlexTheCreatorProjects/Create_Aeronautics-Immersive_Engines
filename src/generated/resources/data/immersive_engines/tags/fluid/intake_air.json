@@ -1,0 +1,12 @@
+{
+  "values": [
+    {
+      "id": "#c:air",
+      "required": false
+    },
+    {
+      "id": "tfmg:air",
+      "required": false
+    }
+  ]
+}

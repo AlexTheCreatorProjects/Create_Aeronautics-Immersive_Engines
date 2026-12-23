@@ -1,5 +1,9 @@
 {
   "variants": {
+    "formed=down,mode=air_input": {
+      "model": "immersive_engines:block/formed/port/air_input",
+      "y": 90
+    },
     "formed=down,mode=coolant_cold_in": {
       "model": "immersive_engines:block/formed/port/coolant_cold_in",
       "y": 90
@@ -10,6 +14,10 @@
     },
     "formed=down,mode=energy_input": {
       "model": "immersive_engines:block/formed/port/energy_input",
+      "y": 90
+    },
+    "formed=down,mode=exhaust_output": {
+      "model": "immersive_engines:block/formed/port/exhaust_output",
       "y": 90
     },
     "formed=down,mode=fuel_input": {
@@ -48,6 +56,10 @@
       "model": "immersive_engines:block/formed/port/redstone_throttle",
       "y": 90
     },
+    "formed=east,mode=air_input": {
+      "model": "immersive_engines:block/formed/port/air_input",
+      "y": 90
+    },
     "formed=east,mode=coolant_cold_in": {
       "model": "immersive_engines:block/formed/port/coolant_cold_in",
       "y": 90
@@ -58,6 +70,10 @@
     },
     "formed=east,mode=energy_input": {
       "model": "immersive_engines:block/formed/port/energy_input",
+      "y": 90
+    },
+    "formed=east,mode=exhaust_output": {
+      "model": "immersive_engines:block/formed/port/exhaust_output",
       "y": 90
     },
     "formed=east,mode=fuel_input": {
@@ -96,6 +112,9 @@
       "model": "immersive_engines:block/formed/port/redstone_throttle",
       "y": 90
     },
+    "formed=none,mode=air_input": {
+      "model": "immersive_engines:block/engine_port"
+    },
     "formed=none,mode=coolant_cold_in": {
       "model": "immersive_engines:block/engine_port"
     },
@@ -103,6 +122,9 @@
       "model": "immersive_engines:block/engine_port"
     },
     "formed=none,mode=energy_input": {
+      "model": "immersive_engines:block/engine_port"
+    },
+    "formed=none,mode=exhaust_output": {
       "model": "immersive_engines:block/engine_port"
     },
     "formed=none,mode=fuel_input": {
@@ -132,6 +154,9 @@
     "formed=none,mode=redstone_throttle": {
       "model": "immersive_engines:block/engine_port"
     },
+    "formed=north,mode=air_input": {
+      "model": "immersive_engines:block/formed/port/air_input"
+    },
     "formed=north,mode=coolant_cold_in": {
       "model": "immersive_engines:block/formed/port/coolant_cold_in"
     },
@@ -140,6 +165,9 @@
     },
     "formed=north,mode=energy_input": {
       "model": "immersive_engines:block/formed/port/energy_input"
+    },
+    "formed=north,mode=exhaust_output": {
+      "model": "immersive_engines:block/formed/port/exhaust_output"
     },
     "formed=north,mode=fuel_input": {
       "model": "immersive_engines:block/formed/port/fuel_input"
@@ -168,6 +196,10 @@
     "formed=north,mode=redstone_throttle": {
       "model": "immersive_engines:block/formed/port/redstone_throttle"
     },
+    "formed=south,mode=air_input": {
+      "model": "immersive_engines:block/formed/port/air_input",
+      "y": 180
+    },
     "formed=south,mode=coolant_cold_in": {
       "model": "immersive_engines:block/formed/port/coolant_cold_in",
       "y": 180
@@ -178,6 +210,10 @@
     },
     "formed=south,mode=energy_input": {
       "model": "immersive_engines:block/formed/port/energy_input",
+      "y": 180
+    },
+    "formed=south,mode=exhaust_output": {
+      "model": "immersive_engines:block/formed/port/exhaust_output",
       "y": 180
     },
     "formed=south,mode=fuel_input": {
@@ -216,6 +252,10 @@
       "model": "immersive_engines:block/formed/port/redstone_throttle",
       "y": 180
     },
+    "formed=up,mode=air_input": {
+      "model": "immersive_engines:block/formed/port/air_input",
+      "y": 90
+    },
     "formed=up,mode=coolant_cold_in": {
       "model": "immersive_engines:block/formed/port/coolant_cold_in",
       "y": 90
@@ -226,6 +266,10 @@
     },
     "formed=up,mode=energy_input": {
       "model": "immersive_engines:block/formed/port/energy_input",
+      "y": 90
+    },
+    "formed=up,mode=exhaust_output": {
+      "model": "immersive_engines:block/formed/port/exhaust_output",
       "y": 90
     },
     "formed=up,mode=fuel_input": {
@@ -264,6 +308,10 @@
       "model": "immersive_engines:block/formed/port/redstone_throttle",
       "y": 90
     },
+    "formed=west,mode=air_input": {
+      "model": "immersive_engines:block/formed/port/air_input",
+      "y": 270
+    },
     "formed=west,mode=coolant_cold_in": {
       "model": "immersive_engines:block/formed/port/coolant_cold_in",
       "y": 270
@@ -274,6 +322,10 @@
     },
     "formed=west,mode=energy_input": {
       "model": "immersive_engines:block/formed/port/energy_input",
+      "y": 270
+    },
+    "formed=west,mode=exhaust_output": {
+      "model": "immersive_engines:block/formed/port/exhaust_output",
       "y": 270
     },
     "formed=west,mode=fuel_input": {

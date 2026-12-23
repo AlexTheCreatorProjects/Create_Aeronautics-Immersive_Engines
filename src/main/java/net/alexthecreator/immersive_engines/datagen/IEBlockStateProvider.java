@@ -263,7 +263,7 @@ public class IEBlockStateProvider extends BlockStateProvider {
         for (EnginePortMode mode : EnginePortMode.values()) {
             EnginePortMode.Group group = mode.group();
             // Fluid modes (fuel, external cooling) show a Create pipe instead of the shaft stub (authored along Z: +90°).
-            boolean pipe = group == EnginePortMode.Group.FUEL || group == EnginePortMode.Group.COOLANT;
+            boolean pipe = group == EnginePortMode.Group.FUEL || group == EnginePortMode.Group.COOLANT || group == EnginePortMode.Group.AIR;
             formedByMode.put(mode, models().getBuilder("block/formed/port/" + mode.getSerializedName())
                     .customLoader(EnginePortLoaderBuilder::new)
                     .kind(EnginePortKind.ENGINE, pipe ? fuelPipe : engineByGroup.get(group), pipe ? 90 : 0)

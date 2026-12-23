@@ -19,7 +19,7 @@ import net.minecraft.world.phys.BlockHitResult;
  * Engine Maintenance Hatch: the service access point of an assembled engine. While the engine is formed the hatch is a
  * Multiblock Part (Prerelease10.3) and its clicks reach {@link EngineControllerBlockEntity#useOnPart}:
  * <ul>
- *   <li>Empty hand: service report (condition, oil life, temperature, running hours, advice) in the action bar.</li>
+ *   <li>Empty hand: the maintenance screen (Prerelease12.7): every part, the oil and the exhaust deposits.</li>
  *   <li>Engine Oil / Engine Repair Kit: the service action ({@link EngineControllerBlockEntity#service}).</li>
  * </ul>
  * A loose hatch (this block) only says "Assemble the engine first".

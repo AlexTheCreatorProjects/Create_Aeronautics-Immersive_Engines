@@ -38,6 +38,11 @@ public abstract class EngineController {
 
     protected final EngineDefinition definition;
     private final EngineMaintenance maintenance = new EngineMaintenance();
+    /** Prerelease12.7: intake air per fuel and exhaust per fuel (mB per mL), and this engine's gain from a full air supply. */
+    public static final double AIR_PER_FUEL = 20;
+    public static final double EXHAUST_PER_FUEL = 20;
+    private double airBoost;
+    private double airFraction;
     /** Installed upgrades (Prerelease5); set by the block entity, not part of the snapshot. */
     private EngineUpgrades upgrades = EngineUpgrades.NONE;
     /** Fractional FE of the built-in alternator not yet delivered. */
@@ -210,20 +215,60 @@ public abstract class EngineController {
      * {@link EngineMaintenance#SERVICE_MAX_C}. Clears the seized notice once the engine can be started again.
      */
     public ServiceResult repair(double amount) {
+        return repair(mostWornPart(), amount); // Prerelease12.7: a kit used on the hatch directly repairs the most worn part
+    }
+
+    /** The part in the worst condition (Prerelease12.7). */
+    public EnginePart mostWornPart() {
+        EnginePart worst = EnginePart.ENGINE_BLOCK;
+        for (EnginePart part : EnginePart.values()) {
+            if (hasPart(part) && maintenance.part(part) < maintenance.part(worst)) {
+                worst = part;
+            }
+        }
+        return worst;
+    }
+
+    /** Whether this engine has the part (Prerelease12.7): no fuel system on an electric motor, no starter without one. */
+    public boolean hasPart(EnginePart part) {
+        return switch (part) {
+            case ENGINE_BLOCK, COOLING -> true;
+            case FUEL_SYSTEM -> !isElectric();
+            case STARTER -> definition.hasStarter();
+        };
+    }
+
+    /** Whether exhaust deposits build up (combustion engines, Prerelease12.7). */
+    public boolean hasDeposits() {
+        return !isElectric();
+    }
+
+    /** Repairs one part by {@code amount} (Prerelease12.7), same rules as {@link #repair(double)}. */
+    public ServiceResult repair(EnginePart part, double amount) {
         if (state.isActive()) {
             return ServiceResult.ENGINE_RUNNING;
         }
         if (temperatureC() > EngineMaintenance.SERVICE_MAX_C) {
             return ServiceResult.TOO_HOT;
         }
-        if (maintenance.condition() >= 0.999) {
+        if (!hasPart(part) || maintenance.part(part) >= 0.999) {
             return ServiceResult.NOT_NEEDED;
         }
-        maintenance.repair(amount);
+        maintenance.repair(part, amount);
         if (notice == EngineNotice.SEIZED && maintenance.canStart()) {
             setNotice(EngineNotice.NONE);
         }
         return ServiceResult.DONE;
+    }
+
+    /** Torque gain with a full intake air supply (Prerelease12.7, from the engine type). */
+    public void setAirBoost(double airBoost) {
+        this.airBoost = Math.max(0, airBoost);
+    }
+
+    /** Share of the air this engine wanted that came from an Air In port last tick, 0..1. */
+    public double airFraction() {
+        return airFraction;
     }
 
     public EngineMaintenance maintenance() {
@@ -307,7 +352,8 @@ public abstract class EngineController {
     /** Driving torque at this speed: combustion + electric starter, N·m. */
     public double stepDriveTorque(double currentRpm) {
         subCombustionNm = combustionTorque(currentRpm, stepFueled);
-        double starter = state == EngineState.CRANKING && stepStarterPowered ? definition.starterTorque(currentRpm) : 0;
+        double starter = state == EngineState.CRANKING && stepStarterPowered
+                ? definition.starterTorque(currentRpm) * maintenance.starterFactor() : 0;
         return subCombustionNm + starter;
     }
 
@@ -355,6 +401,9 @@ public abstract class EngineController {
                 (stepCombustionWorkJ / EngineUnits.SECONDS_PER_TICK), stepWearFrictionJ / EngineUnits.SECONDS_PER_TICK);
         maintenance.update(EngineUnits.SECONDS_PER_TICK, rpm, lastCombustionTorqueNm / definition.peakTorqueNm(), temperatureC, definition,
                 upgrades.wearFactor());
+        maintenance.updateParts(EngineUnits.SECONDS_PER_TICK, rpm, lastCombustionTorqueNm / definition.peakTorqueNm(), temperatureC,
+                definition, upgrades.wearFactor(), !isElectric(), lastCombustionTorqueNm > 0,
+                state == EngineState.CRANKING && stepStarterPowered && definition.hasStarter());
         chargeFromAlternator(env);
         coolExternally(env);
         updateState(stepStarterPowered, stepFueled, env.fuelMismatch());
@@ -366,7 +415,7 @@ public abstract class EngineController {
             return 0;
         }
         double throttleEff = definition.cylinderFill(fuelOpening(currentRpm), currentRpm) * definition.limiterFactor(currentRpm);
-        return throttleEff * definition.peakTorqueNm() * definition.torqueCurve(currentRpm) * maintenance.torqueFactor()
+        return throttleEff * definition.peakTorqueNm() * definition.torqueCurve(currentRpm) * maintenance.torqueFactor() * maintenance.fuelTorqueFactor() * (1 + airBoost * airFraction)
                 * upgrades.torqueFactor(currentRpm, definition.redlineRpm());
     }
 
@@ -396,8 +445,14 @@ public abstract class EngineController {
     }
 
     private void consumeFuel(EngineEnvironment env, double combustionWorkJ) {
-        double ml = definition.fuelMlForWork(combustionWorkJ) * upgrades.fuelFactor(lastCombustionTorqueNm / definition.peakTorqueNm());
+        double ml = definition.fuelMlForWork(combustionWorkJ) * upgrades.fuelFactor(lastCombustionTorqueNm / definition.peakTorqueNm())
+                * maintenance.fuelUseFactor();
         lastFuelRateMlPerSec = ml / EngineUnits.SECONDS_PER_TICK;
+        if (!isElectric()) {
+            // Prerelease12.7: optional intake air (more torque next tick) and exhaust
+            airFraction = env.supplyIntakeAir(ml * AIR_PER_FUEL);
+            env.emitExhaust(ml * EXHAUST_PER_FUEL);
+        }
         fuelDebtMl += ml;
         int whole = (int) Math.floor(fuelDebtMl);
         if (whole > 0) {
@@ -454,7 +509,7 @@ public abstract class EngineController {
     /** @param airflow air-side cooling factor from the ship's speed ({@link ExternalCooling#airflowFactor}), 1 at rest */
     private void updateTemperature(double ambient, double airflow, double combustionPowerW, double wearFrictionPowerW) {
         double heatIn = definition.heatToCoolantFraction() * combustionPowerW * upgrades.heatFactor() + wearFrictionPowerW;
-        double heatOut = definition.coolingWattsPerKelvin() * upgrades.coolingFactor() * coolingFlowFactor(rpm) * airflow
+        double heatOut = definition.coolingWattsPerKelvin() * upgrades.coolingFactor() * maintenance.coolingFactor() * coolingFlowFactor(rpm) * airflow
                 * (temperatureC - ambient);
         temperatureC += (heatIn - heatOut) / definition.heatCapacityJoulesPerKelvin() * EngineUnits.SECONDS_PER_TICK;
     }

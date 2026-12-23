@@ -269,12 +269,6 @@ public class EngineControllerScreen extends AbstractContainerScreen<EngineContro
                 Component.literal(Integer.toString(menu.value(EngineControllerMenu.DATA_STARTS))), TEXT);
         telemetryLine(graphics, 2, Component.translatable(t + "fuel_used"),
                 Component.literal(menu.value(EngineControllerMenu.DATA_FUEL_USED_L) + " L"), TEXT);
-        // Specific fuel consumption from the live values: mB/s × 0.74 g/mL × 3600 s/h ÷ shaft kW.
-        double shaftKw = menu.loadNm() * menu.rpm() * 2 * Math.PI / 60 / 1000;
-        Component sfc = shaftKw >= 0.5 && menu.fuelRateMbPerSec() > 0
-                ? Component.literal(String.format(Locale.ROOT, "%.0f g/kWh", menu.fuelRateMbPerSec() * 0.74 * 3600 / shaftKw))
-                : Component.literal("-");
-        telemetryLine(graphics, 3, Component.translatable(t + "sfc"), sfc, TEXT);
 
         double condition = menu.value(EngineControllerMenu.DATA_CONDITION_PERMILLE) / 10.0;
         double oil = menu.value(EngineControllerMenu.DATA_OIL_PERMILLE) / 10.0;

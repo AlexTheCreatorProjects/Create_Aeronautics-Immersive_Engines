@@ -24,6 +24,10 @@ public class IEMenuTypes {
     public static final Supplier<MenuType<GiganticPropellerMenu>> GIGANTIC_PROPELLER =
             MENUS.register("gigantic_propeller", () -> IMenuTypeExtension.create(GiganticPropellerMenu::new));
 
+    /** Universal engine maintenance screen (Prerelease12.7). */
+    public static final Supplier<MenuType<MaintenanceMenu>> MAINTENANCE =
+            MENUS.register("maintenance", () -> IMenuTypeExtension.create(MaintenanceMenu::new));
+
     public static void register(IEventBus eventBus) {
         MENUS.register(eventBus);
     }

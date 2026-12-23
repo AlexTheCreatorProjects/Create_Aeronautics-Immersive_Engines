@@ -1,0 +1,16 @@
+{
+  "values": [
+    {
+      "id": "#c:exhaust",
+      "required": false
+    },
+    {
+      "id": "#c:carbon_dioxide",
+      "required": false
+    },
+    {
+      "id": "tfmg:carbon_dioxide",
+      "required": false
+    }
+  ]
+}

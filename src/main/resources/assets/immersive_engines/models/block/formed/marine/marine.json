@@ -20,6 +20,7 @@
     "hatch": "immersive_engines:block/engine_maintenance_hatch_front",
     "grate": "immersive_engines:block/formed/grate",
     "hazard": "immersive_engines:block/formed/hazard",
-    "tank": "immersive_engines:block/formed/marine/tank"
+    "tank": "immersive_engines:block/formed/marine/tank",
+    "tread": "immersive_engines:block/formed/marine/tread"
   }
 }

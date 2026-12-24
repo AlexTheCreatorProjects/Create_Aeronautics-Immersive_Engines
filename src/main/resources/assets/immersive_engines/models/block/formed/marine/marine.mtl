@@ -44,3 +44,6 @@ map_Kd #hazard
 newmtl tank
 map_Kd #tank
 
+newmtl tread
+map_Kd #tread
+

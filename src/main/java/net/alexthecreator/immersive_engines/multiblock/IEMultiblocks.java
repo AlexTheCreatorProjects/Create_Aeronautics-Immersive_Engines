@@ -71,7 +71,8 @@ public final class IEMultiblocks {
 
     /**
      * Gigantic Marine Diesel (Prerelease12), structure file {@code gigantic_marine_diesel.nbt}: 4 wide × 7 high × 11 long
-     * plus the four fuel tanks and the scaffolding walkway on the front side. The controller sits in the middle of the
+     * plus the four fuel tanks, the scaffolding walkway on the front side and (12.7.3) a staircase up to it (copycat steps
+     * on industrial iron, back −2, right −1..−5; their hitbox: formed_shapes/multiblock). The controller sits in the middle of the
      * front face, one block above the floor (local (0,0,0)); the body is right −5..5, up −1..5, back 0..3. Engine Ports
      * may replace the casing anywhere around the bottom layer (up = −1), see {@link #MARINE_PORT_SLOTS}.
      */

@@ -14,6 +14,7 @@ import net.minecraft.world.entity.player.Inventory;
 import org.lwjgl.glfw.GLFW;
 
 import java.util.Locale;
+import net.minecraft.client.gui.components.Tooltip;
 
 /**
  * CLIENT ONLY. Gearbox GUI: target output RPM field (Apply / Enter) and the live ratio, speeds and loss.
@@ -34,7 +35,7 @@ public class GearboxScreen extends AbstractContainerScreen<GearboxMenu> {
     public GearboxScreen(GearboxMenu menu, Inventory playerInventory, Component title) {
         super(menu, playerInventory, title);
         imageWidth = 224;
-        imageHeight = 164; // room for the clutch mode button (Prerelease12)
+        imageHeight = 164; // room for the clutch mode button
     }
 
     @Override
@@ -46,11 +47,11 @@ public class GearboxScreen extends AbstractContainerScreen<GearboxMenu> {
         addRenderableWidget(targetBox);
         addRenderableWidget(Button.builder(Component.translatable(KEY + "apply"), b -> apply())
                 .bounds(leftPos + imageWidth - 68, topPos + imageHeight - 26, 60, 20).build());
-        // Clutch mode (Prerelease12): STANDARD for fast engines, HEAVY_DUTY for slow ones with huge torque.
+        // Clutch mode: STANDARD for fast engines, HEAVY_DUTY for slow ones with huge torque.
         clutchButton = addRenderableWidget(Button.builder(clutchLabel(), b -> minecraft.gameMode.handleInventoryButtonClick(
                         menu.containerId, GearboxMenu.BUTTON_CLUTCH_MODE))
                 .bounds(leftPos + 8, topPos + imageHeight - 26, 120, 20)
-                .tooltip(net.minecraft.client.gui.components.Tooltip.create(Component.translatable(KEY + "clutch_mode.tooltip")))
+                .tooltip(Tooltip.create(Component.translatable(KEY + "clutch_mode.tooltip")))
                 .build());
         fieldInitialised = false;
     }

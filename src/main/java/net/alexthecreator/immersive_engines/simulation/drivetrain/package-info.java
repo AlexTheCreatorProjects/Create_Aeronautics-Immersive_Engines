@@ -5,7 +5,7 @@
  * <ul>
  *   <li><b>IE-RPM</b>: revolutions per minute of the component's own shaft (1 IE-RPM = 1 rev/min, ω = RPM·2π/60).
  *       The engine crankshaft speed in RPM is its output speed in IE-RPM. Speeds are magnitudes: rotation
- *       direction is not modelled in Stage 4 (gearboxes do not reverse anything).</li>
+ *       direction is not modelled (gearboxes do not reverse anything).</li>
  *   <li><b>Torque</b> N·m, <b>power</b> W (P = τ·ω), <b>inertia</b> kg·m² — the same units as the engine.</li>
  * </ul>
  *

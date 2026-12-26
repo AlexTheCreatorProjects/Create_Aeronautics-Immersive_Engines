@@ -20,7 +20,7 @@ import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * Warm multiblocks as a Cold Sweat heat source (Prerelease11.2 engines, 11.3 the whole engine, 11.4 any
+ * Warm multiblocks as a Cold Sweat heat source (the whole engine, any
  * {@link HeatEmitter}: engines and radiators). Cold Sweat units: 1 = 25 °C of felt temperature.
  * <ul>
  *   <li>Every block of a formed emitter (controller, Multiblock Parts, ports) radiates, but for one entity only the

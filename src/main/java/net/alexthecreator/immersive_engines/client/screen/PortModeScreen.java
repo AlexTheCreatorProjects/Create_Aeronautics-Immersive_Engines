@@ -15,9 +15,10 @@ import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Locale;
 
 /**
- * CLIENT ONLY. Engine Port mode screen (Prerelease12.7.1): a low, wide panel with one button per mode in two rows
+ * CLIENT ONLY. Engine Port mode screen: a low, wide panel with one button per mode in two rows
  * (top: power, fuel, energy, cooling, air; bottom: redstone control and output), each run of buttons under its group's
  * name and colour, and a description of the hovered (else the current) mode underneath. The current mode is framed.
  */
@@ -155,7 +156,7 @@ public class PortModeScreen extends AbstractContainerScreen<PortModeMenu> {
         for (int[] run : runs(row)) {
             int x = MARGIN + run[0] * (buttonW + GAP);
             int span = (run[1] - run[0]) * (buttonW + GAP) + buttonW;
-            Component name = Component.translatable(KEY + "group." + row.get(run[0]).group().name().toLowerCase(java.util.Locale.ROOT));
+            Component name = Component.translatable(KEY + "group." + row.get(run[0]).group().name().toLowerCase(Locale.ROOT));
             graphics.drawString(font, font.plainSubstrByWidth(name.getString(), span), x, y - 12, DIM, false);
         }
     }

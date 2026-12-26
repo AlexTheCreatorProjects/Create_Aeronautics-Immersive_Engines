@@ -1,7 +1,7 @@
 package net.alexthecreator.immersive_engines.simulation.engine;
 
 /**
- * Fan of an engine without shaft output (Prerelease12.5, the Turbofan): it loads the engine and makes thrust, both
+ * Fan of an engine without shaft output (the Turbofan): it loads the engine and makes thrust, both
  * growing with the square of the speed, like a propeller. Pure.
  *
  * @param designRpm       speed of the design point

@@ -13,7 +13,7 @@ import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
-/** Prerelease8: flowing fluids must not wash away this mod's blocks (formed parts, shafts, converter, ...). */
+/** Flowing fluids must not wash away this mod's blocks (formed parts, shafts, converter, ...). */
 @GameTestHolder(ImmersiveEngines.MOD_ID)
 @PrefixGameTestTemplate(false)
 public class FluidResistanceGameTests {

@@ -14,6 +14,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
+import java.util.Locale;
 
 /**
  * TESTING consumer: a constant-torque brake. While turning it resists with the set torque (N·m, at its own port);
@@ -63,7 +64,7 @@ public class CreativeDynamometerBlockEntity extends BlockEntity implements Drive
     public void sendReading(Player player) {
         double kw = EngineUnits.powerWatts(absorbedTorqueNm(), rpm) / 1000.0;
         player.displayClientMessage(Component.translatable(MSG_READING, Math.round(brakeNm), Math.round(rpm),
-                String.format(java.util.Locale.ROOT, "%.1f", kw)), true);
+                String.format(Locale.ROOT, "%.1f", kw)), true);
     }
 
     private final RotatingMember member = new RotatingMember() {

@@ -7,7 +7,7 @@ import net.minecraft.tags.TagKey;
 import net.minecraft.world.level.material.Fluid;
 
 /**
- * Fuels for GameTests (Prerelease11.4: the mod has none of its own). The first source fluid in the engine fuel tags,
+ * Fuels for GameTests (the mod has none of its own). The first source fluid in the engine fuel tags,
  * which come from other mods through the common c: tags — in the dev runtime Create: Diesel Generators. The GameTests
  * that burn fuel therefore need such a mod installed (all four {@code gameTest*} setups include it).
  */

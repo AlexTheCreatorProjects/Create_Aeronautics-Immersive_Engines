@@ -27,7 +27,7 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * Radiator Controller (Prerelease6): the controller of the 3×3×3 {@link IEMultiblocks#RADIATOR}. Right-click forms the
+ * Radiator Controller: the controller of the 3×3×3 {@link IEMultiblocks#RADIATOR}. Right-click forms the
  * structure; once formed, right-click reports the coolant levels. While formed it shows its cell of the split radiator
  * model, like the I4 controller.
  */

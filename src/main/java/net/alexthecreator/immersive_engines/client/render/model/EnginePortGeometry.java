@@ -29,7 +29,7 @@ import java.util.Map;
 import java.util.function.Function;
 
 /**
- * CLIENT ONLY. Formed Engine Port model (Prerelease10.4). Loader {@code immersive_engines:engine_port}:
+ * CLIENT ONLY. Formed Engine Port model. Loader {@code immersive_engines:engine_port}:
  * <pre>{@code
  * { "loader": "immersive_engines:engine_port",
  *   "kinds": { "engine": { "model": "<model>", "y": 90 }, "gearbox_input": { "model": "<model>" }, ... } }

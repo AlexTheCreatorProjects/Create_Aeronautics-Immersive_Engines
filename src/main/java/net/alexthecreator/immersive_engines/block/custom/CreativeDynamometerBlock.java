@@ -23,7 +23,7 @@ import org.jetbrains.annotations.Nullable;
 
 /**
  * CREATIVE / TESTING block: an adjustable brake (dynamometer) for the high-speed network, so engine output and load
- * handling can be tested before real consumers exist (converter: Stage 5, propeller: Stage 6). Connects on all six
+ * handling can be tested before real consumers exist. Connects on all six
  * faces, 1:1. Right-click: brake +20 N·m, sneak + right-click: −20 N·m; each click shows the reading.
  */
 public class CreativeDynamometerBlock extends Block implements EntityBlock, DrivetrainBlock {

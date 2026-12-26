@@ -24,7 +24,12 @@ import net.neoforged.neoforge.common.data.ExistingFileHelper;
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
 import java.util.function.Consumer;
+import net.alexthecreator.immersive_engines.advancement.EngineServicedTrigger;
+import net.minecraft.advancements.critereon.ItemUsedOnLocationTrigger;
 
+/**
+ * Advancement datagen: the mod's advancement tree (root, engines, drivetrain, propellers). Titles and descriptions are lang keys in {@code en_us.json}.
+ */
 public class IEAdvancements extends AdvancementProvider {
     /**
      * Tab background, tiled. Must be the full texture path <b>including {@code .png}</b>: in 1.21.1 the advancement
@@ -116,7 +121,7 @@ public class IEAdvancements extends AdvancementProvider {
                             false,
                             true,
                             false)
-                    .addCriterion("oil_changed", net.alexthecreator.immersive_engines.advancement.EngineServicedTrigger.TriggerInstance.serviced(net.alexthecreator.immersive_engines.advancement.EngineServicedTrigger.OIL));
+                    .addCriterion("oil_changed", EngineServicedTrigger.TriggerInstance.serviced(EngineServicedTrigger.OIL));
             AdvancementHolder oilAnEngine = oilAnEngineBuilder.save(saver, SAVE_LOC + "oil_an_engine");
 
             Advancement.Builder maintainAnEngineBuilder = Advancement.Builder.advancement()
@@ -129,7 +134,7 @@ public class IEAdvancements extends AdvancementProvider {
                             false,
                             true,
                             false)
-                    .addCriterion("repaired", net.alexthecreator.immersive_engines.advancement.EngineServicedTrigger.TriggerInstance.serviced(net.alexthecreator.immersive_engines.advancement.EngineServicedTrigger.REPAIR));
+                    .addCriterion("repaired", EngineServicedTrigger.TriggerInstance.serviced(EngineServicedTrigger.REPAIR));
             AdvancementHolder maintainAnEngine = maintainAnEngineBuilder.save(saver, SAVE_LOC + "maintain_an_engine");
 
             Advancement.Builder largePropBuilder = Advancement.Builder.advancement()
@@ -142,7 +147,7 @@ public class IEAdvancements extends AdvancementProvider {
                             false,
                             true,
                             false)
-                    .addCriterion("placed", net.minecraft.advancements.critereon.ItemUsedOnLocationTrigger.TriggerInstance.placedBlock(IEBlocks.HIGH_SPEED_LARGE_PROPELLER.get()));
+                    .addCriterion("placed", ItemUsedOnLocationTrigger.TriggerInstance.placedBlock(IEBlocks.HIGH_SPEED_LARGE_PROPELLER.get()));
             AdvancementHolder largeProp = largePropBuilder.save(saver, SAVE_LOC + "large_prop");
 
             Advancement.Builder gigaPropBuilder = Advancement.Builder.advancement()

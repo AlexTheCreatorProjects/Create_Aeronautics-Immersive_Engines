@@ -16,9 +16,12 @@ import java.util.List;
 import java.util.Objects;
 import java.util.function.Function;
 import java.util.function.Supplier;
+import net.alexthecreator.immersive_engines.simulation.engine.EngineUpgrade;
+import net.alexthecreator.immersive_engines.simulation.engine.ThrustModel;
+import net.minecraft.core.registries.BuiltInRegistries;
 
 /**
- * One engine type (Prerelease11 engine registration API): everything the mod needs to run an engine multiblock. Register
+ * One engine type (engine registration API): everything the mod needs to run an engine multiblock. Register
  * it with {@link EngineTypes#register} from the mod constructor (before registries fire: the engine controller block
  * entity type is built from the registered controllers). Everything here is common code; models, sounds and animations
  * are client-side and keyed by the structure id.
@@ -42,7 +45,7 @@ public record EngineType(ResourceLocation id, Supplier<? extends Block> controll
                          Function<EngineDefinition, ? extends EngineController> runtime, @Nullable TagKey<Fluid> fuel,
                          @Nullable TagKey<Fluid> preferredFuel,
                          Output output, InlineFourSynth.Voice sound, int fePerFuelUnit, int energyCapacityFe,
-                         int energyMaxInputFe, @Nullable net.alexthecreator.immersive_engines.simulation.engine.ThrustModel thrust,
+                         int energyMaxInputFe, @Nullable ThrustModel thrust,
                          double airBoost) {
 
     /** What an engine produces. */
@@ -71,10 +74,10 @@ public record EngineType(ResourceLocation id, Supplier<? extends Block> controll
     }
 
     /**
-     * Upgrades that make sense on this engine (Prerelease12.6). Insulation (quieter) and Air Cooling fit every engine;
+     * Upgrades that make sense on this engine. Insulation (quieter) and Air Cooling fit every engine;
      * no Turbocharger on an electric motor or a turbine, no Alternator on an electric motor (it has no starter to charge).
      */
-    public boolean allowsUpgrade(net.alexthecreator.immersive_engines.simulation.engine.EngineUpgrade upgrade) {
+    public boolean allowsUpgrade(EngineUpgrade upgrade) {
         return switch (upgrade) {
             case INSULATION, AIR_COOLING -> true;
             case TURBOCHARGER -> !isElectric() && output == Output.SHAFT;
@@ -82,7 +85,7 @@ public record EngineType(ResourceLocation id, Supplier<? extends Block> controll
         };
     }
 
-    /** Electric (Prerelease12.5): it runs on the energy buffer ({@link #fePerFuelUnit} FE per fuel unit) instead of fluid fuel. */
+    /** Electric: it runs on the energy buffer ({@link #fePerFuelUnit} FE per fuel unit) instead of fluid fuel. */
     public boolean isElectric() {
         return fePerFuelUnit > 0;
     }
@@ -102,11 +105,11 @@ public record EngineType(ResourceLocation id, Supplier<? extends Block> controll
     }
 
     /**
-     * The fuel tag this engine burns now (Prerelease12.7): its preferred fuel (kerosene, heavy oil) when any loaded mod
+     * The fuel tag this engine burns now: its preferred fuel (kerosene, heavy oil) when any loaded mod
      * puts a fluid into that tag, otherwise {@link #fuel}. Read live, so it follows data pack reloads.
      */
     public @Nullable TagKey<Fluid> activeFuel() {
-        if (preferredFuel != null && net.minecraft.core.registries.BuiltInRegistries.FLUID.getTag(preferredFuel)
+        if (preferredFuel != null && BuiltInRegistries.FLUID.getTag(preferredFuel)
                 .map(set -> set.size() > 0).orElse(false)) {
             return preferredFuel;
         }
@@ -132,7 +135,7 @@ public record EngineType(ResourceLocation id, Supplier<? extends Block> controll
         private int fePerFuelUnit;
         private int energyCapacityFe = 20_000;
         private int energyMaxInputFe = 1_000;
-        private @Nullable net.alexthecreator.immersive_engines.simulation.engine.ThrustModel thrust;
+        private @Nullable ThrustModel thrust;
         private double airBoost = 0.05;
 
         private Builder(ResourceLocation id, Supplier<? extends Block> controller) {
@@ -157,7 +160,7 @@ public record EngineType(ResourceLocation id, Supplier<? extends Block> controll
             return this;
         }
 
-        /** Burns {@code preferred} instead of {@code fallback} once any mod fills that tag (Prerelease12.7). */
+        /** Burns {@code preferred} instead of {@code fallback} once any mod fills that tag. */
         public Builder fuel(TagKey<Fluid> preferred, TagKey<Fluid> fallback) {
             this.preferredFuel = preferred;
             this.fuel = fallback;
@@ -176,7 +179,7 @@ public record EngineType(ResourceLocation id, Supplier<? extends Block> controll
         }
 
         /**
-         * Runs on electricity (Prerelease12.5): every fuel unit the engine burns is {@code fePerUnit} FE from its energy
+         * Runs on electricity: every fuel unit the engine burns is {@code fePerUnit} FE from its energy
          * buffer (fed by Energy Input ports); no fluid fuel.
          */
         public Builder electric(int fePerUnit) {
@@ -191,14 +194,14 @@ public record EngineType(ResourceLocation id, Supplier<? extends Block> controll
             return this;
         }
 
-        /** A fan that makes thrust (Prerelease12.5): for {@link Output#NONE} engines on a Sable ship. */
-        public Builder thrust(net.alexthecreator.immersive_engines.simulation.engine.ThrustModel thrust) {
+        /** A fan that makes thrust: for {@link Output#NONE} engines on a Sable ship. */
+        public Builder thrust(ThrustModel thrust) {
             this.thrust = thrust;
             return this;
         }
 
         /**
-         * Torque gain with a full supply of intake air from an Air In port (Prerelease12.7). Default 5 % (engines that
+         * Torque gain with a full supply of intake air from an Air In port. Default 5 % (engines that
          * breathe on their own); much more for engines built around forced air (marine diesel, turbofan).
          */
         public Builder airBoost(double airBoost) {

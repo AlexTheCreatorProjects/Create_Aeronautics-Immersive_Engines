@@ -24,7 +24,7 @@ import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 import net.alexthecreator.immersive_engines.fluid.IEFluids;
 
-/** Stage 8 in-world tests: servicing through the Maintenance Hatch, its rules, and persistence of condition/oil. */
+/** In-world tests: servicing through the Maintenance Hatch, its rules, and persistence of condition/oil. */
 @GameTestHolder(ImmersiveEngines.MOD_ID)
 @PrefixGameTestTemplate(false)
 public class MaintenanceGameTests {

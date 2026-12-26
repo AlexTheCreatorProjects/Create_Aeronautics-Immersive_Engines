@@ -24,6 +24,7 @@ import org.patryk3211.powergrid.electricity.sim.ElectricWire;
 import org.patryk3211.powergrid.electricity.sim.SwitchedWire;
 
 import java.util.List;
+import net.minecraft.network.chat.Component;
 
 /**
  * Engine Port wired directly into Create: Power Grid (loaded only when Power Grid is installed, see
@@ -202,7 +203,7 @@ public class ElectricEnginePortBlockEntity extends EnginePortBlockEntity impleme
         return box.withColor(positive ? IDecoratedTerminal.RED : IDecoratedTerminal.BLUE);
     }
 
-    private static net.minecraft.network.chat.Component name(boolean positive) {
+    private static Component name(boolean positive) {
         return positive ? IDecoratedTerminal.POSITIVE : IDecoratedTerminal.NEGATIVE;
     }
 }

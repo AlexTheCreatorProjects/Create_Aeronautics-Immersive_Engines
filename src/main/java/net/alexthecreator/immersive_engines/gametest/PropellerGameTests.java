@@ -48,6 +48,10 @@ import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
+import java.util.function.DoublePredicate;
+import net.alexthecreator.immersive_engines.block.custom.MultiblockPartBlock;
+import org.joml.Vector3d;
 
 /**
  * Large propeller: engine port (1,1,2) → gearbox (0,1,2) → propeller (0,2,2), facing UP (port on its bottom face).
@@ -191,7 +195,7 @@ public class PropellerGameTests {
      * displacement {@link #MEASURE_TICKS} ticks later. Also checks that engine and propeller state survived assembly.
      */
     private static void shipTest(GameTestHelper helper, ThrustDirection direction,
-                                 java.util.function.DoublePredicate riseOk, String expectation) {
+                                 DoublePredicate riseOk, String expectation) {
         BlockPos anchor = EngineGameTests.CONTROLLER;
         EngineControllerBlockEntity engine = EngineGameTests.buildAndForm(helper, h -> {
             for (BlockPos port : SHIP_PORTS) {
@@ -225,7 +229,7 @@ public class PropellerGameTests {
             helper.assertTrue(ship[0] != null && !ship[0].isRemoved(), "ship assembled");
             helper.assertTrue(helper.getBlockState(anchor).isAir() && helper.getBlockState(outside(SHIP_PORTS.get(0)).above()).isAir(),
                     "old blocks removed");
-            org.joml.Vector3d lifted = new org.joml.Vector3d(ship[0].logicalPose().position()).add(0, LIFT_BLOCKS, 0);
+            Vector3d lifted = new Vector3d(ship[0].logicalPose().position()).add(0, LIFT_BLOCKS, 0);
             container(helper).physicsSystem().getPipeline().teleport(ship[0], lifted, ship[0].logicalPose().orientation());
         });
         helper.runAfterDelay(301, () -> {
@@ -260,13 +264,12 @@ public class PropellerGameTests {
             HighSpeedLargePropellerBlockEntity propeller = (HighSpeedLargePropellerBlockEntity) level.getBlockEntity(
                     inPlot(helper, ship[0], anchor, outside(SHIP_PORTS.get(0)).above()));
             double rise = ship[0].logicalPose().position().y() - before[2];
-            org.joml.Vector3d v = container(helper).physicsSystem().getPipeline().getLinearVelocity(ship[0], new org.joml.Vector3d());
-            String info = String.format(java.util.Locale.ROOT,
+            Vector3d v = container(helper).physicsSystem().getPipeline().getLinearVelocity(ship[0], new Vector3d());
+            String info = String.format(Locale.ROOT,
                     "%s: mass %.1f kpg (weight %.0f pN), 4 propellers at %d RPM, %d pN each (scaled %d), rise %.2f blocks in %d ticks, v %s",
                     direction, ship[0].getMassTracker().getMass(), ship[0].getMassTracker().getMass() * 11,
                     Math.round(propeller.rotor().rpm()), Math.round(propeller.rotor().thrustPn()),
                     Math.round(Math.abs(propeller.getScaledThrust())), rise, MEASURE_TICKS, v);
-            ImmersiveEngines.LOGGER.info("Propeller ship test: {}", info);
             helper.assertTrue(moved.engine().state() == EngineState.RUNNING, "engine running on the ship");
             helper.assertTrue(propeller.rotor().rpm() > 2000, "propellers driven on the ship: " + info);
             helper.assertTrue(riseOk.test(rise), expectation + ": " + info);
@@ -308,7 +311,7 @@ public class PropellerGameTests {
             helper.assertTrue(facing == Direction.SOUTH, "controller rotated: " + facing);
             helper.assertTrue(controller.getValue(MultiblockFormation.FORMED) == FormedState.SOUTH, "controller FORMED rotated: " + controller);
             BlockPos fuelTank = goalRel.above();
-            helper.assertTrue(helper.getBlockState(fuelTank).getValue(net.alexthecreator.immersive_engines.block.custom.MultiblockPartBlock.FACING) == Direction.SOUTH,
+            helper.assertTrue(helper.getBlockState(fuelTank).getValue(MultiblockPartBlock.FACING) == Direction.SOUTH,
                     "part facing rotated: " + helper.getBlockState(fuelTank));
             StructureValidator.Result result = MultiblockFormation.validate(helper.getLevel(), helper.absolutePos(goalRel), facing,
                     IEMultiblocks.SIMPLE_4_STROKE_I4_GASOLINE_ENGINE);
@@ -320,7 +323,7 @@ public class PropellerGameTests {
         });
     }
 
-    /** Prerelease10.4: a broken-out propeller keeps its blade fatigue on the item; a repair kit takes off 25 %, only when stopped. */
+    /** A broken-out propeller keeps its blade fatigue on the item; a repair kit takes off 25 %, only when stopped. */
     @GameTest(template = TEMPLATE)
     public static void largePropellerKeepsFatigueOnItsItemAndRepairKitsRepairIt(GameTestHelper helper) {
         BlockState state = IEBlocks.HIGH_SPEED_LARGE_PROPELLER.get().defaultBlockState().setValue(FacingBlock.FACING, Direction.UP);

@@ -11,11 +11,12 @@ import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
+import net.alexthecreator.immersive_engines.multiblock.MultiblockFormation;
 
 /**
  * NeoForge capabilities exposed by this mod (common side):
  * <ul>
- *   <li>The engine controller accepts no energy (Prerelease5): FE reaches the starter buffer only through an Engine
+ *   <li>The engine controller accepts no energy: FE reaches the starter buffer only through an Engine
  *       Port in ENERGY_INPUT mode (or Power Grid wiring / the built-in alternator upgrade).</li>
  *   <li>Fluid handler ({@code Capabilities.FluidHandler.BLOCK}) on the Engine Fuel Tank, all sides — gasoline only.</li>
  *   <li>Engine Port, all sides, only while its engine is formed: FUEL_INPUT mode → the engine's fuel tank handler;
@@ -39,17 +40,17 @@ public final class IECapabilities {
         }
         event.registerBlockEntity(Capabilities.FluidHandler.BLOCK, IEBlockEntities.FUEL_TANK.get(),
                 (tank, side) -> tank.fluidHandler());
-        // Multiblock Parts (Prerelease10.3): whatever the controller offers there (e.g. the engine fuel at the fuel tank).
+        // Multiblock Parts: whatever the controller offers there (e.g. the engine fuel at the fuel tank).
         event.registerBlockEntity(Capabilities.FluidHandler.BLOCK, IEBlockEntities.MULTIBLOCK_PART.get(), (part, side) -> {
             var controller = part.controller();
             var original = part.originalState();
             return controller == null || original == null ? null : controller.partFluidHandler(part.offset(), original, side);
         });
         event.registerBlock(Capabilities.FluidHandler.BLOCK, (level, pos, state, be, side) -> {
-            // Radiator port (Prerelease6): its role comes from its position (input: Hot Coolant in, output: Coolant out).
+            // Radiator port: its role comes from its position (input: Hot Coolant in, output: Coolant out).
             if (EnginePortBlock.isRadiatorPiece(level, pos, state)) {
-                return net.alexthecreator.immersive_engines.multiblock.MultiblockFormation.findOwner(level, pos, state, null)
-                        instanceof net.alexthecreator.immersive_engines.multiblock.MultiblockFormation.OwnerLookup.Found found
+                return MultiblockFormation.findOwner(level, pos, state, null)
+                        instanceof MultiblockFormation.OwnerLookup.Found found
                         && found.controller() instanceof RadiatorControllerBlockEntity radiator ? radiator.portHandler(pos) : null;
             }
             EnginePortMode mode = state.getValue(EnginePortBlock.MODE);

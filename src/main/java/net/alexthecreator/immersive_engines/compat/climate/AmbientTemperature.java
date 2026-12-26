@@ -11,7 +11,7 @@ import org.jetbrains.annotations.Nullable;
 import org.slf4j.Logger;
 
 /**
- * The air temperature around a multiblock (Prerelease11.2), in °C. Sources, first available wins:
+ * The air temperature around a multiblock, in °C. Sources, first available wins:
  * <ol>
  *   <li>Cold Sweat's world temperature (optional, {@link ColdSweatHooks#ambientC});</li>
  *   <li>Create: Power Grid's biome temperature (optional, {@link PowerGridClimate});</li>

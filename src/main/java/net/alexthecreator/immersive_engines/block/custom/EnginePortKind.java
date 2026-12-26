@@ -6,7 +6,7 @@ import java.util.Locale;
 
 /**
  * What a formed Engine Port is part of, which picks its formed look, hitbox and behaviour. Stored in the port's block
- * entity (Prerelease10.4; before, the blockstate property {@code piece}), written on formation from the structure's
+ * entity (before, the blockstate property {@code piece}), written on formation from the structure's
  * {@link net.alexthecreator.immersive_engines.multiblock.MultiblockMember#piece} (the ordinal).
  */
 public enum EnginePortKind implements StringRepresentable {
@@ -19,11 +19,11 @@ public enum EnginePortKind implements StringRepresentable {
     /** Radiator port: fixed role by position (hot coolant in / cold coolant out); mode chosen by the radiator. */
     RADIATOR,
     /**
-     * Engine port on the structure's front or back face (Prerelease12.1, the marine diesel): the {@link #ENGINE} look
+     * Engine port on the structure's front or back face (the marine diesel): the {@link #ENGINE} look
      * turned 90°, so the stub or pipe runs through its outer face. Behaves like {@link #ENGINE}.
      */
     ENGINE_CROSS,
-    /** Engine port in a solid wall (Prerelease12.5: marine diesel, electric engine, turbofan): a full casing block with the stub or pipe running left-right. */
+    /** Engine port in a solid wall (marine diesel, electric engine, turbofan): a full casing block with the stub or pipe running left-right. */
     ENGINE_FULL,
     /** {@link #ENGINE_FULL} turned 90° (ports on a structure's front or back face). */
     ENGINE_FULL_CROSS;

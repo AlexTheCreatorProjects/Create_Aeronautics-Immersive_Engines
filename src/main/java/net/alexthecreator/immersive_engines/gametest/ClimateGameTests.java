@@ -10,8 +10,12 @@ import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
+import net.alexthecreator.immersive_engines.simulation.engine.EngineController;
+import net.alexthecreator.immersive_engines.simulation.engine.EngineNotice;
+import net.alexthecreator.immersive_engines.simulation.engine.EngineState;
+import net.minecraft.world.entity.EntityType;
 
-/** Prerelease11.2: the engine's ambient temperature comes from the optional climate mods, else 15 °C. */
+/** The engine's ambient temperature comes from the optional climate mods, else 15 °C. */
 @GameTestHolder(ImmersiveEngines.MOD_ID)
 @PrefixGameTestTemplate(false)
 public class ClimateGameTests {
@@ -44,12 +48,12 @@ public class ClimateGameTests {
             return;
         }
         EngineControllerBlockEntity engine = EngineGameTests.buildAndForm(helper);
-        var mob = helper.spawnWithNoFreeWill(net.minecraft.world.entity.EntityType.PIG, 2, 1, 7); // must not wander out of range
+        var mob = helper.spawnWithNoFreeWill(EntityType.PIG, 2, 1, 7); // must not wander out of range
         double cold = ColdSweatTestSupport.heatPerBlock(engine, mob).stream().mapToDouble(Double::doubleValue).sum();
         helper.assertTrue(cold == 0, "cold engine heats: " + cold);
-        engine.engine().restore(new net.alexthecreator.immersive_engines.simulation.engine.EngineController.Snapshot(
-                net.alexthecreator.immersive_engines.simulation.engine.EngineState.STOPPED,
-                net.alexthecreator.immersive_engines.simulation.engine.EngineNotice.NONE, 0, 95, 0, 0, 0, false));
+        engine.engine().restore(new EngineController.Snapshot(
+                EngineState.STOPPED,
+                EngineNotice.NONE, 0, 95, 0, 0, 0, false));
         var heat = ColdSweatTestSupport.heatPerBlock(engine, mob);
         long sources = heat.stream().filter(h -> h > 0).count();
         double total = heat.stream().mapToDouble(Double::doubleValue).sum();

@@ -6,8 +6,8 @@ import net.alexthecreator.immersive_engines.config.IEClientConfig;
 import net.alexthecreator.immersive_engines.client.render.rotor.RotorVisual;
 
 /**
- * CLIENT ONLY. Registers the Flywheel visuals: the engine controller's moving parts (Stage 9) and the propeller rotors
- * (Stage 11, {@link RotorVisual}), the same
+ * CLIENT ONLY. Registers the Flywheel visuals: the engine controller's moving parts and the propeller rotors
+ * ({@link RotorVisual}), the same
  * way {@code compat/create/client/CreateClientCompat} registers the converter visual. Flywheel ships with Create, a
  * required dependency, so its classes are always present on the client; this class is never loaded on a server.
  *
@@ -28,7 +28,7 @@ public final class EngineVisuals {
                 .factory(EngineMovingPartsVisual::new)
                 .skipVanillaRender(be -> true)
                 .apply();
-        // Propeller rotors (Stage 11); RotorRenderer is the fallback.
+        // Propeller rotors; RotorRenderer is the fallback.
         SimpleBlockEntityVisualizer.builder(IEBlockEntities.HIGH_SPEED_LARGE_PROPELLER.get())
                 .factory(RotorVisual::new)
                 .skipVanillaRender(be -> true)

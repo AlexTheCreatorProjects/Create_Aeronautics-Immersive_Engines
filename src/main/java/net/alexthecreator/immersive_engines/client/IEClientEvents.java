@@ -24,6 +24,13 @@ import net.neoforged.neoforge.client.event.ModelEvent;
 import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
 import net.neoforged.neoforge.client.extensions.common.IClientFluidTypeExtensions;
 import net.neoforged.neoforge.client.extensions.common.RegisterClientExtensionsEvent;
+import net.alexthecreator.immersive_engines.client.render.model.EnginePortGeometry;
+import net.alexthecreator.immersive_engines.client.render.model.MultiblockPartGeometry;
+import net.alexthecreator.immersive_engines.client.screen.MaintenanceScreen;
+import net.alexthecreator.immersive_engines.client.screen.PortModeScreen;
+import net.alexthecreator.immersive_engines.item.IEItems;
+import net.neoforged.neoforge.client.event.RegisterColorHandlersEvent;
+import net.neoforged.neoforge.client.model.DynamicFluidContainerModel;
 
 /** CLIENT ONLY mod-bus registrations (screens, renderers, extra models, fluid rendering). Never loaded on a server. */
 @EventBusSubscriber(modid = ImmersiveEngines.MOD_ID, value = Dist.CLIENT)
@@ -36,8 +43,8 @@ public final class IEClientEvents {
         event.register(IEMenuTypes.ENGINE_CONTROLLER.get(), EngineControllerScreen::new);
         event.register(IEMenuTypes.AUTOMATIC_CLUTCH.get(), AutomaticClutchScreen::new);
         event.register(IEMenuTypes.GEARBOX.get(), GearboxScreen::new);
-        event.register(IEMenuTypes.MAINTENANCE.get(), net.alexthecreator.immersive_engines.client.screen.MaintenanceScreen::new);
-        event.register(IEMenuTypes.PORT_MODE.get(), net.alexthecreator.immersive_engines.client.screen.PortModeScreen::new);
+        event.register(IEMenuTypes.MAINTENANCE.get(), MaintenanceScreen::new);
+        event.register(IEMenuTypes.PORT_MODE.get(), PortModeScreen::new);
         event.register(IEMenuTypes.GIGANTIC_PROPELLER.get(), GiganticPropellerScreen::new);
     }
 
@@ -49,7 +56,7 @@ public final class IEClientEvents {
         event.registerBlockEntityRenderer(IEBlockEntities.GIGANTIC_PROPELLER.get(), RotorRenderer::new);
     }
 
-    /** Flywheel visual for engine moving parts (Stage 9); the BER above stays as the fallback. */
+    /** Flywheel visual for engine moving parts; the BER above stays as the fallback. */
     @SubscribeEvent
     public static void clientSetup(FMLClientSetupEvent event) {
         event.enqueueWork(EngineVisuals::register);
@@ -59,10 +66,10 @@ public final class IEClientEvents {
     @SubscribeEvent
     public static void registerGeometryLoaders(ModelEvent.RegisterGeometryLoaders event) {
         event.register(SplitCellGeometry.LOADER_ID, SplitCellGeometry.Loader.INSTANCE);
-        event.register(net.alexthecreator.immersive_engines.client.render.model.MultiblockPartGeometry.LOADER_ID,
-                net.alexthecreator.immersive_engines.client.render.model.MultiblockPartGeometry.Loader.INSTANCE);
-        event.register(net.alexthecreator.immersive_engines.client.render.model.EnginePortGeometry.LOADER_ID,
-                net.alexthecreator.immersive_engines.client.render.model.EnginePortGeometry.Loader.INSTANCE);
+        event.register(MultiblockPartGeometry.LOADER_ID,
+                MultiblockPartGeometry.Loader.INSTANCE);
+        event.register(EnginePortGeometry.LOADER_ID,
+                EnginePortGeometry.Loader.INSTANCE);
     }
 
     @SubscribeEvent
@@ -74,16 +81,16 @@ public final class IEClientEvents {
     /** Fluids reuse the vanilla water textures, tinted (TEMPORARY; swap for own textures later). */
     @SubscribeEvent
     public static void registerClientExtensions(RegisterClientExtensionsEvent event) {
-        event.registerFluidType(tintedWater(0xD040D0C8), IEFluidTypes.COOLANT.get()); // Prerelease6
+        event.registerFluidType(tintedWater(0xD040D0C8), IEFluidTypes.COOLANT.get());
         event.registerFluidType(tintedWater(0xD0E06A30), IEFluidTypes.HOT_COOLANT.get());
     }
 
     /** Coolant buckets (NeoForge dynamic bucket model): the fluid layer is tinted only through this item colour handler. */
     @SubscribeEvent
-    public static void registerItemColors(net.neoforged.neoforge.client.event.RegisterColorHandlersEvent.Item event) {
-        event.register(new net.neoforged.neoforge.client.model.DynamicFluidContainerModel.Colors(),
-                net.alexthecreator.immersive_engines.item.IEItems.COOLANT_BUCKET.get(),
-                net.alexthecreator.immersive_engines.item.IEItems.HOT_COOLANT_BUCKET.get());
+    public static void registerItemColors(RegisterColorHandlersEvent.Item event) {
+        event.register(new DynamicFluidContainerModel.Colors(),
+                IEItems.COOLANT_BUCKET.get(),
+                IEItems.HOT_COOLANT_BUCKET.get());
     }
 
     private static IClientFluidTypeExtensions tintedWater(int argb) {

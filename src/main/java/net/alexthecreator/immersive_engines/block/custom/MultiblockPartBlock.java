@@ -37,9 +37,10 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
+import net.minecraft.world.level.block.state.properties.BooleanProperty;
 
 /**
- * Multiblock Part (Prerelease10.3, Immersive Engineering style): what every member of a formed multiblock becomes,
+ * Multiblock Part (Immersive Engineering style): what every member of a formed multiblock becomes,
  * except the controller and blocks that keep their own function ({@link FormedMemberBlock}, the Engine Port).
  * One block for all multiblocks; its {@link MultiblockPartBlockEntity} stores the multiblock and the offset from the
  * controller, the blockstate only the structure facing. Everything else comes from there:
@@ -59,11 +60,11 @@ public class MultiblockPartBlock extends Block implements EntityBlock {
     /** The structure facing (= controller facing; UP/DOWN only for vertical-capable multiblocks). */
     public static final DirectionProperty FACING = BlockStateProperties.FACING;
     /**
-     * Prerelease12.6: the part replaced a Create Andesite Casing (gearbox walls). Only these join Andesite Casings with
+     * the part replaced a Create Andesite Casing (gearbox walls). Only these join Andesite Casings with
      * connected textures; Create's casing connectivity sees only the blockstate, so engine parts would join them too.
      */
-    public static final net.minecraft.world.level.block.state.properties.BooleanProperty ANDESITE =
-            net.minecraft.world.level.block.state.properties.BooleanProperty.create("andesite");
+    public static final BooleanProperty ANDESITE =
+            BooleanProperty.create("andesite");
 
     public MultiblockPartBlock(Properties properties) {
         super(properties);

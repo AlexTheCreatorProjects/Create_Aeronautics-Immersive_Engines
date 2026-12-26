@@ -6,6 +6,9 @@ import net.alexthecreator.immersive_engines.item.IEItems;
 import net.createmod.ponder.api.registration.PonderTagRegistrationHelper;
 import net.minecraft.resources.ResourceLocation;
 
+/**
+ * The mod's Ponder tags (building engines, using engines, the high-speed drivetrain) and the items listed under each.
+ */
 public class IEPonderTags {
     public static final ResourceLocation BUILDING_IMMERSIVE_ENGINES_TAG = ResourceLocation.fromNamespaceAndPath(ImmersiveEngines.MOD_ID, "engine/building");
     public static final ResourceLocation USING_IMMERSIVE_ENGINES_TAG = ResourceLocation.fromNamespaceAndPath(ImmersiveEngines.MOD_ID, "engine/operation");

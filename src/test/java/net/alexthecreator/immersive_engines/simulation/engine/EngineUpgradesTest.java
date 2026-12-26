@@ -5,7 +5,7 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** Prerelease5 engine upgrades: the numbers, and their effect on a running engine. */
+/** Engine upgrades: the numbers, and their effect on a running engine. */
 class EngineUpgradesTest {
     private static final EngineDefinition I4 = EngineDefinitions.GASOLINE_I4;
 

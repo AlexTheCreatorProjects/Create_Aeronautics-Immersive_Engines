@@ -10,11 +10,14 @@ import net.neoforged.neoforge.registries.NeoForgeRegistries;
 
 import java.util.function.Supplier;
 
+/**
+ * Fluid type registrations (coolant, hot coolant): density, temperature, sounds. Their tint is set client-side in {@code IEClientEvents}.
+ */
 public class IEFluidTypes {
     public static final DeferredRegister<FluidType> FLUID_TYPES =
             DeferredRegister.create(NeoForgeRegistries.Keys.FLUID_TYPES, ImmersiveEngines.MOD_ID);
 
-    /** Coolant (Prerelease6): water-glycol-like, cold side of the external cooling loop. */
+    /** Coolant: water-glycol-like, cold side of the external cooling loop. */
     public static final Supplier<FluidType> COOLANT = FLUID_TYPES.register("coolant", () -> new FluidType(
             FluidType.Properties.create()
                     .descriptionId("fluid_type." + ImmersiveEngines.MOD_ID + ".coolant")

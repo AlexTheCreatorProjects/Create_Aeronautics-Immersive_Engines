@@ -23,6 +23,21 @@ import net.minecraft.world.level.block.state.properties.EnumProperty;
 import net.minecraft.world.level.block.state.properties.IntegerProperty;
 import net.minecraft.world.phys.BlockHitResult;
 import org.jetbrains.annotations.Nullable;
+import net.alexthecreator.immersive_engines.block.entity.EnginePortBlockEntity;
+import net.alexthecreator.immersive_engines.block.entity.IEBlockEntities;
+import net.alexthecreator.immersive_engines.compat.powergrid.PowerGridCompat;
+import net.alexthecreator.immersive_engines.menu.PortModeMenu;
+import net.alexthecreator.immersive_engines.multiblock.FormedShapes;
+import net.alexthecreator.immersive_engines.multiblock.IEMultiblocks;
+import net.alexthecreator.immersive_engines.multiblock.StructureOrientation;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.SimpleMenuProvider;
+import net.minecraft.world.level.block.EntityBlock;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.entity.BlockEntityTicker;
+import net.minecraft.world.level.block.entity.BlockEntityType;
+import net.minecraft.world.phys.shapes.CollisionContext;
+import net.minecraft.world.phys.shapes.VoxelShape;
 
 /**
  * Engine Port: an optional replacement for an Engine Casing in a port slot of an engine, and the input/output of a
@@ -38,13 +53,13 @@ import org.jetbrains.annotations.Nullable;
  * writes the output level of output ports into {@link #POWER} only when it changes, at most every 4 ticks
  * ({@link EngineControllerBlockEntity}). Output ports emit a weak signal on all sides while formed.
  */
-public class EnginePortBlock extends FormedMemberBlock implements net.minecraft.world.level.block.EntityBlock {
+public class EnginePortBlock extends FormedMemberBlock implements EntityBlock {
     public static final MapCodec<EnginePortBlock> CODEC = simpleCodec(EnginePortBlock::new);
     public static final EnumProperty<EnginePortMode> MODE = EnumProperty.create("mode", EnginePortMode.class);
     /** Redstone output level of an output-mode port (written by the controller; 0 for other modes). */
     public static final IntegerProperty POWER = BlockStateProperties.POWER;
     /**
-     * Formed as a gearbox input or output (Prerelease10.5). Only for Create's casing connectivity
+     * Formed as a gearbox input or output. Only for Create's casing connectivity
      * ({@code CasingConnectedTextures}), which sees nothing but the blockstate: Andesite Casings join gearbox ports only.
      * The port's kind itself is in its block entity ({@link net.alexthecreator.immersive_engines.block.entity.EnginePortBlockEntity#kind()}); set together by the formation.
      */
@@ -58,15 +73,15 @@ public class EnginePortBlock extends FormedMemberBlock implements net.minecraft.
 
     /** Data-less block entity so Create pipes connect (see {@link net.alexthecreator.immersive_engines.block.entity.EnginePortBlockEntity}). */
     @Override
-    public net.minecraft.world.level.block.entity.BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
-        return net.alexthecreator.immersive_engines.block.entity.IEBlockEntities.ENGINE_PORT.get().create(pos, state);
+    public BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
+        return IEBlockEntities.ENGINE_PORT.get().create(pos, state);
     }
 
     /** Ticks only with Create: Power Grid installed (its electric/thermal behaviours); otherwise the port never ticks. */
     @Override
-    public <T extends net.minecraft.world.level.block.entity.BlockEntity> @Nullable net.minecraft.world.level.block.entity.BlockEntityTicker<T> getTicker(
-            Level level, BlockState state, net.minecraft.world.level.block.entity.BlockEntityType<T> type) {
-        if (!net.alexthecreator.immersive_engines.compat.powergrid.PowerGridCompat.isLoaded()) {
+    public <T extends BlockEntity> @Nullable BlockEntityTicker<T> getTicker(
+            Level level, BlockState state, BlockEntityType<T> type) {
+        if (!PowerGridCompat.isLoaded()) {
             return null;
         }
         return (lvl, pos, st, be) -> {
@@ -81,7 +96,7 @@ public class EnginePortBlock extends FormedMemberBlock implements net.minecraft.
         if (!MultiblockFormation.isFormed(state)) {
             return null;
         }
-        return level.getBlockEntity(pos) instanceof net.alexthecreator.immersive_engines.block.entity.EnginePortBlockEntity port
+        return level.getBlockEntity(pos) instanceof EnginePortBlockEntity port
                 ? port.kind() : EnginePortKind.ENGINE;
     }
 
@@ -96,10 +111,10 @@ public class EnginePortBlock extends FormedMemberBlock implements net.minecraft.
 
     /** Formed hitbox of its kind (formed_shapes/engine_port.json, keyed by the piece number). */
     @Override
-    protected net.minecraft.world.phys.shapes.VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos,
-                                                                  net.minecraft.world.phys.shapes.CollisionContext context) {
+    protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos,
+                                                                  CollisionContext context) {
         EnginePortKind kind = kind(level, pos, state);
-        var shape = kind == null ? null : net.alexthecreator.immersive_engines.multiblock.FormedShapes.shapeOrNull(state, kind.ordinal());
+        var shape = kind == null ? null : FormedShapes.shapeOrNull(state, kind.ordinal());
         return shape != null ? shape : super.getShape(state, level, pos, context);
     }
     public static final String MSG_MODE = "message." + ImmersiveEngines.MOD_ID + ".engine_port.mode";
@@ -136,9 +151,9 @@ public class EnginePortBlock extends FormedMemberBlock implements net.minecraft.
         if (engine == null) {
             return null;
         }
-        for (net.alexthecreator.immersive_engines.multiblock.IEMultiblocks.PortSlot slot
-                : net.alexthecreator.immersive_engines.multiblock.IEMultiblocks.portSlots(engine.definition())) {
-            if (net.alexthecreator.immersive_engines.multiblock.StructureOrientation.toWorld(engine.getBlockPos(), engine.facing(), slot.offset()).equals(pos)) {
+        for (IEMultiblocks.PortSlot slot
+                : IEMultiblocks.portSlots(engine.definition())) {
+            if (StructureOrientation.toWorld(engine.getBlockPos(), engine.facing(), slot.offset()).equals(pos)) {
                 return slot.outward().resolve(engine.facing());
             }
         }
@@ -157,7 +172,7 @@ public class EnginePortBlock extends FormedMemberBlock implements net.minecraft.
     @Override
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hitResult) {
         if (!MultiblockFormation.isFormed(state)) {
-            return InteractionResult.PASS; // unassembled: a plain block (Prerelease12.2), modes only matter once formed
+            return InteractionResult.PASS; // unassembled: a plain block, modes only matter once formed
         }
         if (isRadiatorPiece(level, pos, state) || isGearboxPiece(level, pos, state)) {
             return InteractionResult.PASS; // fixed role (goggles show it; a gearbox port always connects): nothing to do on click
@@ -169,9 +184,9 @@ public class EnginePortBlock extends FormedMemberBlock implements net.minecraft.
             }
             if (player.isShiftKeyDown()) { // shortcut: next sub-mode of the current group
                 applyMode(level, pos, player, state.getValue(MODE).nextInGroup());
-            } else if (player instanceof net.minecraft.server.level.ServerPlayer serverPlayer) { // 12.7.1: the mode screen
-                serverPlayer.openMenu(new net.minecraft.world.SimpleMenuProvider(
-                        (id, inventory, p) -> new net.alexthecreator.immersive_engines.menu.PortModeMenu(id, inventory, pos),
+            } else if (player instanceof ServerPlayer serverPlayer) { // the mode screen
+                serverPlayer.openMenu(new SimpleMenuProvider(
+                        (id, inventory, p) -> new PortModeMenu(id, inventory, pos),
                         Component.translatable("gui." + ImmersiveEngines.MOD_ID + ".port_mode.title")), buf -> buf.writeBlockPos(pos));
             }
         }

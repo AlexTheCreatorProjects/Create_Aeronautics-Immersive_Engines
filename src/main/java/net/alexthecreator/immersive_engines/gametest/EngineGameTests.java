@@ -24,6 +24,17 @@ import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.fluids.capability.IFluidHandler;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
+import com.mojang.authlib.GameProfile;
+import java.util.UUID;
+import java.util.function.Consumer;
+import net.alexthecreator.immersive_engines.advancement.IECriteriaTriggers;
+import net.alexthecreator.immersive_engines.block.custom.EnginePortBlock;
+import net.alexthecreator.immersive_engines.block.custom.EnginePortMode;
+import net.alexthecreator.immersive_engines.multiblock.MultiblockDefinition;
+import net.minecraft.advancements.AdvancementHolder;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ClientInformation;
+import net.minecraft.server.level.ServerPlayer;
 
 /**
  * In-world engine tests: fuel/energy go in through the real NeoForge capabilities, the engine runs on the server
@@ -51,12 +62,12 @@ public class EngineGameTests {
     }
 
     /** Builds the I4 with default blocks, lets {@code beforeForm} swap some (e.g. a casing for a port), then forms it. */
-    static EngineControllerBlockEntity buildAndForm(GameTestHelper helper, java.util.function.Consumer<GameTestHelper> beforeForm) {
+    static EngineControllerBlockEntity buildAndForm(GameTestHelper helper, Consumer<GameTestHelper> beforeForm) {
         return buildAndForm(helper, CONTROLLER, beforeForm);
     }
 
     /** As above with the controller at {@code controller} (facing {@link #FACING}). */
-    static EngineControllerBlockEntity buildAndForm(GameTestHelper helper, BlockPos controller, java.util.function.Consumer<GameTestHelper> beforeForm) {
+    static EngineControllerBlockEntity buildAndForm(GameTestHelper helper, BlockPos controller, Consumer<GameTestHelper> beforeForm) {
         build(helper, controller);
         beforeForm.accept(helper);
         MultiblockFormation.tryForm(helper.getLevel(), helper.absolutePos(controller), IEMultiblocks.SIMPLE_4_STROKE_I4_GASOLINE_ENGINE);
@@ -68,8 +79,8 @@ public class EngineGameTests {
         build(helper, controller, IEMultiblocks.SIMPLE_4_STROKE_I4_GASOLINE_ENGINE);
     }
 
-    /** Places an engine's blocks (unformed) with the controller at {@code controller} (Prerelease11: any engine). */
-    static void build(GameTestHelper helper, BlockPos controller, net.alexthecreator.immersive_engines.multiblock.MultiblockDefinition engine) {
+    /** Places an engine's blocks (unformed) with the controller at {@code controller} (any engine). */
+    static void build(GameTestHelper helper, BlockPos controller, MultiblockDefinition engine) {
         helper.setBlock(controller, engine.controller().get().defaultBlockState()
                 .setValue(BlockStateProperties.HORIZONTAL_FACING, FACING));
         for (MultiblockMember member : engine.members()) {
@@ -85,7 +96,7 @@ public class EngineGameTests {
     }
 
     /**
-     * The starter buffer itself. Since Prerelease5 the controller accepts no energy from outside (only an energy port,
+     * The starter buffer itself. The controller accepts no energy from outside (only an energy port,
      * Power Grid wiring or the built-in alternator feed it — tested elsewhere); these tests only need a charged engine.
      */
     private static IEnergyStorage energy(GameTestHelper helper) {
@@ -148,14 +159,14 @@ public class EngineGameTests {
         });
     }
 
-    /** Prerelease5: the controller itself takes no energy; a creative source must sit on an energy port. */
+    /** The controller itself takes no energy; a creative source must sit on an energy port. */
     @GameTest(template = TEMPLATE)
     public static void controllerRefusesEnergyButAnEnergyPortTakesIt(GameTestHelper helper) {
         BlockPos energyPort = new BlockPos(3, 1, 2); // side port slot; its outer face points EAST to (4,1,2)
         EngineControllerBlockEntity controller = buildAndForm(helper, h -> h.setBlock(energyPort,
                 IEBlocks.ENGINE_PORT.get().defaultBlockState().setValue(
-                        net.alexthecreator.immersive_engines.block.custom.EnginePortBlock.MODE,
-                        net.alexthecreator.immersive_engines.block.custom.EnginePortMode.ENERGY_INPUT)));
+                        EnginePortBlock.MODE,
+                        EnginePortMode.ENERGY_INPUT)));
         for (Direction side : Direction.values()) {
             helper.assertTrue(helper.getLevel().getCapability(Capabilities.EnergyStorage.BLOCK, helper.absolutePos(CONTROLLER), side) == null,
                     "controller still accepts energy from " + side);
@@ -198,7 +209,7 @@ public class EngineGameTests {
         helper.succeed();
     }
 
-    /** Prerelease2: the multiblock_formed trigger for the I4 grants "engine_assembled" (trigger registered, JSON valid). */
+    /** The multiblock_formed trigger for the I4 grants "engine_assembled" (trigger registered, JSON valid). */
     @GameTest(template = TEMPLATE)
     public static void formingTheEngineGrantsEngineAssembledAdvancement(GameTestHelper helper) {
         build(helper, CONTROLLER);
@@ -206,21 +217,21 @@ public class EngineGameTests {
         // other mods do not send it payloads (makeMockServerPlayerInLevel failed on that). Fresh UUID per run. Without
         // negotiated channels onUse cannot send its feedback packets, so this forms directly and fires the trigger the
         // way onUse does (that one line is covered by code inspection only).
-        net.minecraft.server.level.ServerPlayer player = new net.minecraft.server.level.ServerPlayer(helper.getLevel().getServer(),
-                helper.getLevel(), new com.mojang.authlib.GameProfile(java.util.UUID.randomUUID(), "ie_gametest"),
-                net.minecraft.server.level.ClientInformation.createDefault());
-        net.minecraft.advancements.AdvancementHolder advancement = helper.getLevel().getServer().getAdvancements()
-                .get(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(ImmersiveEngines.MOD_ID,
+        ServerPlayer player = new ServerPlayer(helper.getLevel().getServer(),
+                helper.getLevel(), new GameProfile(UUID.randomUUID(), "ie_gametest"),
+                ClientInformation.createDefault());
+        AdvancementHolder advancement = helper.getLevel().getServer().getAdvancements()
+                .get(ResourceLocation.fromNamespaceAndPath(ImmersiveEngines.MOD_ID,
                         "immersive_engines/engine_assembled"));
         helper.assertTrue(advancement != null, "advancement engine_assembled not loaded (run runData)");
         helper.assertFalse(player.getAdvancements().getOrStartProgress(advancement).isDone(), "granted before forming");
-        net.alexthecreator.immersive_engines.advancement.IECriteriaTriggers.multiblockFormed(player,
+        IECriteriaTriggers.multiblockFormed(player,
                 IEMultiblocks.GIGANTIC_PROPELLER.id());
         helper.assertFalse(player.getAdvancements().getOrStartProgress(advancement).isDone(), "granted by another multiblock");
 
         EngineControllerBlockEntity controller = helper.getBlockEntity(CONTROLLER);
         MultiblockFormation.tryForm(helper.getLevel(), helper.absolutePos(CONTROLLER), IEMultiblocks.SIMPLE_4_STROKE_I4_GASOLINE_ENGINE);
-        net.alexthecreator.immersive_engines.advancement.IECriteriaTriggers.multiblockFormed(player,
+        IECriteriaTriggers.multiblockFormed(player,
                 IEMultiblocks.SIMPLE_4_STROKE_I4_GASOLINE_ENGINE.id());
         helper.assertTrue(controller.isFormed(), "engine did not form");
         helper.assertTrue(player.getAdvancements().getOrStartProgress(advancement).isDone(), "engine_assembled not granted");

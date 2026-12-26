@@ -4,7 +4,7 @@ import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-/** Individually worn parts, exhaust deposits and intake air (Prerelease12.7). */
+/** Individually worn parts, exhaust deposits and intake air. */
 class MaintenancePartsTest {
     private static final EngineDefinition I4 = EngineDefinitions.GASOLINE_I4;
     private static final double DT = EngineUnits.SECONDS_PER_TICK;

@@ -11,7 +11,7 @@ import net.minecraft.world.item.TooltipFlag;
 import java.util.List;
 
 /**
- * An engine upgrade (Prerelease5): goes into one of the engine controller's upgrade slots (GUI page "Upgrades"). What it
+ * An engine upgrade: goes into one of the engine controller's upgrade slots (GUI page "Upgrades"). What it
  * does is in {@code simulation/engine/EngineUpgrades}; this class only names its type.
  */
 public class EngineUpgradeItem extends Item {

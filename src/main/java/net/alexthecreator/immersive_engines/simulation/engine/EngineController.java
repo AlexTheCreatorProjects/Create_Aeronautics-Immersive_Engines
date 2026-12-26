@@ -38,12 +38,12 @@ public abstract class EngineController {
 
     protected final EngineDefinition definition;
     private final EngineMaintenance maintenance = new EngineMaintenance();
-    /** Prerelease12.7: intake air per fuel and exhaust per fuel (mB per mL), and this engine's gain from a full air supply. */
+    /** Intake air per fuel and exhaust per fuel (mB per mL), and this engine's gain from a full air supply. */
     public static final double AIR_PER_FUEL = 20;
     public static final double EXHAUST_PER_FUEL = 20;
     private double airBoost;
     private double airFraction;
-    /** Installed upgrades (Prerelease5); set by the block entity, not part of the snapshot. */
+    /** Installed upgrades; set by the block entity, not part of the snapshot. */
     private EngineUpgrades upgrades = EngineUpgrades.NONE;
     /** Fractional FE of the built-in alternator not yet delivered. */
     private double alternatorCarryFe;
@@ -92,7 +92,7 @@ public abstract class EngineController {
     /** Whether combustion can ignite at this speed/temperature (spark ignition: speed only; diesel would differ). */
     protected abstract boolean ignitionPossible(double rpm, double temperatureC);
 
-    /** An electric motor (Prerelease12.5): starts at once, torque from standstill, energy as fuel. */
+    /** An electric motor: starts at once, torque from standstill, energy as fuel. */
     protected boolean isElectric() {
         return false;
     }
@@ -112,7 +112,7 @@ public abstract class EngineController {
             return setNotice(EngineNotice.TOO_HOT_TO_START);
         }
         if (isElectric()) {
-            // Electric motor (Prerelease12.5): on at once; it makes torque from standstill while it has energy.
+            // Electric motor: on at once; it makes torque from standstill while it has energy.
             state = EngineState.RUNNING;
             crankTicks = 0;
             fuelStarved = false;
@@ -121,7 +121,7 @@ public abstract class EngineController {
         if (!definition.hasStarter()) {
             // No starter (e.g. the Gigantic Marine Diesel): it only starts while the drivetrain turns it. It is then "cranked"
             // by the drivetrain (CRANKING: no starter torque or energy, decompressed, i.e. no pumping loss) and fires once it
-            // turns past its minimum firing speed and the ignition delay of a cold diesel has passed (Prerelease12.1: any
+            // turns past its minimum firing speed and the ignition delay of a cold diesel has passed (any
             // speed is enough to request it; before, the full pumping loss kept one I4 from reaching the firing speed).
             if (rpm < REST_RPM) {
                 return setNotice(EngineNotice.NO_STARTER);
@@ -141,7 +141,7 @@ public abstract class EngineController {
             return setNotice(EngineNotice.NONE);
         }
         // The electric starter needs enough energy for at least the minimum crank, so a nearly empty buffer refuses at
-        // once ("not enough energy") instead of cranking for a moment and then failing (Prerelease3.2).
+        // once ("not enough energy") instead of cranking for a moment and then failing.
         int startEnergy = definition.starterEnergyPerTick() * Math.max(1, definition.minCrankTicks());
         boolean electric = env.extractStarterEnergy(startEnergy, true) >= startEnergy;
         // An engine that is already turning (e.g. driven through the drivetrain by another engine) can be started
@@ -215,10 +215,10 @@ public abstract class EngineController {
      * {@link EngineMaintenance#SERVICE_MAX_C}. Clears the seized notice once the engine can be started again.
      */
     public ServiceResult repair(double amount) {
-        return repair(mostWornPart(), amount); // Prerelease12.7: a kit used on the hatch directly repairs the most worn part
+        return repair(mostWornPart(), amount); // a kit used on the hatch directly repairs the most worn part
     }
 
-    /** The part in the worst condition (Prerelease12.7). */
+    /** The part in the worst condition. */
     public EnginePart mostWornPart() {
         EnginePart worst = EnginePart.ENGINE_BLOCK;
         for (EnginePart part : EnginePart.values()) {
@@ -229,7 +229,7 @@ public abstract class EngineController {
         return worst;
     }
 
-    /** Whether this engine has the part (Prerelease12.7): no fuel system on an electric motor, no starter without one. */
+    /** Whether this engine has the part: no fuel system on an electric motor, no starter without one. */
     public boolean hasPart(EnginePart part) {
         return switch (part) {
             case ENGINE_BLOCK, COOLING -> true;
@@ -238,12 +238,12 @@ public abstract class EngineController {
         };
     }
 
-    /** Whether exhaust deposits build up (combustion engines, Prerelease12.7). */
+    /** Whether exhaust deposits build up (combustion engines). */
     public boolean hasDeposits() {
         return !isElectric();
     }
 
-    /** Repairs one part by {@code amount} (Prerelease12.7), same rules as {@link #repair(double)}. */
+    /** Repairs one part by {@code amount}, same rules as {@link #repair(double)}. */
     public ServiceResult repair(EnginePart part, double amount) {
         if (state.isActive()) {
             return ServiceResult.ENGINE_RUNNING;
@@ -261,7 +261,7 @@ public abstract class EngineController {
         return ServiceResult.DONE;
     }
 
-    /** Torque gain with a full intake air supply (Prerelease12.7, from the engine type). */
+    /** Torque gain with a full intake air supply (from the engine type). */
     public void setAirBoost(double airBoost) {
         this.airBoost = Math.max(0, airBoost);
     }
@@ -330,7 +330,7 @@ public abstract class EngineController {
             }
         }
         if (isElectric()) {
-            fuelStarved = false; // an empty energy buffer only pauses an electric motor (Prerelease12.5)
+            fuelStarved = false; // an empty energy buffer only pauses an electric motor
         }
         stepFueled = !fuelStarved && (fuelDebtMl < 0 || env.drainFuel(1, true) >= 1);
         if (isElectric() && state == EngineState.RUNNING) {
@@ -387,7 +387,7 @@ public abstract class EngineController {
         double previousRpm = rpm;
         rpm = Math.max(0, finalRpm);
         // Coasting to a stop ends at 0. Only while slowing down: a heavy engine driven from rest (the marine diesel's
-        // flywheel) gains less than REST_RPM per tick at first and would otherwise never break away (Prerelease12.1).
+        // flywheel) gains less than REST_RPM per tick at first and would otherwise never break away.
         if (rpm < REST_RPM && rpm <= previousRpm && !state.isCombustionAllowed()) {
             rpm = 0;
         }
@@ -426,7 +426,7 @@ public abstract class EngineController {
      */
     private double pumpingTorque(double currentRpm) {
         if (state == EngineState.CRANKING || (!definition.hasStarter() && !state.isActive())) {
-            return 0; // starterless engines (marine diesel) turn decompressed while not running (Prerelease12.3)
+            return 0; // starterless engines (marine diesel) turn decompressed while not running
         }
         double fill = state == EngineState.RUNNING ? definition.cylinderFill(fuelOpening(currentRpm), currentRpm) : 0;
         return definition.pumpingTorque(currentRpm, fill);
@@ -449,7 +449,7 @@ public abstract class EngineController {
                 * maintenance.fuelUseFactor();
         lastFuelRateMlPerSec = ml / EngineUnits.SECONDS_PER_TICK;
         if (!isElectric()) {
-            // Prerelease12.7: optional intake air (more torque next tick) and exhaust
+            // optional intake air (more torque next tick) and exhaust
             airFraction = env.supplyIntakeAir(ml * AIR_PER_FUEL);
             env.emitExhaust(ml * EXHAUST_PER_FUEL);
         }
@@ -653,7 +653,7 @@ public abstract class EngineController {
         return Double.isNaN(temperatureC) ? 0 : temperatureC;
     }
 
-    /** The temperature, or {@code ambientC} while it has never been stepped (instead of 0 °C; Prerelease11.2). */
+    /** The temperature, or {@code ambientC} while it has never been stepped (instead of 0 °C). */
     public double temperatureOr(double ambientC) {
         return Double.isNaN(temperatureC) ? ambientC : temperatureC;
     }

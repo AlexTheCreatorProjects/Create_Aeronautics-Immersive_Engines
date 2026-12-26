@@ -18,8 +18,9 @@ import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.fluids.capability.IFluidHandler;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
+import net.alexthecreator.immersive_engines.simulation.engine.EngineState;
 
-/** Prerelease12.5: the Electric Engine and the Turbofan in the world. */
+/** The Electric Engine and the Turbofan in the world. */
 @GameTestHolder(ImmersiveEngines.MOD_ID)
 @PrefixGameTestTemplate(false)
 public class ElectricTurbofanGameTests {
@@ -88,7 +89,7 @@ public class ElectricTurbofanGameTests {
         helper.assertTrue(engine.getThrust() == 0 && !engine.isActive(), "thrust at rest");
         helper.assertTrue(engine.start() == EngineNotice.NONE, "start: " + engine.engine().notice());
         helper.runAfterDelay(400, () -> {
-            helper.assertTrue(engine.engine().state() == net.alexthecreator.immersive_engines.simulation.engine.EngineState.RUNNING,
+            helper.assertTrue(engine.engine().state() == EngineState.RUNNING,
                     "not running: " + engine.engine().notice());
             engine.setThrottleCommand(1);
         });

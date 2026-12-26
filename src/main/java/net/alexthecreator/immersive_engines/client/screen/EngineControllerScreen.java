@@ -17,6 +17,9 @@ import net.minecraft.world.entity.player.Inventory;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+import net.alexthecreator.immersive_engines.simulation.engine.EngineUpgrades;
+import net.minecraft.util.FormattedCharSequence;
+import net.minecraft.world.inventory.Slot;
 
 /**
  * CLIENT ONLY. Engine controller GUI: shows the synced engine values and sends button clicks (validated server-side).
@@ -138,7 +141,7 @@ public class EngineControllerScreen extends AbstractContainerScreen<EngineContro
         graphics.fill(leftPos - 1, topPos - 1, leftPos + imageWidth + 1, topPos + imageHeight + 1, BORDER);
         graphics.fill(leftPos, topPos, leftPos + imageWidth, topPos + imageHeight, PANEL);
         if (page == 2) {
-            for (net.minecraft.world.inventory.Slot slot : menu.slots) {
+            for (Slot slot : menu.slots) {
                 int x = leftPos + slot.x - 1;
                 int y = topPos + slot.y - 1;
                 graphics.fill(x, y, x + 18, y + 18, BORDER);
@@ -206,7 +209,7 @@ public class EngineControllerScreen extends AbstractContainerScreen<EngineContro
         // amount includes fuel this engine cannot burn (the notice then says "Wrong fuel")
         var engineType = menu.engineType();
         if (engineType != null && engineType.isElectric()) {
-            // Prerelease12.6: an electric engine burns no fuel; its "fuel units" are FE from the energy buffer
+            // an electric engine burns no fuel; its "fuel units" are FE from the energy buffer
             graphics.drawString(font, Component.translatable(KEY + "energy_use", fmt(menu.fuelRateMbPerSec() * engineType.fePerFuelUnit() / 20.0)),
                     8, 102, DIM, false);
         } else {
@@ -228,7 +231,7 @@ public class EngineControllerScreen extends AbstractContainerScreen<EngineContro
         List<Component> effects = new ArrayList<>();
         if (up.insulation() > 0) {
             effects.add(Component.translatable(u + "insulation", up.insulation(), pct(up.soundFactor()),
-                    pct(1 - net.alexthecreator.immersive_engines.simulation.engine.EngineUpgrades.INSULATION_COOLING_LOSS * up.insulation())));
+                    pct(1 - EngineUpgrades.INSULATION_COOLING_LOSS * up.insulation())));
         }
         if (up.airCooling()) {
             effects.add(Component.translatable(u + "air_cooling"));
@@ -242,12 +245,12 @@ public class EngineControllerScreen extends AbstractContainerScreen<EngineContro
         if (effects.isEmpty()) {
             effects.add(Component.translatable(u + "none"));
         }
-        // Effects wrap at the panel width (long lines like the turbocharger's ran past the GUI, Prerelease5.1); 9 px rows
+        // Effects wrap at the panel width (long lines like the turbocharger's ran past the GUI); 9 px rows
         // keep up to five rows above the inventory label.
         int y = EngineControllerMenu.UPGRADE_SLOT_Y + 20;
-        int color = up.equals(net.alexthecreator.immersive_engines.simulation.engine.EngineUpgrades.NONE) ? DIM : TEXT;
+        int color = up.equals(EngineUpgrades.NONE) ? DIM : TEXT;
         for (Component effect : effects) {
-            for (net.minecraft.util.FormattedCharSequence row : font.split(effect, imageWidth - 16)) {
+            for (FormattedCharSequence row : font.split(effect, imageWidth - 16)) {
                 graphics.drawString(font, row, 8, y, color, false);
                 y += 9;
             }
@@ -299,7 +302,7 @@ public class EngineControllerScreen extends AbstractContainerScreen<EngineContro
         telemetryLine(graphics, 13, Component.translatable(t + "structure"),
                 Component.translatable(t + (!formed ? "structure.not_formed" : available ? "structure.ok" : "structure.unavailable")),
                 !formed ? BAD : available ? GOOD : WARN);
-        // External cooling (Prerelease6, two rows since Prerelease7): heat the loop carries off, and both tanks.
+        // External cooling (two rows): heat the loop carries off, and both tanks.
         int coolingDecaW = menu.value(EngineControllerMenu.DATA_EXT_COOLING_DECA_W);
         telemetryLine(graphics, 14, Component.translatable(t + "cooling"),
                 Component.literal(fmt(coolingDecaW / 100.0) + " kW"), coolingDecaW > 0 ? GOOD : DIM);

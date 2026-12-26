@@ -10,6 +10,13 @@ import net.minecraft.world.level.block.Block;
 import org.patryk3211.powergrid.electricity.creative.CreativeSourceBlockEntity;
 import org.patryk3211.powergrid.electricity.wire.BlockWireEndpoint;
 import org.patryk3211.powergrid.electricity.wire.WireItem;
+import java.util.Set;
+import net.minecraft.world.InteractionHand;
+import net.neoforged.neoforge.common.util.FakePlayerFactory;
+import org.patryk3211.powergrid.electricity.base.ElectricBehaviour;
+import org.patryk3211.powergrid.electricity.light.fixture.AbstractLightFixtureBlockEntity;
+import org.patryk3211.powergrid.electricity.light.fixture.LightFixtureBlockEntity;
+import org.patryk3211.powergrid.electricity.resistor.ResistorBlockEntity;
 
 /**
  * GameTest helpers that need Power Grid classes. Call only when {@link PowerGridCompat#isLoaded()} (the GameTest class
@@ -66,8 +73,8 @@ public final class PowerGridTestSupport {
     /** Number of wire endpoints attached to the port's terminals. */
     public static int connectionCount(ServerLevel level, BlockPos port) {
         if (level.getBlockEntity(port) instanceof ElectricEnginePortBlockEntity electric) {
-            var behaviour = electric.getBehaviour(org.patryk3211.powergrid.electricity.base.ElectricBehaviour.TYPE);
-            return behaviour == null ? 0 : behaviour.getConnections().values().stream().mapToInt(java.util.Set::size).sum();
+            var behaviour = electric.getBehaviour(ElectricBehaviour.TYPE);
+            return behaviour == null ? 0 : behaviour.getConnections().values().stream().mapToInt(Set::size).sum();
         }
         return 0;
     }
@@ -82,7 +89,7 @@ public final class PowerGridTestSupport {
     public static void placeCreativeResistor(ServerLevel level, BlockPos pos, double ohms) {
         Block block = BuiltInRegistries.BLOCK.get(ResourceLocation.fromNamespaceAndPath(PowerGridCompat.MOD_ID, "creative_resistor"));
         level.setBlockAndUpdate(pos, block.defaultBlockState());
-        if (!(level.getBlockEntity(pos) instanceof org.patryk3211.powergrid.electricity.resistor.ResistorBlockEntity resistor)) {
+        if (!(level.getBlockEntity(pos) instanceof ResistorBlockEntity resistor)) {
             throw new IllegalStateException("no resistor block entity at " + pos);
         }
         resistor.setValue(ohms);
@@ -105,18 +112,18 @@ public final class PowerGridTestSupport {
     public static void placeLightFixture(ServerLevel level, BlockPos pos, String bulbItem) {
         Block block = BuiltInRegistries.BLOCK.get(ResourceLocation.fromNamespaceAndPath(PowerGridCompat.MOD_ID, "light_fixture"));
         level.setBlockAndUpdate(pos, block.defaultBlockState());
-        if (!(level.getBlockEntity(pos) instanceof org.patryk3211.powergrid.electricity.light.fixture.AbstractLightFixtureBlockEntity fixture)) {
+        if (!(level.getBlockEntity(pos) instanceof AbstractLightFixtureBlockEntity fixture)) {
             throw new IllegalStateException("no light fixture block entity at " + pos);
         }
-        var player = net.neoforged.neoforge.common.util.FakePlayerFactory.getMinecraft(level);
+        var player = FakePlayerFactory.getMinecraft(level);
         ItemStack bulb = new ItemStack(BuiltInRegistries.ITEM.get(ResourceLocation.fromNamespaceAndPath(PowerGridCompat.MOD_ID, bulbItem)));
-        player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, bulb);
-        fixture.replaceBulb(player, net.minecraft.world.InteractionHand.MAIN_HAND, bulb);
+        player.setItemInHand(InteractionHand.MAIN_HAND, bulb);
+        fixture.replaceBulb(player, InteractionHand.MAIN_HAND, bulb);
     }
 
     /** Current through a light fixture's filament (A), or NaN. */
     public static double filamentCurrent(ServerLevel level, BlockPos pos) {
-        if (level.getBlockEntity(pos) instanceof org.patryk3211.powergrid.electricity.light.fixture.LightFixtureBlockEntity fixture
+        if (level.getBlockEntity(pos) instanceof LightFixtureBlockEntity fixture
                 && fixture.getFilament() != null) {
             return fixture.getFilament().current();
         }

@@ -4,7 +4,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 
 /**
- * A multiblock controller whose structure gives off heat (Prerelease11.4), e.g. to Cold Sweat's player temperature
+ * A multiblock controller whose structure gives off heat, e.g. to Cold Sweat's player temperature
  * ({@code compat/coldsweat/MultiblockHeatBlockTemp}). Common code; no integration types.
  */
 public interface HeatEmitter {

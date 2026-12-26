@@ -5,7 +5,7 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** Gigantic Marine Diesel (Prerelease12): no starter, slow, huge torque, resistance, fuel and heat. */
+/** Gigantic Marine Diesel: no starter, slow, huge torque, resistance, fuel and heat. */
 class MarineDieselTest {
     private static final EngineDefinition M = EngineDefinitions.GIGANTIC_MARINE_DIESEL;
     private static final double DELAY_SCALE = 3.0;

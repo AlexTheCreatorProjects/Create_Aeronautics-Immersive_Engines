@@ -14,7 +14,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * Universal engine maintenance screen (Prerelease12.7), opened from any engine's Maintenance Hatch: every part's
+ * Universal engine maintenance screen, opened from any engine's Maintenance Hatch: every part's
  * condition with a repair button (one Engine Repair Kit from the inventory each), the oil with a change button (one
  * Engine Oil), and the exhaust deposits (burnt off by running hard, no repair). The server re-checks everything.
  */
@@ -39,7 +39,7 @@ public class MaintenanceMenu extends AbstractContainerMenu {
     private final ContainerData data;
 
     /**
-     * Client constructor (from the open-menu packet). The packet carries the current values too (12.7.1), so the
+     * Client constructor (from the open-menu packet). The packet carries the current values too, so the
      * screen opens with the right rows and buttons instead of showing all of them until the first data sync (flicker).
      */
     public MaintenanceMenu(int containerId, Inventory playerInventory, RegistryFriendlyByteBuf extraData) {

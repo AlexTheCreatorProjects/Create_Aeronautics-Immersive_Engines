@@ -22,7 +22,7 @@ public interface EngineEnvironment {
     }
 
     /**
-     * External cooling (Prerelease6): takes up to {@code amountMb} of Coolant from the engine's cold side and puts the
+     * External cooling: takes up to {@code amountMb} of Coolant from the engine's cold side and puts the
      * same amount of Hot Coolant into its hot side; returns how much moved (limited by Coolant and Hot Coolant room).
      */
     default int circulateCoolant(int amountMb) {
@@ -30,7 +30,7 @@ public interface EngineEnvironment {
     }
 
     /**
-     * Air speed past the engine, m/s (Prerelease7): on a moving Sable sub-level its speed relative to the air, else 0.
+     * Air speed past the engine, m/s: on a moving Sable sub-level its speed relative to the air, else 0.
      * Multiplies the engine's own (air-side) cooling via {@link ExternalCooling#airflowFactor}.
      */
     default double airSpeedMs() {
@@ -49,14 +49,14 @@ public interface EngineEnvironment {
     double ambientTemperatureC();
 
     /**
-     * Prerelease12.7: takes {@code demandMb} of intake air (optional, other mods' air) and returns the share supplied,
+     * takes {@code demandMb} of intake air (optional, other mods' air) and returns the share supplied,
      * 0..1. Default: none (the engine breathes on its own).
      */
     default double supplyIntakeAir(double demandMb) {
         return 0;
     }
 
-    /** Prerelease12.7: exhaust gas made this tick, mB (optional, other mods' exhaust fluid). Default: vented. */
+    /** Exhaust gas made this tick, mB (optional, other mods' exhaust fluid). Default: vented. */
     default void emitExhaust(double mb) {
     }
 }

@@ -1,5 +1,8 @@
 package net.alexthecreator.immersive_engines.simulation.propeller;
 
+import java.util.Locale;
+import net.minecraft.ChatFormatting;
+
 /**
  * Pure model of the High-Speed Large Propeller (no Minecraft or Sable classes, unit-tested). The formulas live in
  * {@link PropellerSpec} ({@link PropellerSpec#LARGE}); gigantic rotors are scaled from these numbers.
@@ -33,7 +36,7 @@ public final class PropellerMath {
     /** Speed above which the blades take damage, IE-RPM. */
     public static final double SAFE_RPM = 6000;
     public static final double DESIGN_RPM = 5000;
-    // Stage 11.2 buff (was 3000 pN / 30 m/s): Aeronautics' 12-sail bearing gives ≈ 2.1 kpN for ≈ 53 kW (6656 su);
+    // Buffed: Aeronautics' 12-sail bearing gives ≈ 2.1 kpN for ≈ 53 kW (6656 su);
     // this gives 6 kpN for ≈ 52 kW at the design point, and the higher airflow lets a climbing ship keep its thrust.
     public static final double DESIGN_THRUST_PN = 6000;
     public static final double DESIGN_TORQUE_NM = 100;
@@ -46,7 +49,7 @@ public final class PropellerMath {
      * ≈ 14 s and from 1000 RPM in ≈ 8 s. Costs ≈ 2 kW (4 %) at the design point.
      */
     public static final double BEARING_FRICTION_NM = 4.0;
-    /** Rotor inertia, kg·m² (0.8 before Stage 7.1: too slow to spin down and too heavy for a running engine to take up). */
+    /** Rotor inertia, kg·m². */
     public static final double INERTIA_KG_M2 = 0.4;
     /** Below this speed the propeller counts as stopped (no thrust, no particles/forces). */
     public static final double ACTIVE_RPM = 1.0;
@@ -90,8 +93,8 @@ public final class PropellerMath {
     }
 
     /** Analyzer colour for a fatigue percentage: green while young, yellow past half, red when close to breaking. */
-    public static net.minecraft.ChatFormatting fatigueColor(long percent) {
-        return percent >= 80 ? net.minecraft.ChatFormatting.RED : percent >= 50 ? net.minecraft.ChatFormatting.YELLOW : net.minecraft.ChatFormatting.GREEN;
+    public static ChatFormatting fatigueColor(long percent) {
+        return percent >= 80 ? ChatFormatting.RED : percent >= 50 ? ChatFormatting.YELLOW : ChatFormatting.GREEN;
     }
 
     public static boolean isBroken(double fatigue) {
@@ -111,6 +114,6 @@ public final class PropellerMath {
         String unit = abs < 999_500 ? " kpN" : " MpN";
         double a = Math.abs(value);
         String pattern = a < 9.995 ? "%.2f" : a < 99.95 ? "%.1f" : "%.0f";
-        return String.format(java.util.Locale.ROOT, pattern, value) + unit;
+        return String.format(Locale.ROOT, pattern, value) + unit;
     }
 }

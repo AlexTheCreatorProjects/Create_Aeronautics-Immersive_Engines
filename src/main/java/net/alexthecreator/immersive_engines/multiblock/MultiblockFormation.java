@@ -22,11 +22,12 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.List;
+import com.simibubi.create.AllBlocks;
 
 /**
  * World-side formation, validation and disassembly of multiblocks. Server-side only.
  *
- * <p><b>Prerelease10.3 (Immersive Engineering style):</b> forming turns every member into a
+ * <p><b>Immersive Engineering style:</b> forming turns every member into a
  * {@link MultiblockPartBlock} (block entity: multiblock + offset; blockstate: structure facing), except members that
  * keep their own function ({@link FormedMemberBlock}, i.e. the Engine Port), which only get {@link #FORMED}. The
  * controller keeps its block and gets {@link #FORMED}. Disassembly turns every part back into the exact block of the
@@ -254,7 +255,7 @@ public final class MultiblockFormation {
             }
             Clearable.tryClear(original); // contents now belong to the controller; never spill them
             level.setBlock(pos, partState.setValue(MultiblockPartBlock.ANDESITE,
-                    state.is(com.simibubi.create.AllBlocks.ANDESITE_CASING.get())), Block.UPDATE_ALL);
+                    state.is(AllBlocks.ANDESITE_CASING.get())), Block.UPDATE_ALL);
             if (level.getBlockEntity(pos) instanceof MultiblockPartBlockEntity part) {
                 part.setup(def.id(), member.offset());
             }
@@ -266,7 +267,7 @@ public final class MultiblockFormation {
 
     /**
      * Members are formed before the controller, so their neighbour updates ran while no formed owner existed yet: a
-     * Create pipe next to a port then saw no fluid capability and stayed unconnected (Prerelease7 fix). Once the
+     * Create pipe next to a port then saw no fluid capability and stayed unconnected. Once the
      * controller is formed, refresh capability caches and neighbours (pipe rims via shape updates, flows via neighbour
      * updates) around every member that has a block entity (only those carry capabilities).
      */

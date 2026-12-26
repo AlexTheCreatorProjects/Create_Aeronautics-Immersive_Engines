@@ -12,6 +12,7 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.List;
+import java.util.ArrayList;
 
 /**
  * Two I4 engines at full throttle → gearbox (built-in clutch) → large propeller, stepped like
@@ -72,8 +73,8 @@ class GearboxPropellerDrivetrainTest {
     static double[] run(GearboxKind kind, int target, int engines, int seconds, boolean print) {
         Gearbox gearbox = new Gearbox(kind, target);
         PropellerRotor prop = new PropellerRotor();
-        List<DrivetrainSolverTest.EngineMember> motors = new java.util.ArrayList<>();
-        List<DrivetrainSolver.Entry> in = new java.util.ArrayList<>();
+        List<DrivetrainSolverTest.EngineMember> motors = new ArrayList<>();
+        List<DrivetrainSolver.Entry> in = new ArrayList<>();
         for (int i = 0; i < engines; i++) {
             DrivetrainSolverTest.EngineMember e = new DrivetrainSolverTest.EngineMember(new DrivetrainSolverTest.Env(10_000_000, 1_000_000));
             motors.add(e);
@@ -108,7 +109,7 @@ class GearboxPropellerDrivetrainTest {
         return new double[]{maxHeat, seized ? 1 : 0, prop.rpm(), gearbox.inputRpm};
     }
 
-    /** Prerelease10.5 bug: with 2 engines at full throttle the clutch seized for every target from 6000 up. */
+    /** Bug: with 2 engines at full throttle the clutch seized for every target from 6000 up. */
     @Test
     void fullThrottleNeverSeizesTheClutchAndTheShiftPointsReachTheTarget() {
         for (GearboxKind kind : GearboxKind.values()) {

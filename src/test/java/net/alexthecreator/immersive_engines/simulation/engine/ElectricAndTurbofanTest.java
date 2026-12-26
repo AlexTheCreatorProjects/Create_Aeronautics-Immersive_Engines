@@ -4,7 +4,7 @@ import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-/** Electric Engine and Turbofan runtimes (Prerelease12.5). Fuel units stand in for energy (100 FE each in the game). */
+/** Electric Engine and Turbofan runtimes. Fuel units stand in for energy (100 FE each in the game). */
 class ElectricAndTurbofanTest {
     private static void run(EngineController e, EngineControllerTest.FakeEnv env, int ticks) {
         for (int i = 0; i < ticks; i++) {

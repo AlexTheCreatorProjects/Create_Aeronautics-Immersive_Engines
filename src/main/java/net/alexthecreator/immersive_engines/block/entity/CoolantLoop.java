@@ -11,7 +11,7 @@ import org.jetbrains.annotations.NotNull;
 import java.util.function.Supplier;
 
 /**
- * One side of the external cooling loop (Prerelease6): an <b>input</b> tank that only takes {@code inFluid} (filled by
+ * One side of the external cooling loop: an <b>input</b> tank that only takes {@code inFluid} (filled by
  * pipes through a port) and an <b>output</b> tank that only gives {@code outFluid} (drained through a port), with
  * {@link #transfer} turning input into output 1 : 1. The engine uses Coolant → Hot Coolant, the Radiator Hot Coolant →
  * Coolant. The handlers are one-way on purpose: nothing can be pushed into an output or pulled out of an input.

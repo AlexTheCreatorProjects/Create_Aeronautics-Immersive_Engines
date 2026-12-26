@@ -16,7 +16,7 @@ package net.alexthecreator.immersive_engines.simulation.electric;
  *       charging heats quadratically (24 V ≈ 300 W of heat). Energy is conserved: drawn = delivered + heat.</li>
  * </ul>
  *
- * <p><b>Energy scale (Prerelease3.2 balancing):</b> {@link #JOULES_PER_FE} = 0.6 J, from the I4's electric starter
+ * <p><b>Energy scale:</b> {@link #JOULES_PER_FE} = 0.6 J, from the I4's electric starter
  * (100 FE per tick ≈ 1.2 kW of a real starter motor). So the buffer is a physical starter battery: 20 000 FE ≈ 12 kJ,
  * a typical start (≈ 2 000–3 000 FE) ≈ 1.5 kJ, and 12 V / 90 W of charging gives 7.5 FE/tick — one start in about
  * 15–20 s, a full buffer in about 2 minutes. (Power Grid's own FE conversion, 10 FE per watt-tick, would refill the

@@ -25,6 +25,8 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
 import java.util.Locale;
+import net.alexthecreator.immersive_engines.advancement.IECriteriaTriggers;
+import net.alexthecreator.immersive_engines.simulation.gearbox.ClutchMode;
 
 /**
  * Block entity of both gearbox controllers. Separate concerns:
@@ -165,8 +167,8 @@ public class GearboxControllerBlockEntity extends BlockEntity implements Multibl
         }
     }
 
-    /** The clutch mode (Prerelease12): STANDARD for fast engines, HEAVY_DUTY for slow high-torque ones. */
-    public net.alexthecreator.immersive_engines.simulation.gearbox.ClutchMode clutchMode() {
+    /** The clutch mode: STANDARD for fast engines, HEAVY_DUTY for slow high-torque ones. */
+    public ClutchMode clutchMode() {
         return clutch.mode();
     }
 
@@ -261,7 +263,7 @@ public class GearboxControllerBlockEntity extends BlockEntity implements Multibl
 
         @Override
         public void endStep(double rpm) {
-            inputRpm = rpm < 0.5 && rpm <= inputRpm ? 0 : rpm; // snap to rest only while slowing down (Prerelease12.1)
+            inputRpm = rpm < 0.5 && rpm <= inputRpm ? 0 : rpm; // snap to rest only while slowing down
         }
 
         @Override
@@ -312,7 +314,7 @@ public class GearboxControllerBlockEntity extends BlockEntity implements Multibl
 
         @Override
         public void endStep(double rpm) {
-            outputRpm = rpm < 0.5 && rpm <= outputRpm ? 0 : rpm; // snap to rest only while slowing down (Prerelease12.1)
+            outputRpm = rpm < 0.5 && rpm <= outputRpm ? 0 : rpm; // snap to rest only while slowing down
         }
     };
 
@@ -382,7 +384,7 @@ public class GearboxControllerBlockEntity extends BlockEntity implements Multibl
             case MultiblockFormation.FormResult.Formed formed -> {
                 checks.requestNow();
                 structureAvailable = true;
-                net.alexthecreator.immersive_engines.advancement.IECriteriaTriggers.multiblockFormed(player, definition().id());
+                IECriteriaTriggers.multiblockFormed(player, definition().id());
                 if (level instanceof ServerLevel serverLevel) {
                     HighSpeedNetworkManager.get(serverLevel).invalidate(worldPosition);
                 }
@@ -473,7 +475,7 @@ public class GearboxControllerBlockEntity extends BlockEntity implements Multibl
                 case GearboxMenu.DATA_CLUTCH -> clutchState().ordinal();
                 case GearboxMenu.DATA_FLAGS -> (isFormed() ? 1 : 0) | (structureAvailable ? 2 : 0)
                         | (kind == GearboxKind.ADVANCED ? 4 : 0) | (isTargetOutOfRange() ? 8 : 0)
-                        | (clutch.mode() == net.alexthecreator.immersive_engines.simulation.gearbox.ClutchMode.HEAVY_DUTY ? 16 : 0);
+                        | (clutch.mode() == ClutchMode.HEAVY_DUTY ? 16 : 0);
                 default -> 0;
             };
         }
@@ -494,11 +496,11 @@ public class GearboxControllerBlockEntity extends BlockEntity implements Multibl
 
     // ---------------------------------------------------------------- persistence
 
-    private static net.alexthecreator.immersive_engines.simulation.gearbox.ClutchMode parseClutchMode(String name) {
+    private static ClutchMode parseClutchMode(String name) {
         try {
-            return net.alexthecreator.immersive_engines.simulation.gearbox.ClutchMode.valueOf(name);
+            return ClutchMode.valueOf(name);
         } catch (IllegalArgumentException e) {
-            return net.alexthecreator.immersive_engines.simulation.gearbox.ClutchMode.STANDARD;
+            return ClutchMode.STANDARD;
         }
     }
 
@@ -526,7 +528,7 @@ public class GearboxControllerBlockEntity extends BlockEntity implements Multibl
         inputRpm = Math.max(0, tag.getDouble("InputRpm"));
         outputRpm = Math.max(0, tag.getDouble("OutputRpm"));
         clutch.setMode(tag.contains("ClutchMode") ? parseClutchMode(tag.getString("ClutchMode"))
-                : net.alexthecreator.immersive_engines.simulation.gearbox.ClutchMode.STANDARD);
+                : ClutchMode.STANDARD);
         clutch.reset(inputRpm, outputRpm);
         clutch.restoreHeat(tag.getDouble("ClutchHeat"), tag.getBoolean("ClutchSeized"));
     }

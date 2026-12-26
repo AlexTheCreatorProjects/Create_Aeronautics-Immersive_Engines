@@ -23,10 +23,11 @@ import net.neoforged.neoforge.registries.DeferredBlock;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
 import java.util.function.Supplier;
+import net.alexthecreator.immersive_engines.compat.powergrid.PowerGridCompat;
 
 /**
- * Block registrations. Engine parts carry the multiblock FORMED state (Stage 2).
- * Drivetrain blocks implement the high-speed network (Stage 4). No thrust behavior yet.
+ * Block registrations. Engine parts carry the multiblock FORMED state.
+ * Drivetrain blocks implement the high-speed network. No thrust behavior yet.
  */
 public class IEBlocks {
     public static final DeferredRegister.Blocks BLOCKS =
@@ -56,7 +57,7 @@ public class IEBlocks {
     public static final DeferredBlock<FuelTankBlock> ENGINE_FUEL_TANK =
             registerBlock("engine_fuel_tank", () -> new FuelTankBlock(metal()));
 
-    // --- Gearbox multiblocks (Stage 7) ---
+    // --- Gearbox multiblocks ---
     public static final DeferredBlock<GearboxControllerBlock> MECHANICAL_GEARBOX_CONTROLLER =
             registerBlock("mechanical_gearbox_controller", () -> new GearboxControllerBlock(metal(), GearboxKind.MECHANICAL));
     public static final DeferredBlock<GearboxControllerBlock> ADVANCED_GEARBOX_CONTROLLER =
@@ -74,7 +75,7 @@ public class IEBlocks {
     public static final DeferredBlock<HighSpeedConverterBlock> HIGH_SPEED_CONVERTER =
             registerBlock("high_speed_converter", () -> new HighSpeedConverterBlock(metal().noOcclusion()));
 
-    /** Multiblock Part (Prerelease10.3): every member of a formed multiblock except controllers and Engine Ports. No item. */
+    /** Multiblock Part: every member of a formed multiblock except controllers and Engine Ports. No item. */
     public static final DeferredBlock<MultiblockPartBlock> MULTIBLOCK_PART = BLOCKS.register("multiblock_part",
             () -> new MultiblockPartBlock(metal().noOcclusion().dynamicShape().pushReaction(PushReaction.BLOCK).noLootTable()));
 
@@ -88,19 +89,19 @@ public class IEBlocks {
     }
     public static final DeferredBlock<LargePropellerMountBlock> LARGE_PROPELLER_MOUNT =
             registerBlock("large_propeller_mount", () -> new LargePropellerMountBlock(metal()));
-    /** Gigantic Propeller: 3×3×3 housing (controller + 26 casings), rotor item in the controller (Stage 11). */
+    /** Gigantic Propeller: 3×3×3 housing (controller + 26 casings), rotor item in the controller. */
     public static final DeferredBlock<GiganticPropellerControllerBlock> GIGANTIC_PROPELLER_CONTROLLER =
             registerBlock("gigantic_propeller_controller", () -> new GiganticPropellerControllerBlock(metal()));
     public static final DeferredBlock<Block> GIGANTIC_PROPELLER_CASING =
             registerBlock("gigantic_propeller_casing", () -> new Block(metal()));
 
-    // --- External cooling (Prerelease6) ---
+    // --- External cooling ---
     public static final DeferredBlock<RadiatorControllerBlock> RADIATOR_CONTROLLER =
             registerBlock("radiator_controller", () -> new RadiatorControllerBlock(metal()));
 
     // --- Create: Power Grid only (null without it: not registered, no item, never referenced) ---
     public static final DeferredBlock<AlternatorBlock> ALTERNATOR =
-            net.alexthecreator.immersive_engines.compat.powergrid.PowerGridCompat.isLoaded()
+            PowerGridCompat.isLoaded()
                     ? registerBlock("alternator", () -> new AlternatorBlock(metal())) : null;
 
     // --- Creative / testing ---
@@ -118,7 +119,7 @@ public class IEBlocks {
     /**
      * Shared base properties for machined-metal parts. Returns a fresh instance per call.
      *
-     * <p>{@code forceSolidOn} (Prerelease8): vanilla counts a state with a small or custom collision shape (formed
+     * <p>{@code forceSolidOn}: vanilla counts a state with a small or custom collision shape (formed
      * hitboxes, shafts) as "not solid", and flowing fluids then replace it like a torch. Forced solid, fluids stop at
      * our blocks; the hitboxes are unchanged and no block states are added (waterlogging would double them).
      */

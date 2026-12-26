@@ -28,9 +28,11 @@ import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
 import java.util.List;
+import net.minecraft.core.Vec3i;
+import net.neoforged.neoforge.capabilities.Capabilities;
 
 /**
- * In-world tests of I4 formation/disassembly (Prerelease10.3: members become Multiblock Parts while formed). Registered
+ * In-world tests of I4 formation/disassembly (members become Multiblock Parts while formed). Registered
  * only when GameTests are enabled (dev runs; see the gameTestServer run in build.gradle) — never in production.
  * Template: data/.../structure/empty_5x5x9.nbt (all air). Run with: ./gradlew runGameTestServer
  */
@@ -164,10 +166,10 @@ public class MultiblockGameTests {
         helper.assertTrue(outline.equals(expected), "formed outline " + outline + " expected " + expected);
         helper.assertTrue(collision.equals(expected), "formed collision " + collision + " expected " + expected);
         // Per-position entry: a lower casing (0,0,1) is 1..15 x 14 px, a side casing (1,0,2) 9 px tall.
-        AABB lower = helper.getBlockState(memberPos(I4.memberAt(new net.minecraft.core.Vec3i(0, 0, 1))))
-                .getShape(helper.getLevel(), helper.absolutePos(memberPos(I4.memberAt(new net.minecraft.core.Vec3i(0, 0, 1))))).bounds();
+        AABB lower = helper.getBlockState(memberPos(I4.memberAt(new Vec3i(0, 0, 1))))
+                .getShape(helper.getLevel(), helper.absolutePos(memberPos(I4.memberAt(new Vec3i(0, 0, 1))))).bounds();
         helper.assertTrue(lower.equals(new AABB(1 / 16.0, 0, 0, 15 / 16.0, 14 / 16.0, 1)), "lower casing hitbox " + lower);
-        BlockPos side = memberPos(I4.memberAt(new net.minecraft.core.Vec3i(1, 0, 2)));
+        BlockPos side = memberPos(I4.memberAt(new Vec3i(1, 0, 2)));
         AABB skirt = helper.getBlockState(side).getShape(helper.getLevel(), helper.absolutePos(side)).bounds();
         helper.assertTrue(skirt.equals(new AABB(0, 0, 0, 1, 9 / 16.0, 1)), "side casing hitbox " + skirt);
         helper.destroyBlock(memberPos(IEBlocks.ENGINE_CYLINDER_HEAD.get(), 0));
@@ -284,7 +286,7 @@ public class MultiblockGameTests {
         IFluidHandler fuel = engine.fuelInputHandler();
         helper.assertTrue(fuel != null && fuel.getFluidInTank(0).getAmount() == 3000, "engine fuel after forming");
         // The formed tank (a part) offers the same fuel to pipes.
-        IFluidHandler atTank = helper.getLevel().getCapability(net.neoforged.neoforge.capabilities.Capabilities.FluidHandler.BLOCK,
+        IFluidHandler atTank = helper.getLevel().getCapability(Capabilities.FluidHandler.BLOCK,
                 helper.absolutePos(tank), Direction.UP);
         helper.assertTrue(atTank == fuel, "formed tank should expose the engine fuel");
         helper.destroyBlock(memberPos(IEBlocks.ENGINE_CYLINDER.get(), 0));

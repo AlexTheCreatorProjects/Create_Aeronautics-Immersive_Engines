@@ -22,6 +22,8 @@ import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 import org.slf4j.Logger;
+import java.util.Arrays;
+import java.util.Locale;
 
 /**
  * Alternator (Create: Power Grid only): an engine drives it through the high-speed drivetrain into a real Power Grid
@@ -104,10 +106,8 @@ public class AlternatorGameTests {
             double loadW = r[3];
             double mechanicalW = r[4];
             double torque = r[5];
-            String all = String.format(java.util.Locale.ROOT, "rpm %.0f, %.2f V, %.2f A, load %.1f W, shaft %.1f W / %.3f N·m",
+            String all = String.format(Locale.ROOT, "rpm %.0f, %.2f V, %.2f A, load %.1f W, shaft %.1f W / %.3f N·m",
                     rpm, volts, amps, loadW, mechanicalW, torque);
-            LOGGER.info("Alternator charging a 12.6 V battery: {}; engine {} RPM, shaft torque {} N·m", all,
-                    Math.round(controller.engine().rpm()), String.format(java.util.Locale.ROOT, "%.3f", controller.engine().shaftTorqueNm()));
             helper.assertTrue(rpm > AlternatorModel.REGULATION_RPM, "alternator too slow: " + all);
             // (14 − 12.6) V over the internal resistance (+ a few mΩ of wire): ≈ 30–42 A, ≈ 400–550 W into the battery.
             helper.assertTrue(r[6] == 1, "rectifier should conduct: " + all);
@@ -164,8 +164,7 @@ public class AlternatorGameTests {
             double[] r = readings(helper);
             double idle = controller.engine().definition().idleRpm();
             double rpm = controller.engine().rpm();
-            LOGGER.info("Short circuit at idle: engine {} RPM (idle {}), alternator {}", Math.round(rpm), idle, java.util.Arrays.toString(r));
-            helper.assertTrue(r[1] > 80, "short-circuit current too low: " + java.util.Arrays.toString(r));
+            helper.assertTrue(r[1] > 80, "short-circuit current too low: " + Arrays.toString(r));
             helper.assertTrue(rpm < idle - 20, "engine not pulled below idle: " + rpm);
             helper.assertTrue(Math.abs(controller.engine().shaftTorqueNm() - (r[5] + AlternatorModel.FRICTION_NM)) < 0.5,
                     "engine torque " + controller.engine().shaftTorqueNm() + " vs alternator " + r[5]);
@@ -173,7 +172,7 @@ public class AlternatorGameTests {
         });
     }
 
-    /** User report (Prerelease4): a light bulb on the alternator read 0 A. Normal (120 V) bulb on the 14 V alternator. */
+    /** User report: a light bulb on the alternator read 0 A. Normal (120 V) bulb on the 14 V alternator. */
     @GameTest(template = TEMPLATE, timeoutTicks = 400)
     public static void alternatorLightsALightBulb(GameTestHelper helper) {
         if (skip(helper, "alternatorLightsALightBulb")) {
@@ -189,9 +188,8 @@ public class AlternatorGameTests {
         helper.runAfterDelay(300, () -> {
             double[] r = readings(helper);
             double filament = PowerGridTestSupport.filamentCurrent(helper.getLevel(), helper.absolutePos(LOAD));
-            LOGGER.info("Light bulb on the alternator: alternator {}, filament current {} A", java.util.Arrays.toString(r), filament);
-            helper.assertTrue(r[0] > AlternatorModel.REGULATION_RPM, "alternator not driven: " + java.util.Arrays.toString(r));
-            helper.assertTrue(r[1] > 0.01, "no current into the bulb: alternator " + java.util.Arrays.toString(r) + ", filament " + filament);
+            helper.assertTrue(r[0] > AlternatorModel.REGULATION_RPM, "alternator not driven: " + Arrays.toString(r));
+            helper.assertTrue(r[1] > 0.01, "no current into the bulb: alternator " + Arrays.toString(r) + ", filament " + filament);
             helper.succeed();
         });
     }

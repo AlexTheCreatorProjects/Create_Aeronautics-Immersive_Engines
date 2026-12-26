@@ -16,8 +16,11 @@ import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
 import static net.alexthecreator.immersive_engines.gametest.EngineGameTests.CONTROLLER;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.level.material.Fluids;
 
-/** Prerelease11: the diesel I4 and per-engine fuels, in the world (real capabilities, server ticker). */
+/** The diesel I4 and per-engine fuels, in the world (real capabilities, server ticker). */
 @GameTestHolder(ImmersiveEngines.MOD_ID)
 @PrefixGameTestTemplate(false)
 public class DieselEngineGameTests {
@@ -80,19 +83,19 @@ public class DieselEngineGameTests {
         });
     }
 
-    /** Prerelease11.3: other mods' fuels through the common c: tags (Create: Diesel Generators when installed). */
+    /** Other mods' fuels through the common c: tags (Create: Diesel Generators when installed). */
     @GameTest(template = TEMPLATE)
     public static void otherModsFuelsAreAccepted(GameTestHelper helper) {
-        var diesel = net.minecraft.core.registries.BuiltInRegistries.FLUID.get(
-                net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("createdieselgenerators", "diesel"));
-        if (diesel == net.minecraft.world.level.material.Fluids.EMPTY) {
+        var diesel = BuiltInRegistries.FLUID.get(
+                ResourceLocation.fromNamespaceAndPath("createdieselgenerators", "diesel"));
+        if (diesel == Fluids.EMPTY) {
             helper.succeed(); // Create: Diesel Generators not installed
             return;
         }
         buildDiesel(helper, true);
         helper.assertTrue(EngineGameTests.fillFuel(helper, new FluidStack(diesel, 1000)) == 1000, "Diesel Generators' diesel refused");
-        var gasoline = net.minecraft.core.registries.BuiltInRegistries.FLUID.get(
-                net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("createdieselgenerators", "gasoline"));
+        var gasoline = BuiltInRegistries.FLUID.get(
+                ResourceLocation.fromNamespaceAndPath("createdieselgenerators", "gasoline"));
         helper.assertTrue(EngineGameTests.fillFuel(helper, new FluidStack(gasoline, 1000)) == 0, "diesel engine took their gasoline");
         helper.succeed();
     }

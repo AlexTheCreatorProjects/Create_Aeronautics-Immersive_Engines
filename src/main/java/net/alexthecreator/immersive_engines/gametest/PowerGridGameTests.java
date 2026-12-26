@@ -20,9 +20,11 @@ import net.neoforged.neoforge.energy.IEnergyStorage;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 import org.slf4j.Logger;
+import net.alexthecreator.immersive_engines.compat.powergrid.PowerGridTestSupport;
+import net.minecraft.server.level.ServerLevel;
 
 /**
- * Create: Power Grid on the Engine Port (Prerelease3 / 3.1 / 3.2), with real Power Grid blocks: Device Connector looked
+ * Create: Power Grid on the Engine Port, with real Power Grid blocks: Device Connector looked
  * up by id; Creative Voltage Source and copper wires through compat/powergrid/PowerGridTestSupport (this class must not
  * reference Power Grid types). Without Power Grid (-Pie_powergrid_runtime=false) each test logs "skipped" and passes;
  * the plain-FE path is covered by the existing engine/network tests.
@@ -65,7 +67,7 @@ public class PowerGridGameTests {
 
     private static final BlockPos SOURCE = new BlockPos(4, 1, 5);
 
-    private static net.minecraft.server.level.ServerLevel level(GameTestHelper helper) {
+    private static ServerLevel level(GameTestHelper helper) {
         return helper.getLevel();
     }
 
@@ -83,7 +85,7 @@ public class PowerGridGameTests {
         helper.succeed();
     }
 
-    // ---------------------------------------------------------------- direct wiring (Prerelease3.1 / 3.2)
+    // ---------------------------------------------------------------- direct wiring
 
     /** Formed engine with an energy port, a Creative Voltage Source at {@code volts}, + to + and − to − wired. */
     private static EngineControllerBlockEntity wiredEngine(GameTestHelper helper, float volts) {
@@ -91,19 +93,19 @@ public class PowerGridGameTests {
         var level = level(helper);
         var port = helper.absolutePos(PORT);
         var source = helper.absolutePos(SOURCE);
-        helper.assertTrue(net.alexthecreator.immersive_engines.compat.powergrid.PowerGridTestSupport.isWireablePort(level, port),
+        helper.assertTrue(PowerGridTestSupport.isWireablePort(level, port),
                 "engine port is not the wireable Power Grid variant");
-        helper.assertTrue(net.alexthecreator.immersive_engines.compat.powergrid.PowerGridTestSupport.hasTerminal(level, port, 0)
-                && net.alexthecreator.immersive_engines.compat.powergrid.PowerGridTestSupport.hasTerminal(level, port, 1),
+        helper.assertTrue(PowerGridTestSupport.hasTerminal(level, port, 0)
+                && PowerGridTestSupport.hasTerminal(level, port, 1),
                 "energy port offers no terminals");
-        net.alexthecreator.immersive_engines.compat.powergrid.PowerGridTestSupport.placeCreativeVoltageSource(level, source, volts);
-        helper.assertTrue(net.alexthecreator.immersive_engines.compat.powergrid.PowerGridTestSupport.wire(level, source, 0, port, 0), "could not wire + terminal");
-        helper.assertTrue(net.alexthecreator.immersive_engines.compat.powergrid.PowerGridTestSupport.wire(level, source, 1, port, 1), "could not wire - terminal");
+        PowerGridTestSupport.placeCreativeVoltageSource(level, source, volts);
+        helper.assertTrue(PowerGridTestSupport.wire(level, source, 0, port, 0), "could not wire + terminal");
+        helper.assertTrue(PowerGridTestSupport.wire(level, source, 1, port, 1), "could not wire - terminal");
         return controller;
     }
 
     private static float temperature(GameTestHelper helper) {
-        return net.alexthecreator.immersive_engines.compat.powergrid.PowerGridTestSupport.temperature(level(helper), helper.absolutePos(PORT));
+        return PowerGridTestSupport.temperature(level(helper), helper.absolutePos(PORT));
     }
 
     @GameTest(template = TEMPLATE, timeoutTicks = 300)
@@ -140,7 +142,7 @@ public class PowerGridGameTests {
         EngineControllerBlockEntity controller = wiredEngine(helper, 6);
         helper.runAfterDelay(60, () -> {
             helper.assertTrue(controller.energyStorage().getEnergyStored() == 0, "6 V charged the buffer");
-            helper.assertTrue(Boolean.FALSE.equals(net.alexthecreator.immersive_engines.compat.powergrid.PowerGridTestSupport
+            helper.assertTrue(Boolean.FALSE.equals(PowerGridTestSupport
                     .relayClosed(level(helper), helper.absolutePos(PORT))), "relay closed at 6 V");
             helper.succeed();
         });
@@ -167,9 +169,9 @@ public class PowerGridGameTests {
         var level = level(helper);
         var port = helper.absolutePos(PORT);
         var source = helper.absolutePos(SOURCE);
-        net.alexthecreator.immersive_engines.compat.powergrid.PowerGridTestSupport.placeCreativeVoltageSource(level, source, 200);
-        helper.assertTrue(net.alexthecreator.immersive_engines.compat.powergrid.PowerGridTestSupport.wire(level, source, 0, port, 0), "could not wire + terminal");
-        helper.assertTrue(net.alexthecreator.immersive_engines.compat.powergrid.PowerGridTestSupport.wire(level, source, 1, port, 1), "could not wire - terminal");
+        PowerGridTestSupport.placeCreativeVoltageSource(level, source, 200);
+        helper.assertTrue(PowerGridTestSupport.wire(level, source, 0, port, 0), "could not wire + terminal");
+        helper.assertTrue(PowerGridTestSupport.wire(level, source, 1, port, 1), "could not wire - terminal");
         helper.succeedWhen(() -> helper.assertBlockNotPresent(IEBlocks.ENGINE_PORT.get(), PORT));
     }
 
@@ -191,14 +193,14 @@ public class PowerGridGameTests {
         var level = level(helper);
         var port = helper.absolutePos(PORT);
         helper.runAfterDelay(5, () -> {
-            helper.assertTrue(net.alexthecreator.immersive_engines.compat.powergrid.PowerGridTestSupport.connectionCount(level, port) > 0, "no wires attached");
+            helper.assertTrue(PowerGridTestSupport.connectionCount(level, port) > 0, "no wires attached");
             // Like the player's right-click on the port: a mode change with block updates.
             level.setBlock(port, level.getBlockState(port).setValue(EnginePortBlock.MODE, EnginePortMode.FUEL_INPUT), Block.UPDATE_ALL);
         });
         helper.runAfterDelay(15, () -> {
-            helper.assertTrue(net.alexthecreator.immersive_engines.compat.powergrid.PowerGridTestSupport.connectionCount(level, port) == 0,
+            helper.assertTrue(PowerGridTestSupport.connectionCount(level, port) == 0,
                     "wires still attached after leaving energy mode");
-            helper.assertFalse(net.alexthecreator.immersive_engines.compat.powergrid.PowerGridTestSupport.hasTerminal(level, port, 0), "terminal still offered");
+            helper.assertFalse(PowerGridTestSupport.hasTerminal(level, port, 0), "terminal still offered");
             helper.succeed();
         });
     }

@@ -11,7 +11,7 @@ import java.util.Map;
 import java.util.Optional;
 
 /**
- * Registry of {@link EngineType}s (Prerelease11). The mod's own types are registered by
+ * Registry of {@link EngineType}s. The mod's own types are registered by
  * {@code IEEngineTypes.init()} from its constructor; addons register theirs from their own mod constructor. Lookups by
  * controller block resolve the block lazily (blocks are registered after construction).
  */

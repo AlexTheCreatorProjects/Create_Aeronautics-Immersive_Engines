@@ -3,6 +3,7 @@ package net.alexthecreator.immersive_engines.block.custom;
 import net.minecraft.util.StringRepresentable;
 
 import java.util.Locale;
+import net.alexthecreator.immersive_engines.util.IETags;
 
 /**
  * What an Engine Port does (blockstate {@code mode}). Ports only act while their engine is formed.
@@ -18,7 +19,7 @@ public enum EnginePortMode implements StringRepresentable {
     FUEL_INPUT(Group.FUEL),
     /** FE input (energy capability) into the engine controller's starter buffer. */
     ENERGY_INPUT(Group.ENERGY),
-    /** External cooling (Prerelease6): hot coolant leaves the engine here (drain only), e.g. pumped to a Radiator. */
+    /** External cooling: hot coolant leaves the engine here (drain only), e.g. pumped to a Radiator. */
     COOLANT_HOT_OUT(Group.COOLANT),
     /** External cooling: cold coolant enters the engine here (fill only). */
     COOLANT_COLD_IN(Group.COOLANT),
@@ -36,23 +37,23 @@ public enum EnginePortMode implements StringRepresentable {
     REDSTONE_OUTPUT_TEMPERATURE(Group.REDSTONE_OUTPUT),
     /** Emits like a comparator on a container: 0 empty, 1..15 by fuel fill. */
     REDSTONE_OUTPUT_FUEL(Group.REDSTONE_OUTPUT),
-    /** Prerelease12.7: intake air from another mod (#immersive_engines:intake_air) in (fill only): more power. */
+    /** Intake air from another mod (#immersive_engines:intake_air) in (fill only): more power. */
     AIR_INPUT(Group.AIR),
-    /** Prerelease12.7: the engine's exhaust gas (first fluid of #immersive_engines:exhaust) out (drain only). */
+    /** The engine's exhaust gas (first fluid of #immersive_engines:exhaust) out (drain only). */
     EXHAUST_OUTPUT(Group.AIR);
 
     public enum Group {
-        // External cooling last (Prerelease7), so the cycle the Ponder scenes show stays the same. Air last (Prerelease12.7).
+        // External cooling last, so the cycle the Ponder scenes show stays the same. Air last.
         POWER, FUEL, ENERGY, REDSTONE_CONTROL, REDSTONE_OUTPUT, COOLANT, AIR;
 
         public boolean hasSubModes() {
             return this == COOLANT || this == REDSTONE_CONTROL || this == REDSTONE_OUTPUT || this == AIR;
         }
 
-        /** Whether the group is offered (Prerelease12.7): air and exhaust only when some mod has such a fluid. */
+        /** Whether the group is offered: air and exhaust only when some mod has such a fluid. */
         public boolean isAvailable() {
-            return this != AIR || net.alexthecreator.immersive_engines.util.IETags.Fluids.hasAny(net.alexthecreator.immersive_engines.util.IETags.Fluids.INTAKE_AIR)
-                    || net.alexthecreator.immersive_engines.util.IETags.Fluids.hasAny(net.alexthecreator.immersive_engines.util.IETags.Fluids.EXHAUST);
+            return this != AIR || IETags.Fluids.hasAny(IETags.Fluids.INTAKE_AIR)
+                    || IETags.Fluids.hasAny(IETags.Fluids.EXHAUST);
         }
     }
 

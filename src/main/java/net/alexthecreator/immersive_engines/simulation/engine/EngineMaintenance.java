@@ -53,7 +53,7 @@ public final class EngineMaintenance {
 
     private double condition = 1.0;
     private double oilLife = 1.0;
-    // Prerelease12.7: the other parts and the exhaust deposits (0 = clean, 1 = fully sooted up)
+    // the other parts and the exhaust deposits (0 = clean, 1 = fully sooted up)
     private double cooling = 1.0;
     private double fuelSystem = 1.0;
     private double starter = 1.0;
@@ -84,7 +84,7 @@ public final class EngineMaintenance {
     public static final double DEPOSIT_EXTRA_FUEL = 0.15;
 
     /**
-     * Prerelease12.7: wear of the other parts and the deposits for one tick. {@code combustion}: the engine burns fuel
+     * wear of the other parts and the deposits for one tick. {@code combustion}: the engine burns fuel
      * (no fuel system, oil or deposits on an electric motor); {@code cranking}: its starter turned it this tick.
      */
     public void updateParts(double dtSeconds, double rpm, double loadFraction, double temperatureC, EngineDefinition def,

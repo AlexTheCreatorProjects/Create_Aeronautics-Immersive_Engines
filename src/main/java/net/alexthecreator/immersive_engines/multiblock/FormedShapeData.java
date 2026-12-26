@@ -117,7 +117,7 @@ public final class FormedShapeData {
 
 
     /**
-     * Hitboxes of one multiblock's {@code MultiblockPartBlock}s (Prerelease10.3), from
+     * Hitboxes of one multiblock's {@code MultiblockPartBlock}s, from
      * {@code data/<modid>/formed_shapes/multiblock/<multiblock>.json}:
      * <pre>{@code
      * {

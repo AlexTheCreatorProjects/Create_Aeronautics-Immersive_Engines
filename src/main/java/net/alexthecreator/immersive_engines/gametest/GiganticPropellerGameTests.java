@@ -41,9 +41,15 @@ import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
+import net.alexthecreator.immersive_engines.block.custom.MultiblockPartBlock;
+import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.phys.AABB;
+import org.joml.Vector3d;
 
 /**
- * Gigantic Propeller (Stage 11). Template 11×5×9: the I4 at the default position (controller (2,1,1) facing NORTH),
+ * Gigantic Propeller. Template 11×5×9: the I4 at the default position (controller (2,1,1) facing NORTH),
  * a power port on its left side (3,1,2) facing east, and the gigantic propeller to the east of it.
  */
 @GameTestHolder(ImmersiveEngines.MOD_ID)
@@ -102,7 +108,7 @@ public class GiganticPropellerGameTests {
         MultiblockFormation.FormResult result = MultiblockFormation.tryForm(helper.getLevel(), helper.absolutePos(controller), IEMultiblocks.GIGANTIC_PROPELLER);
         helper.assertTrue(result instanceof MultiblockFormation.FormResult.Formed, "expected Formed, got " + result);
         for (BlockPos pos : casings) {
-            helper.assertTrue(helper.getBlockState(pos).getValue(net.alexthecreator.immersive_engines.block.custom.MultiblockPartBlock.FACING) == Direction.UP, "casing part facing UP at " + pos);
+            helper.assertTrue(helper.getBlockState(pos).getValue(MultiblockPartBlock.FACING) == Direction.UP, "casing part facing UP at " + pos);
         }
         helper.assertTrue(helper.getBlockState(controller).getValue(MultiblockFormation.FORMED) == FormedState.UP, "controller formed UP");
         helper.assertTrue(helper.getBlockState(controller.above(2)).is(IEBlocks.MULTIBLOCK_PART.get()), "mount formed");
@@ -122,7 +128,7 @@ public class GiganticPropellerGameTests {
     public static void housingDoesNotFormWithAMissingCasing(GameTestHelper helper) {
         BlockPos controller = new BlockPos(5, 2, 4);
         List<BlockPos> casings = buildHousing(helper, controller, Direction.SOUTH);
-        helper.setBlock(casings.get(5), net.minecraft.world.level.block.Blocks.STONE);
+        helper.setBlock(casings.get(5), Blocks.STONE);
         MultiblockFormation.FormResult result = MultiblockFormation.tryForm(helper.getLevel(), helper.absolutePos(controller), IEMultiblocks.GIGANTIC_PROPELLER);
         helper.assertTrue(result instanceof MultiblockFormation.FormResult.Mismatch, "expected Mismatch, got " + result);
         helper.assertTrue(!MultiblockFormation.isFormed(helper.getBlockState(casings.get(0))), "nothing formed");
@@ -165,9 +171,6 @@ public class GiganticPropellerGameTests {
             helper.assertTrue(propeller.getThrust() < -5000, "pull thrust " + propeller.getThrust());
             helper.assertTrue(propeller.isActive(), "active");
             helper.assertTrue(propeller.isRotorLocked(), "rotor slot locked while turning");
-            ImmersiveEngines.LOGGER.info("Gigantic propeller test: {} RPM input, {} RPM rotor, {} pN (large propeller: {} pN), {} N·m",
-                    Math.round(rpm), Math.round(propeller.rotor().rotorRpm()), Math.round(propeller.rotor().thrustPn()),
-                    Math.round(PropellerMath.thrustPn(rpm)), Math.round(load));
             helper.destroyBlock(casings.get(0));
             helper.assertTrue(!propeller.isFormed() && !propeller.isActive(), "no thrust without the housing");
             helper.assertTrue(propeller.rotor().spec() == PropellerSpec.HUB_ONLY, "bare hub when unformed");
@@ -242,9 +245,9 @@ public class GiganticPropellerGameTests {
             ship[0] = SubLevelAssemblyHelper.assembleBlocks(helper.getLevel(), helper.absolutePos(anchor), blocks, BoundingBox3i.from(blocks));
             helper.assertTrue(ship[0] != null && !ship[0].isRemoved(), "ship assembled");
             helper.assertTrue(helper.getBlockState(controller).isAir(), "old controller removed");
-            helper.assertTrue(helper.getLevel().getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class,
-                    new net.minecraft.world.phys.AABB(helper.absolutePos(BlockPos.ZERO)).inflate(16)).isEmpty(), "no rotor dropped");
-            org.joml.Vector3d lifted = new org.joml.Vector3d(ship[0].logicalPose().position()).add(0, LIFT_BLOCKS, 0);
+            helper.assertTrue(helper.getLevel().getEntitiesOfClass(ItemEntity.class,
+                    new AABB(helper.absolutePos(BlockPos.ZERO)).inflate(16)).isEmpty(), "no rotor dropped");
+            Vector3d lifted = new Vector3d(ship[0].logicalPose().position()).add(0, LIFT_BLOCKS, 0);
             container(helper).physicsSystem().getPipeline().teleport(ship[0], lifted, ship[0].logicalPose().orientation());
         });
         helper.runAfterDelay(351, () -> {
@@ -261,12 +264,11 @@ public class GiganticPropellerGameTests {
         helper.runAfterDelay(351 + MEASURE_TICKS, () -> {
             GiganticPropellerBlockEntity moved = movedPropeller(helper, ship[0], anchor, controller);
             double rise = ship[0].logicalPose().position().y() - before[0];
-            String info = String.format(java.util.Locale.ROOT,
+            String info = String.format(Locale.ROOT,
                     "mass %.1f kpg (weight %.0f pN), input %d RPM, rotor %d RPM, thrust %d pN (scaled %d), rise %.2f blocks in %d ticks",
                     ship[0].getMassTracker().getMass(), ship[0].getMassTracker().getMass() * 11,
                     Math.round(moved.rotor().rpm()), Math.round(moved.rotor().rotorRpm()), Math.round(moved.rotor().thrustPn()),
                     Math.round(Math.abs(moved.getScaledThrust())), rise, MEASURE_TICKS);
-            ImmersiveEngines.LOGGER.info("Gigantic propeller ship test: {}", info);
             helper.assertTrue(moved.isActive(), "active on the ship: " + info);
             // Free fall alone would be -1.4 blocks in 10 ticks. The gigantic rotor's low airflow (~12 m/s) limits the climb
             // speed: Sable fades thrust as the ship approaches it, so the climb is slower than with small propellers.

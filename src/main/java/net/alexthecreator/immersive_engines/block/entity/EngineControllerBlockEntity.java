@@ -41,6 +41,37 @@ import org.jetbrains.annotations.Nullable;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+import dev.ryanhcode.sable.api.block.propeller.BlockEntityPropeller;
+import dev.ryanhcode.sable.api.block.propeller.BlockEntitySubLevelPropellerActor;
+import net.alexthecreator.immersive_engines.advancement.EngineServicedTrigger;
+import net.alexthecreator.immersive_engines.advancement.IECriteriaTriggers;
+import net.alexthecreator.immersive_engines.api.engine.EngineType;
+import net.alexthecreator.immersive_engines.api.engine.EngineTypes;
+import net.alexthecreator.immersive_engines.block.custom.MaintenanceHatchBlock;
+import net.alexthecreator.immersive_engines.client.sound.EngineSounds;
+import net.alexthecreator.immersive_engines.compat.climate.AmbientTemperature;
+import net.alexthecreator.immersive_engines.compat.sable.AirSpeedSampler;
+import net.alexthecreator.immersive_engines.fluid.IEFluids;
+import net.alexthecreator.immersive_engines.item.custom.EngineServiceItem;
+import net.alexthecreator.immersive_engines.menu.MaintenanceMenu;
+import net.alexthecreator.immersive_engines.multiblock.HeatEmitter;
+import net.alexthecreator.immersive_engines.multiblock.MultiblockDefinition;
+import net.alexthecreator.immersive_engines.multiblock.MultiblockMember;
+import net.alexthecreator.immersive_engines.simulation.drivetrain.DisplayedSpeed;
+import net.alexthecreator.immersive_engines.simulation.engine.EnginePart;
+import net.alexthecreator.immersive_engines.util.FluidContainerSounds;
+import net.minecraft.core.Vec3i;
+import net.minecraft.core.component.DataComponentMap;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.ItemInteractionResult;
+import net.minecraft.world.SimpleMenuProvider;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.component.CustomData;
+import net.minecraft.world.phys.BlockHitResult;
+import net.neoforged.neoforge.fluids.FluidStack;
+import net.neoforged.neoforge.fluids.FluidUtil;
+import net.neoforged.neoforge.fluids.capability.templates.FluidTank;
 
 /**
  * Block entity of an engine controller. Hosts, as separate concerns:
@@ -53,9 +84,9 @@ import java.util.Locale;
  * All simulation runs server-side. Clients receive only the state and RPM (for animations); the open GUI receives its
  * values through menu data slots.
  */
-public class EngineControllerBlockEntity extends BlockEntity implements net.alexthecreator.immersive_engines.multiblock.HeatEmitter, MultiblockController, MenuProvider, DrivetrainMemberHost,
-        net.alexthecreator.immersive_engines.simulation.drivetrain.DisplayedSpeed,
-        dev.ryanhcode.sable.api.block.propeller.BlockEntityPropeller, dev.ryanhcode.sable.api.block.propeller.BlockEntitySubLevelPropellerActor {
+public class EngineControllerBlockEntity extends BlockEntity implements HeatEmitter, MultiblockController, MenuProvider, DrivetrainMemberHost,
+        DisplayedSpeed,
+        BlockEntityPropeller, BlockEntitySubLevelPropellerActor {
     private static final String MSG = "message." + ImmersiveEngines.MOD_ID + ".multiblock.";
     public static final String MSG_FORMED = MSG + "formed";
     public static final String MSG_ALREADY_FORMED = MSG + "already_formed";
@@ -77,9 +108,9 @@ public class EngineControllerBlockEntity extends BlockEntity implements net.alex
     public static final int ENERGY_CAPACITY_FE = 20_000;
     public static final int COOLANT_CAPACITY_MB = 1000;
     public static final int ENERGY_MAX_INPUT_FE_PER_TICK = 1_000;
-    /** Air temperature here (Prerelease11.2: Cold Sweat → Power Grid biome temperature → 15 °C). */
-    private final net.alexthecreator.immersive_engines.compat.climate.AmbientTemperature.Cache ambient =
-            new net.alexthecreator.immersive_engines.compat.climate.AmbientTemperature.Cache();
+    /** Air temperature here (Cold Sweat → Power Grid biome temperature → 15 °C). */
+    private final AmbientTemperature.Cache ambient =
+            new AmbientTemperature.Cache();
     private static final double THROTTLE_STEP = 0.1;
 
     /** Client sync: send when RPM changed by more than this fraction/absolute amount, at most every N ticks. */
@@ -89,28 +120,28 @@ public class EngineControllerBlockEntity extends BlockEntity implements net.alex
     /** Client sync: send when the load fraction (for engine sound) changed by more than this. */
     private static final double SYNC_LOAD_STEP = 0.08;
 
-    /** This controller's engine type (Prerelease11: from {@link net.alexthecreator.immersive_engines.api.engine.EngineTypes}). */
-    private final net.alexthecreator.immersive_engines.api.engine.EngineType type;
+    /** This controller's engine type (from {@link net.alexthecreator.immersive_engines.api.engine.EngineTypes}). */
+    private final EngineType type;
     private final EngineController engine;
-    /** Energy buffer: the starter's, or an electric engine's supply (Prerelease12.5: size per engine type). */
+    /** Energy buffer: the starter's, or an electric engine's supply (size per engine type). */
     private final EngineEnergyStorage energy;
-    /** Upgrade slots (Prerelease5); saved with the engine, so they travel with the controller item. */
+    /** Upgrade slots; saved with the engine, so they travel with the controller item. */
     private final EngineUpgradeInventory upgrades;
-    /** Optional intake air and exhaust (Prerelease12.7). */
+    /** Optional intake air and exhaust. */
     private final AirExhaust airExhaust = new AirExhaust(this::setChanged);
-    /** External cooling (Prerelease6): Coolant in (COOLANT_COLD_IN ports) → Hot Coolant out (COOLANT_HOT_OUT ports). */
-    private final net.alexthecreator.immersive_engines.compat.sable.AirSpeedSampler airSpeed = new net.alexthecreator.immersive_engines.compat.sable.AirSpeedSampler();
+    /** External cooling: Coolant in (COOLANT_COLD_IN ports) → Hot Coolant out (COOLANT_HOT_OUT ports). */
+    private final AirSpeedSampler airSpeed = new AirSpeedSampler();
     private final CoolantLoop coolant = new CoolantLoop(COOLANT_CAPACITY_MB,
-            net.alexthecreator.immersive_engines.fluid.IEFluids.COOLANT, net.alexthecreator.immersive_engines.fluid.IEFluids.HOT_COOLANT,
+            IEFluids.COOLANT, IEFluids.HOT_COOLANT,
             this::setChanged);
     private final Environment environment = new Environment();
     /**
-     * The engine's fuel while formed (Prerelease10.3): the fuel tanks become Multiblock Parts, so their fuel moves in
+     * The engine's fuel while formed: the fuel tanks become Multiblock Parts, so their fuel moves in
      * here when forming and back into the restored tanks on disassembly ({@link #absorbMember} / {@link #restoreMember}).
      * Fuel that has no tank to go back to (the tank itself was broken) is lost, as before.
      */
-    private final net.neoforged.neoforge.fluids.capability.templates.FluidTank fuel =
-            new net.neoforged.neoforge.fluids.capability.templates.FluidTank(FuelTankBlockEntity.CAPACITY_MB, FuelTankBlockEntity::isFuel) {
+    private final FluidTank fuel =
+            new FluidTank(FuelTankBlockEntity.CAPACITY_MB, FuelTankBlockEntity::isFuel) {
                 @Override
                 protected void onContentsChanged() {
                     setChanged();
@@ -156,7 +187,7 @@ public class EngineControllerBlockEntity extends BlockEntity implements net.alex
 
     public EngineControllerBlockEntity(BlockPos pos, BlockState state) {
         super(IEBlockEntities.ENGINE_CONTROLLER.get(), pos, state);
-        this.type = net.alexthecreator.immersive_engines.api.engine.EngineTypes.byController(state.getBlock())
+        this.type = EngineTypes.byController(state.getBlock())
                 .orElseThrow(() -> new IllegalStateException("No engine type for " + state.getBlock()));
         this.energy = new EngineEnergyStorage(type.energyCapacityFe(), type.energyMaxInputFe(), this::setChanged);
         this.upgrades = new EngineUpgradeInventory(this::onUpgradesChanged, type::allowsUpgrade);
@@ -168,7 +199,7 @@ public class EngineControllerBlockEntity extends BlockEntity implements net.alex
         return type.structure();
     }
 
-    public net.alexthecreator.immersive_engines.api.engine.EngineType engineType() {
+    public EngineType engineType() {
         return type;
     }
 
@@ -189,12 +220,12 @@ public class EngineControllerBlockEntity extends BlockEntity implements net.alex
         return structureAvailable;
     }
 
-    // ---------------------------------------------------------------- thrust (Prerelease12.5, Sable propeller actor)
+    // ---------------------------------------------------------------- thrust (Sable propeller actor)
 
     /** Exhaust side: the structure's right end. Sable pushes the ship towards the opposite side (the intake). */
     @Override
     public Direction getBlockDirection() {
-        return net.alexthecreator.immersive_engines.multiblock.MultiblockMember.RelativeFacing.RIGHT.resolve(facing());
+        return MultiblockMember.RelativeFacing.RIGHT.resolve(facing());
     }
 
     @Override
@@ -214,7 +245,7 @@ public class EngineControllerBlockEntity extends BlockEntity implements net.alex
     }
 
     @Override
-    public dev.ryanhcode.sable.api.block.propeller.BlockEntityPropeller getPropeller() {
+    public BlockEntityPropeller getPropeller() {
         return this;
     }
 
@@ -235,7 +266,7 @@ public class EngineControllerBlockEntity extends BlockEntity implements net.alex
     }
 
     @Override
-    public net.alexthecreator.immersive_engines.multiblock.MultiblockDefinition heatShape() {
+    public MultiblockDefinition heatShape() {
         return definition();
     }
 
@@ -265,7 +296,7 @@ public class EngineControllerBlockEntity extends BlockEntity implements net.alex
         engine.clearNotice(EngineNotice.STRUCTURE_UNAVAILABLE);
         tickRedstonePorts();
         if (!type.hasShaftOutput()) {
-            // No shaft output (Prerelease11; the Turbofan since 12.5): not a drivetrain member, so it steps itself; its fan
+            // No shaft output (the Turbofan): not a drivetrain member, so it steps itself; its fan
             // (if any) is the load, and Sable takes the thrust from the BlockEntityPropeller methods below.
             engine.setLoadTorqueNm(type.thrust() == null ? 0 : type.thrust().loadTorqueNm(engine.rpm()));
             engine.tick(environment);
@@ -359,7 +390,7 @@ public class EngineControllerBlockEntity extends BlockEntity implements net.alex
     }
 
     /**
-     * Redstone reaching a control port from any side (Prerelease12.2; before, only its outer face). Neighbouring
+     * Redstone reaching a control port from any side (before, only its outer face). Neighbouring
      * Engine Ports are skipped, so a redstone output port next to it cannot feed back into it.
      */
     private int controlSignal(BlockPos portPos) {
@@ -546,7 +577,7 @@ public class EngineControllerBlockEntity extends BlockEntity implements net.alex
         @Override
         public int drainFuel(int amountMb, boolean simulate) {
             if (type.isElectric()) {
-                // electric (Prerelease12.5): one fuel unit = fePerFuelUnit FE from the energy buffer, whole units only
+                // electric: one fuel unit = fePerFuelUnit FE from the energy buffer, whole units only
                 if (amountMb <= 0 || !isFormed()) {
                     return 0;
                 }
@@ -626,7 +657,7 @@ public class EngineControllerBlockEntity extends BlockEntity implements net.alex
 
     /**
      * Fluid input for Engine Ports in FUEL_INPUT mode (and the formed fuel tank): the engine's fuel, or null when not
-     * formed. Fills only with what this engine burns (Prerelease11); the store itself also holds other engine fuels that
+     * formed. Fills only with what this engine burns; the store itself also holds other engine fuels that
      * came in with its tanks (they can be pumped out, the engine reports {@code WRONG_FUEL}).
      */
     public @Nullable IFluidHandler fuelInputHandler() {
@@ -640,7 +671,7 @@ public class EngineControllerBlockEntity extends BlockEntity implements net.alex
         }
 
         @Override
-        public net.neoforged.neoforge.fluids.FluidStack getFluidInTank(int tank) {
+        public FluidStack getFluidInTank(int tank) {
             return fuel.getFluidInTank(tank);
         }
 
@@ -650,22 +681,22 @@ public class EngineControllerBlockEntity extends BlockEntity implements net.alex
         }
 
         @Override
-        public boolean isFluidValid(int tank, net.neoforged.neoforge.fluids.FluidStack stack) {
+        public boolean isFluidValid(int tank, FluidStack stack) {
             return type.burns(stack);
         }
 
         @Override
-        public int fill(net.neoforged.neoforge.fluids.FluidStack resource, FluidAction action) {
+        public int fill(FluidStack resource, FluidAction action) {
             return type.burns(resource) ? fuel.fill(resource, action) : 0;
         }
 
         @Override
-        public net.neoforged.neoforge.fluids.FluidStack drain(net.neoforged.neoforge.fluids.FluidStack resource, FluidAction action) {
+        public FluidStack drain(FluidStack resource, FluidAction action) {
             return fuel.drain(resource, action);
         }
 
         @Override
-        public net.neoforged.neoforge.fluids.FluidStack drain(int maxDrain, FluidAction action) {
+        public FluidStack drain(int maxDrain, FluidAction action) {
             return fuel.drain(maxDrain, action);
         }
     };
@@ -688,13 +719,13 @@ public class EngineControllerBlockEntity extends BlockEntity implements net.alex
 
     private int fuelTankCount = -1;
 
-    // ---------------------------------------------------------------- Multiblock Parts (Prerelease10.3)
+    // ---------------------------------------------------------------- Multiblock Parts
 
     @Override
-    public void absorbMember(net.minecraft.core.Vec3i offset, BlockState original, @Nullable BlockEntity blockEntity) {
+    public void absorbMember(Vec3i offset, BlockState original, @Nullable BlockEntity blockEntity) {
         if (blockEntity instanceof FuelTankBlockEntity tank) {
             fuel.setCapacity(fuelCapacityMbWhenFormed());
-            net.neoforged.neoforge.fluids.FluidStack stored = tank.fluidHandler().getFluidInTank(0).copy();
+            FluidStack stored = tank.fluidHandler().getFluidInTank(0).copy();
             if (!stored.isEmpty()) {
                 fuel.fill(stored, IFluidHandler.FluidAction.EXECUTE);
             }
@@ -702,9 +733,9 @@ public class EngineControllerBlockEntity extends BlockEntity implements net.alex
     }
 
     @Override
-    public void restoreMember(net.minecraft.core.Vec3i offset, BlockState original, @Nullable BlockEntity blockEntity) {
+    public void restoreMember(Vec3i offset, BlockState original, @Nullable BlockEntity blockEntity) {
         if (blockEntity instanceof FuelTankBlockEntity tank) {
-            net.neoforged.neoforge.fluids.FluidStack share = fuel.drain(FuelTankBlockEntity.CAPACITY_MB, IFluidHandler.FluidAction.EXECUTE);
+            FluidStack share = fuel.drain(FuelTankBlockEntity.CAPACITY_MB, IFluidHandler.FluidAction.EXECUTE);
             if (!share.isEmpty()) {
                 tank.fluidHandler().fill(share, IFluidHandler.FluidAction.EXECUTE);
             }
@@ -713,57 +744,57 @@ public class EngineControllerBlockEntity extends BlockEntity implements net.alex
 
     @Override
     public void afterRelease() {
-        fuel.setFluid(net.neoforged.neoforge.fluids.FluidStack.EMPTY); // its tank was broken: lost, as before
+        fuel.setFluid(FluidStack.EMPTY); // its tank was broken: lost, as before
         setChanged();
     }
 
     /** Maintenance hatch: Engine Oil / Repair Kit. Fuel tank: buckets and other fluid containers. */
     @Override
-    public net.minecraft.world.ItemInteractionResult useItemOnPart(net.minecraft.core.Vec3i offset, BlockState original, ItemStack stack,
-                                                                   Player player, InteractionHand hand, net.minecraft.world.phys.BlockHitResult hit) {
+    public ItemInteractionResult useItemOnPart(Vec3i offset, BlockState original, ItemStack stack,
+                                                                   Player player, InteractionHand hand, BlockHitResult hit) {
         boolean client = level == null || level.isClientSide;
-        if (original.getBlock() instanceof net.alexthecreator.immersive_engines.block.custom.MaintenanceHatchBlock) {
-            if (!(stack.getItem() instanceof net.alexthecreator.immersive_engines.item.custom.EngineServiceItem)) {
-                return net.minecraft.world.ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+        if (original.getBlock() instanceof MaintenanceHatchBlock) {
+            if (!(stack.getItem() instanceof EngineServiceItem)) {
+                return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
             }
             if (!client) {
                 service(player, hand, stack);
             }
-            return net.minecraft.world.ItemInteractionResult.sidedSuccess(client);
+            return ItemInteractionResult.sidedSuccess(client);
         }
         if (original.getBlock() instanceof FuelTankBlock) {
             if (client) { // the fuel is not synced: claim the click for anything holding fluid, the server decides
-                return net.neoforged.neoforge.fluids.FluidUtil.getFluidHandler(stack).isPresent()
-                        ? net.minecraft.world.ItemInteractionResult.SUCCESS
-                        : net.minecraft.world.ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+                return FluidUtil.getFluidHandler(stack).isPresent()
+                        ? ItemInteractionResult.SUCCESS
+                        : ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
             }
-            return net.alexthecreator.immersive_engines.util.FluidContainerSounds.interact(player, hand, level, hit.getBlockPos(), fuelInput)
-                    ? net.minecraft.world.ItemInteractionResult.CONSUME
-                    : net.minecraft.world.ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+            return FluidContainerSounds.interact(player, hand, level, hit.getBlockPos(), fuelInput)
+                    ? ItemInteractionResult.CONSUME
+                    : ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
         }
-        return net.minecraft.world.ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+        return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
     }
 
-    /** Maintenance hatch, empty hand: the maintenance screen (Prerelease12.7; was the service report). */
+    /** Maintenance hatch, empty hand: the maintenance screen (was the service report). */
     @Override
-    public net.minecraft.world.InteractionResult useWithoutItemOnPart(net.minecraft.core.Vec3i offset, BlockState original, Player player,
-                                                                      net.minecraft.world.phys.BlockHitResult hit) {
-        if (!(original.getBlock() instanceof net.alexthecreator.immersive_engines.block.custom.MaintenanceHatchBlock)) {
-            return net.minecraft.world.InteractionResult.PASS;
+    public InteractionResult useWithoutItemOnPart(Vec3i offset, BlockState original, Player player,
+                                                                      BlockHitResult hit) {
+        if (!(original.getBlock() instanceof MaintenanceHatchBlock)) {
+            return InteractionResult.PASS;
         }
         boolean client = level == null || level.isClientSide;
-        if (!client && player instanceof net.minecraft.server.level.ServerPlayer serverPlayer) {
-            serverPlayer.openMenu(new net.minecraft.world.SimpleMenuProvider(
-                    (id, inventory, p) -> new net.alexthecreator.immersive_engines.menu.MaintenanceMenu(id, inventory, this),
+        if (!client && player instanceof ServerPlayer serverPlayer) {
+            serverPlayer.openMenu(new SimpleMenuProvider(
+                    (id, inventory, p) -> new MaintenanceMenu(id, inventory, this),
                     Component.translatable("gui." + ImmersiveEngines.MOD_ID + ".maintenance.title", getBlockState().getBlock().getName())),
-                    buf -> net.alexthecreator.immersive_engines.menu.MaintenanceMenu.writeOpenData(buf, this));
+                    buf -> MaintenanceMenu.writeOpenData(buf, this));
         }
-        return net.minecraft.world.InteractionResult.sidedSuccess(client);
+        return InteractionResult.sidedSuccess(client);
     }
 
     @Override
-    public @Nullable IFluidHandler partFluidHandler(net.minecraft.core.Vec3i offset, BlockState original, @Nullable Direction side) {
-        return original.getBlock() instanceof FuelTankBlock ? fuelInput : null; // filtered like the ports (Prerelease11)
+    public @Nullable IFluidHandler partFluidHandler(Vec3i offset, BlockState original, @Nullable Direction side) {
+        return original.getBlock() instanceof FuelTankBlock ? fuelInput : null; // filtered like the ports
     }
 
     // ---------------------------------------------------------------- commands (server only, validated)
@@ -822,11 +853,11 @@ public class EngineControllerBlockEntity extends BlockEntity implements net.alex
     }
 
     /**
-     * From the maintenance screen (Prerelease12.7): repairs {@code part} with one Engine Repair Kit, or changes the oil
+     * From the maintenance screen: repairs {@code part} with one Engine Repair Kit, or changes the oil
      * ({@code part} null) with one Engine Oil, taken from anywhere in the player's inventory (free in creative).
      */
-    public void serviceFromScreen(Player player, @Nullable net.alexthecreator.immersive_engines.simulation.engine.EnginePart part) {
-        net.minecraft.world.item.Item item = part == null ? IEItems.ENGINE_OIL.get() : IEItems.ENGINE_REPAIR_KIT.get();
+    public void serviceFromScreen(Player player, @Nullable EnginePart part) {
+        Item item = part == null ? IEItems.ENGINE_OIL.get() : IEItems.ENGINE_REPAIR_KIT.get();
         ItemStack stack = ItemStack.EMPTY;
         for (ItemStack candidate : player.getInventory().items) {
             if (candidate.is(item)) {
@@ -848,8 +879,8 @@ public class EngineControllerBlockEntity extends BlockEntity implements net.alex
     }
 
     private void performService(Player player, @Nullable InteractionHand hand, ItemStack stack, boolean oil,
-                                @Nullable net.alexthecreator.immersive_engines.simulation.engine.EnginePart part) {
-        net.alexthecreator.immersive_engines.simulation.engine.EnginePart target = oil ? null : part != null ? part : engine.mostWornPart();
+                                @Nullable EnginePart part) {
+        EnginePart target = oil ? null : part != null ? part : engine.mostWornPart();
         EngineController.ServiceResult result = oil ? engine.changeOil() : engine.repair(target, EngineMaintenance.REPAIR_KIT_AMOUNT);
         Component message = switch (result) {
             case DONE -> oil
@@ -865,9 +896,9 @@ public class EngineControllerBlockEntity extends BlockEntity implements net.alex
         if (result != EngineController.ServiceResult.DONE || level == null) {
             return;
         }
-        net.alexthecreator.immersive_engines.advancement.IECriteriaTriggers.engineServiced(player, oil
-                ? net.alexthecreator.immersive_engines.advancement.EngineServicedTrigger.OIL
-                : net.alexthecreator.immersive_engines.advancement.EngineServicedTrigger.REPAIR);
+        IECriteriaTriggers.engineServiced(player, oil
+                ? EngineServicedTrigger.OIL
+                : EngineServicedTrigger.REPAIR);
         if (!player.getAbilities().instabuild) {
             stack.shrink(1);
             if (oil) {
@@ -884,12 +915,12 @@ public class EngineControllerBlockEntity extends BlockEntity implements net.alex
         setChanged();
     }
 
-    /** Live values for the maintenance screen (Prerelease12.7), see {@link net.alexthecreator.immersive_engines.menu.MaintenanceMenu}. */
-    public net.minecraft.world.inventory.ContainerData maintenanceData() {
-        return new net.minecraft.world.inventory.ContainerData() {
+    /** Live values for the maintenance screen, see {@link net.alexthecreator.immersive_engines.menu.MaintenanceMenu}. */
+    public ContainerData maintenanceData() {
+        return new ContainerData() {
             @Override
             public int get(int index) {
-                var parts = net.alexthecreator.immersive_engines.simulation.engine.EnginePart.values();
+                var parts = EnginePart.values();
                 EngineMaintenance m = engine.maintenance();
                 if (index >= 0 && index < parts.length) {
                     return engine.hasPart(parts[index]) ? (int) Math.round(m.part(parts[index]) * 1000) : -1;
@@ -898,7 +929,7 @@ public class EngineControllerBlockEntity extends BlockEntity implements net.alex
                     case 0 -> (int) Math.round(m.oilLife() * 1000);
                     case 1 -> engine.hasDeposits() ? (int) Math.round(m.deposits() * 1000) : -1;
                     case 2 -> (int) Math.round(engineTemperatureC());
-                    case 3 -> engine.state().isActive() ? net.alexthecreator.immersive_engines.menu.MaintenanceMenu.FLAG_ACTIVE : 0;
+                    case 3 -> engine.state().isActive() ? MaintenanceMenu.FLAG_ACTIVE : 0;
                     default -> 0;
                 };
             }
@@ -909,7 +940,7 @@ public class EngineControllerBlockEntity extends BlockEntity implements net.alex
 
             @Override
             public int getCount() {
-                return net.alexthecreator.immersive_engines.menu.MaintenanceMenu.DATA_COUNT;
+                return MaintenanceMenu.DATA_COUNT;
             }
         };
     }
@@ -947,7 +978,7 @@ public class EngineControllerBlockEntity extends BlockEntity implements net.alex
                 checks.requestNow();
                 structureAvailable = true;
                 invalidateDrivetrain(); // the output port now exists
-                net.alexthecreator.immersive_engines.advancement.IECriteriaTriggers.multiblockFormed(player, definition().id());
+                IECriteriaTriggers.multiblockFormed(player, definition().id());
                 yield Component.translatable(MSG_FORMED);
             }
             case MultiblockFormation.FormResult.AlreadyFormed already ->
@@ -1057,7 +1088,7 @@ public class EngineControllerBlockEntity extends BlockEntity implements net.alex
      * at-rest state is kept: a broken controller is a stopped engine (a hot faulted engine stays faulted).
      */
     @Override
-    protected void collectImplicitComponents(net.minecraft.core.component.DataComponentMap.Builder components) {
+    protected void collectImplicitComponents(DataComponentMap.Builder components) {
         super.collectImplicitComponents(components);
         if (level == null) {
             return;
@@ -1075,13 +1106,13 @@ public class EngineControllerBlockEntity extends BlockEntity implements net.alex
         e.putDouble("FuelDebtMl", 0);
         e.putBoolean("FuelStarved", false);
         tag.remove("Fuel"); // fuel belongs to the tanks (given back on disassembly), never to the controller item
-        components.set(IEDataComponents.ENGINE_STATE.get(), net.minecraft.world.item.component.CustomData.of(tag));
+        components.set(IEDataComponents.ENGINE_STATE.get(), CustomData.of(tag));
     }
 
     @Override
     protected void applyImplicitComponents(DataComponentInput input) {
         super.applyImplicitComponents(input);
-        net.minecraft.world.item.component.CustomData data = input.get(IEDataComponents.ENGINE_STATE.get());
+        CustomData data = input.get(IEDataComponents.ENGINE_STATE.get());
         if (data != null && level != null) {
             loadAdditional(data.copyTag(), level.registryAccess());
         }
@@ -1103,10 +1134,10 @@ public class EngineControllerBlockEntity extends BlockEntity implements net.alex
         e.putBoolean("FuelStarved", s.fuelStarved());
         e.putDouble("Condition", s.condition());
         e.putDouble("OilLife", s.oilLife());
-        // Prerelease12.7: the individually worn parts
-        e.putDouble("Cooling", engine.maintenance().part(net.alexthecreator.immersive_engines.simulation.engine.EnginePart.COOLING));
-        e.putDouble("FuelSystem", engine.maintenance().part(net.alexthecreator.immersive_engines.simulation.engine.EnginePart.FUEL_SYSTEM));
-        e.putDouble("Starter", engine.maintenance().part(net.alexthecreator.immersive_engines.simulation.engine.EnginePart.STARTER));
+        // the individually worn parts
+        e.putDouble("Cooling", engine.maintenance().part(EnginePart.COOLING));
+        e.putDouble("FuelSystem", engine.maintenance().part(EnginePart.FUEL_SYSTEM));
+        e.putDouble("Starter", engine.maintenance().part(EnginePart.STARTER));
         e.putDouble("Deposits", engine.maintenance().deposits());
         tag.put("Engine", e);
         CompoundTag t = new CompoundTag();
@@ -1236,7 +1267,7 @@ public class EngineControllerBlockEntity extends BlockEntity implements net.alex
     public void setRemoved() {
         super.setRemoved();
         if (level != null && level.isClientSide) {
-            net.alexthecreator.immersive_engines.client.sound.EngineSounds.stop(this); // broken or unloaded
+            EngineSounds.stop(this); // broken or unloaded
         }
     }
 
@@ -1262,7 +1293,7 @@ public class EngineControllerBlockEntity extends BlockEntity implements net.alex
 
     /** Client tick: advances the crank angle from the last synced RPM (no simulation on the client). */
     public void clientTick() {
-        net.alexthecreator.immersive_engines.client.sound.EngineSounds.tick(this);
+        EngineSounds.tick(this);
         previousCrankAngle = crankAngle;
         if (clientStateTicks < Integer.MAX_VALUE) {
             clientStateTicks++;

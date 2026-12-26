@@ -8,6 +8,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.Level;
 import org.jetbrains.annotations.Nullable;
+import net.alexthecreator.immersive_engines.block.IEBlocks;
 
 /**
  * Optional CC: Tweaked integration (verified against CC: Tweaked 1.122.0 for MC 1.21.1 / NeoForge, API
@@ -45,6 +46,6 @@ public final class ComputerCraftCompat {
                 (clutch, side) -> new AutomaticClutchPeripheral(clutch));
         // The manual High-Speed Clutch has no block entity.
         event.registerBlock(PeripheralCapability.get(), (level, pos, state, blockEntity, side) -> new ClutchPeripheral(level, pos),
-                net.alexthecreator.immersive_engines.block.IEBlocks.HIGH_SPEED_CLUTCH.get());
+                IEBlocks.HIGH_SPEED_CLUTCH.get());
     }
 }

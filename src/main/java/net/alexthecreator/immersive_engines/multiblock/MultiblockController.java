@@ -17,7 +17,7 @@ import org.jetbrains.annotations.Nullable;
 /**
  * Implemented by the block entity of a multiblock controller. Server-side calls unless noted.
  *
- * <p>Since Prerelease10.3 most members are {@link net.alexthecreator.immersive_engines.block.custom.MultiblockPartBlock
+ * <p>Most members are {@link net.alexthecreator.immersive_engines.block.custom.MultiblockPartBlock
  * Multiblock Parts} while formed; the controller is their single owner (IE style) and the hooks below let it take over
  * what the original blocks did: their contents ({@link #absorbMember} / {@link #restoreMember}), their clicks and
  * their fluid capability. {@code original} is always the structure-file blockstate of that position, in world

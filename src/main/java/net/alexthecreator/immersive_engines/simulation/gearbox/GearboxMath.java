@@ -93,7 +93,7 @@ public final class GearboxMath {
     /**
      * Cooling: constant part, W, plus {@link #CLUTCH_COOLING_PER_SECOND} of the stored heat per second. The heat settles
      * where slip power = cooling, i.e. at (P − {@link #CLUTCH_COOLING_W}) / rate: that must lie well above the limit for
-     * a clutch slipping at its capacity behind an engine (Prerelease1: with 3 kW + 2 %/s, 8.4 kW of slip stalled at 90 %).
+     * a clutch slipping at its capacity behind an engine (with 3 kW + 2 %/s, 8.4 kW of slip stalled at 90 %).
      */
     public static final double CLUTCH_COOLING_W = 1500;
     public static final double CLUTCH_COOLING_PER_SECOND = 0.005;
@@ -113,7 +113,7 @@ public final class GearboxMath {
     public static final double CVT_DEADBAND = 0.005;
     public static final int CVT_UPDATE_TICKS = 1;
     /**
-     * Shift points on the input (engine) speed, like an automatic gearbox with kickdown (Prerelease10.5): the ratio only goes
+     * Shift points on the input (engine) speed, like an automatic gearbox with kickdown: the ratio only goes
      * up while the input turns at least the upshift speed; below the downshift speed it goes down to the ratio that would
      * put the input back at that speed for the current output speed. Both scale with the power demand of the engines on the
      * input (their throttle, {@link net.alexthecreator.immersive_engines.simulation.drivetrain.RotatingMember#powerDemand}):

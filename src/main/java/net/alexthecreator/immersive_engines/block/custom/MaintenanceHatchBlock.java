@@ -14,12 +14,13 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.HorizontalDirectionalBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
+import net.alexthecreator.immersive_engines.item.custom.EngineServiceItem;
 
 /**
  * Engine Maintenance Hatch: the service access point of an assembled engine. While the engine is formed the hatch is a
- * Multiblock Part (Prerelease10.3) and its clicks reach {@link EngineControllerBlockEntity#useOnPart}:
+ * Multiblock Part and its clicks reach {@link EngineControllerBlockEntity#useOnPart}:
  * <ul>
- *   <li>Empty hand: the maintenance screen (Prerelease12.7): every part, the oil and the exhaust deposits.</li>
+ *   <li>Empty hand: the maintenance screen: every part, the oil and the exhaust deposits.</li>
  *   <li>Engine Oil / Engine Repair Kit: the service action ({@link EngineControllerBlockEntity#service}).</li>
  * </ul>
  * A loose hatch (this block) only says "Assemble the engine first".
@@ -40,7 +41,7 @@ public class MaintenanceHatchBlock extends HorizontalFacingBlock {
     @Override
     protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player,
                                               InteractionHand hand, BlockHitResult hitResult) {
-        if (!(stack.getItem() instanceof net.alexthecreator.immersive_engines.item.custom.EngineServiceItem)) {
+        if (!(stack.getItem() instanceof EngineServiceItem)) {
             return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
         }
         if (!level.isClientSide) {

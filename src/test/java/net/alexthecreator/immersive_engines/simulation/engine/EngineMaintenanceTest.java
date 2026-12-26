@@ -4,7 +4,7 @@ import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-/** Stage 8: wear, oil, service rules, seizure and their persistence. */
+/** Wear, oil, service rules, seizure and their persistence. */
 class EngineMaintenanceTest {
     private static final EngineDefinition I4 = EngineDefinitions.GASOLINE_I4;
     private static final double HOUR = 3600;

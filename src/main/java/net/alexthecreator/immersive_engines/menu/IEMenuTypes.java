@@ -9,6 +9,9 @@ import net.neoforged.neoforge.registries.DeferredRegister;
 
 import java.util.function.Supplier;
 
+/**
+ * Menu type registrations for every screen of the mod (engine controller, gearbox, automatic clutch, gigantic propeller, maintenance, port mode).
+ */
 public class IEMenuTypes {
     public static final DeferredRegister<MenuType<?>> MENUS = DeferredRegister.create(Registries.MENU, ImmersiveEngines.MOD_ID);
 
@@ -24,11 +27,11 @@ public class IEMenuTypes {
     public static final Supplier<MenuType<GiganticPropellerMenu>> GIGANTIC_PROPELLER =
             MENUS.register("gigantic_propeller", () -> IMenuTypeExtension.create(GiganticPropellerMenu::new));
 
-    /** Universal engine maintenance screen (Prerelease12.7). */
+    /** Universal engine maintenance screen. */
     public static final Supplier<MenuType<MaintenanceMenu>> MAINTENANCE =
             MENUS.register("maintenance", () -> IMenuTypeExtension.create(MaintenanceMenu::new));
 
-    /** Engine Port mode screen (Prerelease12.7.1). */
+    /** Engine Port mode screen. */
     public static final Supplier<MenuType<PortModeMenu>> PORT_MODE =
             MENUS.register("port_mode", () -> IMenuTypeExtension.create(PortModeMenu::new));
 

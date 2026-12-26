@@ -5,6 +5,9 @@ import net.createmod.ponder.api.level.PonderLevel;
 import net.createmod.ponder.api.registration.*;
 import net.minecraft.resources.ResourceLocation;
 
+/**
+ * Ponder plugin of the mod: registers its scenes ({@link IEPonderScenes}) and tags ({@link IEPonderTags}) with Create's Ponder.
+ */
 public class IEPonderPlugin implements PonderPlugin {
     public IEPonderPlugin() {
 

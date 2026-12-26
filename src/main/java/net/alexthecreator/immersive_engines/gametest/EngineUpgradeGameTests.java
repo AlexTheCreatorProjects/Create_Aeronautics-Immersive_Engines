@@ -14,8 +14,9 @@ import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
+import net.neoforged.neoforge.common.util.FakePlayerFactory;
 
-/** Prerelease5: engine upgrade slots, persistence and the built-in alternator in a real world. */
+/** Engine upgrade slots, persistence and the built-in alternator in a real world. */
 @GameTestHolder(ImmersiveEngines.MOD_ID)
 @PrefixGameTestTemplate(false)
 public class EngineUpgradeGameTests {
@@ -76,11 +77,11 @@ public class EngineUpgradeGameTests {
         });
     }
 
-    /** Prerelease5.1 (user report: 4 of every upgrade fit through the GUI): the menu's upgrade slots enforce the limits. */
+    /** (user report: 4 of every upgrade fit through the GUI): the menu's upgrade slots enforce the limits. */
     @GameTest(template = TEMPLATE)
     public static void guiUpgradeSlotsEnforcePerTypeLimits(GameTestHelper helper) {
         EngineControllerBlockEntity controller = EngineGameTests.buildAndForm(helper);
-        var player = net.neoforged.neoforge.common.util.FakePlayerFactory.getMinecraft(helper.getLevel());
+        var player = FakePlayerFactory.getMinecraft(helper.getLevel());
         var menu = controller.createMenu(0, player.getInventory(), player);
         helper.assertTrue(menu != null, "no menu");
         var insulationSlot = menu.slots.get(0);

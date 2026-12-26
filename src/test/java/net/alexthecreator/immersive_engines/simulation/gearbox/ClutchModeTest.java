@@ -5,7 +5,7 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** Prerelease12: the gearbox clutch modes. */
+/** The gearbox clutch modes. */
 class ClutchModeTest {
     @Test
     void standardIsTheOldClutch() {

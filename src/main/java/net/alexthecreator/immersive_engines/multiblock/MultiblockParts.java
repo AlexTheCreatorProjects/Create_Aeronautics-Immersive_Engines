@@ -33,7 +33,6 @@ public final class MultiblockParts {
     }
 
     // ---------------------------------------------------------------- formed appearance (IE-style transformation)
-    //
     // A formed block stays a real block (collision, hitbox, mining, Jade, drops are unchanged), but its blockstate
     // selects its piece of the formed engine model (rotated by the FORMED facing) instead of its normal cube model.
     // The pieces are not full cubes, so a formed block must stop hiding neighbour faces, stop blocking light and stop

@@ -12,7 +12,7 @@ import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * Hitboxes (outline + collision) of Multiblock Parts (Prerelease10.3): per multiblock file
+ * Hitboxes (outline + collision) of Multiblock Parts: per multiblock file
  * ({@link FormedShapeData#loadMultiblock}), authored for a structure facing NORTH like the split models and rotated
  * to the structure facing. Full cube without a file or entry. Vertical structures (UP/DOWN) are not rotated: give
  * vertical-capable multiblocks symmetric or no shapes. Cached; thread-safe (server, client, meshing threads).

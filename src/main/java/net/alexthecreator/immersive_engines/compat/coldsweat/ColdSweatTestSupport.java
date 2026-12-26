@@ -10,6 +10,8 @@ import net.minecraft.world.phys.Vec3;
 
 import java.util.ArrayList;
 import java.util.List;
+import net.alexthecreator.immersive_engines.multiblock.HeatEmitter;
+import net.minecraft.world.level.block.entity.BlockEntity;
 
 /** GameTest helpers that touch Cold Sweat classes; call only when {@link ColdSweatCompat#isLoaded()}. */
 public final class ColdSweatTestSupport {
@@ -21,9 +23,9 @@ public final class ColdSweatTestSupport {
     }
 
     /** Heat each structure block gives {@code entity} (as Cold Sweat would ask: distance block centre → entity). */
-    public static List<Double> heatPerBlock(net.alexthecreator.immersive_engines.multiblock.HeatEmitter engine, LivingEntity entity) {
+    public static List<Double> heatPerBlock(HeatEmitter engine, LivingEntity entity) {
         MultiblockHeatBlockTemp temp = new MultiblockHeatBlockTemp();
-        Level level = ((net.minecraft.world.level.block.entity.BlockEntity) engine).getLevel();
+        Level level = ((BlockEntity) engine).getLevel();
         List<BlockPos> blocks = new ArrayList<>();
         blocks.add(engine.getBlockPos());
         for (MultiblockMember member : engine.heatShape().members()) {

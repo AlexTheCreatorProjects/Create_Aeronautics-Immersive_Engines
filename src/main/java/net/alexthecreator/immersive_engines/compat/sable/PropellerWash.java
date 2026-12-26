@@ -79,7 +79,7 @@ public final class PropellerWash {
         Vec3 u = axis.getAxis() == Direction.Axis.Y ? new Vec3(1, 0, 0) : new Vec3(0, 1, 0);
         Vec3 v = localDir.cross(u).normalize();
         // Create's AirParticle sits at lerp(start, start + offset, (age / lifetime)^drag), lifetime = |offset| / speed
-        // (≤ 60 ticks). drag 0 put every particle at the far end of the stream on its first tick (Prerelease1 report:
+        // (≤ 60 ticks). drag 0 put every particle at the far end of the stream on its first tick (report:
         // particles 15–20 blocks away from the propeller); drag < 1 = leaves the disk fast, then slows down.
         float speed = (float) Mth.clamp(airflowMs / 20.0 * 0.3, 0.2, 1.5); // blocks per tick
         float drag = 0.75F;

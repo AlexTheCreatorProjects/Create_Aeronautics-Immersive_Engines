@@ -53,6 +53,8 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
 import java.util.Locale;
+import net.alexthecreator.immersive_engines.advancement.IECriteriaTriggers;
+import net.minecraft.world.phys.Vec3;
 
 /**
  * Gigantic Propeller controller: a load on the IE-RPM network ({@link PropellerRotor}) whose type is the mounted
@@ -236,7 +238,7 @@ public class GiganticPropellerBlockEntity extends BlockEntity implements Multibl
     /** Slipstream particles (client) and entity push (both sides), see {@link PropellerWash}. */
     private void wash(GiganticRotor mounted, double airflowMs) {
         Direction facing = facing();
-        PropellerWash.tick(level, worldPosition, worldPosition.getCenter().add(net.minecraft.world.phys.Vec3.atLowerCornerOf(facing.getNormal()).scale(WASH_AXIAL_OFFSET)),
+        PropellerWash.tick(level, worldPosition, worldPosition.getCenter().add(Vec3.atLowerCornerOf(facing.getNormal()).scale(WASH_AXIAL_OFFSET)),
                 facing, directionSign(), mounted.radiusBlocks(), airflowMs);
     }
 
@@ -286,7 +288,7 @@ public class GiganticPropellerBlockEntity extends BlockEntity implements Multibl
             case MultiblockFormation.FormResult.Formed formed -> {
                 checks.requestNow();
                 structureAvailable = true;
-                net.alexthecreator.immersive_engines.advancement.IECriteriaTriggers.multiblockFormed(player, IEMultiblocks.GIGANTIC_PROPELLER.id());
+                IECriteriaTriggers.multiblockFormed(player, IEMultiblocks.GIGANTIC_PROPELLER.id());
                 updateSpec();
                 forceSync();
                 yield Component.translatable(MSG + "formed");

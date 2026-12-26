@@ -1,7 +1,7 @@
 package net.alexthecreator.immersive_engines.simulation.engine;
 
 /**
- * External cooling loop (Prerelease6, buffed in Prerelease7), pure and unit-tested. An engine with ports in the External
+ * External cooling loop, pure and unit-tested. An engine with ports in the External
  * Cooling group takes <b>Coolant</b> in, heats it and gives it back as <b>Hot Coolant</b>; a Radiator multiblock turns
  * Hot Coolant back into Coolant. Pipes and pumps (Create) move the fluids between them.
  *
@@ -38,7 +38,7 @@ public final class ExternalCooling {
     }
 
     /**
-     * As above for an engine whose water jacket is {@code sizeScale} times an I4's (Prerelease12: {@link #sizeScale}).
+     * As above for an engine whose water jacket is {@code sizeScale} times an I4's ({@link #sizeScale}).
      */
     public static double engineDemandW(double engineC, double ambientC, double sizeScale) {
         return Math.max(0, ENGINE_W_PER_K * sizeScale * (engineC - (ambientC + COOLANT_ABOVE_AMBIENT_C)));

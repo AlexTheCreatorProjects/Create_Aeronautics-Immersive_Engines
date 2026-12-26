@@ -16,7 +16,9 @@ import net.neoforged.neoforge.common.data.ExistingFileHelper;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.concurrent.CompletableFuture;
+import net.minecraft.core.registries.Registries;
 
+/** Block tag datagen: mining tool and level tags, and the mod's own block tags. */
 public class IEBlockTagProvider extends BlockTagsProvider {
     public IEBlockTagProvider(PackOutput output, CompletableFuture<HolderLookup.Provider> lookupProvider, @Nullable ExistingFileHelper existingFileHelper) {
         super(output, lookupProvider, ImmersiveEngines.MOD_ID, existingFileHelper);
@@ -27,7 +29,7 @@ public class IEBlockTagProvider extends BlockTagsProvider {
     private static final TagKey<Block> SABLE_LIGHT = sable("light");
 
     private static TagKey<Block> sable(String path) {
-        return TagKey.create(net.minecraft.core.registries.Registries.BLOCK, net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("sable", path));
+        return TagKey.create(Registries.BLOCK, ResourceLocation.fromNamespaceAndPath("sable", path));
     }
 
     @Override
@@ -48,7 +50,7 @@ public class IEBlockTagProvider extends BlockTagsProvider {
         // Ship mass (Sable / Create Aeronautics): Sable's own mass tags, 1 kpg = one default block (untagged blocks
         // weigh 1). Solid machined steel and cast-iron parts are heavy (2 kpg), the gigantic hub with its reduction gear
         // super heavy (4 kpg), the thin high-speed shaft light (0.5 kpg). Sheet-metal tank, clutches, propeller and
-        // Andesite Casing keep the default. Multiblock Parts (Prerelease10.3: almost every formed member) are heavy, like
+        // Andesite Casing keep the default. Multiblock Parts (almost every formed member) are heavy, like
         // the engine blocks they mostly are. Sable reads these tags only when it is installed.
         tag(SABLE_HEAVY).add(IEBlocks.SIMPLE_4_STROKE_I4_GASOLINE_ENGINE_CONTROLLER.get(), IEBlocks.SIMPLE_4_STROKE_I4_DIESEL_ENGINE_CONTROLLER.get(),
                 IEBlocks.GIGANTIC_MARINE_DIESEL_CONTROLLER.get(),

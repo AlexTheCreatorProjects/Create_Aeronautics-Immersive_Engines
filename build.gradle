@@ -173,12 +173,12 @@ dependencies {
         localRuntime("maven.modrinth:power-grid:${powergrid_modrinth_version}")
         localRuntime("maven.modrinth:architectury-api:${architectury_modrinth_version}")
     }
-    // Optional: Create: Diesel Generators (Prerelease11.3), dev runtime only (no code uses it): its fuels are accepted
+    // Optional: Create: Diesel Generators, dev runtime only (no code uses it): its fuels are accepted
     // through fluid tags (optional tag entries). Left out with -Pie_cdg_runtime=false.
     if (project.findProperty("ie_cdg_runtime") != "false") {
         localRuntime("maven.modrinth:create-diesel-generators:${cdg_modrinth_version}") { transitive = false }
     }
-    // Optional: Cold Sweat (Prerelease11.2). compileOnly for compat/coldsweat only (its classes load only when Cold Sweat is
+    // Optional: Cold Sweat. compileOnly for compat/coldsweat only (its classes load only when Cold Sweat is
     // installed): world temperature for the multiblocks and running engines as heat sources. Dev runtime includes it
     // unless -Pie_coldsweat_runtime=false.
     compileOnly("maven.modrinth:cold-sweat:${coldsweat_modrinth_version}") { transitive = false }
@@ -267,7 +267,7 @@ idea {
     }
 }
 
-// GameTests in every optional-mod setup (Prerelease11.3). Each runs runGameTestServer in a separate Gradle process with
+// GameTests in every optional-mod setup. Each runs runGameTestServer in a separate Gradle process with
 // other project properties (the runtime mods are chosen at configuration time, and Gradle cannot nest a build of the same
 // project); --offline is passed on when this build is offline. gameTestAll runs the four one after another.
 // In IntelliJ: Gradle tool window → Tasks → verification (double-click; can be saved as a run configuration), or the

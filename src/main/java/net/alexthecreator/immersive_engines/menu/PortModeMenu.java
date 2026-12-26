@@ -12,7 +12,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * Engine Port mode screen (Prerelease12.7.1): one button per {@link EnginePortMode}, opened by right-clicking an Engine
+ * Engine Port mode screen: one button per {@link EnginePortMode}, opened by right-clicking an Engine
  * Port of an assembled engine. No slots and no synced data: the screen reads the current mode from the client's block
  * state; a button click (id = mode ordinal) is re-checked and applied by the server ({@link EnginePortBlock#applyMode}).
  */

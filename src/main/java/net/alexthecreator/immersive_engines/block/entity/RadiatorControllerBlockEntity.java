@@ -35,24 +35,29 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
 import java.util.Locale;
+import java.util.Objects;
+import net.alexthecreator.immersive_engines.advancement.IECriteriaTriggers;
+import net.alexthecreator.immersive_engines.compat.climate.AmbientTemperature;
+import net.alexthecreator.immersive_engines.multiblock.HeatEmitter;
+import net.alexthecreator.immersive_engines.multiblock.MultiblockDefinition;
 
 /**
- * Radiator Controller block entity (Prerelease6): owns the Radiator's two tanks ({@link CoolantLoop}: Hot Coolant in →
+ * Radiator Controller block entity: owns the Radiator's two tanks ({@link CoolantLoop}: Hot Coolant in →
  * Coolant out) and cools hot coolant back every tick while the structure is formed and complete, at
  * {@link ExternalCooling#radiatorW} (scaled by the ambient temperature and, on a moving Sable ship, the airflow).
  * The input port (back face, top centre) takes Hot Coolant, the output port (back face, bottom centre) gives Coolant.
  *
- * <p>Prerelease7: tank levels and cooling power are synced to the client for Create's goggle overlay (here and on the
- * two ports); a formed right-click does nothing (Prerelease8).
+ * <p>Tank levels and cooling power are synced to the client for Create's goggle overlay (here and on the
+ * two ports); a formed right-click does nothing.
  */
-public class RadiatorControllerBlockEntity extends BlockEntity implements MultiblockController, net.alexthecreator.immersive_engines.multiblock.HeatEmitter, AnalyzerInfoProvider, IHaveGoggleInformation {
+public class RadiatorControllerBlockEntity extends BlockEntity implements MultiblockController, HeatEmitter, AnalyzerInfoProvider, IHaveGoggleInformation {
     private static final String MSG = "message." + ImmersiveEngines.MOD_ID + ".radiator.";
     private static final double BROKEN_MESSAGE_RANGE = 16.0;
     private static final int SYNC_INTERVAL_TICKS = 10;
     public static final int CAPACITY_MB = 2000;
     /*
      * Radiator ports ignore their mode (their role comes from their position), so the mode only picks the port's look
-     * (Prerelease7.2, no extra block states): the input (top, Hot Coolant in) gets INPUT_PORT_MODE and shows
+     * (no extra block states): the input (top, Hot Coolant in) gets INPUT_PORT_MODE and shows
      * radiator_port_in, the output (bottom, Coolant out) gets OUTPUT_PORT_MODE and shows radiator_port_out. Reset to
      * POWER_OUTPUT when the radiator is unformed.
      */
@@ -104,7 +109,7 @@ public class RadiatorControllerBlockEntity extends BlockEntity implements Multib
 
     /**
      * Its core is about as hot as the Hot Coolant ({@value ExternalCooling#HOT_COOLANT_C} °C) while it works at full
-     * capacity; less as it rejects less (Prerelease11.4, heat felt with Cold Sweat).
+     * capacity; less as it rejects less (heat felt with Cold Sweat).
      */
     @Override
     public double surfaceExcessK() {
@@ -117,8 +122,8 @@ public class RadiatorControllerBlockEntity extends BlockEntity implements Multib
     }
 
     @Override
-    public net.alexthecreator.immersive_engines.multiblock.MultiblockDefinition heatShape() {
-        return net.alexthecreator.immersive_engines.multiblock.IEMultiblocks.RADIATOR;
+    public MultiblockDefinition heatShape() {
+        return IEMultiblocks.RADIATOR;
     }
 
     /** What this radiator could reject right now, W. */
@@ -126,9 +131,9 @@ public class RadiatorControllerBlockEntity extends BlockEntity implements Multib
         return ExternalCooling.radiatorW(ambient.get(level, worldPosition), ExternalCooling.airflowFactor(airSpeedMs));
     }
 
-    /** Air temperature here (Prerelease11.2), see {@link net.alexthecreator.immersive_engines.compat.climate.AmbientTemperature}. */
-    private final net.alexthecreator.immersive_engines.compat.climate.AmbientTemperature.Cache ambient =
-            new net.alexthecreator.immersive_engines.compat.climate.AmbientTemperature.Cache();
+    /** Air temperature here, see {@link net.alexthecreator.immersive_engines.compat.climate.AmbientTemperature}. */
+    private final AmbientTemperature.Cache ambient =
+            new AmbientTemperature.Cache();
 
     public void serverTick() {
         tickCooling();
@@ -176,7 +181,7 @@ public class RadiatorControllerBlockEntity extends BlockEntity implements Multib
         if (level == null || level.isClientSide) {
             return;
         }
-        int hash = java.util.Objects.hash(loop.inputMb(), loop.outputMb(), (int) (coolingW / 100), (int) airSpeedMs, structureAvailable);
+        int hash = Objects.hash(loop.inputMb(), loop.outputMb(), (int) (coolingW / 100), (int) airSpeedMs, structureAvailable);
         if (hash != lastSyncedHash) {
             lastSyncedHash = hash;
             level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), Block.UPDATE_CLIENTS);
@@ -304,7 +309,7 @@ public class RadiatorControllerBlockEntity extends BlockEntity implements Multib
                 structureAvailable = true;
                 syncPortLooks();
                 invalidatePorts();
-                net.alexthecreator.immersive_engines.advancement.IECriteriaTriggers.multiblockFormed(player, IEMultiblocks.RADIATOR.id());
+                IECriteriaTriggers.multiblockFormed(player, IEMultiblocks.RADIATOR.id());
                 yield Component.translatable(MSG + "formed");
             }
             case MultiblockFormation.FormResult.AlreadyFormed already -> Component.translatable(MSG + "formed");

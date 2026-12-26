@@ -13,7 +13,7 @@ import net.neoforged.neoforge.fluids.FluidUtil;
 import net.neoforged.neoforge.fluids.capability.IFluidHandler;
 
 /**
- * Bucket (or other container) ↔ tank interaction with a sound for every fluid (Prerelease11.4). NeoForge's
+ * Bucket (or other container) ↔ tank interaction with a sound for every fluid. NeoForge's
  * {@link FluidUtil} plays only the sound the fluid type defines; other mods' fluids (e.g. Create: Diesel Generators\'
  * fuels) define none, so the vanilla bucket sounds are played for them instead.
  */

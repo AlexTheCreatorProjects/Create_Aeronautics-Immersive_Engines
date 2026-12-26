@@ -6,23 +6,26 @@ import net.alexthecreator.immersive_engines.simulation.engine.EngineUpgrades;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.items.ItemStackHandler;
 import org.jetbrains.annotations.NotNull;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.function.Predicate;
 
 /**
- * The engine controller's {@link EngineUpgrades#SLOTS} upgrade slots (Prerelease5), with the rules shared by the server
+ * The engine controller's {@link EngineUpgrades#SLOTS} upgrade slots, with the rules shared by the server
  * and the client menu: only engine upgrades, one type per slot (so at most three types — no turbo in every slot), and
  * at most {@link EngineUpgrade#maxCount()} of a type (Insulation 4, the others 1). Not exposed as a capability:
  * upgrades go in by hand through the GUI.
  */
 public class EngineUpgradeInventory extends ItemStackHandler {
     private final Runnable onChanged;
-    private final java.util.function.Predicate<EngineUpgrade> allowed;
+    private final Predicate<EngineUpgrade> allowed;
 
     public EngineUpgradeInventory(Runnable onChanged) {
         this(onChanged, upgrade -> true);
     }
 
-    /** {@code allowed}: upgrade types this engine takes (Prerelease12.6, {@code EngineType#allowsUpgrade}). */
-    public EngineUpgradeInventory(Runnable onChanged, java.util.function.Predicate<EngineUpgrade> allowed) {
+    /** {@code allowed}: upgrade types this engine takes ({@code EngineType#allowsUpgrade}). */
+    public EngineUpgradeInventory(Runnable onChanged, Predicate<EngineUpgrade> allowed) {
         super(EngineUpgrades.SLOTS);
         this.onChanged = onChanged;
         this.allowed = allowed;
@@ -65,7 +68,7 @@ public class EngineUpgradeInventory extends ItemStackHandler {
 
     /** What is installed, as the simulation sees it. */
     public EngineUpgrades upgrades() {
-        java.util.List<ItemStack> stacks = new java.util.ArrayList<>();
+        List<ItemStack> stacks = new ArrayList<>();
         for (int slot = 0; slot < getSlots(); slot++) {
             ItemStack stack = getStackInSlot(slot);
             EngineUpgrade type = EngineUpgradeItem.typeOf(stack);

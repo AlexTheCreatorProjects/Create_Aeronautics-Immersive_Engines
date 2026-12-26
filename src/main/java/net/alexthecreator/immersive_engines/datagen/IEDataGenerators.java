@@ -16,6 +16,9 @@ import java.util.Collections;
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
 
+/**
+ * Data generation entry point ({@code runData}): adds every provider of this package to the generator.
+ */
 @EventBusSubscriber(modid = ImmersiveEngines.MOD_ID)
 public class IEDataGenerators {
     @SubscribeEvent

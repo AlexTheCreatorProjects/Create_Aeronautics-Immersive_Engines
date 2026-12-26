@@ -1,7 +1,7 @@
 package net.alexthecreator.immersive_engines.simulation.gearbox;
 
 /**
- * The gearbox's clutch setting, chosen by the player in the gearbox GUI (Prerelease12). Pure.
+ * The gearbox's clutch setting, chosen by the player in the gearbox GUI. Pure.
  * <ul>
  *   <li>{@link #STANDARD}: the centrifugal clutch for fast engines (the I4s): engages from
  *       {@value GearboxMath#CLUTCH_ENGAGE_RPM} input RPM, full {@value GearboxMath#CLUTCH_RATED_NM} N·m from

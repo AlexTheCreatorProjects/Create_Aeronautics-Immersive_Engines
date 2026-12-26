@@ -13,6 +13,14 @@ import net.minecraft.world.inventory.ContainerLevelAccess;
 import net.minecraft.world.inventory.SimpleContainerData;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
+import java.util.ArrayList;
+import java.util.List;
+import net.alexthecreator.immersive_engines.block.entity.EngineUpgradeInventory;
+import net.alexthecreator.immersive_engines.simulation.engine.EngineUpgrades;
+import net.minecraft.world.inventory.Slot;
+import net.neoforged.neoforge.items.IItemHandler;
+import net.neoforged.neoforge.items.SlotItemHandler;
+import org.jetbrains.annotations.Nullable;
 
 /**
  * Engine controller GUI menu (common side). No item slots. Values are synced by vanilla data slots, which are sent as
@@ -26,9 +34,9 @@ public class EngineControllerMenu extends AbstractContainerMenu {
     public static final int DATA_RPM = 2;
     public static final int DATA_THROTTLE_PCT = 3;
     public static final int DATA_TEMP_DECI_C = 4;
-    /** gross combustion torque (before friction/load) */
+    /** Gross combustion torque (before friction/load) */
     public static final int DATA_TORQUE_DECI_NM = 5;
-    /** gross combustion power */
+    /** Gross combustion power */
     public static final int DATA_POWER_DECA_W = 6;
     public static final int DATA_FUEL_MB = 7;
     public static final int DATA_FUEL_CAPACITY_MB = 8;
@@ -41,29 +49,29 @@ public class EngineControllerMenu extends AbstractContainerMenu {
      */
     public static final int DATA_FLAGS = 13;
     // Telemetry page (diagnostics only)
-    /** lifetime running time, whole minutes */
+    /** Lifetime running time, whole minutes */
     public static final int DATA_RUN_MINUTES = 14;
-    /** lifetime successful starts (state reached RUNNING) */
+    /** Lifetime successful starts (state reached RUNNING) */
     public static final int DATA_STARTS = 15;
-    /** lifetime fuel burnt, whole litres (1 L = 1000 mB) */
+    /** Lifetime fuel burnt, whole litres (1 L = 1000 mB) */
     public static final int DATA_FUEL_USED_L = 16;
     /** 0 = no drivetrain network cached, else HighSpeedNetwork.Status ordinal + 1 */
     public static final int DATA_NET_STATUS = 17;
     public static final int DATA_NET_NODES = 18;
     public static final int DATA_NET_MEMBERS = 19;
-    /** formed Engine Ports in power-output mode */
+    /** Formed Engine Ports in power-output mode */
     public static final int DATA_POWER_PORTS = 20;
-    /** strongest start/stop signal, −1 = no such port */
+    /** Strongest start/stop signal, −1 = no such port */
     public static final int DATA_RS_START_SIGNAL = 21;
-    /** strongest throttle signal, −1 = no such port */
+    /** Strongest throttle signal, −1 = no such port */
     public static final int DATA_RS_THROTTLE_SIGNAL = 22;
-    /** formed redstone-output ports */
+    /** Formed redstone-output ports */
     public static final int DATA_RS_OUTPUT_PORTS = 23;
     /** Engine condition, 0..1000 (‰). */
     public static final int DATA_CONDITION_PERMILLE = 24;
     /** Oil life, 0..1000 (‰). */
     public static final int DATA_OIL_PERMILLE = 25;
-    /** External cooling (Prerelease6): coolant tank mB, hot coolant tank mB, heat carried off in daW. */
+    /** External cooling: coolant tank mB, hot coolant tank mB, heat carried off in daW. */
     public static final int DATA_COOLANT_IN_MB = 26;
     public static final int DATA_COOLANT_OUT_MB = 27;
     public static final int DATA_EXT_COOLING_DECA_W = 28;
@@ -71,13 +79,13 @@ public class EngineControllerMenu extends AbstractContainerMenu {
 
     private static final double MAX_USE_DISTANCE_SQ = 8.0 * 8.0;
 
-    // Upgrades page (Prerelease5): slot positions inside the 244×184 panel.
+    // Upgrades page: slot positions inside the 244×184 panel.
     public static final int UPGRADE_SLOT_X = 12;
     public static final int UPGRADE_SLOT_Y = 30;
     public static final int UPGRADE_SLOT_STEP = 24;
     public static final int INVENTORY_X = 42;
     public static final int INVENTORY_Y = 102;
-    private static final int UPGRADE_SLOTS = net.alexthecreator.immersive_engines.simulation.engine.EngineUpgrades.SLOTS;
+    private static final int UPGRADE_SLOTS = EngineUpgrades.SLOTS;
     private static final int PLAYER_SLOTS = 36;
 
     /** Client only: the screen shows the upgrades page (slots are inactive on the other pages). */
@@ -92,13 +100,13 @@ public class EngineControllerMenu extends AbstractContainerMenu {
     }
 
     private EngineControllerMenu(int containerId, Inventory playerInventory, BlockPos pos, ContainerData data) {
-        this(containerId, playerInventory, pos, data, new net.alexthecreator.immersive_engines.block.entity.EngineUpgradeInventory(() -> {
+        this(containerId, playerInventory, pos, data, new EngineUpgradeInventory(() -> {
         }, upgrade -> !(playerInventory.player.level().getBlockEntity(pos) instanceof EngineControllerBlockEntity be)
                 || be.engineType().allowsUpgrade(upgrade)));
     }
 
-    /** Client and server: the engine type (Prerelease12.6), or null if the controller is gone. */
-    public net.alexthecreator.immersive_engines.api.engine.@org.jetbrains.annotations.Nullable EngineType engineType() {
+    /** Client and server: the engine type, or null if the controller is gone. */
+    public net.alexthecreator.immersive_engines.api.engine.@Nullable EngineType engineType() {
         return access.evaluate((level, pos) -> level.getBlockEntity(pos) instanceof EngineControllerBlockEntity be ? be.engineType() : null, null);
     }
 
@@ -108,7 +116,7 @@ public class EngineControllerMenu extends AbstractContainerMenu {
     }
 
     private EngineControllerMenu(int containerId, Inventory playerInventory, BlockPos pos, ContainerData data,
-                                 net.neoforged.neoforge.items.IItemHandler upgrades) {
+                                 IItemHandler upgrades) {
         super(IEMenuTypes.ENGINE_CONTROLLER.get(), containerId);
         checkContainerDataCount(data, DATA_COUNT);
         this.access = ContainerLevelAccess.create(playerInventory.player.level(), pos);
@@ -142,7 +150,7 @@ public class EngineControllerMenu extends AbstractContainerMenu {
 
     @Override
     public ItemStack quickMoveStack(Player player, int index) {
-        net.minecraft.world.inventory.Slot slot = slots.get(index);
+        Slot slot = slots.get(index);
         if (!slot.hasItem()) {
             return ItemStack.EMPTY;
         }
@@ -166,12 +174,12 @@ public class EngineControllerMenu extends AbstractContainerMenu {
     // ---------------------------------------------------------------- upgrades page slots
 
     /** Upgrades currently in the upgrade slots (client: as synced). */
-    public net.alexthecreator.immersive_engines.simulation.engine.EngineUpgrades installedUpgrades() {
-        java.util.List<ItemStack> stacks = new java.util.ArrayList<>();
+    public EngineUpgrades installedUpgrades() {
+        List<ItemStack> stacks = new ArrayList<>();
         for (int i = 0; i < UPGRADE_SLOTS; i++) {
             stacks.add(slots.get(i).getItem());
         }
-        return net.alexthecreator.immersive_engines.block.entity.EngineUpgradeInventory.summarize(stacks);
+        return EngineUpgradeInventory.summarize(stacks);
     }
 
     /** Client: called by the screen when the page changes. */
@@ -180,19 +188,19 @@ public class EngineControllerMenu extends AbstractContainerMenu {
     }
 
     /** An upgrade slot: rules (type, per-type limit, no duplicate types) come from the EngineUpgradeInventory. */
-    private final class PageSlot extends net.neoforged.neoforge.items.SlotItemHandler {
-        PageSlot(net.neoforged.neoforge.items.IItemHandler handler, int index, int x, int y) {
+    private final class PageSlot extends SlotItemHandler {
+        PageSlot(IItemHandler handler, int index, int x, int y) {
             super(handler, index, x, y);
         }
 
         /**
          * Per-type limit (Insulation 4, others 1). NeoForge 21.1.265's SlotItemHandler only uses the handler's slot limit
-         * here (4 for every slot), which let the GUI put 4 of any upgrade in (user report, Prerelease5.1).
+         * here (4 for every slot), which let the GUI put 4 of any upgrade in (user report).
          */
         @Override
         public int getMaxStackSize(ItemStack stack) {
             return Math.min(super.getMaxStackSize(stack),
-                    net.alexthecreator.immersive_engines.block.entity.EngineUpgradeInventory.maxCount(stack));
+                    EngineUpgradeInventory.maxCount(stack));
         }
 
         @Override
@@ -202,7 +210,7 @@ public class EngineControllerMenu extends AbstractContainerMenu {
     }
 
     /** Player inventory slot, shown only on the upgrades page. */
-    private final class PlayerPageSlot extends net.minecraft.world.inventory.Slot {
+    private final class PlayerPageSlot extends Slot {
         PlayerPageSlot(Inventory inventory, int index, int x, int y) {
             super(inventory, index, x, y);
         }

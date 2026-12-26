@@ -69,7 +69,7 @@ class FormedShapeDataTest {
                 data.values().forEach(boxes -> assertFalse(boxes.isEmpty(), block));
             }
         }
-        // Per-multiblock part shapes (Prerelease10.3).
+        // Per-multiblock part shapes.
         try (Stream<Path> paths = Files.list(dir.resolve("multiblock"))) {
             for (String multiblock : paths.map(p -> p.getFileName().toString().replace(".json", "")).toList()) {
                 FormedShapeData.PartShapeFile file = FormedShapeData.loadMultiblock(FormedShapeData.classpath(), "immersive_engines", multiblock);

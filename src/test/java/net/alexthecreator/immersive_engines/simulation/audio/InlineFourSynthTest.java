@@ -75,7 +75,7 @@ class InlineFourSynthTest {
         }
     }
 
-    /** Prerelease11.1: the diesel voice stays in range and clatters (more energy at high frequencies) at idle. */
+    /** The diesel voice stays in range and clatters (more energy at high frequencies) at idle. */
     @Test
     void dieselClattersAtIdle() {
         double petrol = harshness(new InlineFourSynth(5)), diesel = harshness(new InlineFourSynth(5, InlineFourSynth.Voice.DIESEL));

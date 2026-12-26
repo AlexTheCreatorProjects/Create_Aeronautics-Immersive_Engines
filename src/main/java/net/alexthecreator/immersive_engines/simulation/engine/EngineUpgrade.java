@@ -3,7 +3,7 @@ package net.alexthecreator.immersive_engines.simulation.engine;
 import java.util.Locale;
 
 /**
- * Engine upgrade types (Prerelease5). Each is an item placed into one of the engine controller's
+ * Engine upgrade types. Each is an item placed into one of the engine controller's
  * {@link EngineUpgrades#SLOTS} upgrade slots; one slot per type, at most {@link #maxCount()} of a type. The effects are
  * in {@link EngineUpgrades}. Serialized names are item ids (without "_upgrade") — never rename them.
  */

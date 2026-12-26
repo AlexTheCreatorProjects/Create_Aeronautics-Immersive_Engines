@@ -12,6 +12,8 @@ import net.minecraft.world.item.Items;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.registries.DeferredItem;
 import net.neoforged.neoforge.registries.DeferredRegister;
+import net.alexthecreator.immersive_engines.item.custom.EngineUpgradeItem;
+import net.alexthecreator.immersive_engines.simulation.engine.EngineUpgrade;
 
 /** Item registrations. Block items are registered alongside their blocks in IEBlocks. */
 public class IEItems {
@@ -35,26 +37,26 @@ public class IEItems {
             () -> new EngineServiceItem(new Item.Properties().stacksTo(16),
                     "tooltip.immersive_engines.engine_repair_kit"));
 
-    /** Rotors for the Gigantic Propeller (Stage 11); durability = blade fatigue. */
+    /** Rotors for the Gigantic Propeller; durability = blade fatigue. */
     public static final DeferredItem<GiganticRotorItem> GIGANTIC_ROTOR_8 = ITEMS.register("gigantic_rotor_8",
             () -> new GiganticRotorItem(new Item.Properties(), GiganticRotor.RADIUS_8));
     public static final DeferredItem<GiganticRotorItem> GIGANTIC_ROTOR_16 = ITEMS.register("gigantic_rotor_16",
             () -> new GiganticRotorItem(new Item.Properties(), GiganticRotor.RADIUS_16));
 
-    /** Engine upgrades (Prerelease5), see simulation/engine/EngineUpgrades. */
-    public static final DeferredItem<net.alexthecreator.immersive_engines.item.custom.EngineUpgradeItem> INSULATION_UPGRADE = upgrade(
-            net.alexthecreator.immersive_engines.simulation.engine.EngineUpgrade.INSULATION);
-    public static final DeferredItem<net.alexthecreator.immersive_engines.item.custom.EngineUpgradeItem> AIR_COOLING_UPGRADE = upgrade(
-            net.alexthecreator.immersive_engines.simulation.engine.EngineUpgrade.AIR_COOLING);
-    public static final DeferredItem<net.alexthecreator.immersive_engines.item.custom.EngineUpgradeItem> TURBOCHARGER_UPGRADE = upgrade(
-            net.alexthecreator.immersive_engines.simulation.engine.EngineUpgrade.TURBOCHARGER);
-    public static final DeferredItem<net.alexthecreator.immersive_engines.item.custom.EngineUpgradeItem> ALTERNATOR_UPGRADE = upgrade(
-            net.alexthecreator.immersive_engines.simulation.engine.EngineUpgrade.ALTERNATOR);
+    /** Engine upgrades, see simulation/engine/EngineUpgrades. */
+    public static final DeferredItem<EngineUpgradeItem> INSULATION_UPGRADE = upgrade(
+            EngineUpgrade.INSULATION);
+    public static final DeferredItem<EngineUpgradeItem> AIR_COOLING_UPGRADE = upgrade(
+            EngineUpgrade.AIR_COOLING);
+    public static final DeferredItem<EngineUpgradeItem> TURBOCHARGER_UPGRADE = upgrade(
+            EngineUpgrade.TURBOCHARGER);
+    public static final DeferredItem<EngineUpgradeItem> ALTERNATOR_UPGRADE = upgrade(
+            EngineUpgrade.ALTERNATOR);
 
-    private static DeferredItem<net.alexthecreator.immersive_engines.item.custom.EngineUpgradeItem> upgrade(
-            net.alexthecreator.immersive_engines.simulation.engine.EngineUpgrade type) {
+    private static DeferredItem<EngineUpgradeItem> upgrade(
+            EngineUpgrade type) {
         return ITEMS.register(type.id() + "_upgrade",
-                () -> new net.alexthecreator.immersive_engines.item.custom.EngineUpgradeItem(new Item.Properties(), type));
+                () -> new EngineUpgradeItem(new Item.Properties(), type));
     }
 
     public static void register(IEventBus eventBus) {

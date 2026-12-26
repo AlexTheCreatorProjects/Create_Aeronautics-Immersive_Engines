@@ -111,7 +111,7 @@ class EngineControllerTest {
         assertEquals(0, env.energyUsed, "nothing drawn");
     }
 
-    /** Prerelease3.2: when the buffer runs dry below firing speed it stalls at once instead of "cranking" until the timeout. */
+    /** When the buffer runs dry below firing speed it stalls at once instead of "cranking" until the timeout. */
     @Test
     void starterEnergyRunningOutBelowFiringSpeedStallsImmediately() {
         FakeEnv env = new FakeEnv(1000, I4.starterEnergyPerTick() * I4.minCrankTicks()); // just enough to be allowed to start

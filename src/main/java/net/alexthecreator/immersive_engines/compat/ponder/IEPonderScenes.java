@@ -6,6 +6,10 @@ import net.alexthecreator.immersive_engines.compat.ponder.scenes.OperationScenes
 import net.createmod.ponder.api.registration.PonderSceneRegistrationHelper;
 import net.minecraft.resources.ResourceLocation;
 
+/**
+ * Registers every Ponder storyboard: which item shows which scene (schematic under {@code assets/immersive_engines/ponder/})
+ * and its tag. Scene texts need English lang keys ({@code immersive_engines.ponder.<scene>.header} / {@code text_N}).
+ */
 public class IEPonderScenes {
     private static final String BUILD_PATH = "engine/building/";
     private static final String OPERATE_PATH = "engine/operation/";

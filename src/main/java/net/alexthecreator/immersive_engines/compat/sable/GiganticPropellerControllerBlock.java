@@ -30,6 +30,7 @@ import net.minecraft.world.phys.BlockHitResult;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
+import net.minecraft.world.item.context.BlockPlaceContext;
 
 /**
  * Gigantic Propeller Controller. FACING (any of six directions) is the rotor side; the high-speed input is the back
@@ -61,7 +62,7 @@ public class GiganticPropellerControllerBlock extends FacingBlock implements Ent
      * controller against the back of the casing cube faces it into the cube; sneak-place to face away instead.
      */
     @Override
-    public BlockState getStateForPlacement(net.minecraft.world.item.context.BlockPlaceContext context) {
+    public BlockState getStateForPlacement(BlockPlaceContext context) {
         Direction clicked = context.getClickedFace();
         boolean sneaking = context.getPlayer() != null && context.getPlayer().isShiftKeyDown();
         return defaultBlockState().setValue(FACING, sneaking ? clicked : clicked.getOpposite());

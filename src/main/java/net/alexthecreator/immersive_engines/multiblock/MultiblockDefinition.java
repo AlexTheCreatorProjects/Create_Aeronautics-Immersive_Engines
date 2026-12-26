@@ -15,8 +15,8 @@ import java.util.Set;
 import java.util.function.Supplier;
 
 /**
- * A multiblock: its controller, and its members read from its structure file ({@link MultiblockTemplate},
- * Prerelease10.2) plus the few roles only code knows (alternatives, formed pieces, formed replacements), declared with
+ * A multiblock: its controller, and its members read from its structure file ({@link MultiblockTemplate})
+ * plus the few roles only code knows (alternatives, formed pieces, formed replacements), declared with
  * {@link #builder}. The structure file is read on first use of {@link #members()} (after registration), from the mod
  * jar. Validation/formation mechanics live in {@link StructureValidator} and {@link MultiblockFormation}.
  */

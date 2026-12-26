@@ -29,10 +29,11 @@ import java.util.List;
 import java.util.EnumMap;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.Locale;
 
 /**
  * Blockstates, block models and block-item models.
- * Textures: generated pixel art (Prerelease12.7, scratch Art.java), meant to be replaced by hand-made ones freely.
+ * Textures: generated pixel art (scratch Art.java), meant to be replaced by hand-made ones freely.
  */
 public class IEBlockStateProvider extends BlockStateProvider {
     private static final ResourceLocation ANDESITE_CASING = ResourceLocation.fromNamespaceAndPath("create", "block/andesite_casing");
@@ -51,18 +52,18 @@ public class IEBlockStateProvider extends BlockStateProvider {
         splitPart(IEBlocks.SIMPLE_4_STROKE_I4_GASOLINE_ENGINE_CONTROLLER,
                 models().orientable(name(IEBlocks.SIMPLE_4_STROKE_I4_GASOLINE_ENGINE_CONTROLLER), casingTex,
                         tex("simple_4_stroke_i4_gasoline_engine_controller_front"), casingTex), true);
-        // Diesel I4 (Prerelease11; its own formed model since 12.7).
+        // Diesel I4.
         splitPart(IEBlocks.SIMPLE_4_STROKE_I4_DIESEL_ENGINE_CONTROLLER,
                 models().orientable(name(IEBlocks.SIMPLE_4_STROKE_I4_DIESEL_ENGINE_CONTROLLER), casingTex,
                         tex("simple_4_stroke_i4_diesel_engine_controller_front"), casingTex), true);
-        // Prerelease12.5: Gigantic Marine Diesel, Electric Engine and Turbofan, each formed as its cell of its split model.
+        // Gigantic Marine Diesel, Electric Engine and Turbofan, each formed as its cell of its split model.
         splitPart(IEBlocks.GIGANTIC_MARINE_DIESEL_CONTROLLER, models().orientable(name(IEBlocks.GIGANTIC_MARINE_DIESEL_CONTROLLER),
                 casingTex, tex("gigantic_marine_diesel_controller_front"), casingTex), true);
         splitPart(IEBlocks.ELECTRIC_ENGINE_CONTROLLER, models().orientable(name(IEBlocks.ELECTRIC_ENGINE_CONTROLLER),
                 casingTex, tex("electric_engine_controller_front"), casingTex), true);
         splitPart(IEBlocks.TURBOFAN_CONTROLLER, models().orientable(name(IEBlocks.TURBOFAN_CONTROLLER),
                 casingTex, tex("turbofan_controller_front"), casingTex), true);
-        // Members are plain blocks; formed, they become Multiblock Parts (Prerelease10.3) drawing their cell.
+        // Members are plain blocks; formed, they become Multiblock Parts drawing their cell.
         blockWithItem(IEBlocks.ENGINE_CASING);
         enginePort(sidePort);
         blockWithItem(IEBlocks.ENGINE_CYLINDER);
@@ -72,10 +73,10 @@ public class IEBlockStateProvider extends BlockStateProvider {
         simpleBlockItem(IEBlocks.ENGINE_MAINTENANCE_HATCH.get(), hatch);
         blockWithItem(IEBlocks.ENGINE_FUEL_TANK);
         multiblockPart();
-        // Radiator (Prerelease6): controller unformed = casing cube with its panel; formed = its cell of the radiator model.
+        // Radiator: controller unformed = casing cube with its panel; formed = its cell of the radiator model.
         splitPart(IEBlocks.RADIATOR_CONTROLLER,
                 models().orientable(name(IEBlocks.RADIATOR_CONTROLLER), tex("radiator_casing"), tex("radiator_controller_front"),
-                        tex("radiator_casing")), true); // all but the front: Radiator Casing (Prerelease8)
+                        tex("radiator_casing")), true); // all but the front: Radiator Casing
 
         gearboxes();
 
@@ -99,7 +100,7 @@ public class IEBlockStateProvider extends BlockStateProvider {
                 tex("high_speed_large_propeller_side"), tex("high_speed_large_propeller_front"));
         facingWithItem(IEBlocks.LARGE_PROPELLER_MOUNT, tex("large_propeller_mount_side"),
                 tex("large_propeller_mount_side"), tex("large_propeller_mount_front"));
-        // Gigantic propeller (own textures since Prerelease12.7): controller = hub face, high-speed port on its back, casing =
+        // Gigantic propeller (own textures): controller = hub face, high-speed port on its back, casing =
         // plain cube (formed or not). The rotor is drawn by the client from models/block/rotor/*.json.
         facingWithItem(IEBlocks.GIGANTIC_PROPELLER_CONTROLLER, tex("gigantic_propeller_controller_side"),
                 tex("high_speed_converter_back"), tex("gigantic_propeller_controller_front"));
@@ -148,7 +149,7 @@ public class IEBlockStateProvider extends BlockStateProvider {
      * by the renderer/visual is visible in the open 4 px on the Create side. directionalBlock rotates up to FACING.
      */
     /**
-     * Alternator (Power Grid only, own textures since Prerelease12.7): terminal face on the front (north), shaft side =
+     * Alternator (Power Grid only, own textures): terminal face on the front (north), shaft side =
      * converter back (high-speed port).
      */
     private void alternator() {
@@ -224,7 +225,7 @@ public class IEBlockStateProvider extends BlockStateProvider {
         ModelFile plain = cubeAll(IEBlocks.ENGINE_PORT.get());
         Map<EnginePortMode.Group, ModelFile> engineByGroup = new EnumMap<>(EnginePortMode.Group.class);
         for (EnginePortMode.Group group : EnginePortMode.Group.values()) {
-            String id = group.name().toLowerCase(java.util.Locale.ROOT);
+            String id = group.name().toLowerCase(Locale.ROOT);
             engineByGroup.put(group, models().getBuilder("block/formed/i4/side_port_" + id).parent(enginePiece)
                     .texture("port", tex("engine_port_" + id)));
         }
@@ -233,17 +234,17 @@ public class IEBlockStateProvider extends BlockStateProvider {
         ModelFile gearboxInput = gearboxPortModel("port_input", Direction.EAST);
         ModelFile gearboxOutput = gearboxPortModel("port_output", Direction.WEST);
         // Radiator ports (user models): authored with the pipe pointing south (+Z, the back face) for a controller facing
-        // north, so no extra rotation (Prerelease8). Which port is which comes from the mode the radiator sets
+        // north, so no extra rotation. Which port is which comes from the mode the radiator sets
         // (RadiatorControllerBlockEntity.syncPortLooks): cold side = bottom = "out", anything else = top = "in".
         ModelFile radiatorPortIn = models().getExistingFile(modLoc("block/formed/radiator/radiator_port_in"));
         ModelFile radiatorPortOut = models().getExistingFile(modLoc("block/formed/radiator/radiator_port_out"));
-        // Prerelease12.6: fuel and coolant ports in solid walls carry a Create pipe (like the I4 skirt's fuel pipe), along Z.
+        // fuel and coolant ports in solid walls carry a Create pipe (like the I4 skirt's fuel pipe), along Z.
         ModelFile fullPipe = models().getExistingFile(modLoc("block/formed/port_full_pipe"));
-        // Prerelease12.5: ports in solid walls (marine diesel, electric engine, turbofan): a whole Engine Casing block with the
+        // ports in solid walls (marine diesel, electric engine, turbofan): a whole Engine Casing block with the
         // stub (mode group texture) through it, 1 px proud of both faces; along X (ENGINE_FULL), turned for ENGINE_FULL_CROSS.
         Map<EnginePortMode.Group, ModelFile> fullByGroup = new EnumMap<>(EnginePortMode.Group.class);
         for (EnginePortMode.Group group : EnginePortMode.Group.values()) {
-            String id = group.name().toLowerCase(java.util.Locale.ROOT);
+            String id = group.name().toLowerCase(Locale.ROOT);
             BlockModelBuilder full = models().getBuilder("block/formed/port_full/" + id).parent(models().getExistingFile(mcLoc("block/block")))
                     .texture("casing", tex("formed/plate")).texture("port", tex("engine_port_" + id)).texture("particle", tex("formed/plate"));
             full.element().from(0, 0, 0).to(16, 16, 16).allFaces((dir, face) -> face.texture("#casing"));
@@ -257,7 +258,7 @@ public class IEBlockStateProvider extends BlockStateProvider {
             });
             fullByGroup.put(group, full);
         }
-        // Prerelease10.4: what the port is formed into (engine, gearbox input/output, radiator) is in its block entity,
+        // what the port is formed into (engine, gearbox input/output, radiator) is in its block entity,
         // not its blockstate: one model per mode lists the look of every kind (loader immersive_engines:engine_port).
         Map<EnginePortMode, ModelFile> formedByMode = new EnumMap<>(EnginePortMode.class);
         for (EnginePortMode mode : EnginePortMode.values()) {
@@ -315,14 +316,14 @@ public class IEBlockStateProvider extends BlockStateProvider {
     private record SplitModel(MultiblockDefinition def, String model, String dir) {
     }
 
-    // Prerelease12.7: each I4 has its own generated model (were one shared placeholder)
+    // each I4 has its own generated model (were one shared placeholder)
     private static final SplitModel I4_SPLIT = new SplitModel(IEMultiblocks.SIMPLE_4_STROKE_I4_GASOLINE_ENGINE, "block/formed/i4/gasoline", "i4");
     private static final SplitModel DIESEL_I4_SPLIT = new SplitModel(IEMultiblocks.SIMPLE_4_STROKE_I4_DIESEL_ENGINE, "block/formed/i4/diesel", "i4_diesel");
     private static final SplitModel RADIATOR_SPLIT = new SplitModel(IEMultiblocks.RADIATOR, RADIATOR_MODEL, "radiator");
     private final Map<String, ModelFile> splitCells = new HashMap<>();
 
     /** The split model a formed controller shows (its cell 0,0,0). */
-    // Prerelease12.5: generated blocky models (scratch generator Gen.java), see models/block/formed/<dir>/
+    // generated blocky models (scratch generator Gen.java), see models/block/formed/<dir>/
     private static final SplitModel MARINE_SPLIT = new SplitModel(IEMultiblocks.GIGANTIC_MARINE_DIESEL, "block/formed/marine/marine", "marine");
     private static final SplitModel ELECTRIC_SPLIT = new SplitModel(IEMultiblocks.ELECTRIC_ENGINE, "block/formed/electric/electric", "electric");
     private static final SplitModel TURBOFAN_SPLIT = new SplitModel(IEMultiblocks.TURBOFAN, "block/formed/turbofan/turbofan", "turbofan");
@@ -357,7 +358,7 @@ public class IEBlockStateProvider extends BlockStateProvider {
             if (formed.isFormed()) {
                 SplitModel split = splitFor(state);
 
-                Vec3i cell = Vec3i.ZERO; // only controllers use this since Prerelease10.3
+                Vec3i cell = Vec3i.ZERO; // only controllers use this
                 return ConfiguredModel.builder().modelFile(splitCell(split, cell)).rotationY(yRotation(formed.facing())).build();
             }
             ConfiguredModel.Builder<?> builder = ConfiguredModel.builder().modelFile(unformed);
@@ -399,7 +400,7 @@ public class IEBlockStateProvider extends BlockStateProvider {
         simpleBlockItem(block.get(), unformed);
     }
     /**
-     * Multiblock Part (Prerelease10.3): one hand-written model (src/main/resources/.../models/block/multiblock_part.json,
+     * Multiblock Part: one hand-written model (src/main/resources/.../models/block/multiblock_part.json,
      * loader {@code immersive_engines:multiblock_part}) that draws whatever the part's block entity says, rotated to the
      * structure facing. No item.
      */

@@ -12,19 +12,22 @@ import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
 import java.util.function.Supplier;
+import net.alexthecreator.immersive_engines.api.engine.EngineTypes;
 
+/**
+ * Block entity type registrations (deferred register): every block entity type of the mod, including the optional-mod ones.
+ */
 public class IEBlockEntities {
     public static final DeferredRegister<BlockEntityType<?>> BLOCK_ENTITY_TYPES =
             DeferredRegister.create(Registries.BLOCK_ENTITY_TYPE, ImmersiveEngines.MOD_ID);
 
     /**
-     * Shared by all engine controller blocks: those of every registered engine type (Prerelease11,
-     * {@link net.alexthecreator.immersive_engines.api.engine.EngineTypes}; addons register theirs in their constructor).
+     * Shared by all engine controller blocks: those of every registered engine type ({@link net.alexthecreator.immersive_engines.api.engine.EngineTypes}; addons register theirs in their constructor).
      */
     public static final Supplier<BlockEntityType<EngineControllerBlockEntity>> ENGINE_CONTROLLER =
             BLOCK_ENTITY_TYPES.register("engine_controller", () -> BlockEntityType.Builder.of(
                     EngineControllerBlockEntity::new,
-                    net.alexthecreator.immersive_engines.api.engine.EngineTypes.controllerBlocks()
+                    EngineTypes.controllerBlocks()
             ).build(null));
 
     /** Shared by both gearbox controllers (the block decides the kind). */
@@ -77,7 +80,7 @@ public class IEBlockEntities {
             BLOCK_ENTITY_TYPES.register("fuel_tank", () -> BlockEntityType.Builder.of(
                     FuelTankBlockEntity::new, IEBlocks.ENGINE_FUEL_TANK.get()).build(null));
 
-    /** Multiblock Part (Prerelease10.3): multiblock id + offset from the controller. */
+    /** Multiblock Part: multiblock id + offset from the controller. */
     public static final Supplier<BlockEntityType<MultiblockPartBlockEntity>> MULTIBLOCK_PART =
             BLOCK_ENTITY_TYPES.register("multiblock_part", () -> BlockEntityType.Builder.of(
                     MultiblockPartBlockEntity::new, IEBlocks.MULTIBLOCK_PART.get()).build(null));

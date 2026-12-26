@@ -24,6 +24,9 @@ import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.EnumProperty;
 import net.minecraft.world.level.block.state.properties.Property;
 
+/**
+ * Ponder scenes that show how to use a built engine: Engine Port modes, fuel, energy and redstone.
+ */
 public class OperationScenes {
     private static void cyclePorts(SceneBuilder scene, BlockPos pos) {
         scene.world().modifyBlock(pos, blockState ->

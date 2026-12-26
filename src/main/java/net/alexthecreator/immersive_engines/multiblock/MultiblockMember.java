@@ -15,7 +15,7 @@ import java.util.Set;
 import java.util.function.Supplier;
 
 /**
- * One required position of a multiblock (Prerelease10.2: read from the structure file, see {@link MultiblockTemplate}).
+ * One required position of a multiblock (read from the structure file, see {@link MultiblockTemplate}).
  *
  * <p>The block must match <b>exactly</b>: same block and the same blockstate as in the structure file, rotated with
  * the structure (e.g. a hatch or a hopper must face the right way). Only runtime properties that say nothing about
@@ -93,7 +93,7 @@ public final class MultiblockMember {
         static final Set<Property<?>> PROPERTIES = Set.of(MultiblockFormation.FORMED,
                 EnginePortBlock.MODE, EnginePortBlock.GEARBOX, BlockStateProperties.WATERLOGGED, BlockStateProperties.POWERED, BlockStateProperties.ENABLED,
                 BlockStateProperties.LIT,
-                // Scaffolding (Prerelease12, the marine diesel's walkway): its support distance depends on what is below
+                // Scaffolding (the marine diesel's walkway): its support distance depends on what is below
                 BlockStateProperties.STABILITY_DISTANCE, BlockStateProperties.BOTTOM);
     }
 

@@ -6,6 +6,7 @@ import net.minecraft.core.Vec3i;
 
 import java.util.ArrayList;
 import java.util.List;
+import net.minecraft.world.level.block.Rotation;
 
 /**
  * Pure coordinate math for multiblock layouts (no world access, unit-testable).
@@ -64,9 +65,9 @@ public final class StructureOrientation {
     }
 
     /** The rotation turning a horizontal {@code from} into a horizontal {@code to}. */
-    public static net.minecraft.world.level.block.Rotation rotation(Direction from, Direction to) {
+    public static Rotation rotation(Direction from, Direction to) {
         int quarterTurns = Math.floorMod(to.get2DDataValue() - from.get2DDataValue(), 4); // 2D order: S, W, N, E (clockwise)
-        return net.minecraft.world.level.block.Rotation.values()[quarterTurns];
+        return Rotation.values()[quarterTurns];
     }
 
     private static int dot(Vec3i v, Direction d) {

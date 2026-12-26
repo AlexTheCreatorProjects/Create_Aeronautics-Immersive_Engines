@@ -80,7 +80,7 @@ public final class EngineRedstone {
         return 1 + (int) Math.floor(14.0 * Math.min(1.0, (double) amount / capacity));
     }
 
-    /** Output level of a redstone-output port mode (0 for other modes). Temperature: 0 at the ambient temperature, 15 at overheating (Prerelease11.3). */
+    /** Output level of a redstone-output port mode (0 for other modes). Temperature: 0 at the ambient temperature, 15 at overheating. */
     public static int outputLevel(EnginePortMode mode, EngineState state, double rpm, double shaftTorqueNm,
                                   double temperatureC, double ambientC, int fuelMb, int fuelCapacityMb, EngineDefinition def) {
         return switch (mode) {

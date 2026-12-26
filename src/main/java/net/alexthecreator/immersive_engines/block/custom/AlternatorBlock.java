@@ -18,6 +18,12 @@ import net.minecraft.world.level.block.state.BlockState;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
+import net.alexthecreator.immersive_engines.ImmersiveEngines;
+import net.minecraft.ChatFormatting;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.TooltipFlag;
 
 /**
  * Alternator (Create: Power Grid only — registered only when Power Grid is installed, see {@code IEBlocks.ALTERNATOR}).
@@ -38,11 +44,11 @@ public class AlternatorBlock extends HorizontalFacingBlock implements EntityBloc
     }
 
     @Override
-    public void appendHoverText(net.minecraft.world.item.ItemStack stack, net.minecraft.world.item.Item.TooltipContext context,
-                                List<net.minecraft.network.chat.Component> tooltip, net.minecraft.world.item.TooltipFlag flag) {
+    public void appendHoverText(ItemStack stack, Item.TooltipContext context,
+                                List<Component> tooltip, TooltipFlag flag) {
         super.appendHoverText(stack, context, tooltip, flag);
-        tooltip.add(net.minecraft.network.chat.Component.translatable("tooltip." + net.alexthecreator.immersive_engines.ImmersiveEngines.MOD_ID
-                + ".alternator").withStyle(net.minecraft.ChatFormatting.GRAY));
+        tooltip.add(Component.translatable("tooltip." + ImmersiveEngines.MOD_ID
+                + ".alternator").withStyle(ChatFormatting.GRAY));
     }
 
     @Override

@@ -40,7 +40,7 @@ public final class InlineFourSynth {
     private static final double OUTPUT_GAIN = 0.55;
 
     /**
-     * The character of one engine kind (Prerelease11.1). Pure numbers, so an {@code EngineType} can carry one.
+     * The character of one engine kind. Pure numbers, so an {@code EngineType} can carry one.
      *
      * @param pulseDegrees     crank degrees an exhaust pulse lasts
      * @param headerMs         header pipe length as a delay (its resonance)
@@ -57,14 +57,14 @@ public final class InlineFourSynth {
      * @param runUnevenness    the same while running (idle lumpiness)
      * @param compressionPuff  the puff of a compression stroke without combustion
      * @param starterRatio     ring gear : pinion (starter motor speed per crank speed)
-     * @param kind             what makes the sound (Prerelease12.5): pistons (everything above), or an electric motor or
+     * @param kind             what makes the sound: pistons (everything above), or an electric motor or
      *                         turbine voice (then only the starter values are used)
      */
     public record Voice(double pulseDegrees, double headerMs, double tailPipeMs, double mufflerHz, double chamberHz,
                         double chamberGain, double idlePulse, double knock, double intakeBase, double intakeLoad,
                         double crankUnevenness, double runUnevenness, double compressionPuff, double starterRatio,
                         Kind kind) {
-        /** Sound source (Prerelease12.5). */
+        /** Sound source. */
         public enum Kind {
             PISTON,
             /** Motor tone and inverter whine rising with speed, louder under load. */
@@ -78,13 +78,13 @@ public final class InlineFourSynth {
         /** Diesel inline-four: clatter, deeper and lumpier, constant intake roar, heavy slow cranking. */
         public static final Voice DIESEL = new Voice(140, 4.6, 13.5, 750, 95, 0.5, 0.65, 1.0, 0.045, 0.015, 0.4, 0.045, 0.24, 10, Kind.PISTON);
         /**
-         * Gigantic Marine Diesel (Prerelease12.4): the diesel voice made heavier: longer pulses, bigger pipes, a deeper
+         * Gigantic Marine Diesel: the diesel voice made heavier: longer pulses, bigger pipes, a deeper
          * muffler and chamber with more boom, stronger clatter and compression puffs, lumpier.
          */
         public static final Voice MARINE_DIESEL = new Voice(155, 7.0, 21.0, 480, 62, 0.75, 0.75, 1.2, 0.05, 0.02, 0.45, 0.06, 0.32, 10, Kind.PISTON);
-        /** Electric Engine (Prerelease12.5). */
+        /** Electric Engine. */
         public static final Voice ELECTRIC = new Voice(140, 4.6, 13.5, 750, 95, 0.5, 0.65, 0, 0.045, 0.015, 0.4, 0.045, 0.24, 10, Kind.ELECTRIC);
-        /** Turbofan (Prerelease12.5). */
+        /** Turbofan. */
         public static final Voice TURBINE = new Voice(140, 4.6, 13.5, 750, 95, 0.5, 0.65, 0, 0.045, 0.015, 0.4, 0.045, 0.24, 8, Kind.TURBINE);
     }
 
@@ -173,7 +173,7 @@ public final class InlineFourSynth {
 
     private double sample() {
         if (voice.kind() == Voice.Kind.ELECTRIC) {
-            return Math.tanh(electricSample() * 0.5) * OUTPUT_GAIN; // Prerelease12.6: much quieter than a combustion engine
+            return Math.tanh(electricSample() * 0.5) * OUTPUT_GAIN; // much quieter than a combustion engine
         }
         if (voice.kind() == Voice.Kind.TURBINE) {
             return Math.tanh(turbineSample() * 0.55) * OUTPUT_GAIN;
@@ -262,7 +262,7 @@ public final class InlineFourSynth {
         return Math.tanh(mix * 1.4) * OUTPUT_GAIN;
     }
 
-    // ------------------------------------------------------------------ electric and turbine voices (Prerelease12.5)
+    // ------------------------------------------------------------------ electric and turbine voices
 
     private double phaseA, phaseB, phaseC;
     private double noiseLow, noiseLow2;

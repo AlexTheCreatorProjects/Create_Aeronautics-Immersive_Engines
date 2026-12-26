@@ -10,6 +10,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.fml.ModList;
 import org.jetbrains.annotations.Nullable;
+import net.alexthecreator.immersive_engines.block.entity.EnginePortBlockEntity;
 
 /**
  * Optional Create: Power Grid integration (verified against Power Grid 0.6.2 for NeoForge 1.21.1, Modrinth version
@@ -17,7 +18,7 @@ import org.jetbrains.annotations.Nullable;
  *
  * <p><b>This class references no Power Grid class</b> (it is loaded with or without Power Grid). Two ways in:
  * <ol>
- *   <li><b>Direct wiring (Prerelease3.1):</b> with Power Grid the Engine Port block entity type creates
+ *   <li><b>Direct wiring:</b> with Power Grid the Engine Port block entity type creates
  *       {@link ElectricEnginePortBlockEntity} (through {@link #newEnginePort} → {@code PowerGridBlockEntityFactory}, so that class
  *       and its Power Grid interfaces load only when Power Grid is present): two light-wire terminals on the outer face
  *       of a formed port in energy mode, a 12 V starter circuit ({@code simulation/electric/StarterCircuit}) and Power
@@ -55,7 +56,7 @@ public final class PowerGridCompat {
     }
 
     /** Called only when {@link #isLoaded()}: the wireable port. Indirect so no Power Grid type is verified here. */
-    public static net.alexthecreator.immersive_engines.block.entity.EnginePortBlockEntity newEnginePort(BlockPos pos, BlockState state) {
+    public static EnginePortBlockEntity newEnginePort(BlockPos pos, BlockState state) {
         return PowerGridBlockEntityFactory.enginePort(pos, state);
     }
 
@@ -71,7 +72,7 @@ public final class PowerGridCompat {
     /**
      * Whether an engine FE input at {@code pos} may answer a capability query from {@code side}. Always true without
      * Power Grid or with {@code allowPlainFe}; otherwise only towards this mod's Creative Energy Source (creative testing
-     * block). Since Prerelease3.2 that also refuses Power Grid's Device Connector: it would charge at Power Grid's FE
+     * block). That also refuses Power Grid's Device Connector: it would charge at Power Grid's FE
      * rate (10 FE per watt-tick, a full buffer in about a second), bypassing the balanced 12 V circuit of the directly
      * wired port. A null side (no neighbour) is refused.
      */

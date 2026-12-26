@@ -27,7 +27,7 @@ import java.util.Map;
 import java.util.function.Function;
 
 /**
- * CLIENT ONLY. Model of the Multiblock Part (Prerelease10.3). Loader {@code immersive_engines:multiblock_part}:
+ * CLIENT ONLY. Model of the Multiblock Part. Loader {@code immersive_engines:multiblock_part}:
  * <pre>{@code
  * { "loader": "immersive_engines:multiblock_part",
  *   "textures": { "particle": "..." },

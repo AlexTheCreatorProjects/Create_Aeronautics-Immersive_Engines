@@ -23,8 +23,8 @@ import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * The shared moving-part transform used by both the block-entity renderer and the Flywheel visual (Stage 9), driven
- * by {@link EngineFlywheelApi} part declarations (Prerelease2). Rendering itself cannot be unit-tested; this pins the
+ * The shared moving-part transform used by both the block-entity renderer and the Flywheel visual, driven
+ * by {@link EngineFlywheelApi} part declarations. Rendering itself cannot be unit-tested; this pins the
  * geometry both paths rely on.
  */
 class MovingPartTransformTest {

@@ -19,7 +19,7 @@ import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 /**
- * A multiblock member that stays <b>itself</b> when its structure forms (Prerelease10.3; was the base of every member
+ * A multiblock member that stays <b>itself</b> when its structure forms (was the base of every member
  * before): it only gets a FORMED state (none or the structure facing). Used for members with their own function that a
  * generic {@link MultiblockPartBlock} cannot carry — the Engine Port (modes, Create pipes, Power Grid wires). Every
  * other member is replaced by a {@link MultiblockPartBlock} while formed.

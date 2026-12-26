@@ -86,7 +86,7 @@ public final class HighSpeedNetwork {
         return topology.safeRpm().getOrDefault(node, Double.POSITIVE_INFINITY);
     }
 
-    /** Number of nodes currently above their safe speed limit (diagnostics only; consequences come in Stage 7). */
+    /** Number of nodes currently above their safe speed limit (diagnostics only). */
     public int overspeedNodeCount() {
         int count = 0;
         for (Map.Entry<NetworkTopology.NodeKey, Double> e : topology.speedFactors().entrySet()) {

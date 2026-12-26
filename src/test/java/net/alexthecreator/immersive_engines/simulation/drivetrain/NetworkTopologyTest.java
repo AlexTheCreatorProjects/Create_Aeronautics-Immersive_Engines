@@ -13,6 +13,7 @@ import java.util.Set;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import java.util.ArrayList;
 
 class NetworkTopologyTest {
     /** Map-backed world. Positions in {@code unloaded} are unreadable. */
@@ -172,7 +173,7 @@ class NetworkTopologyTest {
         // No current block changes speed, but the topology supports ratios (Port.speedFactor) for future parts:
         // a hypothetical 2:1 face reaching the same node as a 1:1 path must be reported as JAMMED.
         FakeView view = new FakeView().member(0, 0, 0).member(1, 0, -2).shaft(0, 0, -1, Direction.Axis.Z).member(0, 0, -2);
-        List<NetworkTopology.Port> ports = new java.util.ArrayList<>(PortLayouts.allSides());
+        List<NetworkTopology.Port> ports = new ArrayList<>(PortLayouts.allSides());
         ports.replaceAll(p -> p.side() == Direction.NORTH ? new NetworkTopology.Port(Direction.NORTH, 0, 0.5) : p);
         view.blocks.put(new BlockPos(1, 0, 0), new NetworkTopology.Component(ports, 10_000, null));
         view.shaft(1, 0, -1, Direction.Axis.Z);

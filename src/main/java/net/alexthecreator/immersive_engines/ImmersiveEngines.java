@@ -21,8 +21,16 @@ import net.neoforged.fml.config.ModConfig;
 import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
 import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
 import org.slf4j.Logger;
+import net.alexthecreator.immersive_engines.advancement.IECriteriaTriggers;
+import net.alexthecreator.immersive_engines.compat.coldsweat.ColdSweatCompat;
+import net.alexthecreator.immersive_engines.component.IEDataComponents;
+import net.alexthecreator.immersive_engines.network.IENetwork;
+import net.alexthecreator.immersive_engines.simulation.engine.IEEngineTypes;
 
 // The value here must match the modId in META-INF/neoforge.mods.toml (filled from gradle.properties).
+/**
+ * Mod entry point: registers all deferred registers, configs, network payloads, capabilities and optional compat on the mod event bus.
+ */
 @Mod(ImmersiveEngines.MOD_ID)
 public class ImmersiveEngines {
     public static final String MOD_ID = "immersive_engines";
@@ -34,17 +42,17 @@ public class ImmersiveEngines {
         IECreativeModeTabs.register(modEventBus);
         IEItems.register(modEventBus);
         IEBlocks.register(modEventBus);
-        net.alexthecreator.immersive_engines.simulation.engine.IEEngineTypes.init(); // engine types (Prerelease11), before the registries fire
+        IEEngineTypes.init(); // engine types, before the registries fire
         IEBlockEntities.register(modEventBus);
-        net.alexthecreator.immersive_engines.component.IEDataComponents.register(modEventBus);
+        IEDataComponents.register(modEventBus);
         IEFluidTypes.register(modEventBus);
         IEFluids.register(modEventBus);
         IEMenuTypes.register(modEventBus);
         IESounds.register(modEventBus);
-        net.alexthecreator.immersive_engines.advancement.IECriteriaTriggers.register(modEventBus);
+        IECriteriaTriggers.register(modEventBus);
         RecipeEnabledCondition.register(modEventBus);
-        net.alexthecreator.immersive_engines.network.IENetwork.register(modEventBus);
-        net.alexthecreator.immersive_engines.compat.coldsweat.ColdSweatCompat.init(); // optional (Prerelease11.2)
+        IENetwork.register(modEventBus);
+        ColdSweatCompat.init(); // optional
         modContainer.registerConfig(ModConfig.Type.COMMON, IEConfig.SPEC);
     }
 

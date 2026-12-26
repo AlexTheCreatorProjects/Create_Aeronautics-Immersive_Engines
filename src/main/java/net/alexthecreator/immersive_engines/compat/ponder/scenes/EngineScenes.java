@@ -26,11 +26,14 @@ import net.minecraft.core.Direction;
 
 import javax.annotation.Nullable;
 
+/**
+ * Ponder scenes that show how to build engines (I4, Gigantic Marine Diesel), including the visual forming step.
+ */
 public class EngineScenes {
     /**
-     * Forms {@code def} like {@link MultiblockFormation#tryForm} does (Prerelease10.3): every member that is not an
+     * Forms {@code def} like {@link MultiblockFormation#tryForm} does: every member that is not an
      * Engine Port becomes a Multiblock Part (block entity: multiblock + offset, which picks its cell of the split model),
-     * Engine Ports get FORMED and the kind their slot gives (12.7.3: was always ENGINE, so the marine diesel showed
+     * Engine Ports get FORMED and the kind their slot gives (so the marine diesel shows
      * I4 side ports instead of full blocks). {@code extra} are ports shown elsewhere than their layout position (moved
      * in from outside in the scene): FORMED and {@code extraKind}.
      */
@@ -84,7 +87,7 @@ public class EngineScenes {
     }
 
     /**
-     * Same, merging every layer into {@code link} (12.7.3; null = the base section). Used while the scene is moved
+     * Same, merging every layer into {@code link} (null = the base section). Used while the scene is moved
      * like a camera (see {@link #marineDiesel}): new layers then appear where that section has been moved to.
      */
     private static void presentEngine(SceneBuilder scene, SceneBuildingUtil util, BlockPos pos1,

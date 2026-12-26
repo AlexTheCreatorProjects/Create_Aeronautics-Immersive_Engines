@@ -11,6 +11,9 @@ import net.neoforged.neoforge.registries.DeferredRegister;
 
 import java.util.function.Supplier;
 
+/**
+ * The mod's creative tab: every registered item of the mod.
+ */
 public class IECreativeModeTabs {
     public static final DeferredRegister<CreativeModeTab> CREATIVE_MODE_TAB =
             DeferredRegister.create(Registries.CREATIVE_MODE_TAB, ImmersiveEngines.MOD_ID);

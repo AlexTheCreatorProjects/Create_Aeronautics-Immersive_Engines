@@ -20,7 +20,7 @@ import net.neoforged.neoforge.common.conditions.IConditionBuilder;
 import java.util.concurrent.CompletableFuture;
 
 /**
- * Recipes. FIRST-PASS balance (Stage 7), uses Create ingredients (Create is a required dependency). Every recipe is
+ * Recipes. FIRST-PASS balance, uses Create ingredients (Create is a required dependency). Every recipe is
  * wrapped in a {@link RecipeEnabledCondition} so it can be switched off in the common config.
  * Other blocks still have no recipe (pending design decision).
  */
@@ -31,7 +31,7 @@ public class IERecipeProvider extends RecipeProvider implements IConditionBuilde
 
     @Override
     protected void buildRecipes(RecipeOutput recipeOutput) {
-        // Radiator Controller (Prerelease6, TEMPORARY): Engine Casing core, copper sheets (heat exchanger), iron bars (grille).
+        // Radiator Controller (TEMPORARY): Engine Casing core, copper sheets (heat exchanger), iron bars (grille).
         ShapedRecipeBuilder.shaped(RecipeCategory.MISC, IEBlocks.RADIATOR_CONTROLLER.get())
                 .pattern("SBS")
                 .pattern("BCB")
@@ -42,7 +42,7 @@ public class IERecipeProvider extends RecipeProvider implements IConditionBuilde
                 .unlockedBy("has_engine_casing", has(IEBlocks.ENGINE_CASING.get()))
                 .save(recipeOutput.withConditions(new RecipeEnabledCondition("radiator_controller")));
 
-        // Engine upgrades (Prerelease5). TEMPORARY balance: user may retune.
+        // Engine upgrades. TEMPORARY balance: user may retune.
         ShapedRecipeBuilder.shaped(RecipeCategory.MISC, IEItems.INSULATION_UPGRADE.get())
                 .pattern(" W ")
                 .pattern("WSW")

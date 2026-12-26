@@ -30,7 +30,7 @@ class ClutchCouplingTest {
 
     @Test
     void moderateSustainedSlipStillSeizes() {
-        // User report (Prerelease1): with 8.4 kW of slip the heat stopped at 90 % and never seized.
+        // User report: with 8.4 kW of slip the heat stopped at 90 % and never seized.
         ClutchCoupling clutch = new ClutchCoupling();
         for (int i = 0; i < 20 * 60 && !clutch.isSeized(); i++) {
             clutch.updateHeat(8_400, DT);
@@ -58,7 +58,7 @@ class ClutchCouplingTest {
         assertTrue(seized > 50, "seized clutch drives: " + seized);
     }
 
-    /** Prerelease12.6: a seized clutch with an engine on the input and a free, light output (manual clutch open) still cools. */
+    /** A seized clutch with an engine on the input and a free, light output (manual clutch open) still cools. */
     @Test
     void aSeizedClutchCoolsEvenWhileItsOutputSlips() {
         ClutchCoupling clutch = new ClutchCoupling();

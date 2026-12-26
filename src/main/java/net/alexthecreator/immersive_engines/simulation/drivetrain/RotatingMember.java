@@ -41,7 +41,7 @@ public interface RotatingMember {
      * do not drive. Read by automatic gearboxes for their shift points ({@code GearboxMath#upshiftRpm}).
      */
     /**
-     * Speed this member can drive the shaft to at most, RPM (Prerelease12.3: a clutch never pushes its output past the
+     * Speed this member can drive the shaft to at most, RPM (a clutch never pushes its output past the
      * speed its gears turn it). Infinite = no limit.
      */
     default double maxDrivenRpm() {

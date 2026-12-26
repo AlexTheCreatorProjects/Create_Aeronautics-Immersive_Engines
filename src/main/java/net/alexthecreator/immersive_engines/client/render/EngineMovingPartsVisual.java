@@ -27,7 +27,7 @@ import java.util.List;
 import java.util.function.Consumer;
 
 /**
- * CLIENT ONLY. Stage 9 prototype: the engine's moving parts ({@link EngineFlywheelApi}) as Flywheel 1.0.6 instances
+ * CLIENT ONLY. The engine's moving parts ({@link EngineFlywheelApi}) as Flywheel 1.0.6 instances
  * instead of per-frame block-entity rendering. Same table, same models, same transform ({@link MovingPartTransform})
  * as the fallback {@link EngineAnimationRenderer}; only the drawing path differs.
  *

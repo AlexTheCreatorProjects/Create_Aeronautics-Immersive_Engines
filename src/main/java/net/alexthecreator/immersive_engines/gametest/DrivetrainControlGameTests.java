@@ -33,9 +33,19 @@ import net.neoforged.fml.ModList;
 import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
+import java.util.Locale;
+import java.util.function.Consumer;
+import java.util.function.DoubleSupplier;
+import java.util.function.Function;
+import net.alexthecreator.immersive_engines.block.custom.FacingBlock;
+import net.alexthecreator.immersive_engines.compat.sable.GiganticPropellerBlockEntity;
+import net.alexthecreator.immersive_engines.compat.sable.HighSpeedLargePropellerBlockEntity;
+import net.alexthecreator.immersive_engines.multiblock.IEMultiblocks;
+import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.material.FlowingFluid;
 
 /**
- * Stage 7 in-world tests: gearboxes in a drivetrain, redstone control/output ports, recipe conditions, fuel tag and
+ * in-world tests: gearboxes in a drivetrain, redstone control/output ports, recipe conditions, fuel tag and
  * the optional ComputerCraft peripheral. Engine as in {@link EngineGameTests} (controller (2,1,1) facing north; its
  * left port slot (3,1,2) faces east, its right port slot (1,1,2) faces west).
  */
@@ -53,7 +63,7 @@ public class DrivetrainControlGameTests {
         return IEBlocks.ENGINE_PORT.get().defaultBlockState().setValue(EnginePortBlock.MODE, mode);
     }
 
-    private static EngineControllerBlockEntity fueledEngine(GameTestHelper helper, java.util.function.Consumer<GameTestHelper> ports) {
+    private static EngineControllerBlockEntity fueledEngine(GameTestHelper helper, Consumer<GameTestHelper> ports) {
         EngineControllerBlockEntity controller = EngineGameTests.buildAndForm(helper, ports);
         EngineGameTests.fillFuel(helper, new FluidStack(TestFuels.gasoline(), 4000));
         EngineGameTests.charge(helper, 20_000);
@@ -64,8 +74,8 @@ public class DrivetrainControlGameTests {
     private static GearboxControllerBlockEntity buildGearbox(GameTestHelper helper, BlockPos controller, GearboxKind kind) {
         var block = kind == GearboxKind.MECHANICAL ? IEBlocks.MECHANICAL_GEARBOX_CONTROLLER : IEBlocks.ADVANCED_GEARBOX_CONTROLLER;
         var definition = kind == GearboxKind.MECHANICAL
-                ? net.alexthecreator.immersive_engines.multiblock.IEMultiblocks.MECHANICAL_GEARBOX
-                : net.alexthecreator.immersive_engines.multiblock.IEMultiblocks.ADVANCED_GEARBOX;
+                ? IEMultiblocks.MECHANICAL_GEARBOX
+                : IEMultiblocks.ADVANCED_GEARBOX;
         helper.setBlock(controller, block.get().defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING, GEARBOX_FACING));
         for (MultiblockMember member : definition.members()) {
             BlockState state = member.block() == IEBlocks.ENGINE_PORT.get()
@@ -167,7 +177,7 @@ public class DrivetrainControlGameTests {
 
     @GameTest(template = WIDE, timeoutTicks = 500)
     public static void advancedGearboxHoldsATargetBelowItsRatioRange(GameTestHelper helper) {
-        // User report 7.2: target 1000 at full throttle is below the CVT range (≈ 5000+ RPM × 0.25), and the output swung
+        // User report: target 1000 at full throttle is below the CVT range (≈ 5000+ RPM × 0.25), and the output swung
         // between ≈ 1100 and 1300. The clutch now governs: it slips to hold the target.
         EngineControllerBlockEntity engine = engineIntoGearbox(helper);
         GearboxControllerBlockEntity gearbox = buildGearbox(helper, new BlockPos(6, 1, 3), GearboxKind.ADVANCED);
@@ -218,7 +228,7 @@ public class DrivetrainControlGameTests {
     public static void portModeOnlySwitchesOnAnAssembledEngine(GameTestHelper helper) {
         GearboxControllerBlockEntity gearbox = buildGearbox(helper, new BlockPos(7, 1, 3), GearboxKind.MECHANICAL);
         helper.setBlock(new BlockPos(10, 1, 7), port(EnginePortMode.POWER_OUTPUT));
-        var player = helper.makeMockPlayer(net.minecraft.world.level.GameType.SURVIVAL);
+        var player = helper.makeMockPlayer(GameType.SURVIVAL);
         helper.useBlock(new BlockPos(10, 1, 7), player);
         helper.assertTrue(helper.getBlockState(new BlockPos(10, 1, 7)).getValue(EnginePortBlock.MODE) == EnginePortMode.POWER_OUTPUT,
                 "loose port changed mode");
@@ -228,7 +238,7 @@ public class DrivetrainControlGameTests {
         helper.assertTrue(gearbox.isFormed(), "gearbox unformed by the click");
         EngineControllerBlockEntity engine = EngineGameTests.buildAndForm(helper, h -> h.setBlock(LEFT_PORT, port(EnginePortMode.POWER_OUTPUT)));
         helper.assertTrue(engine.isFormed(), "engine did not form");
-        // 12.7.1: right-click opens the mode screen; its buttons apply the mode through applyMode (server checks)
+        // right-click opens the mode screen; its buttons apply the mode through applyMode (server checks)
         helper.useBlock(LEFT_PORT, player);
         helper.assertTrue(helper.getBlockState(LEFT_PORT).getValue(EnginePortBlock.MODE) == EnginePortMode.POWER_OUTPUT,
                 "a plain right-click changed the mode");
@@ -286,7 +296,7 @@ public class DrivetrainControlGameTests {
         });
     }
 
-    /** Prerelease12.2: a control port takes redstone from any side, here from below. */
+    /** A control port takes redstone from any side, here from below. */
     @GameTest(timeoutTicks = 100, template = "empty_5x5x9")
     public static void redstoneControlPortTakesSignalsFromAnySide(GameTestHelper helper) {
         EngineControllerBlockEntity engine = fueledEngine(helper, h -> h.setBlock(LEFT_PORT, port(EnginePortMode.REDSTONE_THROTTLE)));
@@ -347,8 +357,8 @@ public class DrivetrainControlGameTests {
         EngineGameTests.buildAndForm(helper);
         // the flowing variant is a second fluid in the gasoline tag: accepted because the tank checks the tag, not one fluid
         var gasoline = TestFuels.gasoline();
-        helper.assertTrue(gasoline instanceof net.minecraft.world.level.material.FlowingFluid, "test fuel has no flowing variant");
-        var flowing = ((net.minecraft.world.level.material.FlowingFluid) gasoline).getFlowing();
+        helper.assertTrue(gasoline instanceof FlowingFluid, "test fuel has no flowing variant");
+        var flowing = ((FlowingFluid) gasoline).getFlowing();
         helper.assertTrue(EngineGameTests.fillFuel(helper, new FluidStack(flowing, 300)) == 300,
                 "second tagged fluid rejected");
         helper.succeed();
@@ -363,7 +373,7 @@ public class DrivetrainControlGameTests {
         EngineGameTests.buildAndForm(helper);
         String type = ComputerCraftCompat.peripheralType(helper.getLevel(), helper.absolutePos(EngineGameTests.CONTROLLER));
         helper.assertTrue("ie_engine".equals(type), "engine peripheral: " + type);
-        // Stage 11.2: propellers and clutches (placed above the engine, away from it).
+        // Propellers and clutches (placed above the engine, away from it).
         String[][] expected = {{"0", "ie_clutch"}, {"2", "ie_automatic_clutch"}, {"4", "ie_propeller"}};
         helper.setBlock(new BlockPos(0, 4, 0), IEBlocks.HIGH_SPEED_CLUTCH.get());
         helper.setBlock(new BlockPos(2, 4, 0), IEBlocks.HIGH_SPEED_AUTOMATIC_CLUTCH.get());
@@ -395,7 +405,7 @@ public class DrivetrainControlGameTests {
 
         @Override
         public String toString() {
-            return String.format(java.util.Locale.ROOT, "range %.0f..%.0f, max step %.1f", min, maxValue, max);
+            return String.format(Locale.ROOT, "range %.0f..%.0f, max step %.1f", min, maxValue, max);
         }
     }
 
@@ -420,8 +430,8 @@ public class DrivetrainControlGameTests {
     public static void chainedGearboxesRunSmoothlyIntoALargePropeller(GameTestHelper helper) {
         chainedGearboxes(helper, "large propeller", h -> {
             h.setBlock(new BlockPos(10, 1, 2), IEBlocks.HIGH_SPEED_LARGE_PROPELLER.get().defaultBlockState()
-                    .setValue(net.alexthecreator.immersive_engines.block.custom.FacingBlock.FACING, Direction.EAST));
-            net.alexthecreator.immersive_engines.compat.sable.HighSpeedLargePropellerBlockEntity p = h.getBlockEntity(new BlockPos(10, 1, 2));
+                    .setValue(FacingBlock.FACING, Direction.EAST));
+            HighSpeedLargePropellerBlockEntity p = h.getBlockEntity(new BlockPos(10, 1, 2));
             return () -> p.rotor().rpm();
         });
     }
@@ -430,19 +440,19 @@ public class DrivetrainControlGameTests {
     public static void chainedGearboxesRunSmoothlyIntoAGiganticPropellerHub(GameTestHelper helper) {
         chainedGearboxes(helper, "gigantic hub", h -> {
             h.setBlock(new BlockPos(10, 1, 2), IEBlocks.GIGANTIC_PROPELLER_CONTROLLER.get().defaultBlockState()
-                    .setValue(net.alexthecreator.immersive_engines.block.custom.FacingBlock.FACING, Direction.EAST));
-            net.alexthecreator.immersive_engines.compat.sable.GiganticPropellerBlockEntity p = h.getBlockEntity(new BlockPos(10, 1, 2));
+                    .setValue(FacingBlock.FACING, Direction.EAST));
+            GiganticPropellerBlockEntity p = h.getBlockEntity(new BlockPos(10, 1, 2));
             return () -> p.rotor().rpm();
         });
     }
 
     private static void chainedGearboxes(GameTestHelper helper, String loadName,
-                                         java.util.function.Function<GameTestHelper, java.util.function.DoubleSupplier> load) {
+                                         Function<GameTestHelper, DoubleSupplier> load) {
         EngineControllerBlockEntity engine = fueledEngine(helper, h -> h.setBlock(LEFT_PORT, port(EnginePortMode.POWER_OUTPUT)));
         GearboxControllerBlockEntity a = buildGearbox(helper, new BlockPos(5, 1, 3), GearboxKind.ADVANCED);
         GearboxControllerBlockEntity b = buildGearbox(helper, new BlockPos(8, 1, 3), GearboxKind.ADVANCED);
         helper.assertTrue(a.isFormed() && b.isFormed(), "gearboxes formed");
-        java.util.function.DoubleSupplier loadRpm = load.apply(helper);
+        DoubleSupplier loadRpm = load.apply(helper);
         a.setTargetRpm(3000);
         b.setTargetRpm(1500);
         helper.runAfterDelay(2, () -> {
@@ -466,7 +476,6 @@ public class DrivetrainControlGameTests {
         helper.runAfterDelay(670, () -> {
             String info = loadName + ": engine " + engineSwing + "; middle " + middle + "; output " + output
                     + "; A " + a.clutchState() + " r=" + a.ratio() + ", B " + b.clutchState() + " r=" + b.ratio();
-            ImmersiveEngines.LOGGER.info("Gearbox chain: {}", info);
             helper.assertTrue(engine.engine().state() == EngineState.RUNNING, "engine " + engine.engine().state());
             helper.assertTrue(middle.max < 25 && output.max < 25 && engineSwing.max < 25, "flicker: " + info);
             helper.assertTrue(Math.abs(loadRpm.getAsDouble() - 1500) < 150, "output far from 1500: " + info);
@@ -495,7 +504,6 @@ public class DrivetrainControlGameTests {
         helper.runAfterDelay(400, () -> {
             String info = "input " + Math.round(gearbox.inputRpm()) + ", ratio " + gearbox.ratio() + ", output " + output
                     + ", clutch " + gearbox.clutchState();
-            ImmersiveEngines.LOGGER.info("Gearbox without load: {}", info);
             helper.assertTrue(gearbox.outputRpm() > 1000, "output not turning: " + info);
             helper.assertTrue(Math.abs(gearbox.outputRpm() - Math.min(2000, gearbox.ratio() * gearbox.inputRpm())) < 100, info);
             helper.assertTrue(output.max < 25, "flicker: " + info);

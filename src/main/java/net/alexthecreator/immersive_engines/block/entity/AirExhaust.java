@@ -10,7 +10,7 @@ import net.neoforged.neoforge.fluids.capability.templates.FluidTank;
 import org.jetbrains.annotations.NotNull;
 
 /**
- * Optional air intake and exhaust of an engine (Prerelease12.7), for mods that have such fluids (e.g. Create: The
+ * Optional air intake and exhaust of an engine, for mods that have such fluids (e.g. Create: The
  * Factory Must Grow). Air In ports fill a small air buffer the engine draws from while burning fuel; the exhaust it
  * makes goes into a small buffer Exhaust Out ports drain (overflow is vented, so nothing ever chokes the engine).
  */

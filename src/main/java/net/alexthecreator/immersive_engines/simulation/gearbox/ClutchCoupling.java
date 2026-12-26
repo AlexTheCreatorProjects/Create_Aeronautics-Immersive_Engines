@@ -20,7 +20,7 @@ public final class ClutchCoupling {
     /** Stored slip heat, J, and whether the clutch is seized (both saved by the gearbox). */
     private double heatJ;
     private boolean seized;
-    /** Clutch size (Prerelease12, the gearbox's clutch mode): capacity, heat limit, cooling, seized grip. */
+    /** Clutch size (the gearbox's clutch mode): capacity, heat limit, cooling, seized grip. */
     private ClutchMode mode = ClutchMode.STANDARD;
 
     public void setMode(ClutchMode mode) {
@@ -76,7 +76,7 @@ public final class ClutchCoupling {
             torqueOutNm = GearboxMath.couplingTorqueOutNm(ratio, inputRpm, outputRpm, jIn, jOut, qInOther, qOutOther, dtSeconds, maxOutputRpm,
                     mode.capacityNm(inputRpm));
         }
-        // Prerelease12.6: a seized clutch is welded, it makes no slip heat and only cools (it could sit at the limit for ever
+        // a seized clutch is welded, it makes no slip heat and only cools (it could sit at the limit for ever
         // when its grip kept fighting a disconnected output, e.g. a manual clutch opened behind it)
         updateHeat(seized ? 0 : slipLossW(inputRpm, outputRpm), dtSeconds);
         return torqueOutNm;

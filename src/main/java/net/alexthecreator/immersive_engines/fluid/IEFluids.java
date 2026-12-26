@@ -11,7 +11,7 @@ import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
 /**
- * The mod's fluids: coolant and hot coolant (source + flowing, world block, bucket). Since Prerelease11.4 there is no own
+ * The mod's fluids: coolant and hot coolant (source + flowing, world block, bucket). There is no own
  * gasoline or diesel: engines burn other mods' fuels through the common fluid tags (see {@code IEFluidTagProvider}).
  */
 public class IEFluids {

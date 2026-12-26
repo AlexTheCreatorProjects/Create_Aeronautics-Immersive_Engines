@@ -3,7 +3,7 @@ package net.alexthecreator.immersive_engines.simulation.engine;
 import java.util.Locale;
 
 /**
- * Engine parts that wear individually (Prerelease12.7), shown and repaired one by one in the universal maintenance
+ * Engine parts that wear individually, shown and repaired one by one in the universal maintenance
  * screen. Ordinals are synced to that screen and used as button ids; names are saved: never reorder or rename.
  */
 public enum EnginePart {

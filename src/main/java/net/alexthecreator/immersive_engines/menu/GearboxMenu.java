@@ -22,13 +22,13 @@ public class GearboxMenu extends AbstractContainerMenu {
     public static final int DATA_TARGET = 0;
     public static final int DATA_INPUT_RPM = 1;
     public static final int DATA_OUTPUT_RPM = 2;
-    /** ratio × 1000 */
+    /** Ratio × 1000 */
     public static final int DATA_RATIO_MILLI = 3;
-    /** stage indices into GearboxMath.STAGE_PAIRS, −1 for the CVT */
+    /** Stage indices into GearboxMath.STAGE_PAIRS, −1 for the CVT */
     public static final int DATA_STAGE1 = 4;
     public static final int DATA_STAGE2 = 5;
     public static final int DATA_LOSS_W = 6;
-    /** bit 0 formed, bit 1 available, bit 2 advanced (CVT), bit 3 target out of range, bit 4 heavy-duty clutch */
+    /** Bit 0 formed, bit 1 available, bit 2 advanced (CVT), bit 3 target out of range, bit 4 heavy-duty clutch */
     public static final int FLAG_HEAVY_CLUTCH = 16;
     /** Button id that switches the clutch mode (ids 0..MAX_TARGET_RPM set the target). */
     public static final int BUTTON_CLUTCH_MODE = GearboxMath.MAX_TARGET_RPM + 1;

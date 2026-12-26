@@ -30,7 +30,7 @@ import java.util.List;
  * chunk-rendered via blockstates; only parts that move are drawn here each frame. Purely presentational: it reads the
  * synced formed blockstate and the client-side crank angle, and never affects the simulation.
  *
- * <p>Since Stage 9 this is the <b>fallback</b>: when Flywheel visualization is active (default with Create),
+ * <p>This is the <b>fallback</b>: when Flywheel visualization is active (default with Create),
  * {@link EngineMovingPartsVisual} draws the parts instanced and this renderer is skipped. It still runs when the
  * Flywheel backend is "off" or unsupported. Both use {@link MovingPartTransform}, so they draw the same thing.
  * Parts use per-part flat light, not vanilla smooth lighting/AO.

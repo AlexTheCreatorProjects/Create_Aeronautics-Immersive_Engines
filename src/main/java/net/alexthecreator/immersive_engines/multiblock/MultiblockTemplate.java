@@ -22,7 +22,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * A multiblock's structure file (Prerelease10.2, Immersive Engineering style): a vanilla structure template
+ * A multiblock's structure file (Immersive Engineering style): a vanilla structure template
  * ({@code .nbt}, as saved by a Structure Block) at {@code data/<namespace>/structure/multiblock/<name>.nbt}, read from
  * the mod jar (classpath) so the server and every client agree. It also works with {@code /place template
  * <namespace>:multiblock/<name>} for testing.

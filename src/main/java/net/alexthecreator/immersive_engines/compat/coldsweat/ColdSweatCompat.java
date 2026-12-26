@@ -3,7 +3,7 @@ package net.alexthecreator.immersive_engines.compat.coldsweat;
 import net.neoforged.fml.ModList;
 
 /**
- * Optional Cold Sweat integration (Prerelease11.2, verified against Cold Sweat 2.4.5 for NeoForge 1.21.1, Modrinth
+ * Optional Cold Sweat integration (verified against Cold Sweat 2.4.5 for NeoForge 1.21.1, Modrinth
  * version {@code LTu4f6QB}). <b>This class references no Cold Sweat class</b>; {@link ColdSweatHooks} does and is only
  * loaded when Cold Sweat is installed:
  * <ul>

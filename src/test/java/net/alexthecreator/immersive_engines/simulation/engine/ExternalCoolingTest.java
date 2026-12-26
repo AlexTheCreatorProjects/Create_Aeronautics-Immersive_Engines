@@ -5,7 +5,7 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** External cooling loop (Prerelease6, buffed and airflow-scaled in Prerelease7): numbers and the effect on an engine. */
+/** External cooling loop (airflow-scaled): numbers and the effect on an engine. */
 class ExternalCoolingTest {
     private static final EngineDefinition I4 = EngineDefinitions.GASOLINE_I4;
 

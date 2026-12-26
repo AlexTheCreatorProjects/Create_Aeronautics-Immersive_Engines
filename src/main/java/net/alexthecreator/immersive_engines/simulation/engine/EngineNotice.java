@@ -17,7 +17,7 @@ public enum EngineNotice {
     DRIVEN_WHILE_OFF,
     /** Worn out (condition 0): seized; needs repair before it can start. */
     SEIZED,
-    /** No starter (Prerelease11): it can only be started while the drivetrain turns it past its firing speed. */
+    /** No starter: it can only be started while the drivetrain turns it past its firing speed. */
     NO_STARTER,
     /** The fuel store holds a fluid this engine type does not burn (e.g. gasoline in a diesel). */
     WRONG_FUEL;

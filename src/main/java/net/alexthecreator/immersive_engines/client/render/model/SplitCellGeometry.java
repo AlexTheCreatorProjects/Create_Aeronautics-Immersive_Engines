@@ -67,7 +67,7 @@ public record SplitCellGeometry(ResourceLocation model, Vec3i cell) implements I
     /**
      * Splits a whole-structure model into its cells: layout offset {@code (right, up, back)} → that cell's quads, moved
      * into the block (0..1) and rotated by {@code modelState} (the blockstate rotation). Used for controllers (one
-     * cell) and Multiblock Parts (all cells, Prerelease10.3).
+     * cell) and Multiblock Parts (all cells).
      */
     public static Map<Vec3i, List<BakedQuad>> split(BakedModel whole, ModelState modelState) {
         RandomSource random = RandomSource.create(42L);
@@ -111,7 +111,7 @@ public record SplitCellGeometry(ResourceLocation model, Vec3i cell) implements I
             Transformation toBlock = modelState.getRotation().blockCenterToCorner()
                     .compose(new Transformation(new Matrix4f().translation(-modelCell.getX(), -modelCell.getY(), -modelCell.getZ())));
             BakedQuad moved = transformers.computeIfAbsent(layout, l -> QuadTransformers.applying(toBlock)).process(quad); // copies
-            // Smooth lighting (Prerelease10.1): NeoForge 21.1's OBJ loader bakes every quad with hasAmbientOcclusion =
+            // Smooth lighting: NeoForge 21.1's OBJ loader bakes every quad with hasAmbientOcclusion =
             // false (QuadBakingVertexConsumer's default, never set by ObjModel), so ClientHooks.calculateFaceWithoutAO
             // lit each face flat from one light sample — formed OBJ multiblocks looked like pre-smooth-lighting
             // Minecraft. The whole model's own AO flag ("ambientocclusion" in its JSON, default true) decides instead.

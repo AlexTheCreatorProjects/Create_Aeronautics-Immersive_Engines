@@ -29,7 +29,7 @@ import java.util.Locale;
  * installed the block entity type creates {@code compat/powergrid/ElectricEnginePortBlockEntity} instead, which adds
  * Power Grid's electric and thermal behaviours (wire terminals for the 12 V starter circuit). It only ticks then.
  *
- * <p>Prerelease7: Create goggles show the port's mode and sub-mode (from the blockstate), or for a Radiator port its
+ * <p>Create goggles show the port's mode and sub-mode (from the blockstate), or for a Radiator port its
  * role and the radiator's tank behind it.
  */
 public class EnginePortBlockEntity extends SmartBlockEntity implements IHaveGoggleInformation {

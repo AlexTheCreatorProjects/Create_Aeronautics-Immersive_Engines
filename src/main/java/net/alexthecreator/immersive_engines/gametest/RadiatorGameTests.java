@@ -28,8 +28,15 @@ import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.fluids.capability.IFluidHandler;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
+import net.alexthecreator.immersive_engines.compat.climate.AmbientTemperature;
+import net.alexthecreator.immersive_engines.compat.coldsweat.ColdSweatCompat;
+import net.alexthecreator.immersive_engines.compat.coldsweat.ColdSweatTestSupport;
+import net.alexthecreator.immersive_engines.simulation.engine.ExternalCooling;
+import net.minecraft.core.Vec3i;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.level.block.Blocks;
 
-/** Prerelease6: the Radiator multiblock and the external cooling loop with an engine. */
+/** The Radiator multiblock and the external cooling loop with an engine. */
 @GameTestHolder(ImmersiveEngines.MOD_ID)
 @PrefixGameTestTemplate(false)
 public class RadiatorGameTests {
@@ -53,7 +60,7 @@ public class RadiatorGameTests {
         return helper.getLevel().getCapability(Capabilities.FluidHandler.BLOCK, helper.absolutePos(pos), Direction.UP);
     }
 
-    private static BlockPos at(BlockPos controller, net.minecraft.core.Vec3i offset) {
+    private static BlockPos at(BlockPos controller, Vec3i offset) {
         return StructureOrientation.toWorld(controller, FACING, offset);
     }
 
@@ -62,8 +69,8 @@ public class RadiatorGameTests {
         BlockPos controller = new BlockPos(2, 2, 1);
         RadiatorControllerBlockEntity radiator = buildRadiator(helper, controller);
         // Formed looks: casings are Multiblock Parts (radiator cells), ports the radiator piece.
-        BlockState casing = helper.getBlockState(at(controller, new net.minecraft.core.Vec3i(1, 1, 2)));
-        helper.assertTrue(casing.is(net.alexthecreator.immersive_engines.block.IEBlocks.MULTIBLOCK_PART.get()), "casing should be a part: " + casing);
+        BlockState casing = helper.getBlockState(at(controller, new Vec3i(1, 1, 2)));
+        helper.assertTrue(casing.is(IEBlocks.MULTIBLOCK_PART.get()), "casing should be a part: " + casing);
         BlockPos input = at(controller, IEMultiblocks.RADIATOR_INPUT);
         BlockPos output = at(controller, IEMultiblocks.RADIATOR_OUTPUT);
         helper.assertTrue(EnginePortBlock.isRadiatorPiece(helper.getLevel(), helper.absolutePos(input), helper.getBlockState(input)), "input port kind");
@@ -77,16 +84,16 @@ public class RadiatorGameTests {
         helper.assertTrue(in.drain(100, IFluidHandler.FluidAction.SIMULATE).isEmpty(), "input can be drained");
 
         helper.runAfterDelay(100, () -> {
-            // Port looks (Prerelease7.2): the structure check gives the top port the "in" and the bottom port the "out" model.
+            // Port looks: the structure check gives the top port the "in" and the bottom port the "out" model.
             helper.assertTrue(helper.getBlockState(input).getValue(EnginePortBlock.MODE) == RadiatorControllerBlockEntity.INPUT_PORT_MODE,
                     "input port mode " + helper.getBlockState(input).getValue(EnginePortBlock.MODE));
             helper.assertTrue(helper.getBlockState(output).getValue(EnginePortBlock.MODE) == RadiatorControllerBlockEntity.OUTPUT_PORT_MODE,
                     "output port mode " + helper.getBlockState(output).getValue(EnginePortBlock.MODE));
             int cooled = radiator.loop().outputMb();
-            // still air, at the climate's ambient temperature (Prerelease11.2; 2.625 mB/tick at 20 °C), minus the first ticks
-            double ambient = net.alexthecreator.immersive_engines.compat.climate.AmbientTemperature.at(helper.getLevel(), radiator.getBlockPos());
-            double expected = 100 * net.alexthecreator.immersive_engines.simulation.engine.ExternalCooling.radiatorMbPerTick(ambient,
-                    net.alexthecreator.immersive_engines.simulation.engine.ExternalCooling.airflowFactor(0));
+            // still air, at the climate's ambient temperature (2.625 mB/tick at 20 °C), minus the first ticks
+            double ambient = AmbientTemperature.at(helper.getLevel(), radiator.getBlockPos());
+            double expected = 100 * ExternalCooling.radiatorMbPerTick(ambient,
+                    ExternalCooling.airflowFactor(0));
             helper.assertTrue(cooled >= expected * 0.83 && cooled <= expected + 3, "radiator cooled " + cooled + " mB in 100 ticks, expected ≈ " + expected);
             helper.assertTrue(radiator.loop().inputMb() + cooled == 1000, "coolant not conserved");
             FluidStack drained = out.drain(1000, IFluidHandler.FluidAction.EXECUTE);
@@ -149,7 +156,7 @@ public class RadiatorGameTests {
     }
 
     /**
-     * Prerelease7 fix: a Create pipe running past a radiator port connects to it when the radiator forms (members are
+     * fix: a Create pipe running past a radiator port connects to it when the radiator forms (members are
      * formed before the controller, so the port's own neighbour updates came too early; forming now refreshes them).
      */
     @GameTest(template = TEMPLATE, timeoutTicks = 40)
@@ -161,7 +168,7 @@ public class RadiatorGameTests {
             helper.setBlock(StructureOrientation.toWorld(controller, FACING, member.offset()), member.stateFor(FACING));
         }
         BlockPos port = at(controller, IEMultiblocks.RADIATOR_INPUT);
-        BlockPos pipe = at(controller, new net.minecraft.core.Vec3i(0, 1, 3)); // just behind the input port
+        BlockPos pipe = at(controller, new Vec3i(0, 1, 3)); // just behind the input port
         Direction towardsPort = Direction.fromDelta(port.getX() - pipe.getX(), port.getY() - pipe.getY(), port.getZ() - pipe.getZ());
         Direction along = towardsPort.getClockWise();
         // A straight pipe passing the port sideways: pipe - pipe - pipe.
@@ -178,7 +185,7 @@ public class RadiatorGameTests {
         helper.succeed();
     }
 
-    /** Prerelease7.2: breaking a formed radiator resets its ports' look modes, so a reused port starts in Power Output. */
+    /** Breaking a formed radiator resets its ports' look modes, so a reused port starts in Power Output. */
     @GameTest(template = TEMPLATE, timeoutTicks = 100)
     public static void breakingTheRadiatorResetsPortModes(GameTestHelper helper) {
         BlockPos controller = new BlockPos(2, 2, 1);
@@ -188,7 +195,7 @@ public class RadiatorGameTests {
         helper.runAfterDelay(40, () -> {
             helper.assertTrue(helper.getBlockState(output).getValue(EnginePortBlock.MODE) == RadiatorControllerBlockEntity.OUTPUT_PORT_MODE,
                     "looks not applied");
-            helper.setBlock(at(controller, new net.minecraft.core.Vec3i(1, 1, 1)), net.minecraft.world.level.block.Blocks.AIR.defaultBlockState());
+            helper.setBlock(at(controller, new Vec3i(1, 1, 1)), Blocks.AIR.defaultBlockState());
         });
         helper.runAfterDelay(60, () -> {
             helper.assertFalse(MultiblockFormation.isFormed(helper.getBlockState(controller)), "radiator still formed");
@@ -200,23 +207,23 @@ public class RadiatorGameTests {
         });
     }
 
-    /** Prerelease11.4, with Cold Sweat: an idle radiator gives no heat, one cooling Hot Coolant warms a mob next to it. */
+    /** With Cold Sweat: an idle radiator gives no heat, one cooling Hot Coolant warms a mob next to it. */
     @GameTest(template = TEMPLATE, timeoutTicks = 200)
     public static void workingRadiatorWarmsNearbyEntities(GameTestHelper helper) {
-        if (!net.alexthecreator.immersive_engines.compat.coldsweat.ColdSweatCompat.isLoaded()) {
+        if (!ColdSweatCompat.isLoaded()) {
             helper.succeed();
             return;
         }
         BlockPos controller = new BlockPos(2, 2, 1);
         RadiatorControllerBlockEntity radiator = buildRadiator(helper, controller);
-        var mob = helper.spawnWithNoFreeWill(net.minecraft.world.entity.EntityType.PIG, 2, 2, 0); // must not wander out of range
-        double idle = net.alexthecreator.immersive_engines.compat.coldsweat.ColdSweatTestSupport.heatPerBlock(radiator, mob)
+        var mob = helper.spawnWithNoFreeWill(EntityType.PIG, 2, 2, 0); // must not wander out of range
+        double idle = ColdSweatTestSupport.heatPerBlock(radiator, mob)
                 .stream().mapToDouble(Double::doubleValue).sum();
         helper.assertTrue(idle == 0, "idle radiator heats: " + idle);
         IFluidHandler in = fluid(helper, at(controller, IEMultiblocks.RADIATOR_INPUT));
         in.fill(new FluidStack(IEFluids.HOT_COOLANT.get(), 1000), IFluidHandler.FluidAction.EXECUTE);
         helper.runAfterDelay(60, () -> {
-            var heat = net.alexthecreator.immersive_engines.compat.coldsweat.ColdSweatTestSupport.heatPerBlock(radiator, mob);
+            var heat = ColdSweatTestSupport.heatPerBlock(radiator, mob);
             long sources = heat.stream().filter(h -> h > 0).count();
             double total = heat.stream().mapToDouble(Double::doubleValue).sum();
             helper.assertTrue(radiator.surfaceExcessK() > 20, "surface " + radiator.surfaceExcessK() + " K above the air");

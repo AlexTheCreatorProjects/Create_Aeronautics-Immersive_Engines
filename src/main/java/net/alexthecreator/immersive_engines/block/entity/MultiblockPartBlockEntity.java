@@ -20,9 +20,10 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.neoforge.client.model.data.ModelData;
 import net.neoforged.neoforge.client.model.data.ModelProperty;
 import org.jetbrains.annotations.Nullable;
+import net.alexthecreator.immersive_engines.multiblock.MultiblockFormation;
 
 /**
- * The small block entity of a {@link MultiblockPartBlock} (Prerelease10.3): which multiblock it belongs to and its
+ * The small block entity of a {@link MultiblockPartBlock}: which multiblock it belongs to and its
  * controller-local offset {@code (right, up, back)}. The structure facing is the part's blockstate {@code facing}, so
  * rotations (structure templates, Sable ship disassembly) stay correct although block-entity data is never rotated.
  * From these three the part knows its controller and its original block (the structure file's state).
@@ -100,8 +101,8 @@ public class MultiblockPartBlockEntity extends BlockEntity {
             return null;
         }
         BlockState state = level.getBlockState(origin);
-        if (!state.is(def.controller().get()) || !net.alexthecreator.immersive_engines.multiblock.MultiblockFormation.isFormed(state)
-                || net.alexthecreator.immersive_engines.multiblock.MultiblockFormation.controllerFacing(state) != facing()) {
+        if (!state.is(def.controller().get()) || !MultiblockFormation.isFormed(state)
+                || MultiblockFormation.controllerFacing(state) != facing()) {
             return null;
         }
         return level.getBlockEntity(origin) instanceof MultiblockController controller ? controller : null;

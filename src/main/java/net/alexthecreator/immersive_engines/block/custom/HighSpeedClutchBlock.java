@@ -27,7 +27,7 @@ import net.minecraft.world.phys.BlockHitResult;
  *
  * <p>Switching is safe at any speed: the state change invalidates the network; on engaging, both sides lock at the
  * angular-momentum-conserving common speed (see the network package), on disengaging each side keeps its speed.
- * There is no slip phase and no wear yet (Stage 7).
+ * There is no slip phase and no wear yet.
  */
 public class HighSpeedClutchBlock extends HighSpeedAxisBlock {
     public static final MapCodec<HighSpeedClutchBlock> CODEC = simpleCodec(HighSpeedClutchBlock::new);

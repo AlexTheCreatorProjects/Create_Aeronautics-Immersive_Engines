@@ -6,7 +6,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * Air speed of a block on a Sable sub-level (Prerelease7), for air-side cooling. Off a sub-level it is 0 (wind alone
+ * Air speed of a block on a Sable sub-level, for air-side cooling. Off a sub-level it is 0 (wind alone
  * does not count). Sampled at most once per {@value #INTERVAL_TICKS} ticks per block entity, because the lookup walks
  * the sub-level container.
  *

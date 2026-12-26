@@ -8,6 +8,7 @@ import net.minecraft.world.level.block.HorizontalDirectionalBlock;
 import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
+import net.minecraft.core.Direction;
 
 /** A block with a horizontal front face that is placed facing the player. No behavior beyond orientation. */
 public class HorizontalFacingBlock extends HorizontalDirectionalBlock {
@@ -15,7 +16,7 @@ public class HorizontalFacingBlock extends HorizontalDirectionalBlock {
 
     public HorizontalFacingBlock(Properties properties) {
         super(properties);
-        registerDefaultState(stateDefinition.any().setValue(FACING, net.minecraft.core.Direction.NORTH));
+        registerDefaultState(stateDefinition.any().setValue(FACING, Direction.NORTH));
     }
 
     @Override

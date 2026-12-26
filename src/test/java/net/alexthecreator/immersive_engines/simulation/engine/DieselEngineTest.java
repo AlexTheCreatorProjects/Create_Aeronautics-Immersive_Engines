@@ -7,7 +7,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** Diesel engine and the Prerelease11 engine-type options (no throttle plate, no starter, wrong fuel). */
+/** Diesel engine and the engine-type options (no throttle plate, no starter, wrong fuel). */
 class DieselEngineTest {
     private static final EngineDefinition D = EngineDefinitions.DIESEL_I4;
     private static final EngineDefinition G = EngineDefinitions.GASOLINE_I4;
@@ -125,7 +125,7 @@ class DieselEngineTest {
         // turned by the drivetrain (another engine) to 1000 RPM
         e.restore(new EngineController.Snapshot(EngineState.STOPPED, EngineNotice.NONE, 1000, 20, 0, 0, 0, false));
         assertEquals(EngineNotice.NONE, e.requestStart(env));
-        assertEquals(EngineState.CRANKING, e.state(), "Prerelease12: cranked by the drivetrain until it fires");
+        assertEquals(EngineState.CRANKING, e.state(), "cranked by the drivetrain until it fires");
         run(e, env, 200);
         assertEquals(EngineState.RUNNING, e.state(), "keeps running on its own");
         assertEquals(0, env.energyUsed, "never drew starter energy");

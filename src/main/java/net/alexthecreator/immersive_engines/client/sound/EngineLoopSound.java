@@ -6,6 +6,7 @@ import net.minecraft.client.resources.sounds.AbstractTickableSoundInstance;
 import net.minecraft.client.resources.sounds.SoundInstance;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
+import net.alexthecreator.immersive_engines.config.IEClientConfig;
 
 /**
  * CLIENT ONLY. One looping layer of an engine's sound (see {@link EngineSounds}). Each tick it moves smoothly towards
@@ -74,7 +75,7 @@ public class EngineLoopSound extends AbstractTickableSoundInstance {
     }
 
     private float outputGain() {
-        return (float) (EngineSounds.distanceGain(engine) * net.alexthecreator.immersive_engines.config.IEClientConfig.engineVolume()
+        return (float) (EngineSounds.distanceGain(engine) * IEClientConfig.engineVolume()
                 * engine.getClientSoundFactor()); // insulation upgrades
     }
 

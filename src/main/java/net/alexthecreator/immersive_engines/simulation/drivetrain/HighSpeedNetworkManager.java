@@ -1,16 +1,16 @@
 package net.alexthecreator.immersive_engines.simulation.drivetrain;
 
 import net.alexthecreator.immersive_engines.config.IEConfig;
-import com.mojang.logging.LogUtils;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import org.jetbrains.annotations.Nullable;
-import org.slf4j.Logger;
 
 import java.util.*;
+import net.alexthecreator.immersive_engines.simulation.engine.EngineUnits;
+import net.minecraft.world.level.Level;
 
 /**
  * Per-level cache and tick driver of high-speed networks. Server thread only; nothing is persisted.
@@ -35,7 +35,6 @@ import java.util.*;
  * There is never a world scan: discovery is a bounded walk from a member over connected ports only.
  */
 public final class HighSpeedNetworkManager {
-    private static final Logger LOGGER = LogUtils.getLogger();
     private static final Map<ServerLevel, HighSpeedNetworkManager> MANAGERS = new WeakHashMap<>();
 
     public static final int REVALIDATE_INTERVAL_TICKS = 100;
@@ -91,7 +90,7 @@ public final class HighSpeedNetworkManager {
     }
 
     /** Call from a drivetrain block's onPlace/onRemove when its state actually changed (server side only acts). */
-    public static void onBlockChanged(net.minecraft.world.level.Level level, BlockPos pos) {
+    public static void onBlockChanged(Level level, BlockPos pos) {
         if (level instanceof ServerLevel serverLevel) {
             get(serverLevel).invalidate(pos);
         }
@@ -117,13 +116,11 @@ public final class HighSpeedNetworkManager {
      */
     public @Nullable HighSpeedNetwork networkFor(NetworkTopology.NodeKey node) {
         long now = level.getGameTime();
-        HighSpeedNetwork previous = null;
         for (HighSpeedNetwork network : networksAt(node.pos())) {
             if (network.speedFactors().containsKey(node)) {
                 if (!isDue(network, now)) {
                     return network;
                 }
-                previous = network;
                 drop(network);
                 break;
             }
@@ -131,7 +128,7 @@ public final class HighSpeedNetworkManager {
         if (!level.isLoaded(node.pos())) {
             return null;
         }
-        HighSpeedNetwork built = build(node, null, now, previous);
+        HighSpeedNetwork built = build(node, null, now);
         return built.speedFactors().containsKey(node) ? built : null;
     }
 
@@ -200,14 +197,12 @@ public final class HighSpeedNetworkManager {
         Set<HighSpeedNetwork> toStep = new LinkedHashSet<>();
         for (Map.Entry<BlockPos, NetworkTopology.NodeKey> e : touched.entrySet()) {
             HighSpeedNetwork network = networksByMember.get(e.getKey());
-            HighSpeedNetwork previous = null;
             if (network != null && isDue(network, now)) {
-                previous = network;
                 drop(network);
                 network = null;
             }
             if (network == null) {
-                network = build(e.getValue(), e.getKey(), now, previous);
+                network = build(e.getValue(), e.getKey(), now);
             }
             toStep.add(network);
         }
@@ -234,9 +229,8 @@ public final class HighSpeedNetworkManager {
 
     /**
      * @param memberPos the member that requested the build (it is always included), or null for an on-demand build
-     * @param previous  the network this one replaces after a periodic re-check, or null
      */
-    private HighSpeedNetwork build(NetworkTopology.NodeKey start, @Nullable BlockPos memberPos, long now, @Nullable HighSpeedNetwork previous) {
+    private HighSpeedNetwork build(NetworkTopology.NodeKey start, @Nullable BlockPos memberPos, long now) {
         NetworkTopology.Result result = NetworkTopology.discover(view, start);
         if (memberPos != null && !result.members().containsKey(memberPos)) {
             // The member's port could not be resolved (e.g. structure just changed): simulate it alone.
@@ -245,21 +239,6 @@ public final class HighSpeedNetworkManager {
         HighSpeedNetwork network = new HighSpeedNetwork(result, now);
         network.setReferenceRpm(initialReferenceRpm(network));
         register(network);
-        // Debug log only for real changes: periodic re-checks that find the same network, and on-demand lookups of a
-        // position that is not part of any drivetrain, are logged at trace level (they happen constantly).
-        boolean unchanged = previous != null && previous.status() == network.status()
-                && previous.speedFactors().keySet().equals(network.speedFactors().keySet())
-                && previous.members().keySet().equals(network.members().keySet());
-        boolean empty = !network.speedFactors().containsKey(start);
-        if (unchanged || empty ? LOGGER.isTraceEnabled() : LOGGER.isDebugEnabled()) {
-            String message = "High-speed network {} from {}: {} nodes, {} members, status {}";
-            Object[] args = {unchanged ? "re-checked" : "built", start.pos(), network.nodeCount(), network.members().size(), network.status()};
-            if (unchanged || empty) {
-                LOGGER.trace(message, args);
-            } else {
-                LOGGER.debug(message, args);
-            }
-        }
         return network;
     }
 
@@ -272,7 +251,7 @@ public final class HighSpeedNetworkManager {
                 entries.add(new DrivetrainSolver.Entry(host.drivetrainMember(), e.getValue()));
             }
         }
-        return net.alexthecreator.immersive_engines.simulation.engine.EngineUnits.radPerSecToRpm(DrivetrainSolver.commonOmega(entries));
+        return EngineUnits.radPerSecToRpm(DrivetrainSolver.commonOmega(entries));
     }
 
     private void register(HighSpeedNetwork network) {

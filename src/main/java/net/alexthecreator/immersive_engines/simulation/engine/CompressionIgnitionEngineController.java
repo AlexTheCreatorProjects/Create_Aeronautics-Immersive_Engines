@@ -1,7 +1,7 @@
 package net.alexthecreator.immersive_engines.simulation.engine;
 
 /**
- * Diesel (compression-ignition) engine (Prerelease11). Differences from {@link SparkIgnitionEngineController}, all in its
+ * Diesel (compression-ignition) engine. Differences from {@link SparkIgnitionEngineController}, all in its
  * {@link EngineDefinition} except the governor:
  * <ul>
  *   <li>No throttle plate ({@code throttleFlowRpm = 0}): the lever sets the injected fuel quantity, torque follows it
@@ -47,7 +47,7 @@ public class CompressionIgnitionEngineController extends EngineController {
     }
 
     /**
-     * Cranking ticks before the first firing (Prerelease11.1, longer in the cold since 11.3): {@value #WARM_IGNITION_TICKS}
+     * Cranking ticks before the first firing (longer in the cold): {@value #WARM_IGNITION_TICKS}
      * from 70 °C, {@value #COLD_IGNITION_TICKS} at 20 °C, then 2 more per K colder, at most {@value #FROST_IGNITION_TICKS}
      * (−20 °C). NaN counts as cold.
      */

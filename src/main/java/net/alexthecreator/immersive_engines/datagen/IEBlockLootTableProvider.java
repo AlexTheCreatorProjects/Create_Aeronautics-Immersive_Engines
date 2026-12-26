@@ -11,15 +11,20 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.storage.loot.BuiltInLootTables;
 
 import java.util.Set;
+import java.util.List;
+import net.alexthecreator.immersive_engines.api.engine.EngineTypes;
 
+/**
+ * Block loot table datagen: what each block drops (controllers and propellers keep their stored data on the dropped item).
+ */
 public class IEBlockLootTableProvider extends BlockLootSubProvider {
     protected IEBlockLootTableProvider(HolderLookup.Provider registries) {
         super(Set.of(), FeatureFlags.REGISTRY.allFlags(), registries);
     }
 
-    /** The mod's own engine controllers (Prerelease11: every engine type with a controller of this mod). */
-    private static java.util.List<Block> engineControllers() {
-        return net.alexthecreator.immersive_engines.api.engine.EngineTypes.all().stream().map(type -> (Block) type.controller().get())
+    /** The mod's own engine controllers (every engine type with a controller of this mod). */
+    private static List<Block> engineControllers() {
+        return EngineTypes.all().stream().map(type -> (Block) type.controller().get())
                 .filter(block -> IEBlocks.BLOCKS.getEntries().stream().anyMatch(entry -> entry.get() == block)).toList();
     }
 

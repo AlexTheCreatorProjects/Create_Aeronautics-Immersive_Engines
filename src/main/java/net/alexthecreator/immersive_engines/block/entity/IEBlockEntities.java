@@ -40,10 +40,6 @@ public class IEBlockEntities {
             BLOCK_ENTITY_TYPES.register("automatic_clutch", () -> BlockEntityType.Builder.of(
                     AutomaticClutchBlockEntity::new, IEBlocks.HIGH_SPEED_AUTOMATIC_CLUTCH.get()).build(null));
 
-    public static final Supplier<BlockEntityType<CreativeDynamometerBlockEntity>> CREATIVE_DYNAMOMETER =
-            BLOCK_ENTITY_TYPES.register("creative_dynamometer", () -> BlockEntityType.Builder.of(
-                    CreativeDynamometerBlockEntity::new, IEBlocks.CREATIVE_DYNAMOMETER.get()).build(null));
-
     public static final Supplier<BlockEntityType<RadiatorControllerBlockEntity>> RADIATOR_CONTROLLER =
             BLOCK_ENTITY_TYPES.register("radiator_controller", () -> BlockEntityType.Builder.of(
                     RadiatorControllerBlockEntity::new, IEBlocks.RADIATOR_CONTROLLER.get()).build(null));

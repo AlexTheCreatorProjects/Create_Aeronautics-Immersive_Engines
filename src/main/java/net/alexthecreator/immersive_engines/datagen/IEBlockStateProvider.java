@@ -11,7 +11,6 @@ import net.alexthecreator.immersive_engines.block.custom.HighSpeedClutchBlock;
 import net.alexthecreator.immersive_engines.multiblock.FormedState;
 import net.alexthecreator.immersive_engines.multiblock.IEMultiblocks;
 import net.alexthecreator.immersive_engines.multiblock.MultiblockDefinition;
-import net.alexthecreator.immersive_engines.multiblock.MultiblockMember;
 import net.alexthecreator.immersive_engines.multiblock.MultiblockFormation;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Vec3i;
@@ -83,10 +82,6 @@ public class IEBlockStateProvider extends BlockStateProvider {
         // High-speed drivetrain
         shaft(IEBlocks.HIGH_SPEED_SHAFT);
         blockWithItem(IEBlocks.HIGH_SPEED_GEARBOX);
-        // Hand-written model (src/main/resources/.../models/block/creative_energy_source.json): creative casing + icon overlay.
-        simpleBlockWithItem(IEBlocks.CREATIVE_ENERGY_SOURCE.get(),
-                models().getExistingFile(modLoc("block/" + name(IEBlocks.CREATIVE_ENERGY_SOURCE))));
-        blockWithItem(IEBlocks.CREATIVE_DYNAMOMETER);
         clutch(IEBlocks.HIGH_SPEED_CLUTCH, "high_speed_clutch_side");
         clutch(IEBlocks.HIGH_SPEED_AUTOMATIC_CLUTCH, "high_speed_automatic_clutch_side");
         // Converter: front (FACING) = Create shaft side, back = high-speed port (see HighSpeedConverterBlock).

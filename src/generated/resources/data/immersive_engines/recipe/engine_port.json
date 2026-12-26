@@ -1,0 +1,28 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "immersive_engines:recipe_enabled",
+      "key": "engine_port"
+    }
+  ],
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "immersive_engines:engine_casing"
+    },
+    {
+      "item": "create:shaft"
+    },
+    {
+      "item": "create:fluid_pipe"
+    },
+    {
+      "item": "minecraft:redstone"
+    }
+  ],
+  "result": {
+    "count": 1,
+    "id": "immersive_engines:engine_port"
+  }
+}

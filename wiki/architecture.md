@@ -62,7 +62,7 @@ immersive_engines
    - reads ports, fuel, energy, coolant, air, redstone and climate into an `EngineEnvironment`;
    - if the engine has shaft output, it calls `HighSpeedNetworkManager.touch(...)`. Otherwise (the Turbofan) it
      steps the engine itself and applies thrust.
-2. Consumers (propellers, gearboxes, the converter, the dynamometer) touch the manager too.
+2. Consumers (propellers, gearboxes, the converter, the alternator) touch the manager too.
 3. `NetworkEvents.onLevelTick` (`LevelTickEvent.Post`): `HighSpeedNetworkManager.tick` builds or reuses each touched
    member's network and steps every network once with `DrivetrainSolver`. Engines are integrated inside that step,
    together with their loads.

@@ -248,7 +248,7 @@ with a different k (a loop through inconsistent gear ratios) makes the network `
 <details><summary>Public members (3)</summary>
 
 - `MAX_NODES` *(static)* — int: Upper bound on nodes per network; larger networks are not simulated (TOO_LARGE).
-- `NO_LIMIT` *(static)* — double: Safe limit of parts that cannot overspeed (shafts, gearboxes, clutches, converter, alternator, dynamometer): only engines and propellers wear out above a speed, so only they have a limit and the analyzer shows none here.
+- `NO_LIMIT` *(static)* — double: Safe limit of parts that cannot overspeed (shafts, gearboxes, clutches, converter, alternator): only engines and propellers wear out above a speed, so only they have a limit and the analyzer shows none here.
 - `discover(view, start)` *(static)* — Discovers the network containing `start`.
 
 </details>
@@ -262,7 +262,7 @@ Port layouts of the drivetrain blocks (pure, so the connection rules are unit-te
 <details><summary>Public members (2)</summary>
 
 - `axial(axis, negGroup, posGroup)` *(static)* — Shaft / clutch: only the two opposite faces along `axis`, 1:1.
-- `allSides()` *(static)* — All six faces, one group, 1:1 (gearbox, testing dynamometer).
+- `allSides()` *(static)* — All six faces, one group, 1:1 (gearbox).
 
 </details>
 

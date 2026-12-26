@@ -1,0 +1,22 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "immersive_engines:recipe_enabled",
+      "key": "engine_fuel_tank"
+    }
+  ],
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "immersive_engines:engine_casing"
+    },
+    {
+      "item": "create:fluid_tank"
+    }
+  ],
+  "result": {
+    "count": 1,
+    "id": "immersive_engines:engine_fuel_tank"
+  }
+}

@@ -104,12 +104,6 @@ public class IEBlocks {
             PowerGridCompat.isLoaded()
                     ? registerBlock("alternator", () -> new AlternatorBlock(metal())) : null;
 
-    // --- Creative / testing ---
-    public static final DeferredBlock<CreativeEnergySourceBlock> CREATIVE_ENERGY_SOURCE =
-            registerBlock("creative_energy_source", () -> new CreativeEnergySourceBlock(metal()));
-    public static final DeferredBlock<CreativeDynamometerBlock> CREATIVE_DYNAMOMETER =
-            registerBlock("creative_dynamometer", () -> new CreativeDynamometerBlock(metal()));
-
     // --- Fluids (no block item; the bucket is registered in IEItems) ---
     public static final DeferredBlock<LiquidBlock> COOLANT = BLOCKS.register("coolant",
             () -> new LiquidBlock(IEFluids.COOLANT.get(), BlockBehaviour.Properties.ofFullCopy(Blocks.WATER).mapColor(MapColor.COLOR_CYAN)));

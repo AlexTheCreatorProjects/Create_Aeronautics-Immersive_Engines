@@ -1,0 +1,30 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "immersive_engines:recipe_enabled",
+      "key": "gigantic_rotor_16"
+    }
+  ],
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "I": {
+      "item": "create:industrial_iron_block"
+    },
+    "M": {
+      "item": "create:precision_mechanism"
+    },
+    "R": {
+      "item": "immersive_engines:gigantic_rotor_8"
+    }
+  },
+  "pattern": [
+    " R ",
+    "MIM",
+    " R "
+  ],
+  "result": {
+    "count": 1,
+    "id": "immersive_engines:gigantic_rotor_16"
+  }
+}

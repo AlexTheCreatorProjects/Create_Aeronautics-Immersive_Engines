@@ -24,8 +24,8 @@ import net.alexthecreator.immersive_engines.multiblock.MultiblockFormation;
  *       mode or formed state changes.</li>
  * </ul>
  * The port's FE input goes through {@code PowerGridCompat.mayOfferEnergy}: without Create: Power Grid (or with its
- * {@code powerGrid.allowPlainFe} config) they answer every side as before; with it they answer only towards this mod's
- * Creative Energy Source: electricity comes by wiring the energy port directly (compat/powergrid).
+ * {@code powerGrid.allowPlainFe} config) they answer every side as before; with it they refuse plain FE:
+ * electricity comes by wiring the energy port directly (compat/powergrid).
  */
 @EventBusSubscriber(modid = ImmersiveEngines.MOD_ID)
 public final class IECapabilities {

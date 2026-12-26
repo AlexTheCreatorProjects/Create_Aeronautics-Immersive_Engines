@@ -32,38 +32,6 @@ How a High-Speed Clutch is switched: by hand (right-click) or by redstone (no si
 
 </details>
 
-## CreativeDynamometerBlock
-
-*class* `extends Block implements EntityBlock, DrivetrainBlock` · [source](../../src/main/java/net/alexthecreator/immersive_engines/block/custom/CreativeDynamometerBlock.java)
-
-CREATIVE / TESTING block: an adjustable brake (dynamometer) for the high-speed network, so engine output and load
-handling can be tested before real consumers exist. Connects on all six
-faces, 1:1. Right-click: brake +20 N·m, sneak + right-click: −20 N·m; each click shows the reading.
-
-<details><summary>Public members (4)</summary>
-
-- `CODEC` *(static)* — MapCodec<CreativeDynamometerBlock>
-- `drivetrainComponent(state, pos)`
-- `newBlockEntity(pos, state)`
-- `getTicker(level, state, type)`
-
-</details>
-
-## CreativeEnergySourceBlock
-
-*class* `extends Block` · [source](../../src/main/java/net/alexthecreator/immersive_engines/block/custom/CreativeEnergySourceBlock.java)
-
-CREATIVE / TESTING block: an infinite FE source. Every tick it pushes up to `FE_PER_TICK` into each adjacent
-block that exposes the NeoForge energy capability (e.g. the engine controller). Uses scheduled block ticks, so it
-needs no block entity; the tick is re-scheduled each time and saved with the chunk.
-
-<details><summary>Public members (2)</summary>
-
-- `CODEC` *(static)* — MapCodec<CreativeEnergySourceBlock>
-- `FE_PER_TICK` *(static)* — int
-
-</details>
-
 ## EngineControllerBlock
 
 *class* `extends HorizontalFacingBlock implements EntityBlock` · [source](../../src/main/java/net/alexthecreator/immersive_engines/block/custom/EngineControllerBlock.java)

@@ -1,0 +1,22 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "immersive_engines:recipe_enabled",
+      "key": "engine_maintenance_hatch"
+    }
+  ],
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "immersive_engines:engine_casing"
+    },
+    {
+      "item": "minecraft:iron_trapdoor"
+    }
+  ],
+  "result": {
+    "count": 1,
+    "id": "immersive_engines:engine_maintenance_hatch"
+  }
+}

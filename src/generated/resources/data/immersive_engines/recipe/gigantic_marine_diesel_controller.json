@@ -1,0 +1,36 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "immersive_engines:recipe_enabled",
+      "key": "gigantic_marine_diesel_controller"
+    }
+  ],
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "B": {
+      "item": "create:brass_casing"
+    },
+    "D": {
+      "item": "immersive_engines:simple_4_stroke_i4_diesel_engine_controller"
+    },
+    "I": {
+      "item": "create:industrial_iron_block"
+    },
+    "M": {
+      "item": "create:precision_mechanism"
+    },
+    "P": {
+      "item": "create:mechanical_pump"
+    }
+  },
+  "pattern": [
+    "BMB",
+    "IDI",
+    "BPB"
+  ],
+  "result": {
+    "count": 1,
+    "id": "immersive_engines:gigantic_marine_diesel_controller"
+  }
+}

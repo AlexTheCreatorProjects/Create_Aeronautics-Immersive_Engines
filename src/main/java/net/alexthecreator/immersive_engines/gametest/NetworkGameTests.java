@@ -7,7 +7,6 @@ import net.alexthecreator.immersive_engines.block.custom.EnginePortBlock;
 import net.alexthecreator.immersive_engines.block.custom.EnginePortMode;
 import net.alexthecreator.immersive_engines.block.custom.HighSpeedClutchBlock;
 import net.alexthecreator.immersive_engines.block.entity.AutomaticClutchBlockEntity;
-import net.alexthecreator.immersive_engines.block.entity.CreativeDynamometerBlockEntity;
 import net.alexthecreator.immersive_engines.block.entity.EngineControllerBlockEntity;
 import net.alexthecreator.immersive_engines.simulation.engine.EngineNotice;
 import net.alexthecreator.immersive_engines.simulation.engine.EngineState;
@@ -63,9 +62,9 @@ public class NetworkGameTests {
         controller.engine().setThrottle(throttle);
     }
 
-    private static CreativeDynamometerBlockEntity dyno(GameTestHelper helper, BlockPos pos) {
-        helper.setBlock(pos, IEBlocks.CREATIVE_DYNAMOMETER.get());
-        return helper.getBlockEntity(pos);
+    /** A High-Speed Large Propeller as the load at {@code pos}, driven from its neighbour in direction {@code input}. */
+    private static TestLoad load(GameTestHelper helper, BlockPos pos, Direction input) {
+        return TestLoad.place(helper, pos, input);
     }
 
     private static BlockState axis(Block block, Direction.Axis axis) {
@@ -77,19 +76,19 @@ public class NetworkGameTests {
         EngineControllerBlockEntity controller = engineWithPort(helper, EnginePortMode.POWER_OUTPUT);
         helper.setBlock(OUTSIDE_RIGHT_PORT, IEBlocks.HIGH_SPEED_GEARBOX.get());
         helper.setBlock(ALONG_1, axis(IEBlocks.HIGH_SPEED_SHAFT.get(), Direction.Axis.Z));
-        CreativeDynamometerBlockEntity dyno = dyno(helper, ALONG_2);
+        TestLoad load = load(helper, ALONG_2, Direction.NORTH);
         helper.runAfterDelay(2, () -> start(helper, controller, 1.0));
-        helper.runAfterDelay(100, () -> dyno.setBrakeNm(60)); // after start-up: the starter cannot crank against a brake
         helper.runAfterDelay(250, () -> {
             helper.assertTrue(controller.engine().state() == EngineState.RUNNING, "state " + controller.engine().state());
-            helper.assertTrue(dyno.rpm() > 1000, "dynamometer not driven: " + dyno.rpm());
-            helper.assertTrue(Math.abs(dyno.rpm() - controller.engine().rpm()) < 1e-6, "gearbox and shaft are 1:1");
-            helper.assertTrue(Math.abs(controller.engine().shaftTorqueNm() - 60) < 2, "engine sees the 60 N·m load: " + controller.engine().shaftTorqueNm());
+            helper.assertTrue(load.rpm() > 1000, "load not driven: " + load.rpm());
+            helper.assertTrue(Math.abs(load.rpm() - controller.engine().rpm()) < 1e-6, "gearbox and shaft are 1:1");
+            helper.assertTrue(load.torqueNm() > 10 && controller.engine().shaftTorqueNm() > load.torqueNm() - 2
+                    && controller.engine().shaftTorqueNm() < 1.3 * load.torqueNm() + 2, "engine sees the load (plus accelerating it) (" + load.torqueNm() + " N·m): " + controller.engine().shaftTorqueNm());
             helper.destroyBlock(ALONG_1);
         });
         helper.runAfterDelay(260, () -> {
             helper.assertTrue(Math.abs(controller.engine().shaftTorqueNm()) < 1e-6, "engine still loaded after the shaft broke");
-            helper.assertTrue(dyno.rpm() < controller.engine().rpm(), "dynamometer still coupled");
+            helper.assertTrue(load.rpm() < controller.engine().rpm(), "load still coupled");
             helper.succeed();
         });
     }
@@ -99,21 +98,21 @@ public class NetworkGameTests {
         EngineControllerBlockEntity controller = engineWithPort(helper, EnginePortMode.POWER_OUTPUT);
         helper.setBlock(OUTSIDE_RIGHT_PORT, IEBlocks.HIGH_SPEED_GEARBOX.get());
         helper.setBlock(ALONG_1, axis(IEBlocks.HIGH_SPEED_SHAFT.get(), Direction.Axis.X)); // wrong axis
-        CreativeDynamometerBlockEntity dyno = dyno(helper, ALONG_2);
+        TestLoad load = load(helper, ALONG_2, Direction.NORTH);
         helper.runAfterDelay(2, () -> start(helper, controller, 0.3));
         helper.runAfterDelay(150, () -> {
             helper.assertTrue(controller.engine().rpm() > 600, "engine should run");
-            helper.assertTrue(dyno.rpm() == 0, "side-on shaft must not transmit: " + dyno.rpm());
+            helper.assertTrue(load.rpm() == 0, "side-on shaft must not transmit: " + load.rpm());
             helper.succeed();
         });
     }
 
     @GameTest(template = TEMPLATE, timeoutTicks = 300)
     public static void casingAndNonOutputPortDoNotTransmit(GameTestHelper helper) {
-        // Right slot: a port in FUEL_INPUT mode; left slot: plain casing. Neither drives a dynamometer.
+        // Right slot: a port in FUEL_INPUT mode; left slot: plain casing. Neither drives a load.
         EngineControllerBlockEntity controller = engineWithPort(helper, EnginePortMode.FUEL_INPUT);
-        CreativeDynamometerBlockEntity right = dyno(helper, OUTSIDE_RIGHT_PORT);
-        CreativeDynamometerBlockEntity left = dyno(helper, OUTSIDE_LEFT_PORT);
+        TestLoad right = load(helper, OUTSIDE_RIGHT_PORT, Direction.EAST);
+        TestLoad left = load(helper, OUTSIDE_LEFT_PORT, Direction.WEST);
         helper.runAfterDelay(2, () -> start(helper, controller, 0.3));
         helper.runAfterDelay(150, () -> {
             helper.assertTrue(controller.engine().rpm() > 600, "engine should run");
@@ -156,18 +155,16 @@ public class NetworkGameTests {
         });
         EngineGameTests.fillFuel(helper, new FluidStack(TestFuels.gasoline(), 4000));
         EngineGameTests.charge(helper, 20_000);
-        CreativeDynamometerBlockEntity right = dyno(helper, OUTSIDE_RIGHT_PORT);
-        CreativeDynamometerBlockEntity left = dyno(helper, OUTSIDE_LEFT_PORT);
+        TestLoad right = load(helper, OUTSIDE_RIGHT_PORT, Direction.EAST);
+        TestLoad left = load(helper, OUTSIDE_LEFT_PORT, Direction.WEST);
         helper.runAfterDelay(2, () -> start(helper, controller, 0.5));
-        helper.runAfterDelay(100, () -> {
-            right.setBrakeNm(20);
-            left.setBrakeNm(20);
-        });
         helper.runAfterDelay(250, () -> {
             double rpm = controller.engine().rpm();
             helper.assertTrue(rpm > 1000, "engine rpm " + rpm);
             helper.assertTrue(Math.abs(right.rpm() - rpm) < 1e-6 && Math.abs(left.rpm() - rpm) < 1e-6, "both ports 1:1");
-            helper.assertTrue(Math.abs(controller.engine().shaftTorqueNm() - 40) < 2, "both loads add up: " + controller.engine().shaftTorqueNm());
+            double loads = right.torqueNm() + left.torqueNm(); // the shaft also accelerates them, so up to 30 % more
+            helper.assertTrue(controller.engine().shaftTorqueNm() > loads - 2 && controller.engine().shaftTorqueNm() < 1.3 * loads + 2,
+                    "both loads add up: " + controller.engine().shaftTorqueNm() + " vs " + loads);
             helper.succeed();
         });
     }
@@ -202,23 +199,22 @@ public class NetworkGameTests {
         EngineControllerBlockEntity controller = engineWithPort(helper, EnginePortMode.POWER_OUTPUT);
         helper.setBlock(OUTSIDE_RIGHT_PORT, IEBlocks.HIGH_SPEED_GEARBOX.get());
         helper.setBlock(ALONG_1, axis(IEBlocks.HIGH_SPEED_CLUTCH.get(), Direction.Axis.Z));
-        CreativeDynamometerBlockEntity dyno = dyno(helper, ALONG_2);
+        TestLoad load = load(helper, ALONG_2, Direction.NORTH);
         helper.runAfterDelay(2, () -> start(helper, controller, 1.0));
-        helper.runAfterDelay(100, () -> dyno.setBrakeNm(20));
         helper.runAfterDelay(200, () -> {
-            helper.assertTrue(dyno.rpm() > 1000 && Math.abs(dyno.rpm() - controller.engine().rpm()) < 1e-6,
-                    "engaged: coupled; dyno " + dyno.rpm() + " engine " + controller.engine().rpm());
+            helper.assertTrue(load.rpm() > 1000 && Math.abs(load.rpm() - controller.engine().rpm()) < 1e-6,
+                    "engaged: coupled; load " + load.rpm() + " engine " + controller.engine().rpm());
             BlockState state = helper.getBlockState(ALONG_1);
             helper.setBlock(ALONG_1, state.setValue(HighSpeedClutchBlock.ENGAGED, false));
         });
         helper.runAfterDelay(240, () -> {
             helper.assertTrue(Math.abs(controller.engine().shaftTorqueNm()) < 1e-6, "disengaged: engine unloaded");
-            helper.assertTrue(dyno.rpm() < controller.engine().rpm() - 100, "disengaged: dynamometer slows on its own");
+            helper.assertTrue(load.rpm() < controller.engine().rpm() - 100, "disengaged: load slows on its own");
             BlockState state = helper.getBlockState(ALONG_1);
             helper.setBlock(ALONG_1, state.setValue(HighSpeedClutchBlock.ENGAGED, true));
         });
         helper.runAfterDelay(245, () -> {
-            helper.assertTrue(Math.abs(dyno.rpm() - controller.engine().rpm()) < 1e-6, "re-engaged: coupled again");
+            helper.assertTrue(Math.abs(load.rpm() - controller.engine().rpm()) < 1e-6, "re-engaged: coupled again");
             helper.succeed();
         });
     }
@@ -247,7 +243,7 @@ public class NetworkGameTests {
 
     /**
      * Two engines side by side (template 11 wide): A (controller (2,1,1)) left port (3,1,2) → shafts x=4..6 → B's right
-     * port (7,1,2); B (controller (8,1,1), off) left port (9,1,2) → dynamometer (10,1,2). The brake behind the switched-off
+     * port (7,1,2); B (controller (8,1,1), off) left port (9,1,2) → load (10,1,2). The load behind the switched-off
      * engine B must load engine A through B's crankshaft, plus B's own drag.
      */
     @GameTest(template = "empty_11x5x9", timeoutTicks = 400)
@@ -260,7 +256,7 @@ public class NetworkGameTests {
         });
         helper.setBlock(new BlockPos(4, 1, 2), axis(IEBlocks.HIGH_SPEED_SHAFT.get(), Direction.Axis.X));
         helper.setBlock(new BlockPos(6, 1, 2), axis(IEBlocks.HIGH_SPEED_SHAFT.get(), Direction.Axis.X));
-        CreativeDynamometerBlockEntity dyno = dyno(helper, new BlockPos(10, 1, 2));
+        TestLoad load = load(helper, new BlockPos(10, 1, 2), Direction.WEST);
         EngineGameTests.fillFuel(helper, new FluidStack(TestFuels.gasoline(), 4000));
         EngineGameTests.charge(helper, 20_000);
         helper.runAfterDelay(2, () -> {
@@ -268,13 +264,12 @@ public class NetworkGameTests {
             start(helper, a, 1.0); // gap at x=5: A starts alone (a starter cannot crank a second stopped engine)
         });
         helper.runAfterDelay(150, () -> helper.setBlock(new BlockPos(5, 1, 2), axis(IEBlocks.HIGH_SPEED_SHAFT.get(), Direction.Axis.X)));
-        helper.runAfterDelay(200, () -> dyno.setBrakeNm(40));
         helper.runAfterDelay(330, () -> {
             double rpm = a.engine().rpm();
             helper.assertTrue(a.engine().state() == EngineState.RUNNING, "A state " + a.engine().state() + " " + a.engine().notice());
             helper.assertTrue(Math.abs(b.engine().rpm() - rpm) < 1e-6, "B turns with A: " + b.engine().rpm() + " vs " + rpm);
-            helper.assertTrue(Math.abs(dyno.rpm() - rpm) < 1e-6, "dynamometer behind B turns with A: " + dyno.rpm() + " vs " + rpm);
-            helper.assertTrue(a.engine().shaftTorqueNm() > 40 + 5, "A carries the brake plus B's drag: " + a.engine().shaftTorqueNm());
+            helper.assertTrue(Math.abs(load.rpm() - rpm) < 1e-6, "load behind B turns with A: " + load.rpm() + " vs " + rpm);
+            helper.assertTrue(a.engine().shaftTorqueNm() > load.torqueNm() + 5, "A carries the load plus B's drag: " + a.engine().shaftTorqueNm());
             helper.succeed();
         });
     }
@@ -290,7 +285,7 @@ public class NetworkGameTests {
         auto.setThresholdRpm(2000);
         auto.setReconnectRpm(1900);
         helper.setBlock(ALONG_2, axis(IEBlocks.HIGH_SPEED_CLUTCH.get(), Direction.Axis.Z).setValue(HighSpeedClutchBlock.ENGAGED, false));
-        CreativeDynamometerBlockEntity dyno = dyno(helper, new BlockPos(0, 1, 5));
+        TestLoad load = load(helper, new BlockPos(0, 1, 5), Direction.NORTH);
         helper.runAfterDelay(2, () -> start(helper, controller, 1.0));
         helper.runAfterDelay(250, () -> {
             helper.assertTrue(controller.engine().rpm() > 2000, "engine rpm " + controller.engine().rpm());
@@ -301,7 +296,7 @@ public class NetworkGameTests {
             int tick = t;
             helper.runAfterDelay(t, () -> {
                 helper.assertFalse(helper.getBlockState(ALONG_1).getValue(HighSpeedClutchBlock.ENGAGED), "re-engaged at tick " + tick);
-                helper.assertTrue(dyno.rpm() == 0, "load was kicked to " + dyno.rpm() + " at tick " + tick);
+                helper.assertTrue(load.rpm() == 0, "load was kicked to " + load.rpm() + " at tick " + tick);
             });
         }
         helper.runAfterDelay(291, helper::succeed);
@@ -315,13 +310,12 @@ public class NetworkGameTests {
         AutomaticClutchBlockEntity clutch = helper.getBlockEntity(ALONG_1);
         clutch.setThresholdRpm(3000);
         clutch.setReconnectRpm(2700);
-        CreativeDynamometerBlockEntity dyno = dyno(helper, ALONG_2);
+        TestLoad load = load(helper, ALONG_2, Direction.NORTH);
         helper.runAfterDelay(2, () -> start(helper, controller, 1.0));
-        helper.runAfterDelay(100, () -> dyno.setBrakeNm(10));
         helper.runAfterDelay(300, () -> {
             helper.assertTrue(controller.engine().rpm() > 3000, "engine should be above the threshold: " + controller.engine().rpm());
             helper.assertFalse(helper.getBlockState(ALONG_1).getValue(HighSpeedClutchBlock.ENGAGED), "clutch should have tripped");
-            helper.assertTrue(dyno.rpm() <= 3100, "output side must not follow the engine: " + dyno.rpm());
+            helper.assertTrue(load.rpm() <= 3100, "output side must not follow the engine: " + load.rpm());
             controller.engine().setThrottle(0);
         });
         helper.runAfterDelay(560, () -> {

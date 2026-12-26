@@ -1,0 +1,25 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "immersive_engines:recipe_enabled",
+      "key": "high_speed_automatic_clutch"
+    }
+  ],
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "immersive_engines:high_speed_clutch"
+    },
+    {
+      "item": "create:electron_tube"
+    },
+    {
+      "item": "minecraft:comparator"
+    }
+  ],
+  "result": {
+    "count": 1,
+    "id": "immersive_engines:high_speed_automatic_clutch"
+  }
+}

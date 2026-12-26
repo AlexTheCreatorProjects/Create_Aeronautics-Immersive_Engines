@@ -39,19 +39,10 @@ Event-driven invalidation (block placed/removed/changed, clutch toggles, structu
 bypassed block callbacks (e.g. external world editors). Disabling them never disables the event-driven path, and
 recovery checks of paused/frozen things keep running (see the option comments). Read live; no restart needed.
 
-<details><summary>Public members (23)</summary>
+<details><summary>Public members (14)</summary>
 
 - `SPEC` *(static)* — ModConfigSpec
-- `RECIPE_DRIVETRAIN_ANALYZER` *(static)* — ModConfigSpec.BooleanValue
-- `RECIPE_MECHANICAL_GEARBOX` *(static)* — ModConfigSpec.BooleanValue
-- `RECIPE_ADVANCED_GEARBOX` *(static)* — ModConfigSpec.BooleanValue
-- `RECIPE_ENGINE_OIL` *(static)* — ModConfigSpec.BooleanValue
-- `RECIPE_ENGINE_REPAIR_KIT` *(static)* — ModConfigSpec.BooleanValue
-- `RECIPE_INSULATION_UPGRADE` *(static)* — ModConfigSpec.BooleanValue
-- `RECIPE_AIR_COOLING_UPGRADE` *(static)* — ModConfigSpec.BooleanValue
-- `RECIPE_TURBOCHARGER_UPGRADE` *(static)* — ModConfigSpec.BooleanValue
-- `RECIPE_ALTERNATOR_UPGRADE` *(static)* — ModConfigSpec.BooleanValue
-- `RECIPE_RADIATOR_CONTROLLER` *(static)* — ModConfigSpec.BooleanValue
+- `RECIPE_KEYS` *(static)* — List<String>: Recipe condition keys (used in the generated recipe JSON, see IERecipeProvider), one switch each.
 - `PERIODIC_NETWORK_VALIDATION` *(static)* — ModConfigSpec.BooleanValue
 - `NETWORK_VALIDATION_INTERVAL_TICKS` *(static)* — ModConfigSpec.IntValue
 - `PERIODIC_STRUCTURE_VALIDATION` *(static)* — ModConfigSpec.BooleanValue

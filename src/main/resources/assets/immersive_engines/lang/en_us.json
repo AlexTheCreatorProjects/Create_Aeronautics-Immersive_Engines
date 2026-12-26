@@ -18,8 +18,6 @@
 
   "block.immersive_engines.advanced_gearbox_controller": "Advanced Gearbox Controller",
   "block.immersive_engines.alternator": "Alternator",
-  "block.immersive_engines.creative_dynamometer": "Creative Dynamometer",
-  "block.immersive_engines.creative_energy_source": "Creative Energy Source",
   "block.immersive_engines.engine_casing": "Engine Casing",
   "block.immersive_engines.engine_cylinder": "Engine Cylinder",
   "block.immersive_engines.engine_cylinder_head": "Engine Cylinder Head",
@@ -320,7 +318,6 @@
   "message.immersive_engines.converter.load": "Load on the engine side: %1$s N·m",
   "message.immersive_engines.converter.overstressed": "Converter: Create side OVERSTRESSED - still loading the engine",
 
-  "message.immersive_engines.dynamometer.reading": "Brake: %1$s N·m | %2$s RPM | absorbing %3$s kW",
 
   "message.immersive_engines.engine_port.mode.air_input": "Air in: more power with intake air",
   "message.immersive_engines.engine_port.mode.coolant_cold_in": "External cooling: cold coolant in",

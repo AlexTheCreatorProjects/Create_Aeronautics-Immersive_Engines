@@ -1,0 +1,27 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "immersive_engines:recipe_enabled",
+      "key": "high_speed_gearbox"
+    }
+  ],
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "G": {
+      "item": "create:gearbox"
+    },
+    "H": {
+      "item": "immersive_engines:high_speed_shaft"
+    }
+  },
+  "pattern": [
+    " H ",
+    "HGH",
+    " H "
+  ],
+  "result": {
+    "count": 1,
+    "id": "immersive_engines:high_speed_gearbox"
+  }
+}

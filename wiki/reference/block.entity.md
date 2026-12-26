@@ -66,31 +66,6 @@ Coolant. The handlers are one-way on purpose: nothing can be pushed into an outp
 
 </details>
 
-## CreativeDynamometerBlockEntity
-
-*class* `extends BlockEntity implements DrivetrainMemberHost` · [source](../../src/main/java/net/alexthecreator/immersive_engines/block/entity/CreativeDynamometerBlockEntity.java)
-
-TESTING consumer: a constant-torque brake. While turning it resists with the set torque (N·m, at its own port);
-at rest it holds until the drive exceeds it. Absorbed power = brake torque × ω. Small own inertia.
-
-<details><summary>Public members (13)</summary>
-
-- `MSG_READING` *(static)* — String
-- `STEP_NM` *(static)* — double
-- `MAX_NM` *(static)* — double
-- `INERTIA_KG_M2` *(static)* — double
-- `serverTick()`
-- `brakeNm()`
-- `rpm()`
-- `setBrakeNm(brakeNm)`
-- `adjustBrake(down)`
-- `absorbedTorqueNm()` — Torque currently absorbed, N·m (the brake only acts while turning).
-- `sendReading(player)`
-- `drivetrainMember()`
-- `afterDrivetrainStep()`
-
-</details>
-
 ## EngineControllerBlockEntity
 
 *class* `extends BlockEntity implements HeatEmitter, MultiblockController, MenuProvider, DrivetrainMemberHost, DisplayedSpeed, BlockEntityPropeller, BlockEntitySubLev...` · [source](../../src/main/java/net/alexthecreator/immersive_engines/block/entity/EngineControllerBlockEntity.java)
@@ -360,13 +335,12 @@ Lines for Create's goggle overlay (`IHaveGoggleInformation#addToGoggleTooltip`),
 
 Block entity type registrations (deferred register): every block entity type of the mod, including the optional-mod ones.
 
-<details><summary>Public members (14)</summary>
+<details><summary>Public members (13)</summary>
 
 - `BLOCK_ENTITY_TYPES` *(static)* — DeferredRegister<BlockEntityType<?>>
 - `ENGINE_CONTROLLER` *(static)* — Supplier<BlockEntityType<EngineControllerBlockEntity>>: Shared by all engine controller blocks: those of every registered engine type (`EngineTypes`; addons register theirs in their constructor).
 - `GEARBOX_CONTROLLER` *(static)* — Supplier<BlockEntityType<GearboxControllerBlockEntity>>: Shared by both gearbox controllers (the block decides the kind).
 - `AUTOMATIC_CLUTCH` *(static)* — Supplier<BlockEntityType<AutomaticClutchBlockEntity>>
-- `CREATIVE_DYNAMOMETER` *(static)* — Supplier<BlockEntityType<CreativeDynamometerBlockEntity>>
 - `RADIATOR_CONTROLLER` *(static)* — Supplier<BlockEntityType<RadiatorControllerBlockEntity>>
 - `ALTERNATOR` *(static)* — Supplier<BlockEntityType<com.simibubi.create.foundation.blockEntity.SmartBlockEntity>>: Create: Power Grid only (null without it).
 - `HIGH_SPEED_CONVERTER` *(static)* — Supplier<BlockEntityType<HighSpeedConverterBlockEntity>>: Create kinetic block entity (Create is a required dependency; the class lives in compat/create).
@@ -396,8 +370,8 @@ NeoForge capabilities exposed by this mod (common side):
       mode or formed state changes.
 
 The port's FE input goes through `PowerGridCompat.mayOfferEnergy`: without Create: Power Grid (or with its
-`powerGrid.allowPlainFe` config) they answer every side as before; with it they answer only towards this mod's
-Creative Energy Source: electricity comes by wiring the energy port directly (compat/powergrid).
+`powerGrid.allowPlainFe` config) they answer every side as before; with it they refuse plain FE:
+electricity comes by wiring the energy port directly (compat/powergrid).
 
 <details><summary>Public members (1)</summary>
 

@@ -74,7 +74,8 @@ Item tag datagen: the mod's item tags.
 
 Recipes. FIRST-PASS balance, uses Create ingredients (Create is a required dependency). Every recipe is
 wrapped in a `RecipeEnabledCondition` so it can be switched off in the common config.
-Other blocks still have no recipe (pending design decision).
+Every block and item has a recipe here, except the Alternator (Power Grid only, hand-written
+`data/immersive_engines/recipe/alternator.json`) and Coolant (Create mixing, `recipe/mixing/coolant.json`).
 
 ## SplitCellLoaderBuilder
 

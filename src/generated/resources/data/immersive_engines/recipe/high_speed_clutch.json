@@ -1,0 +1,25 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "immersive_engines:recipe_enabled",
+      "key": "high_speed_clutch"
+    }
+  ],
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "immersive_engines:high_speed_shaft"
+    },
+    {
+      "item": "create:clutch"
+    },
+    {
+      "item": "create:iron_sheet"
+    }
+  ],
+  "result": {
+    "count": 1,
+    "id": "immersive_engines:high_speed_clutch"
+  }
+}

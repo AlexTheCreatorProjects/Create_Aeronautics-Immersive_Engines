@@ -7,7 +7,7 @@
 Block registrations. Engine parts carry the multiblock FORMED state.
 Drivetrain blocks implement the high-speed network. No thrust behavior yet.
 
-<details><summary>Public members (31)</summary>
+<details><summary>Public members (29)</summary>
 
 - `BLOCKS` *(static)* — DeferredRegister.Blocks
 - `SIMPLE_4_STROKE_I4_GASOLINE_ENGINE_CONTROLLER` *(static)* — DeferredBlock<EngineControllerBlock>
@@ -35,8 +35,6 @@ Drivetrain blocks implement the high-speed network. No thrust behavior yet.
 - `GIGANTIC_PROPELLER_CASING` *(static)* — DeferredBlock<Block>
 - `RADIATOR_CONTROLLER` *(static)* — DeferredBlock<RadiatorControllerBlock>
 - `ALTERNATOR` *(static)* — DeferredBlock<AlternatorBlock>
-- `CREATIVE_ENERGY_SOURCE` *(static)* — DeferredBlock<CreativeEnergySourceBlock>
-- `CREATIVE_DYNAMOMETER` *(static)* — DeferredBlock<CreativeDynamometerBlock>
 - `COOLANT` *(static)* — DeferredBlock<LiquidBlock>
 - `HOT_COOLANT` *(static)* — DeferredBlock<LiquidBlock>
 - `register(eventBus)` *(static)*

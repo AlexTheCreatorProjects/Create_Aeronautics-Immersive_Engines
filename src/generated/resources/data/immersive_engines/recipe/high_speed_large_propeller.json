@@ -1,0 +1,30 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "immersive_engines:recipe_enabled",
+      "key": "high_speed_large_propeller"
+    }
+  ],
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "M": {
+      "item": "immersive_engines:large_propeller_mount"
+    },
+    "S": {
+      "item": "create:iron_sheet"
+    },
+    "W": {
+      "tag": "minecraft:logs"
+    }
+  },
+  "pattern": [
+    "WSW",
+    "SMS",
+    "WSW"
+  ],
+  "result": {
+    "count": 1,
+    "id": "immersive_engines:high_speed_large_propeller"
+  }
+}

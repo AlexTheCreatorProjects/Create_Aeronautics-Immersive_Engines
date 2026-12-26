@@ -1,0 +1,36 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "immersive_engines:recipe_enabled",
+      "key": "simple_4_stroke_i4_gasoline_engine_controller"
+    }
+  ],
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "C": {
+      "item": "immersive_engines:engine_casing"
+    },
+    "E": {
+      "item": "create:electron_tube"
+    },
+    "F": {
+      "item": "minecraft:flint_and_steel"
+    },
+    "M": {
+      "item": "create:precision_mechanism"
+    },
+    "S": {
+      "item": "create:iron_sheet"
+    }
+  },
+  "pattern": [
+    "SMS",
+    "ECE",
+    "SFS"
+  ],
+  "result": {
+    "count": 1,
+    "id": "immersive_engines:simple_4_stroke_i4_gasoline_engine_controller"
+  }
+}

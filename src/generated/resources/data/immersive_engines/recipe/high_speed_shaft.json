@@ -1,0 +1,27 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "immersive_engines:recipe_enabled",
+      "key": "high_speed_shaft"
+    }
+  ],
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "H": {
+      "item": "create:shaft"
+    },
+    "S": {
+      "item": "create:iron_sheet"
+    }
+  },
+  "pattern": [
+    "S",
+    "H",
+    "S"
+  ],
+  "result": {
+    "count": 4,
+    "id": "immersive_engines:high_speed_shaft"
+  }
+}

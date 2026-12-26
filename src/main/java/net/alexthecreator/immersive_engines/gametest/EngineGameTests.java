@@ -4,6 +4,8 @@ import net.alexthecreator.immersive_engines.ImmersiveEngines;
 import net.alexthecreator.immersive_engines.block.IEBlocks;
 import net.alexthecreator.immersive_engines.block.entity.EngineControllerBlockEntity;
 import net.alexthecreator.immersive_engines.block.entity.FuelTankBlockEntity;
+import net.alexthecreator.immersive_engines.compat.powergrid.PowerGridCompat;
+import net.alexthecreator.immersive_engines.config.IEConfig;
 import net.alexthecreator.immersive_engines.simulation.engine.EngineNotice;
 import net.alexthecreator.immersive_engines.simulation.engine.EngineState;
 import net.alexthecreator.immersive_engines.fluid.IEFluids;
@@ -159,7 +161,7 @@ public class EngineGameTests {
         });
     }
 
-    /** The controller itself takes no energy; a creative source must sit on an energy port. */
+    /** The controller itself takes no energy; an energy port does (plain FE only without Power Grid, see compat/powergrid). */
     @GameTest(template = TEMPLATE)
     public static void controllerRefusesEnergyButAnEnergyPortTakesIt(GameTestHelper helper) {
         BlockPos energyPort = new BlockPos(3, 1, 2); // side port slot; its outer face points EAST to (4,1,2)
@@ -171,9 +173,14 @@ public class EngineGameTests {
             helper.assertTrue(helper.getLevel().getCapability(Capabilities.EnergyStorage.BLOCK, helper.absolutePos(CONTROLLER), side) == null,
                     "controller still accepts energy from " + side);
         }
-        helper.setBlock(energyPort.east(), IEBlocks.CREATIVE_ENERGY_SOURCE.get());
-        helper.succeedWhen(() -> helper.assertTrue(controller.energyStorage().getEnergyStored() > 0,
-                "creative source on the energy port did not charge the starter buffer"));
+        IEnergyStorage port = helper.getLevel().getCapability(Capabilities.EnergyStorage.BLOCK, helper.absolutePos(energyPort), Direction.EAST);
+        if (!PowerGridCompat.isLoaded() || IEConfig.powerGridAllowsPlainFe()) {
+            helper.assertTrue(port != null && port.receiveEnergy(500, false) == 500, "energy port did not take FE");
+            helper.assertTrue(controller.energyStorage().getEnergyStored() == 500, "FE on the energy port did not reach the starter buffer");
+        } else {
+            helper.assertTrue(port == null, "plain FE accepted although Power Grid is installed");
+        }
+        helper.succeed();
     }
 
     @GameTest(template = TEMPLATE)

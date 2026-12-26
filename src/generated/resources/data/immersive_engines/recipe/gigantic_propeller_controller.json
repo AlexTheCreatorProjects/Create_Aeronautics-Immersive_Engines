@@ -1,0 +1,36 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "immersive_engines:recipe_enabled",
+      "key": "gigantic_propeller_controller"
+    }
+  ],
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "B": {
+      "item": "create:brass_casing"
+    },
+    "C": {
+      "item": "immersive_engines:gigantic_propeller_casing"
+    },
+    "E": {
+      "item": "create:electron_tube"
+    },
+    "H": {
+      "item": "immersive_engines:high_speed_shaft"
+    },
+    "M": {
+      "item": "create:precision_mechanism"
+    }
+  },
+  "pattern": [
+    "BMB",
+    "HCH",
+    "BEB"
+  ],
+  "result": {
+    "count": 1,
+    "id": "immersive_engines:gigantic_propeller_controller"
+  }
+}

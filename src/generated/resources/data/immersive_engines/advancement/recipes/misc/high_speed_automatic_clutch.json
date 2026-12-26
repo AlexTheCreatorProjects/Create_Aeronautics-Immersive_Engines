@@ -1,0 +1,38 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "immersive_engines:recipe_enabled",
+      "key": "high_speed_automatic_clutch"
+    }
+  ],
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_high_speed_clutch": {
+      "conditions": {
+        "items": [
+          {
+            "items": "immersive_engines:high_speed_clutch"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_the_recipe": {
+      "conditions": {
+        "recipe": "immersive_engines:high_speed_automatic_clutch"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_high_speed_clutch"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "immersive_engines:high_speed_automatic_clutch"
+    ]
+  }
+}

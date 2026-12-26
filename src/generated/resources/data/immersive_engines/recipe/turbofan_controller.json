@@ -1,0 +1,36 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "immersive_engines:recipe_enabled",
+      "key": "turbofan_controller"
+    }
+  ],
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "B": {
+      "item": "create:brass_sheet"
+    },
+    "C": {
+      "item": "immersive_engines:engine_casing"
+    },
+    "F": {
+      "item": "create:encased_fan"
+    },
+    "M": {
+      "item": "create:precision_mechanism"
+    },
+    "P": {
+      "item": "create:propeller"
+    }
+  },
+  "pattern": [
+    "BFB",
+    "MCM",
+    "BPB"
+  ],
+  "result": {
+    "count": 1,
+    "id": "immersive_engines:turbofan_controller"
+  }
+}

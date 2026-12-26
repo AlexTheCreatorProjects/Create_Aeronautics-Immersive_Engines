@@ -1,0 +1,38 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "immersive_engines:recipe_enabled",
+      "key": "simple_4_stroke_i4_diesel_engine_controller"
+    }
+  ],
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_engine_casing": {
+      "conditions": {
+        "items": [
+          {
+            "items": "immersive_engines:engine_casing"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_the_recipe": {
+      "conditions": {
+        "recipe": "immersive_engines:simple_4_stroke_i4_diesel_engine_controller"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_engine_casing"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "immersive_engines:simple_4_stroke_i4_diesel_engine_controller"
+    ]
+  }
+}

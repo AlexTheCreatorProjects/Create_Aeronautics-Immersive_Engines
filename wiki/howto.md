@@ -40,8 +40,8 @@ Moving the controller inside the structure shifts every offset.
 ## Add an upgrade
 
 Append to `EngineUpgrade` (saved by name: never rename), add the item `<name>_upgrade` in `IEItems`
-(`EngineUpgradeItem`), its effect in `EngineUpgrades`, a recipe in `IERecipeProvider` with a recipe switch in
-`IEConfig`, texture, lang and tooltip.
+(`EngineUpgradeItem`), its effect in `EngineUpgrades`, a recipe in `IERecipeProvider` with its key in
+`IEConfig.RECIPE_KEYS`, texture, lang and tooltip.
 
 ## Add a Ponder scene
 

@@ -21,7 +21,7 @@ public final class NetworkTopology {
     /** Relative tolerance when comparing speed factors reached over different paths. */
     private static final double K_TOLERANCE = 1e-9;
     /**
-     * Safe limit of parts that cannot overspeed (shafts, gearboxes, clutches, converter, alternator, dynamometer):
+     * Safe limit of parts that cannot overspeed (shafts, gearboxes, clutches, converter, alternator):
      * only engines and propellers wear out above a speed, so only they have a limit and the analyzer shows none here.
      */
     public static final double NO_LIMIT = Double.POSITIVE_INFINITY;

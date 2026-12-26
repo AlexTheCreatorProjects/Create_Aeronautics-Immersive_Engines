@@ -22,7 +22,7 @@ not modelled.
 | Discovery | `NetworkTopology`, `LevelTopologyView` | Bounded breadth-first walk over connected ports; never loads chunks |
 | Cache and tick | `HighSpeedNetworkManager`, `NetworkEvents` | Per-level cache. Members `touch` it in their tick; `LevelTickEvent.Post` steps every touched network once |
 | Solver | `DrivetrainSolver` | Explicit Euler with sub-steps |
-| Members | `RotatingMember`, `DrivetrainMemberHost` | Engines and consumers (propellers, dynamometer, converter) |
+| Members | `RotatingMember`, `DrivetrainMemberHost` | Engines and consumers (propellers, converter, alternator) |
 | Display | `DisplayedSpeed`, `NetworkDiagnostics`, `AnalyzerInfoProvider` | Client animation speed, Drivetrain Analyzer readout |
 
 **Invalidation:** blocks call `invalidate` on placement, removal and state changes; engines call it when their
@@ -44,8 +44,6 @@ nothing runs away while half a network is missing.
 | High-Speed Converter | the only link to Create rotation (`ConverterMath`) |
 | High-Speed Large Propeller | `PropellerRotor` + `PropellerMath`; Sable propeller with blade fatigue |
 | Gigantic Propeller | 3×3×3 housing; rotor item (`GiganticRotor`) mounted in the controller; fatigue = item durability |
-| Creative Dynamometer | test load with a settable torque; reads power |
-| Creative Energy Source | FE for testing starters and the Electric Engine |
 
 ## Safe speeds and wear
 

@@ -38,6 +38,8 @@ radiator, maintenance, upgrades, fluid resistance, the Create converter, Power G
 - `*TestSupport` classes in `compat/*` hold helpers that need an optional mod. Tests that need such a mod log
   "skipped" and pass when it is absent.
 - `TestFuels` picks a real fuel from the fuel tags. The mod has no fuels of its own, so fuel-burning tests need a fuel mod in the dev runtime (Create: Diesel Generators, included in all four setups).
+- `TestLoad` puts a High-Speed Large Propeller (off a ship: load torque, no thrust) on a drivetrain as the test load.
+  Its load grows with the square of the speed, so torque checks compare against `TestLoad.torqueNm()`.
 
 ## Regenerating the class reference
 

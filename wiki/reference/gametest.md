@@ -70,7 +70,7 @@ in-world tests: gearboxes in a drivetrain, redstone control/output ports, recipe
 the optional ComputerCraft peripheral. Engine as in `EngineGameTests` (controller (2,1,1) facing north; its
 left port slot (3,1,2) faces east, its right port slot (1,1,2) faces west).
 
-<details><summary>Public members (18)</summary>
+<details><summary>Public members (17)</summary>
 
 - `mechanicalGearboxReducesToTheTargetAndConservesTheRelation(helper)` *(static)*
 - `advancedGearboxTracksTheTargetClosely(helper)` *(static)*
@@ -86,7 +86,6 @@ left port slot (3,1,2) faces east, its right port slot (1,1,2) faces west).
 - `configuredRecipesAreLoaded(helper)` *(static)*
 - `anyGasolineTaggedFluidIsAccepted(helper)` *(static)*
 - `computerCraftPeripheralsWhenPresent(helper)` *(static)*
-- `chainedGearboxesRunSmoothlyIntoADynamometer(helper)` *(static)*
 - `chainedGearboxesRunSmoothlyIntoALargePropeller(helper)` *(static)*
 - `chainedGearboxesRunSmoothlyIntoAGiganticPropellerHub(helper)` *(static)*
 - `gearboxOutputWithoutLoadFollowsTheInput(helper)` *(static)* — A gearbox with nothing on its output: the output shaft follows ratio × input, and once the engine stops it coasts to rest by itself (it used to keep its last speed forever: no drag on a free output).
@@ -119,7 +118,7 @@ ticker. Run with ./gradlew runGameTestServer.
 - `startsRunsAndStopsWhenAPartBreaks(helper)` *(static)*
 - `crankingWithoutFuelStalls(helper)` *(static)*
 - `startIsRefusedWithoutEnergy(helper)` *(static)*
-- `controllerRefusesEnergyButAnEnergyPortTakesIt(helper)` *(static)* — The controller itself takes no energy; a creative source must sit on an energy port.
+- `controllerRefusesEnergyButAnEnergyPortTakesIt(helper)` *(static)* — The controller itself takes no energy; an energy port does (plain FE only without Power Grid, see compat/powergrid).
 - `fuelTankRejectsNonGasoline(helper)` *(static)*
 - `energyCannotBeExtractedByCables(helper)` *(static)*
 - `engineStateSurvivesSaveAndLoad(helper)` *(static)*
@@ -251,7 +250,7 @@ so drivetrains leave the port through a gearbox at (0,1,2) and run south along x
 - `fuelAndEnergyInputPortsFeedTheEngine(helper)` *(static)*
 - `manualClutchDisconnectsAndReconnects(helper)` *(static)*
 - `redstoneClutchFollowsSignal(helper)` *(static)* — Redstone mode: any signal disengages, no signal engages; manual mode ignores the signal.
-- `loadBehindAStoppedEngineLoadsTheDrivingEngine(helper)` *(static)* — Two engines side by side (template 11 wide): A (controller (2,1,1)) left port (3,1,2) → shafts x=4..6 → B's right port (7,1,2); B (controller (8,1,1), off) left port (9,1,2) → dynamometer (10,1,2).
+- `loadBehindAStoppedEngineLoadsTheDrivingEngine(helper)` *(static)* — Two engines side by side (template 11 wide): A (controller (2,1,1)) left port (3,1,2) → shafts x=4..6 → B's right port (7,1,2); B (controller (8,1,1), off) left port (9,1,2) → load (10,1,2).
 - `engagingAManualClutchNextToATrippedAutomaticClutchDoesNotReconnectIt(helper)` *(static)*
 - `automaticClutchTripsAboveThresholdAndReengagesBelowIt(helper)` *(static)*
 
@@ -322,4 +321,13 @@ The Radiator multiblock and the external cooling loop with an engine.
 Fuels for GameTests (the mod has none of its own). The first source fluid in the engine fuel tags,
 which come from other mods through the common c: tags — in the dev runtime Create: Diesel Generators. The GameTests
 that burn fuel therefore need such a mod installed (all four `gameTest*` setups include it).
+
+## TestLoad
+
+*class* · [source](../../src/main/java/net/alexthecreator/immersive_engines/gametest/TestLoad.java)
+
+A drivetrain load for GameTests: a High-Speed Large Propeller off a ship (no thrust is applied, but it absorbs
+`PropellerMath.loadTorqueNm`: bearing friction plus a load that grows with the square of the speed, ≈ 8 N·m at
+1000 RPM, ≈ 29 N·m at 2500 RPM, ≈ 68 N·m at 4000 RPM). Its port is the back face, so it is placed with its front
+pointing away from the drivetrain.
 

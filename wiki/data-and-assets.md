@@ -39,7 +39,7 @@ data/immersive_engines/
 - Most textures and the generated split models come from a scratch generator (outside the repository) that writes
   16×16 PNGs and OBJ files straight into `src/main/resources`. The user then improves or replaces what they like.
 - `art/drafts/` keeps generated drafts of textures the user chose to keep in their own version (oil, repair kit,
-  upgrades, high-speed gearbox, wooden propeller side, creative energy source), for later work.
+  upgrades, high-speed gearbox, wooden propeller side, creative energy source (block since removed)), for later work.
 - User-authored and to be left alone: the Radiator model, its textures and its port models, and the textures that
   were reverted to the user's versions.
 - Split model frame: one unit = one block, the controller's cell is x 0..1, y 0..1, z 0..1, and the model faces north
@@ -72,7 +72,10 @@ Players see "RPM", never "IE-RPM".
 | `config/immersive_engines-client.toml` | `IEClientConfig` | Client options, e.g. the engine audio mode (LIVE / SAMPLES) |
 
 Recipe switches work through the recipe condition `immersive_engines:recipe_enabled` (`RecipeEnabledCondition`),
-applied on `/reload` or world start.
+applied on `/reload` or world start. One switch per key in `IEConfig.RECIPE_KEYS` (snake_case key, camelCase config
+name, e.g. `engine_casing` → `engineCasing`); every block and item has a recipe except the Alternator (hand-written,
+Power Grid only) and Coolant (Create mixing). To add one: append the key to `RECIPE_KEYS`, then save the recipe with
+`.save(enabled(recipeOutput, "<key>"))` in `IERecipeProvider`.
 
 ## Structure files: how to edit
 

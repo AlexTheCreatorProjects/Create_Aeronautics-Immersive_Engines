@@ -1,6 +1,5 @@
 package net.alexthecreator.immersive_engines.compat.powergrid;
 
-import net.alexthecreator.immersive_engines.block.IEBlocks;
 import net.alexthecreator.immersive_engines.config.IEConfig;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -70,20 +69,12 @@ public final class PowerGridCompat {
     }
 
     /**
-     * Whether an engine FE input at {@code pos} may answer a capability query from {@code side}. Always true without
-     * Power Grid or with {@code allowPlainFe}; otherwise only towards this mod's Creative Energy Source (creative testing
-     * block). That also refuses Power Grid's Device Connector: it would charge at Power Grid's FE
-     * rate (10 FE per watt-tick, a full buffer in about a second), bypassing the balanced 12 V circuit of the directly
-     * wired port. A null side (no neighbour) is refused.
+     * Whether an engine FE input at {@code pos} may answer a capability query from {@code side}. True without
+     * Power Grid or with {@code allowPlainFe}; otherwise plain FE is refused, Power Grid's Device Connector included: it
+     * would charge at Power Grid's FE rate (10 FE per watt-tick, a full buffer in about a second), bypassing the balanced
+     * 12 V circuit of the directly wired port.
      */
     public static boolean mayOfferEnergy(@Nullable Level level, BlockPos pos, @Nullable Direction side) {
-        if (level == null || !isLoaded() || IEConfig.powerGridAllowsPlainFe()) {
-            return true;
-        }
-        if (side == null) {
-            return false;
-        }
-        BlockState neighbour = level.getBlockState(pos.relative(side));
-        return neighbour.is(IEBlocks.CREATIVE_ENERGY_SOURCE.get());
+        return level == null || !isLoaded() || IEConfig.powerGridAllowsPlainFe();
     }
 }

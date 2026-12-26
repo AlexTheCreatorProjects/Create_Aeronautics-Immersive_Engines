@@ -20,7 +20,7 @@ public final class PortLayouts {
                 new NetworkTopology.Port(Direction.get(Direction.AxisDirection.POSITIVE, axis), posGroup, 1.0));
     }
 
-    /** All six faces, one group, 1:1 (gearbox, testing dynamometer). */
+    /** All six faces, one group, 1:1 (gearbox). */
     public static List<NetworkTopology.Port> allSides() {
         List<NetworkTopology.Port> ports = new ArrayList<>(6);
         for (Direction side : Direction.values()) {

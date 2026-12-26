@@ -2,6 +2,8 @@ package net.alexthecreator.immersive_engines.config;
 
 import net.neoforged.neoforge.common.ModConfigSpec;
 
+import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 
 /**
@@ -23,16 +25,19 @@ import java.util.Map;
 public final class IEConfig {
     public static final ModConfigSpec SPEC;
 
-    public static final ModConfigSpec.BooleanValue RECIPE_DRIVETRAIN_ANALYZER;
-    public static final ModConfigSpec.BooleanValue RECIPE_MECHANICAL_GEARBOX;
-    public static final ModConfigSpec.BooleanValue RECIPE_ADVANCED_GEARBOX;
-    public static final ModConfigSpec.BooleanValue RECIPE_ENGINE_OIL;
-    public static final ModConfigSpec.BooleanValue RECIPE_ENGINE_REPAIR_KIT;
-    public static final ModConfigSpec.BooleanValue RECIPE_INSULATION_UPGRADE;
-    public static final ModConfigSpec.BooleanValue RECIPE_AIR_COOLING_UPGRADE;
-    public static final ModConfigSpec.BooleanValue RECIPE_TURBOCHARGER_UPGRADE;
-    public static final ModConfigSpec.BooleanValue RECIPE_ALTERNATOR_UPGRADE;
-    public static final ModConfigSpec.BooleanValue RECIPE_RADIATOR_CONTROLLER;
+    /**
+     * Recipe condition keys (used in the generated recipe JSON, see IERecipeProvider), one switch each. The config name
+     * is the key in camelCase (e.g. {@code engine_casing} → {@code engineCasing}). Add new recipes here.
+     */
+    public static final List<String> RECIPE_KEYS = List.of(
+            "drivetrain_analyzer", "mechanical_gearbox", "advanced_gearbox", "engine_oil", "engine_repair_kit",
+            "insulation_upgrade", "air_cooling_upgrade", "turbocharger_upgrade", "alternator_upgrade", "radiator_controller",
+            "simple_4_stroke_i4_gasoline_engine_controller", "simple_4_stroke_i4_diesel_engine_controller",
+            "gigantic_marine_diesel_controller", "electric_engine_controller", "turbofan_controller",
+            "engine_casing", "engine_port", "engine_cylinder", "engine_cylinder_head", "engine_maintenance_hatch",
+            "engine_fuel_tank", "high_speed_shaft", "high_speed_gearbox", "high_speed_clutch", "high_speed_automatic_clutch",
+            "high_speed_converter", "high_speed_large_propeller", "large_propeller_mount", "gigantic_propeller_controller",
+            "gigantic_propeller_casing", "gigantic_rotor_8", "gigantic_rotor_16");
 
     public static final ModConfigSpec.BooleanValue PERIODIC_NETWORK_VALIDATION;
     public static final ModConfigSpec.IntValue NETWORK_VALIDATION_INTERVAL_TICKS;
@@ -50,16 +55,10 @@ public final class IEConfig {
     static {
         ModConfigSpec.Builder b = new ModConfigSpec.Builder();
         b.comment("Recipe switches. false = the recipe is not loaded (applies on /reload or world start).").push("recipes");
-        RECIPE_DRIVETRAIN_ANALYZER = b.define("drivetrainAnalyzer", true);
-        RECIPE_MECHANICAL_GEARBOX = b.define("mechanicalGearbox", true);
-        RECIPE_ADVANCED_GEARBOX = b.define("advancedGearbox", true);
-        RECIPE_ENGINE_OIL = b.define("engineOil", true);
-        RECIPE_ENGINE_REPAIR_KIT = b.define("engineRepairKit", true);
-        RECIPE_INSULATION_UPGRADE = b.define("insulationUpgrade", true);
-        RECIPE_AIR_COOLING_UPGRADE = b.define("airCoolingUpgrade", true);
-        RECIPE_TURBOCHARGER_UPGRADE = b.define("turbochargerUpgrade", true);
-        RECIPE_ALTERNATOR_UPGRADE = b.define("alternatorUpgrade", true);
-        RECIPE_RADIATOR_CONTROLLER = b.define("radiatorController", true);
+        Map<String, ModConfigSpec.BooleanValue> recipes = new LinkedHashMap<>();
+        for (String key : RECIPE_KEYS) {
+            recipes.put(key, b.define(camelCase(key), true));
+        }
         b.pop();
 
         b.comment("Periodic backstop checks. Block/connection changes are always handled immediately, whatever is set here.")
@@ -82,26 +81,30 @@ public final class IEConfig {
                         "true: engines also take plain FE (cables, batteries, Power Grid's Device Connector) while Power Grid is",
                         "installed. That charges far faster than the balanced 12 V starter circuit.",
                         "false: engine FE inputs (Engine Port in energy mode, controller) refuse FE; wire the energy port",
-                        "directly to the electrical network instead (only the Creative Energy Source still works). Without Power Grid this",
+                        "directly to the electrical network instead. Without Power Grid this",
                         "setting does nothing and FE always works. Changes apply to newly connected blocks.")
                 .define("allowPlainFe", false);
         b.pop();
         SPEC = b.build();
 
-        RECIPES = Map.of(
-                "drivetrain_analyzer", RECIPE_DRIVETRAIN_ANALYZER,
-                "mechanical_gearbox", RECIPE_MECHANICAL_GEARBOX,
-                "advanced_gearbox", RECIPE_ADVANCED_GEARBOX,
-                "engine_oil", RECIPE_ENGINE_OIL,
-                "engine_repair_kit", RECIPE_ENGINE_REPAIR_KIT,
-                "insulation_upgrade", RECIPE_INSULATION_UPGRADE,
-                "air_cooling_upgrade", RECIPE_AIR_COOLING_UPGRADE,
-                "turbocharger_upgrade", RECIPE_TURBOCHARGER_UPGRADE,
-                "alternator_upgrade", RECIPE_ALTERNATOR_UPGRADE,
-                "radiator_controller", RECIPE_RADIATOR_CONTROLLER);
+        RECIPES = Map.copyOf(recipes);
     }
 
     private IEConfig() {
+    }
+
+    private static String camelCase(String key) {
+        StringBuilder sb = new StringBuilder();
+        boolean upper = false;
+        for (char c : key.toCharArray()) {
+            if (c == '_') {
+                upper = true;
+            } else {
+                sb.append(upper ? Character.toUpperCase(c) : c);
+                upper = false;
+            }
+        }
+        return sb.toString();
     }
 
     /** Whether the recipe switch {@code key} is on. Unknown keys are on (a typo must not silently remove recipes). */

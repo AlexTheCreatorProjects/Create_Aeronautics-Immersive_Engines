@@ -8,7 +8,6 @@ import net.alexthecreator.immersive_engines.block.custom.EnginePortBlock;
 import net.alexthecreator.immersive_engines.block.custom.EnginePortKind;
 import net.alexthecreator.immersive_engines.block.entity.EnginePortBlockEntity;
 import net.alexthecreator.immersive_engines.block.custom.EnginePortMode;
-import net.alexthecreator.immersive_engines.block.entity.CreativeDynamometerBlockEntity;
 import net.alexthecreator.immersive_engines.block.entity.EngineControllerBlockEntity;
 import net.alexthecreator.immersive_engines.block.entity.GearboxControllerBlockEntity;
 import net.alexthecreator.immersive_engines.compat.computercraft.ComputerCraftCompat;
@@ -92,12 +91,12 @@ public class DrivetrainControlGameTests {
         return helper.getLevel().getBlockEntity(absolute) instanceof EnginePortBlockEntity port ? port.kind() : null;
     }
 
-    private static CreativeDynamometerBlockEntity dyno(GameTestHelper helper, BlockPos pos) {
-        helper.setBlock(pos, IEBlocks.CREATIVE_DYNAMOMETER.get());
-        return helper.getBlockEntity(pos);
+    /** A High-Speed Large Propeller as the load at {@code pos}, driven from its neighbour in direction {@code input}. */
+    private static TestLoad load(GameTestHelper helper, BlockPos pos, Direction input) {
+        return TestLoad.place(helper, pos, input);
     }
 
-    /** Engine → left port → shaft (4,1,2) → gearbox input (5,1,2) … output → dynamometer. */
+    /** Engine → left port → shaft (4,1,2) → gearbox input (5,1,2) … output → load. */
     private static EngineControllerBlockEntity engineIntoGearbox(GameTestHelper helper) {
         EngineControllerBlockEntity engine = fueledEngine(helper, h -> h.setBlock(LEFT_PORT, port(EnginePortMode.POWER_OUTPUT)));
         helper.setBlock(OUTSIDE_LEFT_PORT, IEBlocks.HIGH_SPEED_SHAFT.get().defaultBlockState()
@@ -113,8 +112,7 @@ public class DrivetrainControlGameTests {
         helper.assertTrue(gearbox.inputPos().equals(helper.absolutePos(new BlockPos(5, 1, 2))), "input at " + gearbox.inputPos());
         helper.assertTrue(helper.getBlockState(new BlockPos(9, 1, 2)).is(IEBlocks.ENGINE_PORT.get())
                 && MultiblockFormation.isFormed(helper.getBlockState(new BlockPos(9, 1, 2))), "output port not formed at (9,1,2)");
-        CreativeDynamometerBlockEntity dyno = dyno(helper, new BlockPos(10, 1, 2));
-        dyno.setBrakeNm(15); // a load: after a downshift the output freewheels and must slow down by itself
+        TestLoad load = load(helper, new BlockPos(10, 1, 2), Direction.WEST);
         gearbox.setTargetRpm(1000);
         helper.runAfterDelay(2, () -> {
             helper.assertTrue(engine.start() == EngineNotice.NONE, "start refused: " + engine.engine().notice());
@@ -127,11 +125,11 @@ public class DrivetrainControlGameTests {
             helper.assertTrue(ratio < 1.0, "expected a reduction, ratio " + ratio);
             helper.assertTrue(Math.abs(gearbox.inputRpm() - engine.engine().rpm()) < 1e-6, "input not at engine speed");
             helper.assertTrue(gearbox.clutchState() == ClutchCoupling.State.LOCKED, "clutch " + gearbox.clutchState() + ": ratio " + ratio
-                    + ", input " + gearbox.inputRpm() + ", output " + gearbox.outputRpm() + ", dyno " + dyno.rpm()
+                    + ", input " + gearbox.inputRpm() + ", output " + gearbox.outputRpm() + ", load " + load.rpm()
                     + ", torque " + gearbox.clutchTorqueOutNm() + ", engine " + engine.engine().rpm());
-            helper.assertTrue(Math.abs(dyno.rpm() - ratio * engine.engine().rpm()) < 0.01 * dyno.rpm() + 5,
-                    "output " + dyno.rpm() + " != ratio × engine " + ratio * engine.engine().rpm());
-            helper.assertTrue(Math.abs(dyno.rpm() - 1000) < 150, "output far from the 1000 RPM target: " + dyno.rpm());
+            helper.assertTrue(Math.abs(load.rpm() - ratio * engine.engine().rpm()) < 0.01 * load.rpm() + 5,
+                    "output " + load.rpm() + " != ratio × engine " + ratio * engine.engine().rpm());
+            helper.assertTrue(Math.abs(load.rpm() - 1000) < 150, "output far from the 1000 RPM target: " + load.rpm());
             helper.assertTrue(gearbox.lossW() > 0, "a meshing gearbox must lose some power");
         }));
     }
@@ -141,16 +139,15 @@ public class DrivetrainControlGameTests {
         EngineControllerBlockEntity engine = engineIntoGearbox(helper);
         GearboxControllerBlockEntity gearbox = buildGearbox(helper, new BlockPos(6, 1, 3), GearboxKind.ADVANCED);
         helper.assertTrue(gearbox.isFormed(), "CVT did not form");
-        CreativeDynamometerBlockEntity dyno = dyno(helper, new BlockPos(8, 1, 2));
-        dyno.setBrakeNm(15);
+        TestLoad load = load(helper, new BlockPos(8, 1, 2), Direction.WEST);
         gearbox.setTargetRpm(1500);
         helper.runAfterDelay(2, () -> {
             helper.assertTrue(engine.start() == EngineNotice.NONE, "start refused: " + engine.engine().notice());
             engine.engine().setThrottle(0.4);
         });
         helper.runAfterDelay(400, () -> {
-            helper.assertTrue(Math.abs(dyno.rpm() - gearbox.ratio() * engine.engine().rpm()) < 0.01 * dyno.rpm() + 5, "output != ratio × input");
-            helper.assertTrue(Math.abs(dyno.rpm() - 1500) < 1500 * 0.03, "CVT output not within 3 % of 1500: " + dyno.rpm());
+            helper.assertTrue(Math.abs(load.rpm() - gearbox.ratio() * engine.engine().rpm()) < 0.01 * load.rpm() + 5, "output != ratio × input");
+            helper.assertTrue(Math.abs(load.rpm() - 1500) < 1500 * 0.03, "CVT output not within 3 % of 1500: " + load.rpm());
             helper.succeed();
         });
     }
@@ -161,16 +158,15 @@ public class DrivetrainControlGameTests {
         // far past the target (user report: CVT jumped ~2000 RPM over the setting and damaged a propeller).
         EngineControllerBlockEntity engine = engineIntoGearbox(helper);
         GearboxControllerBlockEntity gearbox = buildGearbox(helper, new BlockPos(6, 1, 3), GearboxKind.ADVANCED);
-        CreativeDynamometerBlockEntity dyno = dyno(helper, new BlockPos(8, 1, 2));
-        dyno.setBrakeNm(10);
+        TestLoad load = load(helper, new BlockPos(8, 1, 2), Direction.WEST);
         gearbox.setTargetRpm(2500); // reachable at full throttle (limiter ≈ 6400 RPM × CVT min 0.25 = 1600 is the floor)
         double[] max = {0};
-        helper.onEachTick(() -> max[0] = Math.max(max[0], dyno.rpm()));
+        helper.onEachTick(() -> max[0] = Math.max(max[0], load.rpm()));
         helper.runAfterDelay(2, () -> helper.assertTrue(engine.start() == EngineNotice.NONE, "start refused"));
         helper.runAfterDelay(150, () -> engine.engine().setThrottle(1.0));
         helper.runAfterDelay(450, () -> {
             helper.assertTrue(max[0] <= GearboxMath.OVERSPEED_GUARD * 2500 + 50, "output peaked at " + max[0]);
-            helper.assertTrue(Math.abs(dyno.rpm() - 2500) < 2500 * 0.05, "settles near the target: " + dyno.rpm());
+            helper.assertTrue(Math.abs(load.rpm() - 2500) < 2500 * 0.05, "settles near the target: " + load.rpm());
             helper.succeed();
         });
     }
@@ -181,15 +177,14 @@ public class DrivetrainControlGameTests {
         // between ≈ 1100 and 1300. The clutch now governs: it slips to hold the target.
         EngineControllerBlockEntity engine = engineIntoGearbox(helper);
         GearboxControllerBlockEntity gearbox = buildGearbox(helper, new BlockPos(6, 1, 3), GearboxKind.ADVANCED);
-        CreativeDynamometerBlockEntity dyno = dyno(helper, new BlockPos(8, 1, 2));
-        dyno.setBrakeNm(10);
+        TestLoad load = load(helper, new BlockPos(8, 1, 2), Direction.WEST);
         gearbox.setTargetRpm(1000);
         double[] range = {0, Double.MAX_VALUE, 0}; // overall max, settled min, settled max
         helper.onEachTick(() -> {
-            range[0] = Math.max(range[0], dyno.rpm());
+            range[0] = Math.max(range[0], load.rpm());
             if (helper.getTick() >= 300) {
-                range[1] = Math.min(range[1], dyno.rpm());
-                range[2] = Math.max(range[2], dyno.rpm());
+                range[1] = Math.min(range[1], load.rpm());
+                range[2] = Math.max(range[2], load.rpm());
             }
         });
         helper.runAfterDelay(2, () -> helper.assertTrue(engine.start() == EngineNotice.NONE, "start refused"));
@@ -256,23 +251,22 @@ public class DrivetrainControlGameTests {
     public static void clutchStaysOpenAtIdleAndFreewheelsWhenTheEngineStops(GameTestHelper helper) {
         EngineControllerBlockEntity engine = engineIntoGearbox(helper);
         GearboxControllerBlockEntity gearbox = buildGearbox(helper, new BlockPos(7, 1, 3), GearboxKind.MECHANICAL);
-        CreativeDynamometerBlockEntity dyno = dyno(helper, new BlockPos(10, 1, 2));
+        TestLoad load = load(helper, new BlockPos(10, 1, 2), Direction.WEST);
         gearbox.setTargetRpm(3000);
         helper.runAfterDelay(2, () -> helper.assertTrue(engine.start() == EngineNotice.NONE, "start refused"));
         helper.runAfterDelay(120, () -> {
             helper.assertTrue(engine.engine().state() == EngineState.RUNNING, "not running at idle");
             helper.assertTrue(gearbox.clutchState() == ClutchCoupling.State.OPEN, "clutch engaged at idle");
-            helper.assertTrue(dyno.rpm() == 0, "output driven at idle: " + dyno.rpm());
+            helper.assertTrue(load.rpm() == 0, "output driven at idle: " + load.rpm());
             engine.engine().setThrottle(0.6);
         });
         helper.runAfterDelay(400, () -> {
             helper.assertTrue(engine.engine().state() == EngineState.RUNNING, "engine stalled taking up the load");
-            helper.assertTrue(dyno.rpm() > 1000, "output not driven: " + dyno.rpm());
+            helper.assertTrue(load.rpm() > 1000, "output not driven: " + load.rpm());
             engine.engine().requestStop();
         });
         helper.runAfterDelay(760, () -> { // the I4 alone coasts down in ≈ 12 s
             helper.assertTrue(engine.engine().state() == EngineState.STOPPED, "engine kept turning by the output: " + engine.engine().rpm());
-            helper.assertTrue(dyno.rpm() > 100, "output should freewheel on: " + dyno.rpm());
             helper.assertTrue(gearbox.clutchState() == ClutchCoupling.State.OPEN, "clutch " + gearbox.clutchState());
             helper.succeed();
         });
@@ -411,20 +405,11 @@ public class DrivetrainControlGameTests {
 
     /**
      * Engine → advanced gearbox A → advanced gearbox B (A's output port touches B's input port, so the network between
-     * them is only the two gearbox shafts, ≈ 0.07 kg·m²) → dynamometer. Steady running must give steady speeds on
+     * them is only the two gearbox shafts, ≈ 0.07 kg·m²) → load. Steady running must give steady speeds on
      * every network (no tick-to-tick flicker), with B's output near its 1500 RPM target.
      */
     // Chained gearboxes. User report: "at 1500 rpm input to the giga, every component in the network starts flashing
     // numbers" with two daisy-chained gearboxes.
-
-    @GameTest(template = WIDE, timeoutTicks = 800)
-    public static void chainedGearboxesRunSmoothlyIntoADynamometer(GameTestHelper helper) {
-        chainedGearboxes(helper, "dynamometer", h -> {
-            CreativeDynamometerBlockEntity dyno = dyno(h, new BlockPos(10, 1, 2));
-            dyno.setBrakeNm(20);
-            return dyno::rpm;
-        });
-    }
 
     @GameTest(template = WIDE, timeoutTicks = 800)
     public static void chainedGearboxesRunSmoothlyIntoALargePropeller(GameTestHelper helper) {

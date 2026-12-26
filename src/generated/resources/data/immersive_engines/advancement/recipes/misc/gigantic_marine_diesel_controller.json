@@ -1,0 +1,38 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "immersive_engines:recipe_enabled",
+      "key": "gigantic_marine_diesel_controller"
+    }
+  ],
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_diesel_controller": {
+      "conditions": {
+        "items": [
+          {
+            "items": "immersive_engines:simple_4_stroke_i4_diesel_engine_controller"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_the_recipe": {
+      "conditions": {
+        "recipe": "immersive_engines:gigantic_marine_diesel_controller"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_diesel_controller"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "immersive_engines:gigantic_marine_diesel_controller"
+    ]
+  }
+}

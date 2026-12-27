@@ -1,4 +1,6 @@
-package net.alexthecreator.immersive_engines.simulation.engine;
+package net.alexthecreator.immersive_engines.api.engine;
+
+import net.alexthecreator.immersive_engines.simulation.engine.EngineDefinitions;
 
 /**
  * Type-specific limits and tuning of an engine. Immutable; one instance per engine type (see {@link EngineDefinitions}).

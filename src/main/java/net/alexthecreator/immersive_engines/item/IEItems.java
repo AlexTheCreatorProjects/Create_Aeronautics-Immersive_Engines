@@ -1,5 +1,6 @@
 package net.alexthecreator.immersive_engines.item;
 
+import net.alexthecreator.immersive_engines.api.engine.EngineUpgrade;
 import net.alexthecreator.immersive_engines.ImmersiveEngines;
 import net.alexthecreator.immersive_engines.fluid.IEFluids;
 import net.alexthecreator.immersive_engines.item.custom.DrivetrainAnalyzerItem;
@@ -13,7 +14,6 @@ import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.registries.DeferredItem;
 import net.neoforged.neoforge.registries.DeferredRegister;
 import net.alexthecreator.immersive_engines.item.custom.EngineUpgradeItem;
-import net.alexthecreator.immersive_engines.simulation.engine.EngineUpgrade;
 
 /** Item registrations. Block items are registered alongside their blocks in IEBlocks. */
 public class IEItems {

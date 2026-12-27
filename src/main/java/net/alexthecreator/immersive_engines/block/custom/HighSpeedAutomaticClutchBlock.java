@@ -1,10 +1,11 @@
 package net.alexthecreator.immersive_engines.block.custom;
 
+import net.alexthecreator.immersive_engines.api.drivetrain.DrivetrainComponent;
+import net.alexthecreator.immersive_engines.api.drivetrain.PortLayouts;
 import com.mojang.serialization.MapCodec;
 import net.alexthecreator.immersive_engines.block.entity.AutomaticClutchBlockEntity;
 import net.alexthecreator.immersive_engines.block.entity.IEBlockEntities;
 import net.alexthecreator.immersive_engines.simulation.drivetrain.NetworkTopology;
-import net.alexthecreator.immersive_engines.simulation.drivetrain.PortLayouts;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
@@ -46,9 +47,9 @@ public class HighSpeedAutomaticClutchBlock extends HighSpeedAxisBlock implements
     }
 
     @Override
-    public NetworkTopology.Component drivetrainComponent(BlockState state, BlockPos pos) {
+    public DrivetrainComponent drivetrainComponent(BlockState state, BlockPos pos) {
         boolean engaged = state.getValue(HighSpeedClutchBlock.ENGAGED);
-        return new NetworkTopology.Component(PortLayouts.axial(state.getValue(AXIS), 0, engaged ? 0 : 1), NetworkTopology.NO_LIMIT, null);
+        return new DrivetrainComponent(PortLayouts.axial(state.getValue(AXIS), 0, engaged ? 0 : 1), NetworkTopology.NO_LIMIT, null);
     }
 
     @Override

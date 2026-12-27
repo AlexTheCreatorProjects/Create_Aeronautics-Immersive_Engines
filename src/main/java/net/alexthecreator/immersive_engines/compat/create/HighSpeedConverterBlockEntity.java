@@ -1,5 +1,9 @@
 package net.alexthecreator.immersive_engines.compat.create;
 
+import net.alexthecreator.immersive_engines.api.drivetrain.AnalyzerInfoProvider;
+import net.alexthecreator.immersive_engines.api.drivetrain.DrivetrainMemberHost;
+import net.alexthecreator.immersive_engines.api.drivetrain.DrivetrainNode;
+import net.alexthecreator.immersive_engines.api.drivetrain.RotatingMember;
 import com.simibubi.create.content.contraptions.bearing.WindmillBearingBlockEntity.RotationDirection;
 import com.simibubi.create.content.kinetics.base.DirectionalKineticBlock;
 import com.simibubi.create.content.kinetics.base.GeneratingKineticBlockEntity;
@@ -103,7 +107,7 @@ public class HighSpeedConverterBlockEntity extends GeneratingKineticBlockEntity 
         if (!(level instanceof ServerLevel serverLevel)) {
             return;
         }
-        HighSpeedNetworkManager.get(serverLevel).touch(worldPosition, new NetworkTopology.NodeKey(worldPosition, 0));
+        HighSpeedNetworkManager.get(serverLevel).touch(worldPosition, new DrivetrainNode(worldPosition, 0));
         if (ticksSinceUpdate < Integer.MAX_VALUE) {
             ticksSinceUpdate++;
         }

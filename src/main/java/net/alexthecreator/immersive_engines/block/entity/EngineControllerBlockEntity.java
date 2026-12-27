@@ -1,10 +1,19 @@
 package net.alexthecreator.immersive_engines.block.entity;
 
+import net.alexthecreator.immersive_engines.api.drivetrain.DrivetrainMemberHost;
+import net.alexthecreator.immersive_engines.api.drivetrain.DrivetrainNode;
+import net.alexthecreator.immersive_engines.api.drivetrain.NetworkStatus;
+import net.alexthecreator.immersive_engines.api.drivetrain.RotatingMember;
+import net.alexthecreator.immersive_engines.api.engine.EngineInfo;
+import net.alexthecreator.immersive_engines.api.engine.EngineNotice;
+import net.alexthecreator.immersive_engines.api.engine.EngineState;
+import net.alexthecreator.immersive_engines.api.engine.EngineUnits;
+import net.alexthecreator.immersive_engines.api.multiblock.PortSlot;
+import net.alexthecreator.immersive_engines.api.multiblock.RelativeFacing;
 import net.alexthecreator.immersive_engines.ImmersiveEngines;
 import net.alexthecreator.immersive_engines.block.custom.EnginePortBlock;
 import net.alexthecreator.immersive_engines.block.custom.EnginePortMode;
 import net.alexthecreator.immersive_engines.block.custom.FuelTankBlock;
-import net.alexthecreator.immersive_engines.simulation.engine.EngineUpgrades;
 import net.alexthecreator.immersive_engines.simulation.engine.*;
 import net.alexthecreator.immersive_engines.menu.EngineControllerMenu;
 import net.alexthecreator.immersive_engines.multiblock.*;
@@ -38,7 +47,6 @@ import net.neoforged.neoforge.energy.IEnergyStorage;
 import net.neoforged.neoforge.fluids.capability.IFluidHandler;
 import org.jetbrains.annotations.Nullable;
 
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import dev.ryanhcode.sable.api.block.propeller.BlockEntityPropeller;
@@ -54,11 +62,6 @@ import net.alexthecreator.immersive_engines.compat.sable.AirSpeedSampler;
 import net.alexthecreator.immersive_engines.fluid.IEFluids;
 import net.alexthecreator.immersive_engines.item.custom.EngineServiceItem;
 import net.alexthecreator.immersive_engines.menu.MaintenanceMenu;
-import net.alexthecreator.immersive_engines.multiblock.HeatEmitter;
-import net.alexthecreator.immersive_engines.multiblock.MultiblockDefinition;
-import net.alexthecreator.immersive_engines.multiblock.MultiblockMember;
-import net.alexthecreator.immersive_engines.simulation.drivetrain.DisplayedSpeed;
-import net.alexthecreator.immersive_engines.simulation.engine.EnginePart;
 import net.alexthecreator.immersive_engines.util.FluidContainerSounds;
 import net.minecraft.core.Vec3i;
 import net.minecraft.core.component.DataComponentMap;
@@ -85,7 +88,7 @@ import net.neoforged.neoforge.fluids.capability.templates.FluidTank;
  * values through menu data slots.
  */
 public class EngineControllerBlockEntity extends BlockEntity implements HeatEmitter, MultiblockController, MenuProvider, DrivetrainMemberHost,
-        DisplayedSpeed,
+        DisplayedSpeed, EngineInfo,
         BlockEntityPropeller, BlockEntitySubLevelPropellerActor {
     private static final String MSG = "message." + ImmersiveEngines.MOD_ID + ".multiblock.";
     public static final String MSG_FORMED = MSG + "formed";
@@ -98,7 +101,7 @@ public class EngineControllerBlockEntity extends BlockEntity implements HeatEmit
     public static final String MSG_WRONG_ORIENTATION = MSG + "wrong_orientation";
     /** Prefix for "north", "east", ... */
     public static final String MSG_DIRECTION = MSG + "direction.";
-    /** Prefix for MultiblockMember.RelativeFacing names in lower case ("front", "back", "left", "right"). */
+    /** Prefix for RelativeFacing names in lower case ("front", "back", "left", "right"). */
     public static final String MSG_RELATIVE = MSG + "relative.";
     public static final String GUI_TITLE = "container." + ImmersiveEngines.MOD_ID + ".engine_controller";
 
@@ -199,6 +202,7 @@ public class EngineControllerBlockEntity extends BlockEntity implements HeatEmit
         return type.structure();
     }
 
+    @Override
     public EngineType engineType() {
         return type;
     }
@@ -211,6 +215,7 @@ public class EngineControllerBlockEntity extends BlockEntity implements HeatEmit
         return energy;
     }
 
+    @Override
     public boolean isFormed() {
         return MultiblockFormation.isFormed(getBlockState());
     }
@@ -225,7 +230,7 @@ public class EngineControllerBlockEntity extends BlockEntity implements HeatEmit
     /** Exhaust side: the structure's right end. Sable pushes the ship towards the opposite side (the intake). */
     @Override
     public Direction getBlockDirection() {
-        return MultiblockMember.RelativeFacing.RIGHT.resolve(facing());
+        return RelativeFacing.RIGHT.resolve(facing());
     }
 
     @Override
@@ -271,6 +276,7 @@ public class EngineControllerBlockEntity extends BlockEntity implements HeatEmit
     }
 
     /** Engine temperature for displays: the ambient temperature until the engine has been stepped once. */
+    @Override
     public double engineTemperatureC() {
         return engine.temperatureOr(ambientC());
     }
@@ -304,7 +310,7 @@ public class EngineControllerBlockEntity extends BlockEntity implements HeatEmit
         } else if (level instanceof ServerLevel serverLevel) {
             // The engine itself is stepped by the drivetrain solver after all block entities ticked (alone when nothing
             // is connected to its output port); see afterDrivetrainStep.
-            HighSpeedNetworkManager.get(serverLevel).touch(worldPosition, new NetworkTopology.NodeKey(worldPosition, 0));
+            HighSpeedNetworkManager.get(serverLevel).touch(worldPosition, new DrivetrainNode(worldPosition, 0));
         }
         syncToClientsIfNeeded();
     }
@@ -335,7 +341,7 @@ public class EngineControllerBlockEntity extends BlockEntity implements HeatEmit
         int outputs = 0;
         int powerPorts = 0;
         Direction facing = facing();
-        for (IEMultiblocks.PortSlot slot : IEMultiblocks.portSlots(definition())) {
+        for (PortSlot slot : IEMultiblocks.portSlots(definition())) {
             BlockPos portPos = StructureOrientation.toWorld(worldPosition, facing, slot.offset());
             if (!level.isLoaded(portPos)) {
                 continue;
@@ -410,6 +416,7 @@ public class EngineControllerBlockEntity extends BlockEntity implements HeatEmit
     }
 
     /** Sets the throttle (0..1) from the GUI or a computer; refused while redstone controls it. */
+    @Override
     public boolean setThrottleCommand(double throttle) {
         if (isThrottleRedstoneControlled()) {
             return false;
@@ -434,10 +441,12 @@ public class EngineControllerBlockEntity extends BlockEntity implements HeatEmit
         return fuelUsedMb;
     }
 
+    @Override
     public int fuelMb() {
         return fuelAmountMb();
     }
 
+    @Override
     public int fuelCapacity() {
         return fuelCapacityMb();
     }
@@ -501,7 +510,7 @@ public class EngineControllerBlockEntity extends BlockEntity implements HeatEmit
         }
 
         @Override
-        public void onFrozen(HighSpeedNetwork.Status reason) {
+        public void onFrozen(NetworkStatus reason) {
             if (engine.state().isActive()) {
                 engine.markDrivetrainUnavailable();
             }
@@ -824,7 +833,50 @@ public class EngineControllerBlockEntity extends BlockEntity implements HeatEmit
         return true;
     }
 
+    // ---------------------------------------------------------------- EngineInfo (API)
+
+    @Override
+    public EngineState engineState() {
+        return engine.state();
+    }
+
+    @Override
+    public EngineNotice engineNotice() {
+        return engine.notice();
+    }
+
+    @Override
+    public double engineRpm() {
+        return engine.rpm();
+    }
+
+    @Override
+    public double engineThrottle() {
+        return engine.throttle();
+    }
+
+    @Override
+    public double engineShaftTorqueNm() {
+        return engine.shaftTorqueNm();
+    }
+
+    @Override
+    public double engineShaftPowerW() {
+        return engine.shaftPowerW();
+    }
+
+    @Override
+    public int energyStoredFe() {
+        return energy.getEnergyStored();
+    }
+
+    @Override
+    public void requestStop() {
+        engine.requestStop();
+    }
+
     /** Server-side start request; only possible on a formed, fully loaded structure. */
+    @Override
     public EngineNotice start() {
         if (!isFormed()) {
             return EngineNotice.NOT_FORMED;

@@ -28,3 +28,5 @@
  * ({@link NetworkTopology}) and cached per level ({@link HighSpeedNetworkManager}); nothing about topology is saved.
  */
 package net.alexthecreator.immersive_engines.simulation.drivetrain;
+
+import net.alexthecreator.immersive_engines.api.drivetrain.RotatingMember;

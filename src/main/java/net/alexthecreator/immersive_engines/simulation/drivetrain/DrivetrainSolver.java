@@ -1,7 +1,8 @@
 package net.alexthecreator.immersive_engines.simulation.drivetrain;
 
-import net.alexthecreator.immersive_engines.simulation.engine.EngineUnits;
 
+import net.alexthecreator.immersive_engines.api.drivetrain.RotatingMember;
+import net.alexthecreator.immersive_engines.api.engine.EngineUnits;
 import java.util.List;
 
 /**

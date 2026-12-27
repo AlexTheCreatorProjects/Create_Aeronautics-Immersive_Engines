@@ -1,5 +1,10 @@
 package net.alexthecreator.immersive_engines.simulation.drivetrain;
 
+import net.alexthecreator.immersive_engines.api.drivetrain.DrivetrainComponent;
+import net.alexthecreator.immersive_engines.api.drivetrain.DrivetrainNode;
+import net.alexthecreator.immersive_engines.api.drivetrain.DrivetrainPort;
+import net.alexthecreator.immersive_engines.api.drivetrain.NetworkStatus;
+import net.alexthecreator.immersive_engines.api.drivetrain.PortLayouts;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import org.junit.jupiter.api.Test;
@@ -18,7 +23,7 @@ import java.util.ArrayList;
 class NetworkTopologyTest {
     /** Map-backed world. Positions in {@code unloaded} are unreadable. */
     static final class FakeView implements NetworkTopology.View {
-        final Map<BlockPos, NetworkTopology.Component> blocks = new HashMap<>();
+        final Map<BlockPos, DrivetrainComponent> blocks = new HashMap<>();
         final Set<BlockPos> unloaded = new HashSet<>();
 
         @Override
@@ -27,41 +32,41 @@ class NetworkTopologyTest {
         }
 
         @Override
-        public NetworkTopology.Component componentAt(BlockPos pos) {
+        public DrivetrainComponent componentAt(BlockPos pos) {
             return blocks.get(pos);
         }
 
         FakeView shaft(int x, int y, int z, Direction.Axis axis) {
-            blocks.put(new BlockPos(x, y, z), new NetworkTopology.Component(PortLayouts.axial(axis, 0, 0), 10_000, null));
+            blocks.put(new BlockPos(x, y, z), new DrivetrainComponent(PortLayouts.axial(axis, 0, 0), 10_000, null));
             return this;
         }
 
         FakeView clutch(int x, int y, int z, Direction.Axis axis, boolean engaged) {
-            blocks.put(new BlockPos(x, y, z), new NetworkTopology.Component(PortLayouts.axial(axis, 0, engaged ? 0 : 1), 10_000, null));
+            blocks.put(new BlockPos(x, y, z), new DrivetrainComponent(PortLayouts.axial(axis, 0, engaged ? 0 : 1), 10_000, null));
             return this;
         }
 
         FakeView gearbox(int x, int y, int z) {
-            blocks.put(new BlockPos(x, y, z), new NetworkTopology.Component(PortLayouts.allSides(), 10_000, null));
+            blocks.put(new BlockPos(x, y, z), new DrivetrainComponent(PortLayouts.allSides(), 10_000, null));
             return this;
         }
 
         FakeView member(int x, int y, int z) {
             BlockPos pos = new BlockPos(x, y, z);
-            blocks.put(pos, new NetworkTopology.Component(PortLayouts.allSides(), 10_000, pos));
+            blocks.put(pos, new DrivetrainComponent(PortLayouts.allSides(), 10_000, pos));
             return this;
         }
 
         /** Engine-port-like member with a single port facing {@code side}. */
         FakeView port(int x, int y, int z, Direction side) {
             BlockPos pos = new BlockPos(x, y, z);
-            blocks.put(pos, new NetworkTopology.Component(List.of(new NetworkTopology.Port(side, 0, 1.0)), 6500, pos));
+            blocks.put(pos, new DrivetrainComponent(List.of(new DrivetrainPort(side, 0, 1.0)), 6500, pos));
             return this;
         }
     }
 
-    private static NetworkTopology.NodeKey node(int x, int y, int z, int group) {
-        return new NetworkTopology.NodeKey(new BlockPos(x, y, z), group);
+    private static DrivetrainNode node(int x, int y, int z, int group) {
+        return new DrivetrainNode(new BlockPos(x, y, z), group);
     }
 
     private static NetworkTopology.Result discover(FakeView view, int x, int y, int z) {
@@ -72,7 +77,7 @@ class NetworkTopologyTest {
     void straightShaftLineConnectsEndToEnd() {
         FakeView view = new FakeView().member(0, 0, 0).shaft(1, 0, 0, Direction.Axis.X).shaft(2, 0, 0, Direction.Axis.X).member(3, 0, 0);
         NetworkTopology.Result r = discover(view, 0, 0, 0);
-        assertEquals(HighSpeedNetwork.Status.OK, r.status());
+        assertEquals(NetworkStatus.OK, r.status());
         assertEquals(4, r.speedFactors().size());
         assertEquals(2, r.members().size());
         assertEquals(1.0, r.members().get(new BlockPos(3, 0, 0)), 1e-12);
@@ -111,7 +116,7 @@ class NetworkTopologyTest {
                 .member(1, 0, 2)
                 .member(1, 1, 0);
         NetworkTopology.Result r = discover(view, 0, 0, 0);
-        assertEquals(HighSpeedNetwork.Status.OK, r.status());
+        assertEquals(NetworkStatus.OK, r.status());
         assertEquals(4, r.members().size());
         for (double k : r.members().values()) {
             assertEquals(1.0, k, 1e-12, "no speed change through the gearbox");
@@ -122,14 +127,14 @@ class NetworkTopologyTest {
     void enginePortsLinkThroughTheEngineHub() {
         // Hub (controller) at (0,5,0) with two ports far apart; a consumer at each port. One network, same speed.
         BlockPos hub = new BlockPos(0, 5, 0);
-        NetworkTopology.NodeKey hubNode = new NetworkTopology.NodeKey(hub, 0);
+        DrivetrainNode hubNode = new DrivetrainNode(hub, 0);
         FakeView view = new FakeView();
-        view.blocks.put(hub, new NetworkTopology.Component(List.of(), 6500, hub,
+        view.blocks.put(hub, new DrivetrainComponent(List.of(), 6500, hub,
                 List.of(node(0, 0, 0, 0), node(10, 0, 0, 0))));
-        view.blocks.put(new BlockPos(0, 0, 0), new NetworkTopology.Component(
-                List.of(new NetworkTopology.Port(Direction.WEST, 0, 1.0)), 6500, null, List.of(hubNode)));
-        view.blocks.put(new BlockPos(10, 0, 0), new NetworkTopology.Component(
-                List.of(new NetworkTopology.Port(Direction.EAST, 0, 1.0)), 6500, null, List.of(hubNode)));
+        view.blocks.put(new BlockPos(0, 0, 0), new DrivetrainComponent(
+                List.of(new DrivetrainPort(Direction.WEST, 0, 1.0)), 6500, null, List.of(hubNode)));
+        view.blocks.put(new BlockPos(10, 0, 0), new DrivetrainComponent(
+                List.of(new DrivetrainPort(Direction.EAST, 0, 1.0)), 6500, null, List.of(hubNode)));
         view.member(-1, 0, 0).member(11, 0, 0);
         NetworkTopology.Result fromConsumer = discover(view, -1, 0, 0);
         assertEquals(3, fromConsumer.members().size(), "both consumers and the engine");
@@ -142,16 +147,16 @@ class NetworkTopologyTest {
         // Generic ratio port (topology feature; the gearboxes no longer use it, they couple two networks by a clutch):
         // members beyond a port with speed factor 2.5 turn at 2.5 × the hub speed.
         BlockPos hub = new BlockPos(5, 3, 0);
-        NetworkTopology.NodeKey hubNode = new NetworkTopology.NodeKey(hub, 0);
+        DrivetrainNode hubNode = new DrivetrainNode(hub, 0);
         FakeView view = new FakeView();
-        view.blocks.put(hub, new NetworkTopology.Component(List.of(), 10_000, hub, List.of(node(4, 0, 0, 0), node(6, 0, 0, 0))));
-        view.blocks.put(new BlockPos(4, 0, 0), new NetworkTopology.Component(
-                List.of(new NetworkTopology.Port(Direction.WEST, 0, 1.0)), 10_000, null, List.of(hubNode)));
-        view.blocks.put(new BlockPos(6, 0, 0), new NetworkTopology.Component(
-                List.of(new NetworkTopology.Port(Direction.EAST, 0, 2.5)), 10_000, null, List.of(hubNode)));
+        view.blocks.put(hub, new DrivetrainComponent(List.of(), 10_000, hub, List.of(node(4, 0, 0, 0), node(6, 0, 0, 0))));
+        view.blocks.put(new BlockPos(4, 0, 0), new DrivetrainComponent(
+                List.of(new DrivetrainPort(Direction.WEST, 0, 1.0)), 10_000, null, List.of(hubNode)));
+        view.blocks.put(new BlockPos(6, 0, 0), new DrivetrainComponent(
+                List.of(new DrivetrainPort(Direction.EAST, 0, 2.5)), 10_000, null, List.of(hubNode)));
         view.member(3, 0, 0).shaft(7, 0, 0, Direction.Axis.X).member(8, 0, 0);
         NetworkTopology.Result r = discover(view, 3, 0, 0);
-        assertEquals(HighSpeedNetwork.Status.OK, r.status());
+        assertEquals(NetworkStatus.OK, r.status());
         assertEquals(1.0, r.members().get(hub), 1e-12, "hub turns at input speed");
         assertEquals(2.5, r.members().get(new BlockPos(8, 0, 0)), 1e-12);
         NetworkTopology.Result fromOutput = discover(view, 8, 0, 0);
@@ -162,10 +167,10 @@ class NetworkTopologyTest {
     void oneSidedLinkIsIgnored() {
         BlockPos hub = new BlockPos(0, 5, 0);
         FakeView view = new FakeView();
-        view.blocks.put(hub, new NetworkTopology.Component(List.of(), 6500, hub, List.of(node(0, 0, 0, 0))));
-        view.blocks.put(new BlockPos(0, 0, 0), new NetworkTopology.Component(
-                List.of(new NetworkTopology.Port(Direction.WEST, 0, 1.0)), 6500, null, List.of())); // no link back
-        assertEquals(1, NetworkTopology.discover(view, new NetworkTopology.NodeKey(hub, 0)).speedFactors().size());
+        view.blocks.put(hub, new DrivetrainComponent(List.of(), 6500, hub, List.of(node(0, 0, 0, 0))));
+        view.blocks.put(new BlockPos(0, 0, 0), new DrivetrainComponent(
+                List.of(new DrivetrainPort(Direction.WEST, 0, 1.0)), 6500, null, List.of())); // no link back
+        assertEquals(1, NetworkTopology.discover(view, new DrivetrainNode(hub, 0)).speedFactors().size());
     }
 
     @Test
@@ -173,11 +178,11 @@ class NetworkTopologyTest {
         // No current block changes speed, but the topology supports ratios (Port.speedFactor) for future parts:
         // a hypothetical 2:1 face reaching the same node as a 1:1 path must be reported as JAMMED.
         FakeView view = new FakeView().member(0, 0, 0).member(1, 0, -2).shaft(0, 0, -1, Direction.Axis.Z).member(0, 0, -2);
-        List<NetworkTopology.Port> ports = new ArrayList<>(PortLayouts.allSides());
-        ports.replaceAll(p -> p.side() == Direction.NORTH ? new NetworkTopology.Port(Direction.NORTH, 0, 0.5) : p);
-        view.blocks.put(new BlockPos(1, 0, 0), new NetworkTopology.Component(ports, 10_000, null));
+        List<DrivetrainPort> ports = new ArrayList<>(PortLayouts.allSides());
+        ports.replaceAll(p -> p.side() == Direction.NORTH ? new DrivetrainPort(Direction.NORTH, 0, 0.5) : p);
+        view.blocks.put(new BlockPos(1, 0, 0), new DrivetrainComponent(ports, 10_000, null));
         view.shaft(1, 0, -1, Direction.Axis.Z);
-        assertEquals(HighSpeedNetwork.Status.JAMMED, discover(view, 0, 0, 0).status());
+        assertEquals(NetworkStatus.JAMMED, discover(view, 0, 0, 0).status());
     }
 
     @Test
@@ -186,7 +191,7 @@ class NetworkTopologyTest {
                 .gearbox(0, 0, 0).shaft(1, 0, 0, Direction.Axis.X).gearbox(2, 0, 0)
                 .shaft(0, 0, 1, Direction.Axis.Z).shaft(2, 0, 1, Direction.Axis.Z)
                 .gearbox(0, 0, 2).shaft(1, 0, 2, Direction.Axis.X).gearbox(2, 0, 2);
-        assertEquals(HighSpeedNetwork.Status.OK, discover(view, 0, 0, 0).status());
+        assertEquals(NetworkStatus.OK, discover(view, 0, 0, 0).status());
     }
 
     @Test
@@ -207,7 +212,7 @@ class NetworkTopologyTest {
     void unloadedNeighbourMakesTheNetworkIncomplete() {
         FakeView view = new FakeView().member(0, 0, 0).shaft(1, 0, 0, Direction.Axis.X);
         view.unloaded.add(new BlockPos(2, 0, 0));
-        assertEquals(HighSpeedNetwork.Status.INCOMPLETE, discover(view, 0, 0, 0).status());
+        assertEquals(NetworkStatus.INCOMPLETE, discover(view, 0, 0, 0).status());
     }
 
     @Test
@@ -216,6 +221,6 @@ class NetworkTopologyTest {
         for (int x = 0; x <= NetworkTopology.MAX_NODES + 5; x++) {
             view.shaft(x, 0, 0, Direction.Axis.X);
         }
-        assertEquals(HighSpeedNetwork.Status.TOO_LARGE, discover(view, 0, 0, 0).status());
+        assertEquals(NetworkStatus.TOO_LARGE, discover(view, 0, 0, 0).status());
     }
 }

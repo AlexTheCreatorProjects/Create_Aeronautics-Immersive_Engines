@@ -133,7 +133,6 @@ public class IERecipeProvider extends RecipeProvider implements IConditionBuilde
                 .unlockedBy("has_engine_controller", has(IEBlocks.SIMPLE_4_STROKE_I4_GASOLINE_ENGINE_CONTROLLER.get()))
                 .save(recipeOutput.withConditions(new RecipeEnabledCondition("engine_repair_kit")));
 
-        // More Recipes
         // ---- engine parts. Engine Casing comes in fours: the Gigantic Marine Diesel alone needs over 200.
         ShapedRecipeBuilder.shaped(RecipeCategory.BUILDING_BLOCKS, IEBlocks.ENGINE_CASING.get(), 4)
                 .pattern("SAS")

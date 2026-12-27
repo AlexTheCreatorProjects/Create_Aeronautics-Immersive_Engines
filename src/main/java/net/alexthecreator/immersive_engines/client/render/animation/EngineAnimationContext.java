@@ -1,7 +1,7 @@
 package net.alexthecreator.immersive_engines.client.render.animation;
 
+import net.alexthecreator.immersive_engines.api.engine.EngineState;
 import net.alexthecreator.immersive_engines.block.entity.EngineControllerBlockEntity;
-import net.alexthecreator.immersive_engines.simulation.engine.EngineState;
 
 /**
  * CLIENT ONLY. Everything an engine part animation may depend on, for one frame. All values come from the engine

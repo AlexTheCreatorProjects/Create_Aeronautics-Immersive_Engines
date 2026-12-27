@@ -1,13 +1,15 @@
 package net.alexthecreator.immersive_engines.simulation.engine;
 
+import net.alexthecreator.immersive_engines.api.engine.EngineVoice;
+import net.alexthecreator.immersive_engines.api.engine.ThrustModel;
 import net.alexthecreator.immersive_engines.ImmersiveEngines;
+import net.alexthecreator.immersive_engines.api.engine.EngineRuntimes;
 import net.alexthecreator.immersive_engines.api.engine.EngineType;
 import net.alexthecreator.immersive_engines.api.engine.EngineTypes;
 import net.alexthecreator.immersive_engines.block.IEBlocks;
 import net.alexthecreator.immersive_engines.multiblock.IEMultiblocks;
 import net.alexthecreator.immersive_engines.util.IETags;
 import net.minecraft.resources.ResourceLocation;
-import net.alexthecreator.immersive_engines.simulation.audio.InlineFourSynth;
 
 /**
  * The mod's own engine types (Minecraft-side glue; the engine classes stay pure Java). Registered from the mod
@@ -17,16 +19,16 @@ public final class IEEngineTypes {
     public static final EngineType GASOLINE_I4 = EngineTypes.register(EngineType.builder(id("simple_4_stroke_i4_gasoline_engine"),
                     IEBlocks.SIMPLE_4_STROKE_I4_GASOLINE_ENGINE_CONTROLLER)
             .structure(IEMultiblocks.SIMPLE_4_STROKE_I4_GASOLINE_ENGINE, IEMultiblocks.I4_PORT_SLOTS)
-            .engine(EngineDefinitions.GASOLINE_I4, SparkIgnitionEngineController::new)
+            .engine(EngineDefinitions.GASOLINE_I4, EngineRuntimes.SPARK_IGNITION)
             .fuel(IETags.Fluids.GASOLINE)
             .build());
 
     public static final EngineType DIESEL_I4 = EngineTypes.register(EngineType.builder(id("simple_4_stroke_i4_diesel_engine"),
                     IEBlocks.SIMPLE_4_STROKE_I4_DIESEL_ENGINE_CONTROLLER)
             .structure(IEMultiblocks.SIMPLE_4_STROKE_I4_DIESEL_ENGINE, IEMultiblocks.I4_PORT_SLOTS)
-            .engine(EngineDefinitions.DIESEL_I4, CompressionIgnitionEngineController::new)
+            .engine(EngineDefinitions.DIESEL_I4, EngineRuntimes.COMPRESSION_IGNITION)
             .fuel(IETags.Fluids.DIESEL)
-            .sound(InlineFourSynth.Voice.DIESEL)
+            .sound(EngineVoice.DIESEL)
             .build());
 
     /**
@@ -37,20 +39,20 @@ public final class IEEngineTypes {
     public static final EngineType GIGANTIC_MARINE_DIESEL = EngineTypes.register(EngineType.builder(id("gigantic_marine_diesel"),
                     IEBlocks.GIGANTIC_MARINE_DIESEL_CONTROLLER)
             .structure(IEMultiblocks.GIGANTIC_MARINE_DIESEL, IEMultiblocks.MARINE_PORT_SLOTS)
-            .engine(EngineDefinitions.GIGANTIC_MARINE_DIESEL, def -> new CompressionIgnitionEngineController(def, MARINE_IGNITION_DELAY_SCALE))
+            .engine(EngineDefinitions.GIGANTIC_MARINE_DIESEL, EngineRuntimes.compressionIgnition(MARINE_IGNITION_DELAY_SCALE))
             .fuel(IETags.Fluids.HEAVY_OIL, IETags.Fluids.DIESEL) // heavy oil if any mod has it
             .airBoost(0.35) // a big two-stroke lives on charge air
-            .sound(InlineFourSynth.Voice.MARINE_DIESEL)
+            .sound(EngineVoice.MARINE_DIESEL)
             .build());
 
     /** Electric Engine: runs on its energy buffer (100 FE per unit, ≈ 260 FE/tick at full power). */
     public static final EngineType ELECTRIC_ENGINE = EngineTypes.register(EngineType.builder(id("electric_engine"),
                     IEBlocks.ELECTRIC_ENGINE_CONTROLLER)
             .structure(IEMultiblocks.ELECTRIC_ENGINE, IEMultiblocks.ELECTRIC_PORT_SLOTS)
-            .engine(EngineDefinitions.ELECTRIC_MOTOR, ElectricMotorController::new)
+            .engine(EngineDefinitions.ELECTRIC_MOTOR, EngineRuntimes.ELECTRIC)
             .electric(100)
             .energyBuffer(30_000, 3_000)
-            .sound(InlineFourSynth.Voice.ELECTRIC)
+            .sound(EngineVoice.ELECTRIC)
             .build());
 
     /**
@@ -59,12 +61,12 @@ public final class IEEngineTypes {
      */
     public static final EngineType TURBOFAN = EngineTypes.register(EngineType.builder(id("turbofan"), IEBlocks.TURBOFAN_CONTROLLER)
             .structure(IEMultiblocks.TURBOFAN, IEMultiblocks.TURBOFAN_PORT_SLOTS)
-            .engine(EngineDefinitions.TURBOFAN, SparkIgnitionEngineController::new)
+            .engine(EngineDefinitions.TURBOFAN, EngineRuntimes.SPARK_IGNITION)
             .fuel(IETags.Fluids.KEROSENE, IETags.Fluids.DIESEL) // kerosene if any mod has it
             .airBoost(0.4)
             .output(EngineType.Output.NONE)
             .thrust(new ThrustModel(4_000, 24_000, 380, 140))
-            .sound(InlineFourSynth.Voice.TURBINE)
+            .sound(EngineVoice.TURBINE)
             .build());
 
     private IEEngineTypes() {

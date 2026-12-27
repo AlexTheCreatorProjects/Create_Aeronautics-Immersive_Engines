@@ -1,4 +1,4 @@
-package net.alexthecreator.immersive_engines.simulation.engine;
+package net.alexthecreator.immersive_engines.api.engine;
 
 /** Last reason/notice shown to the player (GUI). Ordinal is synced, so only append new values at the end. */
 public enum EngineNotice {

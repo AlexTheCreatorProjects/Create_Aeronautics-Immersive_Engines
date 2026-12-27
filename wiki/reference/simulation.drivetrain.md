@@ -33,13 +33,6 @@ mechanically turn over (bump-start) another engine.
 The topology is derived from blocks (their states are the source of truth) by a bounded breadth-first search
 (`NetworkTopology`) and cached per level (`HighSpeedNetworkManager`); nothing about topology is saved.
 
-## AnalyzerInfoProvider
-
-*interface* · [source](../../src/main/java/net/alexthecreator/immersive_engines/simulation/drivetrain/AnalyzerInfoProvider.java)
-
-Optional extra lines for the Drivetrain Analyzer, implemented by block entities with their own status (e.g. the
-High-Speed Converter's connected/tripped state). Called on the server, on demand only.
-
 ## AutomaticClutchLogic
 
 *class* · [source](../../src/main/java/net/alexthecreator/immersive_engines/simulation/drivetrain/AutomaticClutchLogic.java)
@@ -79,22 +72,6 @@ Normally the server's network solver decides the speed and syncs it. `setDisplay
 **client copy** used for animation, with no torque, load or power behind it, so any speed can be shown ("infinite
 torque"). Used by Ponder scenes (`compat/ponder/IEPonderInstructions#setDrivetrainSpeed`), whose levels are
 client-side and run no simulation. In a real world the next server sync overwrites it.
-
-## DrivetrainBlock
-
-*interface* · [source](../../src/main/java/net/alexthecreator/immersive_engines/simulation/drivetrain/DrivetrainBlock.java)
-
-Implemented by blocks that take part in the high-speed network. The returned component must depend only on the
-block's own state (and position), so the blockstate stays the single source of truth for topology.
-Implementations must call `HighSpeedNetworkManager#invalidate` when their state changes.
-
-## DrivetrainMemberHost
-
-*interface* · [source](../../src/main/java/net/alexthecreator/immersive_engines/simulation/drivetrain/DrivetrainMemberHost.java)
-
-A block entity that owns a `RotatingMember` (engine controller, consumer). Its server tick must call
-`HighSpeedNetworkManager#touch` every tick in which the member may be simulated; a member that is not
-touched in a tick freezes its whole group for that tick.
 
 ## DrivetrainSolver
 
@@ -242,38 +219,16 @@ only through a `View`), deterministic (fixed `Direction#values()` order) and uni
 ### Connection rule
 
 Two blocks connect when each has a port on the shared face (A's port on side d, B's port on side d.opposite).
-Port speeds must match: f_A·s_A = f_B·s_B, so a node's speed factor is k_B = k_A·f_A / f_B. Reaching a node again
-with a different k (a loop through inconsistent gear ratios) makes the network `HighSpeedNetwork.Status#JAMMED`.
+DrivetrainPort speeds must match: f_A·s_A = f_B·s_B, so a node's speed factor is k_B = k_A·f_A / f_B. Reaching a node again
+with a different k (a loop through inconsistent gear ratios) makes the network `NetworkStatus#JAMMED`.
 
 <details><summary>Public members (3)</summary>
 
 - `MAX_NODES` *(static)* — int: Upper bound on nodes per network; larger networks are not simulated (TOO_LARGE).
-- `NO_LIMIT` *(static)* — double: Safe limit of parts that cannot overspeed (shafts, gearboxes, clutches, converter, alternator): only engines and propellers wear out above a speed, so only they have a limit and the analyzer shows none here.
+- `NO_LIMIT` *(static)* — double: See `DrivetrainComponent#NO_LIMIT`.
 - `discover(view, start)` *(static)* — Discovers the network containing `start`.
 
 </details>
-
-## PortLayouts
-
-*class* · [source](../../src/main/java/net/alexthecreator/immersive_engines/simulation/drivetrain/PortLayouts.java)
-
-Port layouts of the drivetrain blocks (pure, so the connection rules are unit-testable without block bootstrap).
-
-<details><summary>Public members (2)</summary>
-
-- `axial(axis, negGroup, posGroup)` *(static)* — Shaft / clutch: only the two opposite faces along `axis`, 1:1.
-- `allSides()` *(static)* — All six faces, one group, 1:1 (gearbox).
-
-</details>
-
-## RotatingMember
-
-*interface* · [source](../../src/main/java/net/alexthecreator/immersive_engines/simulation/drivetrain/RotatingMember.java)
-
-Something with inertia and torque that is rigidly coupled to a drivetrain group: an engine or a consumer.
-Called by `DrivetrainSolver` once per tick in this order: `beginStep()`, then for each sub-step
-`driveTorqueNm`, `resistTorqueNm` and `afterSubstep`, then `endStep`.
-Speeds are in the member's own frame (IE-RPM at its port), torques in N·m, all ≥ 0.
 
 ## Unit tests
 

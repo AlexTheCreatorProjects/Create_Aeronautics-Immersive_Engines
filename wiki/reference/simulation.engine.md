@@ -128,70 +128,6 @@ different behavior (e.g. ignition rules). Multiblock validation, storage, GUI an
 
 </details>
 
-## EngineDefinition
-
-*record* `( double idleRpm, double redlineRpm, double limiterBandRpm, double minFiringRpm, double runningRpm, double stallRpm, double peakTorqueNm, double peakTorqueRp...` · [source](../../src/main/java/net/alexthecreator/immersive_engines/simulation/engine/EngineDefinition.java)
-
-Type-specific limits and tuning of an engine. Immutable; one instance per engine type (see `EngineDefinitions`).
-All values use the units documented in `EngineUnits`.
-
-- **@param** idleRpm                  target speed of the idle governor at zero throttle
-- **@param** redlineRpm               rev limiter: no combustion at or above this speed
-- **@param** limiterBandRpm           soft limiter: throttle fades linearly to 0 over this band below redline
-                                (a hard cut makes the engine bounce and readouts flicker)
-- **@param** minFiringRpm             below this speed the engine cannot fire
-- **@param** runningRpm               CRANKING becomes RUNNING at or above this speed
-- **@param** stallRpm                 RUNNING becomes STALLED below this speed
-- **@param** peakTorqueNm             full-throttle combustion torque at `peakTorqueRpm`
-- **@param** peakTorqueRpm            speed of peak torque
-- **@param** torqueCurveHalfWidthRpm  torque falls off parabolically: f = 1 − ((rpm − peak) / halfWidth)²
-- **@param** minTorqueFraction        lower clamp of the torque curve factor
-- **@param** throttleFlowRpm          throttle air-flow limit: at plate opening o the cylinders fill completely only up to
-                                o × throttleFlowRpm; above that, torque scales with o × throttleFlowRpm / rpm (air
-                                per second is limited, so air per revolution falls). Gives a smooth, stable part-throttle
-                                speed response; at wide-open throttle it must exceed the redline (no effect).
-                                `0` = no throttle plate (`hasThrottlePlate()`; diesel): the opening is the
-                                injected fuel quantity, torque follows it directly, and the pumping loss does not depend
-                                on it.
-- **@param** idleBaseThrottle         governor throttle at exactly idle speed
-- **@param** idleGovernorGain         extra governor throttle per unit of relative under-speed ((idle − rpm) / idle)
-- **@param** frictionStaticNm         friction torque while turning (independent of throttle), constant part
-- **@param** frictionViscousNmPerRadS friction torque, part proportional to ω
-- **@param** pumpingLossNm            closed-throttle pumping loss (engine braking), constant part. Scaled by
-                                (1 − throttle opening): none at wide-open throttle, full when the engine is
-                                shut off. Lets a heavy crank still coast down in a reasonable time.
-- **@param** pumpingLossNmPerKRpm     closed-throttle pumping loss, part proportional to speed (per 1000 RPM)
-- **@param** inertiaKgM2              rotating inertia (crank, flywheel, attached rotating parts)
-- **@param** bsfcGramsPerKWh          fuel mass per unit of combustion work
-- **@param** fuelDensityGramsPerMl    fuel density (1 mB = 1 mL)
-- **@param** starterStallTorqueNm     electric starter torque at 0 RPM (linear DC-motor line); `0` = no starter
-                                (`hasStarter()`: it only starts when the drivetrain already turns it past
-                                `minFiringRpm`, e.g. a gigantic engine started by a smaller one)
-- **@param** starterNoLoadRpm         electric starter speed at which its torque reaches 0
-- **@param** starterEnergyPerTick     FE drawn each tick while the electric starter is engaged
-- **@param** minCrankTicks            minimum cranking time before RUNNING (avoids instant starts)
-- **@param** maxCrankTicks            cranking timeout; then STALLED (start failed)
-- **@param** heatToCoolantFraction    fraction of combustion power that heats the engine block
-- **@param** coolingWattsPerKelvin    heat rejected per K above ambient
-- **@param** heatCapacityJoulesPerKelvin thermal mass of the engine
-- **@param** overheatC                RUNNING becomes FAULTED at or above this temperature
-- **@param** restartBelowC            a FAULTED engine can only be restarted below this temperature
-
-<details><summary>Public members (10)</summary>
-
-- `hasStarter()` — Whether an electric starter cranks it (see `starterStallTorqueNm`).
-- `hasThrottlePlate()` — Whether the air flow is throttled (spark ignition) or only the fuel quantity (diesel), see `throttleFlowRpm`.
-- `torqueCurve(rpm)` — Full-throttle torque curve factor in [minTorqueFraction, 1].
-- `frictionTorque(rpm)` — Friction/pumping torque at a given speed (only acts while turning).
-- `pumpingTorque(rpm, throttleOpening)` — Pumping loss (engine braking) for a throttle-plate opening in [0, 1]: full when closed, none when wide open.
-- `starterTorque(rpm)` — Electric starter torque (linear motor line), 0 at or above its no-load speed.
-- `cylinderFill(throttleOpening, rpm)` — Cylinder fill in [0, 1] for a throttle-plate opening at this speed (see `throttleFlowRpm`).
-- `governorThrottle(rpm)` — Idle governor throttle: base at idle, more when below idle, never more than 1.
-- `limiterFactor(rpm)` — Soft rev limiter factor in [0, 1]: 1 below the band, falling linearly to 0 at redline.
-- `fuelMlForWork(joules)` — Fuel volume (mL = mB) for a given amount of combustion work in joules.
-
-</details>
-
 ## EngineDefinitions
 
 *class* · [source](../../src/main/java/net/alexthecreator/immersive_engines/simulation/engine/EngineDefinitions.java)
@@ -311,18 +247,6 @@ An overheat shutdown costs `OVERHEAT_DAMAGE` once.
 
 </details>
 
-## EngineNotice
-
-*enum* · [source](../../src/main/java/net/alexthecreator/immersive_engines/simulation/engine/EngineNotice.java)
-
-Last reason/notice shown to the player (GUI). Ordinal is synced, so only append new values at the end.
-
-<details><summary>Public members (1)</summary>
-
-- `byOrdinal(ordinal)` *(static)*
-
-</details>
-
 ## EnginePart
 
 *enum* · [source](../../src/main/java/net/alexthecreator/immersive_engines/simulation/engine/EnginePart.java)
@@ -367,80 +291,6 @@ See `EnginePortMode` for each channel's mapping. Levels are recomputed at most e
 - `proportional(value, max)` *(static)* — 0 for value ≤ 0, else ceil(15 · value / max) clamped to 1..15.
 - `fillLevel(amount, capacity)` *(static)* — Like a comparator reading a container: 0 empty, else 1 + floor(14 · fill), so full = 15.
 - `outputLevel(mode, state, rpm, shaftTorqueNm, temperatureC, ambientC, fuelMb, fuelCapacityMb, def)` *(static)* — Output level of a redstone-output port mode (0 for other modes).
-
-</details>
-
-## EngineState
-
-*enum* · [source](../../src/main/java/net/alexthecreator/immersive_engines/simulation/engine/EngineState.java)
-
-Engine operating states. Transitions (all decided server-side by `EngineController`):
-
-```
-STOPPED ──start──► CRANKING ──rpm ≥ running threshold──► RUNNING
- STALLED ──start──►    │                                    │  │
- FAULTED ──start (cooled)─►                                 │  └─ rpm < stall threshold ──► STALLED
-                       └─ crank timeout ──► STALLED         └─ temperature ≥ overheat ──► FAULTED
- CRANKING/RUNNING ──stop──► STOPPING ──rpm = 0──► STOPPED
- any ──structure lost──► STOPPED (immediately, rpm = 0)
-```
-
-STALLED and FAULTED are "stopped with a reason": no combustion, the engine spins down and stays in that state
-until the player starts it again (FAULTED only once cooled below the restart temperature).
-
-<details><summary>Public members (2)</summary>
-
-- `isCombustionAllowed()`
-- `isActive()`
-
-</details>
-
-## EngineUnits
-
-*class* · [source](../../src/main/java/net/alexthecreator/immersive_engines/simulation/engine/EngineUnits.java)
-
-Units and conversions used by the engine simulation. Everything inside the simulation is SI-based:
-
-  
-- **Speed**: RPM (revolutions per minute) for display and limits; angular velocity ω in rad/s for physics.
-      ω = RPM · 2π / 60.
-  
-- **Torque**: N·m. **Power**: W (P = τ · ω), shown as kW.
-  
-- **Moment of inertia**: kg·m². Angular acceleration α = τ_net / J.
-  
-- **Fuel**: mB, treated as 1 mB = 1 mL. Fuel use follows brake-specific fuel consumption (BSFC, g/kWh)
-      applied to combustion work, divided by fuel density (g/mL).
-  
-- **Temperature**: °C. Heat in J, heat flow in W, heat capacity in J/K, cooling in W/K.
-  
-- **Electric energy**: FE (NeoForge energy). FE is *not* converted to joules: the starter's FE cost per
-      tick is a gameplay parameter of the engine definition, independent of its mechanical torque.
-  
-- **Time**: one game tick = `SECONDS_PER_TICK` s (20 ticks per second).
-
-<details><summary>Public members (5)</summary>
-
-- `SECONDS_PER_TICK` *(static)* — double
-- `JOULES_PER_KWH` *(static)* — double
-- `rpmToRadPerSec(rpm)` *(static)*
-- `radPerSecToRpm(omega)` *(static)*
-- `powerWatts(torqueNm, rpm)` *(static)* — P = τ · ω
-
-</details>
-
-## EngineUpgrade
-
-*enum* · [source](../../src/main/java/net/alexthecreator/immersive_engines/simulation/engine/EngineUpgrade.java)
-
-Engine upgrade types. Each is an item placed into one of the engine controller's
-`EngineUpgrades#SLOTS` upgrade slots; one slot per type, at most `maxCount()` of a type. The effects are
-in `EngineUpgrades`. Serialized names are item ids (without "_upgrade") — never rename them.
-
-<details><summary>Public members (2)</summary>
-
-- `maxCount()`
-- `id()`
 
 </details>
 
@@ -565,26 +415,6 @@ constructor by `init()`; see `EngineTypes` for addons.
 
 Gasoline (spark-ignition) engine: fires whenever it turns fast enough and is fueled, regardless of temperature.
 Used by the Simple 4 Stroke I4 gasoline Engine.
-
-## ThrustModel
-
-*record* `(double designRpm, double designThrustPn, double designTorqueNm, double designAirflowMs)` · [source](../../src/main/java/net/alexthecreator/immersive_engines/simulation/engine/ThrustModel.java)
-
-Fan of an engine without shaft output (the Turbofan): it loads the engine and makes thrust, both
-growing with the square of the speed, like a propeller. Pure.
-
-- **@param** designRpm       speed of the design point
-- **@param** designThrustPn  thrust at the design point (Sable force units, like the propellers)
-- **@param** designTorqueNm  torque the fan takes at the design point
-- **@param** designAirflowMs jet speed at the design point (for Sable's airflow scaling: no thrust once the ship flies faster)
-
-<details><summary>Public members (3)</summary>
-
-- `loadTorqueNm(rpm)`
-- `thrustPn(rpm)`
-- `airflowMs(rpm)`
-
-</details>
 
 ## Unit tests
 

@@ -1,5 +1,7 @@
 package net.alexthecreator.immersive_engines.gametest;
 
+import net.alexthecreator.immersive_engines.api.engine.EngineNotice;
+import net.alexthecreator.immersive_engines.api.engine.EngineState;
 import net.alexthecreator.immersive_engines.ImmersiveEngines;
 import net.alexthecreator.immersive_engines.block.IEBlocks;
 import net.alexthecreator.immersive_engines.block.custom.EnginePortBlock;
@@ -12,8 +14,6 @@ import net.alexthecreator.immersive_engines.multiblock.MultiblockFormation;
 import net.alexthecreator.immersive_engines.multiblock.MultiblockMember;
 import net.alexthecreator.immersive_engines.multiblock.StructureOrientation;
 import net.alexthecreator.immersive_engines.simulation.engine.EngineController;
-import net.alexthecreator.immersive_engines.simulation.engine.EngineNotice;
-import net.alexthecreator.immersive_engines.simulation.engine.EngineState;
 import com.simibubi.create.AllBlocks;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;

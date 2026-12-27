@@ -1,11 +1,11 @@
 package net.alexthecreator.immersive_engines.block.entity;
 
+import net.alexthecreator.immersive_engines.api.drivetrain.DrivetrainNode;
 import net.alexthecreator.immersive_engines.ImmersiveEngines;
 import net.alexthecreator.immersive_engines.block.custom.HighSpeedClutchBlock;
 import net.alexthecreator.immersive_engines.menu.AutomaticClutchMenu;
 import net.alexthecreator.immersive_engines.simulation.drivetrain.AutomaticClutchLogic;
 import net.alexthecreator.immersive_engines.simulation.drivetrain.HighSpeedNetworkManager;
-import net.alexthecreator.immersive_engines.simulation.drivetrain.NetworkTopology;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
@@ -68,8 +68,8 @@ public class AutomaticClutchBlockEntity extends BlockEntity implements MenuProvi
         BlockState state = getBlockState();
         boolean engaged = state.getValue(HighSpeedClutchBlock.ENGAGED);
         HighSpeedNetworkManager manager = HighSpeedNetworkManager.get(serverLevel);
-        double negSide = manager.speedAt(new NetworkTopology.NodeKey(worldPosition, 0));
-        double posSide = engaged ? negSide : manager.speedAt(new NetworkTopology.NodeKey(worldPosition, 1));
+        double negSide = manager.speedAt(new DrivetrainNode(worldPosition, 0));
+        double posSide = engaged ? negSide : manager.speedAt(new DrivetrainNode(worldPosition, 1));
         lastSpeedRpm = Math.max(negSide, posSide);
         boolean next = AutomaticClutchLogic.nextEngaged(engaged, negSide, posSide, ticksInState, thresholdRpm, reconnectRpm);
         if (next != engaged) {

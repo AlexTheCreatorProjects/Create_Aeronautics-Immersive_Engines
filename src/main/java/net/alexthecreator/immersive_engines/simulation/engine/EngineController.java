@@ -1,5 +1,10 @@
 package net.alexthecreator.immersive_engines.simulation.engine;
 
+import net.alexthecreator.immersive_engines.api.engine.EngineDefinition;
+import net.alexthecreator.immersive_engines.api.engine.EngineNotice;
+import net.alexthecreator.immersive_engines.api.engine.EngineState;
+import net.alexthecreator.immersive_engines.api.engine.EngineUnits;
+
 /**
  * Shared engine runtime: lifecycle/state machine, crankshaft dynamics, starter, fuel use and temperature.
  * Pure Java (no Minecraft types) so it can be unit-tested; the controller block entity owns an instance, feeds it an

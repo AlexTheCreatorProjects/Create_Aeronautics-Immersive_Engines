@@ -1,5 +1,7 @@
 package net.alexthecreator.immersive_engines.simulation.engine;
 
+import net.alexthecreator.immersive_engines.api.engine.EngineDefinition;
+
 /**
  * Engine type definitions. Values are conservative first-pass gameplay numbers loosely inspired by a small
  * naturally aspirated 1.6 L inline-four; the model is NOT a realistic engine simulation (see EngineController).

@@ -1,8 +1,8 @@
 package net.alexthecreator.immersive_engines.client.render.animation;
 
+import net.alexthecreator.immersive_engines.api.engine.EngineState;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
-import net.alexthecreator.immersive_engines.simulation.engine.EngineState;
 import net.minecraft.core.Direction;
 import org.joml.Vector3f;
 

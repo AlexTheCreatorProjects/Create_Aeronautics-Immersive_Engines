@@ -1,12 +1,12 @@
 package net.alexthecreator.immersive_engines.compat.ponder;
 
+import net.alexthecreator.immersive_engines.api.engine.EngineState;
 import com.simibubi.create.content.kinetics.base.DirectionalKineticBlock;
 import com.simibubi.create.content.kinetics.base.KineticBlockEntity;
 import net.alexthecreator.immersive_engines.block.entity.EngineControllerBlockEntity;
 import net.alexthecreator.immersive_engines.compat.create.ConverterMath;
 import net.alexthecreator.immersive_engines.compat.create.HighSpeedConverterBlockEntity;
 import net.alexthecreator.immersive_engines.simulation.drivetrain.DisplayedSpeed;
-import net.alexthecreator.immersive_engines.simulation.engine.EngineState;
 import net.createmod.ponder.api.level.PonderLevel;
 import net.createmod.ponder.api.scene.SceneBuilder;
 import net.createmod.ponder.api.scene.Selection;

@@ -1,5 +1,7 @@
 package net.alexthecreator.immersive_engines.gametest;
 
+import net.alexthecreator.immersive_engines.api.engine.EngineNotice;
+import net.alexthecreator.immersive_engines.api.engine.EngineState;
 import net.alexthecreator.immersive_engines.ImmersiveEngines;
 import net.alexthecreator.immersive_engines.block.IEBlocks;
 import net.alexthecreator.immersive_engines.block.entity.EngineControllerBlockEntity;
@@ -7,7 +9,6 @@ import net.alexthecreator.immersive_engines.multiblock.IEMultiblocks;
 import net.alexthecreator.immersive_engines.multiblock.MultiblockDefinition;
 import net.alexthecreator.immersive_engines.multiblock.MultiblockFormation;
 import net.alexthecreator.immersive_engines.multiblock.StructureOrientation;
-import net.alexthecreator.immersive_engines.simulation.engine.EngineNotice;
 import net.alexthecreator.immersive_engines.simulation.engine.IEEngineTypes;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -18,7 +19,6 @@ import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.fluids.capability.IFluidHandler;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
-import net.alexthecreator.immersive_engines.simulation.engine.EngineState;
 
 /** The Electric Engine and the Turbofan in the world. */
 @GameTestHolder(ImmersiveEngines.MOD_ID)

@@ -72,7 +72,7 @@ in `block.entity.GoggleLines`.
 Driven only by the server-synced state, RPM and load (`EngineSounds`; no client simulation). Two modes, chosen in the client config (`IEClientConfig.engineAudio`):
 
 - **LIVE** (default): `InlineFourSynth` (pure, `simulation.audio`) computes the engine sound sample by sample from the
-  crank motion, with a `Voice` per engine type (gasoline, diesel, marine diesel, electric, turbine).
+  crank motion, with an `EngineVoice` (api.engine) per engine type (gasoline, diesel, marine diesel, electric, turbine).
   `EngineSynthStream` and `EngineSynthSound` stream it through Minecraft's streaming channel.
 - **SAMPLES**: `EngineLoopSound` layers (starter, firing low/mid/high crossfaded by RPM, coast) from the files in
   `assets/immersive_engines/sounds/`, plus one-shots on state changes. `tools/sounds/SoundSynth.java` is the offline generator of those files

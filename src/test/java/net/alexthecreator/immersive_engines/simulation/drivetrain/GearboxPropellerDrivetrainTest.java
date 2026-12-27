@@ -1,5 +1,6 @@
 package net.alexthecreator.immersive_engines.simulation.drivetrain;
 
+import net.alexthecreator.immersive_engines.api.drivetrain.RotatingMember;
 import net.alexthecreator.immersive_engines.simulation.gearbox.ClutchCoupling;
 import net.alexthecreator.immersive_engines.simulation.gearbox.CompoundGearSelector;
 import net.alexthecreator.immersive_engines.simulation.gearbox.CvtRatioControl;

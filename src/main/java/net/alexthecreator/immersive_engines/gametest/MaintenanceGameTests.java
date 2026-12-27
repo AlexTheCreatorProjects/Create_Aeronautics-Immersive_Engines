@@ -1,11 +1,10 @@
 package net.alexthecreator.immersive_engines.gametest;
 
+import net.alexthecreator.immersive_engines.api.engine.EngineNotice;
+import net.alexthecreator.immersive_engines.api.engine.EngineState;
 import net.alexthecreator.immersive_engines.ImmersiveEngines;
 import net.alexthecreator.immersive_engines.block.IEBlocks;
 import net.alexthecreator.immersive_engines.block.entity.EngineControllerBlockEntity;
-import net.alexthecreator.immersive_engines.simulation.engine.EngineMaintenance;
-import net.alexthecreator.immersive_engines.simulation.engine.EngineNotice;
-import net.alexthecreator.immersive_engines.simulation.engine.EngineState;
 import net.alexthecreator.immersive_engines.item.IEItems;
 import net.alexthecreator.immersive_engines.multiblock.IEMultiblocks;
 import net.alexthecreator.immersive_engines.multiblock.MultiblockMember;
@@ -22,7 +21,6 @@ import net.minecraft.world.level.GameType;
 import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
-import net.alexthecreator.immersive_engines.fluid.IEFluids;
 
 /** In-world tests: servicing through the Maintenance Hatch, its rules, and persistence of condition/oil. */
 @GameTestHolder(ImmersiveEngines.MOD_ID)

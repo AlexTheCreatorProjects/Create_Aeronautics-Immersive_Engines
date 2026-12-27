@@ -8,6 +8,7 @@ Player-facing information is in the main [README](../README.md).
 | Page | Contents |
 |---|---|
 | [Architecture](architecture.md) | Entry points, packages, client/server separation, registration, the server tick |
+| [API](api.md) | The official addon API: packages, what is stable, register an engine, add a drivetrain block, read an engine |
 | [Engines](engines.md) | Engine types and their API, the engine simulation, fuel, heat, wear, upgrades, Engine Ports and modes |
 | [Drivetrain](drivetrain.md) | The high-speed (RPM) network, solver, gearboxes, clutches, CVT, converter, propellers |
 | [Multiblocks](multiblocks.md) | Structure files, forming, Multiblock Parts, port slots, hitboxes, structure checks |

@@ -1,5 +1,11 @@
 package net.alexthecreator.immersive_engines.simulation.drivetrain;
 
+import net.alexthecreator.immersive_engines.api.drivetrain.DrivetrainBlock;
+import net.alexthecreator.immersive_engines.api.drivetrain.DrivetrainComponent;
+import net.alexthecreator.immersive_engines.api.drivetrain.DrivetrainMemberHost;
+import net.alexthecreator.immersive_engines.api.drivetrain.DrivetrainNode;
+import net.alexthecreator.immersive_engines.api.drivetrain.DrivetrainPort;
+import net.alexthecreator.immersive_engines.api.multiblock.PortSlot;
 import net.alexthecreator.immersive_engines.block.entity.GearboxControllerBlockEntity;
 import net.alexthecreator.immersive_engines.block.custom.EnginePortBlock;
 import net.alexthecreator.immersive_engines.block.custom.EnginePortMode;
@@ -36,7 +42,7 @@ final class LevelTopologyView implements NetworkTopology.View {
     }
 
     @Override
-    public @Nullable NetworkTopology.Component componentAt(BlockPos pos) {
+    public @Nullable DrivetrainComponent componentAt(BlockPos pos) {
         BlockState state = level.getBlockState(pos);
         if (state.getBlock() instanceof DrivetrainBlock block) {
             return block.drivetrainComponent(state, pos);
@@ -55,19 +61,19 @@ final class LevelTopologyView implements NetworkTopology.View {
     }
 
     /** The controller: member node linked to its output ports. */
-    private NetworkTopology.Component engineHub(EngineControllerBlockEntity engine) {
-        List<NetworkTopology.NodeKey> links = new ArrayList<>();
-        for (IEMultiblocks.PortSlot slot : IEMultiblocks.portSlots(engine.definition())) {
+    private DrivetrainComponent engineHub(EngineControllerBlockEntity engine) {
+        List<DrivetrainNode> links = new ArrayList<>();
+        for (PortSlot slot : IEMultiblocks.portSlots(engine.definition())) {
             BlockPos portPos = StructureOrientation.toWorld(engine.getBlockPos(), engine.facing(), slot.offset());
             if (level.isLoaded(portPos) && isFormedOutputPort(level.getBlockState(portPos))) {
-                links.add(new NetworkTopology.NodeKey(portPos, 0));
+                links.add(new DrivetrainNode(portPos, 0));
             }
         }
-        return new NetworkTopology.Component(List.of(), engine.engine().definition().redlineRpm(), engine.getBlockPos(), links);
+        return new DrivetrainComponent(List.of(), engine.engine().definition().redlineRpm(), engine.getBlockPos(), links);
     }
 
     /** A formed output port: its outer face, linked to its engine's hub. */
-    private @Nullable NetworkTopology.Component enginePort(BlockPos pos, BlockState state) {
+    private @Nullable DrivetrainComponent enginePort(BlockPos pos, BlockState state) {
         if (isGearboxPort(pos, state)) { // gearbox ports connect in any mode
             GearboxControllerBlockEntity gearbox = EnginePortBlock.gearboxOwner(level, pos, state);
             return gearbox == null ? null : gearboxPort(pos, gearbox);
@@ -79,12 +85,12 @@ final class LevelTopologyView implements NetworkTopology.View {
         if (engine == null || !engine.engineType().hasShaftOutput()) {
             return null;
         }
-        for (IEMultiblocks.PortSlot slot : IEMultiblocks.portSlots(engine.definition())) {
+        for (PortSlot slot : IEMultiblocks.portSlots(engine.definition())) {
             if (StructureOrientation.toWorld(engine.getBlockPos(), engine.facing(), slot.offset()).equals(pos)) {
                 Direction side = slot.outward().resolve(engine.facing());
-                return new NetworkTopology.Component(List.of(new NetworkTopology.Port(side, 0, 1.0)),
+                return new DrivetrainComponent(List.of(new DrivetrainPort(side, 0, 1.0)),
                         engine.engine().definition().redlineRpm(), null,
-                        List.of(new NetworkTopology.NodeKey(engine.getBlockPos(), 0)));
+                        List.of(new DrivetrainNode(engine.getBlockPos(), 0)));
             }
         }
         return null;
@@ -95,21 +101,21 @@ final class LevelTopologyView implements NetworkTopology.View {
      * linked to the input port only. The output port is a separate member on its own network; the clutch couples the
      * two by torque (see {@link GearboxControllerBlockEntity}), so the ratio is not part of the topology.
      */
-    private NetworkTopology.Component gearboxHub(GearboxControllerBlockEntity gearbox) {
+    private DrivetrainComponent gearboxHub(GearboxControllerBlockEntity gearbox) {
         BlockPos input = gearbox.inputPos();
-        List<NetworkTopology.NodeKey> links = level.isLoaded(input) && isGearboxPort(input, level.getBlockState(input))
-                ? List.of(new NetworkTopology.NodeKey(input, 0)) : List.of();
-        return new NetworkTopology.Component(List.of(), NetworkTopology.NO_LIMIT, gearbox.getBlockPos(), links);
+        List<DrivetrainNode> links = level.isLoaded(input) && isGearboxPort(input, level.getBlockState(input))
+                ? List.of(new DrivetrainNode(input, 0)) : List.of();
+        return new DrivetrainComponent(List.of(), NetworkTopology.NO_LIMIT, gearbox.getBlockPos(), links);
     }
 
     /** Port on a gearbox end face: input = linked to the controller node; output = its own member (clutch output). */
-    private @Nullable NetworkTopology.Component gearboxPort(BlockPos pos, GearboxControllerBlockEntity gearbox) {
+    private @Nullable DrivetrainComponent gearboxPort(BlockPos pos, GearboxControllerBlockEntity gearbox) {
         if (pos.equals(gearbox.inputPos())) {
-            return new NetworkTopology.Component(List.of(new NetworkTopology.Port(gearbox.inputSide(), 0, 1.0)),
-                    NetworkTopology.NO_LIMIT, null, List.of(new NetworkTopology.NodeKey(gearbox.getBlockPos(), 0)));
+            return new DrivetrainComponent(List.of(new DrivetrainPort(gearbox.inputSide(), 0, 1.0)),
+                    NetworkTopology.NO_LIMIT, null, List.of(new DrivetrainNode(gearbox.getBlockPos(), 0)));
         }
         if (pos.equals(gearbox.outputPos())) {
-            return new NetworkTopology.Component(List.of(new NetworkTopology.Port(gearbox.outputSide(), 0, 1.0)),
+            return new DrivetrainComponent(List.of(new DrivetrainPort(gearbox.outputSide(), 0, 1.0)),
                     NetworkTopology.NO_LIMIT, pos, List.of());
         }
         return null;

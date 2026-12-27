@@ -1,5 +1,7 @@
 package net.alexthecreator.immersive_engines.gametest;
 
+import net.alexthecreator.immersive_engines.api.engine.EngineNotice;
+import net.alexthecreator.immersive_engines.api.engine.EngineState;
 import net.alexthecreator.immersive_engines.ImmersiveEngines;
 import net.alexthecreator.immersive_engines.block.entity.EngineControllerBlockEntity;
 import net.alexthecreator.immersive_engines.compat.climate.AmbientTemperature;
@@ -11,8 +13,6 @@ import net.minecraft.gametest.framework.GameTestHelper;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 import net.alexthecreator.immersive_engines.simulation.engine.EngineController;
-import net.alexthecreator.immersive_engines.simulation.engine.EngineNotice;
-import net.alexthecreator.immersive_engines.simulation.engine.EngineState;
 import net.minecraft.world.entity.EntityType;
 
 /** The engine's ambient temperature comes from the optional climate mods, else 15 °C. */

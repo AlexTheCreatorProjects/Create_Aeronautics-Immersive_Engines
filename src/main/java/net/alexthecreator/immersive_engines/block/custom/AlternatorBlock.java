@@ -1,9 +1,11 @@
 package net.alexthecreator.immersive_engines.block.custom;
 
+import net.alexthecreator.immersive_engines.api.drivetrain.DrivetrainBlock;
+import net.alexthecreator.immersive_engines.api.drivetrain.DrivetrainComponent;
+import net.alexthecreator.immersive_engines.api.drivetrain.DrivetrainPort;
 import com.mojang.serialization.MapCodec;
 import com.simibubi.create.foundation.blockEntity.SmartBlockEntity;
 import net.alexthecreator.immersive_engines.block.entity.IEBlockEntities;
-import net.alexthecreator.immersive_engines.simulation.drivetrain.DrivetrainBlock;
 import net.alexthecreator.immersive_engines.simulation.drivetrain.HighSpeedNetworkManager;
 import net.alexthecreator.immersive_engines.simulation.drivetrain.NetworkTopology;
 import net.minecraft.core.BlockPos;
@@ -52,8 +54,8 @@ public class AlternatorBlock extends HorizontalFacingBlock implements EntityBloc
     }
 
     @Override
-    public NetworkTopology.Component drivetrainComponent(BlockState state, BlockPos pos) {
-        return new NetworkTopology.Component(List.of(new NetworkTopology.Port(state.getValue(FACING).getOpposite(), 0, 1.0)),
+    public DrivetrainComponent drivetrainComponent(BlockState state, BlockPos pos) {
+        return new DrivetrainComponent(List.of(new DrivetrainPort(state.getValue(FACING).getOpposite(), 0, 1.0)),
                 NetworkTopology.NO_LIMIT, pos);
     }
 

@@ -1,5 +1,6 @@
 package net.alexthecreator.immersive_engines.multiblock;
 
+import net.alexthecreator.immersive_engines.api.multiblock.RelativeFacing;
 import net.alexthecreator.immersive_engines.block.IEBlocks;
 import net.alexthecreator.immersive_engines.block.custom.EnginePortBlock;
 import net.alexthecreator.immersive_engines.block.custom.EnginePortKind;
@@ -97,7 +98,7 @@ public final class MultiblockFormation {
 
         /** The right block is at {@code pos}, but it faces {@code actual} instead of {@code required} ({@code relative} to the structure). */
         record WrongOrientation(MultiblockMember member, BlockPos pos, Direction required, Direction actual,
-                                MultiblockMember.RelativeFacing relative) implements FormResult {
+                                RelativeFacing relative) implements FormResult {
         }
 
         record Unloaded(BlockPos pos) implements FormResult {
@@ -217,7 +218,7 @@ public final class MultiblockFormation {
                 MultiblockMember.FacingMismatch wrongWay = member.facingMismatch(found, facing);
                 if (wrongWay != null) {
                     return new FormResult.WrongOrientation(member, result.pos(), wrongWay.required(), wrongWay.actual(),
-                            MultiblockMember.RelativeFacing.of(wrongWay.required(), facing));
+                            RelativeFacing.of(wrongWay.required(), facing));
                 }
                 return new FormResult.Mismatch(member, result.pos(), found);
             }

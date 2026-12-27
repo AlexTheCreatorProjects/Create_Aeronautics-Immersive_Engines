@@ -1,5 +1,6 @@
 package net.alexthecreator.immersive_engines.gametest;
 
+import net.alexthecreator.immersive_engines.api.engine.EngineNotice;
 import com.simibubi.create.AllBlocks;
 import com.simibubi.create.content.kinetics.base.DirectionalKineticBlock;
 import com.simibubi.create.content.kinetics.base.KineticBlockEntity;
@@ -12,8 +13,6 @@ import net.alexthecreator.immersive_engines.block.custom.EnginePortMode;
 import net.alexthecreator.immersive_engines.block.entity.EngineControllerBlockEntity;
 import net.alexthecreator.immersive_engines.compat.create.ConverterMath;
 import net.alexthecreator.immersive_engines.compat.create.HighSpeedConverterBlockEntity;
-import net.alexthecreator.immersive_engines.simulation.engine.EngineNotice;
-import net.alexthecreator.immersive_engines.fluid.IEFluids;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTest;

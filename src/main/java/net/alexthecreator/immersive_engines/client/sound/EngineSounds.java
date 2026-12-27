@@ -1,9 +1,9 @@
 package net.alexthecreator.immersive_engines.client.sound;
 
+import net.alexthecreator.immersive_engines.api.engine.EngineDefinition;
+import net.alexthecreator.immersive_engines.api.engine.EngineState;
 import net.alexthecreator.immersive_engines.block.entity.EngineControllerBlockEntity;
 import net.alexthecreator.immersive_engines.config.IEClientConfig;
-import net.alexthecreator.immersive_engines.simulation.engine.EngineDefinition;
-import net.alexthecreator.immersive_engines.simulation.engine.EngineState;
 import net.alexthecreator.immersive_engines.sound.IESounds;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;

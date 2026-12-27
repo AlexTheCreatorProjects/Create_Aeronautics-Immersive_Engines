@@ -1,5 +1,8 @@
 package net.alexthecreator.immersive_engines.simulation.engine;
 
+import net.alexthecreator.immersive_engines.api.engine.EngineUnits;
+import net.alexthecreator.immersive_engines.api.engine.EngineUpgrade;
+
 /**
  * The upgrades installed in one engine and what they do (pure, unit-tested). The controller has
  * {@link #SLOTS} upgrade slots, one upgrade type per slot, so at most three different types are installed at once

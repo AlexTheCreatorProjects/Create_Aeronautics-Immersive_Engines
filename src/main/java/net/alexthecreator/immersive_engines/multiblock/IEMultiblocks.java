@@ -1,5 +1,7 @@
 package net.alexthecreator.immersive_engines.multiblock;
 
+import net.alexthecreator.immersive_engines.api.multiblock.PortSlot;
+import net.alexthecreator.immersive_engines.api.multiblock.RelativeFacing;
 import net.alexthecreator.immersive_engines.ImmersiveEngines;
 import net.alexthecreator.immersive_engines.block.IEBlocks;
 import net.alexthecreator.immersive_engines.block.custom.EnginePortBlock;
@@ -59,10 +61,10 @@ public final class IEMultiblocks {
      * Engine Casing there); the drivetrain's port-slot list is derived from it.
      */
     public static final List<PortSlot> I4_PORT_SLOTS = List.of(
-            new PortSlot(new Vec3i(-1, 0, 1), MultiblockMember.RelativeFacing.LEFT), new PortSlot(new Vec3i(1, 0, 1), MultiblockMember.RelativeFacing.RIGHT),
-            new PortSlot(new Vec3i(-1, 0, 2), MultiblockMember.RelativeFacing.LEFT), new PortSlot(new Vec3i(1, 0, 2), MultiblockMember.RelativeFacing.RIGHT),
-            new PortSlot(new Vec3i(-1, 0, 3), MultiblockMember.RelativeFacing.LEFT), new PortSlot(new Vec3i(1, 0, 3), MultiblockMember.RelativeFacing.RIGHT),
-            new PortSlot(new Vec3i(-1, 0, 4), MultiblockMember.RelativeFacing.LEFT), new PortSlot(new Vec3i(1, 0, 4), MultiblockMember.RelativeFacing.RIGHT));
+            new PortSlot(new Vec3i(-1, 0, 1), RelativeFacing.LEFT), new PortSlot(new Vec3i(1, 0, 1), RelativeFacing.RIGHT),
+            new PortSlot(new Vec3i(-1, 0, 2), RelativeFacing.LEFT), new PortSlot(new Vec3i(1, 0, 2), RelativeFacing.RIGHT),
+            new PortSlot(new Vec3i(-1, 0, 3), RelativeFacing.LEFT), new PortSlot(new Vec3i(1, 0, 3), RelativeFacing.RIGHT),
+            new PortSlot(new Vec3i(-1, 0, 4), RelativeFacing.LEFT), new PortSlot(new Vec3i(1, 0, 4), RelativeFacing.RIGHT));
 
     public static final MultiblockDefinition SIMPLE_4_STROKE_I4_GASOLINE_ENGINE = i4("simple_4_stroke_i4_gasoline_engine",
             IEBlocks.SIMPLE_4_STROKE_I4_GASOLINE_ENGINE_CONTROLLER);
@@ -92,8 +94,8 @@ public final class IEMultiblocks {
      * A Maintenance Hatch sits in the centre of the back face.
      */
     public static final List<PortSlot> ELECTRIC_PORT_SLOTS = List.of(
-            new PortSlot(new Vec3i(-1, 0, 1), MultiblockMember.RelativeFacing.LEFT),
-            new PortSlot(new Vec3i(1, 0, 1), MultiblockMember.RelativeFacing.RIGHT));
+            new PortSlot(new Vec3i(-1, 0, 1), RelativeFacing.LEFT),
+            new PortSlot(new Vec3i(1, 0, 1), RelativeFacing.RIGHT));
     public static final MultiblockDefinition ELECTRIC_ENGINE = withPortSlots("electric_engine", IEBlocks.ELECTRIC_ENGINE_CONTROLLER,
             ELECTRIC_PORT_SLOTS);
 
@@ -105,21 +107,21 @@ public final class IEMultiblocks {
      * for the starter, redstone control).
      */
     public static final List<PortSlot> TURBOFAN_PORT_SLOTS = List.of(
-            new PortSlot(new Vec3i(0, 0, 1), MultiblockMember.RelativeFacing.BACK),
-            new PortSlot(new Vec3i(0, 1, 1), MultiblockMember.RelativeFacing.BACK));
+            new PortSlot(new Vec3i(0, 0, 1), RelativeFacing.BACK),
+            new PortSlot(new Vec3i(0, 1, 1), RelativeFacing.BACK));
     public static final MultiblockDefinition TURBOFAN = withPortSlots("turbofan", IEBlocks.TURBOFAN_CONTROLLER, TURBOFAN_PORT_SLOTS);
 
     private static List<PortSlot> marinePortSlots() {
         List<PortSlot> slots = new ArrayList<>();
         for (int right = -5; right <= 3; right++) { // front face, not behind the fuel tanks (right 4..5)
-            slots.add(new PortSlot(new Vec3i(right, -1, 0), MultiblockMember.RelativeFacing.FRONT));
+            slots.add(new PortSlot(new Vec3i(right, -1, 0), RelativeFacing.FRONT));
         }
         for (int right = -5; right <= 5; right++) { // back face
-            slots.add(new PortSlot(new Vec3i(right, -1, 3), MultiblockMember.RelativeFacing.BACK));
+            slots.add(new PortSlot(new Vec3i(right, -1, 3), RelativeFacing.BACK));
         }
         for (int back = 1; back <= 2; back++) { // both ends
-            slots.add(new PortSlot(new Vec3i(-5, -1, back), MultiblockMember.RelativeFacing.LEFT));
-            slots.add(new PortSlot(new Vec3i(5, -1, back), MultiblockMember.RelativeFacing.RIGHT));
+            slots.add(new PortSlot(new Vec3i(-5, -1, back), RelativeFacing.LEFT));
+            slots.add(new PortSlot(new Vec3i(5, -1, back), RelativeFacing.RIGHT));
         }
         return List.copyOf(slots);
     }
@@ -130,7 +132,7 @@ public final class IEMultiblocks {
         for (PortSlot slot : slots) {
             builder.alternative(slot.offset(), IEBlocks.ENGINE_PORT);
             // the port look runs left-right: turned for ports on the front and back faces
-            boolean cross = slot.outward() == MultiblockMember.RelativeFacing.FRONT || slot.outward() == MultiblockMember.RelativeFacing.BACK;
+            boolean cross = slot.outward() == RelativeFacing.FRONT || slot.outward() == RelativeFacing.BACK;
             builder.piece(slot.offset(), (cross ? EnginePortKind.ENGINE_FULL_CROSS
                     : EnginePortKind.ENGINE_FULL).ordinal());
         }
@@ -213,13 +215,6 @@ public final class IEMultiblocks {
     /** Controller-local offset of a gearbox's output connection (centre of the right end face). */
     public static Vec3i gearboxOutput(GearboxKind kind) {
         return new Vec3i(kind.halfLength(), 0, 1);
-    }
-
-    /**
-     * A position where an Engine Port may replace the default Engine Casing. {@code outward} is the port's connection
-     * face (away from the engine), relative to the engine.
-     */
-    public record PortSlot(Vec3i offset, MultiblockMember.RelativeFacing outward) {
     }
 
     private static final Map<MultiblockDefinition, List<PortSlot>> PORT_SLOTS = new ConcurrentHashMap<>();

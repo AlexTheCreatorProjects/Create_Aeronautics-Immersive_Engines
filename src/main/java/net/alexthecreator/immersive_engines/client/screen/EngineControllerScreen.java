@@ -1,12 +1,12 @@
 package net.alexthecreator.immersive_engines.client.screen;
 
+import net.alexthecreator.immersive_engines.api.drivetrain.NetworkStatus;
+import net.alexthecreator.immersive_engines.api.engine.EngineNotice;
+import net.alexthecreator.immersive_engines.api.engine.EngineState;
 import net.alexthecreator.immersive_engines.simulation.engine.EngineMaintenance;
 import net.alexthecreator.immersive_engines.ImmersiveEngines;
 import net.alexthecreator.immersive_engines.block.entity.EngineControllerBlockEntity;
-import net.alexthecreator.immersive_engines.simulation.engine.EngineNotice;
-import net.alexthecreator.immersive_engines.simulation.engine.EngineState;
 import net.alexthecreator.immersive_engines.menu.EngineControllerMenu;
-import net.alexthecreator.immersive_engines.simulation.drivetrain.HighSpeedNetwork;
 import net.alexthecreator.immersive_engines.simulation.drivetrain.NetworkDiagnostics;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
@@ -281,14 +281,14 @@ public class EngineControllerScreen extends AbstractContainerScreen<EngineContro
                 oil <= 0 ? BAD : oil < EngineMaintenance.OIL_LOW * 100 ? WARN : TEXT);
 
         int status = menu.value(EngineControllerMenu.DATA_NET_STATUS);
-        HighSpeedNetwork.Status[] statuses = HighSpeedNetwork.Status.values();
+        NetworkStatus[] statuses = NetworkStatus.values();
         Component network = status <= 0 || status > statuses.length
                 ? Component.translatable(t + "network.none")
                 : Component.translatable(t + "network.value",
                 Component.translatable(NetworkDiagnostics.STATUS + lower(statuses[status - 1])),
                 menu.value(EngineControllerMenu.DATA_NET_NODES), menu.value(EngineControllerMenu.DATA_NET_MEMBERS));
         telemetryLine(graphics, 7, Component.translatable(t + "network"), network,
-                status == HighSpeedNetwork.Status.OK.ordinal() + 1 ? GOOD : status == 0 ? DIM : WARN);
+                status == NetworkStatus.OK.ordinal() + 1 ? GOOD : status == 0 ? DIM : WARN);
         telemetryLine(graphics, 8, Component.translatable(t + "power_ports"),
                 Component.literal(Integer.toString(menu.value(EngineControllerMenu.DATA_POWER_PORTS))), TEXT);
 

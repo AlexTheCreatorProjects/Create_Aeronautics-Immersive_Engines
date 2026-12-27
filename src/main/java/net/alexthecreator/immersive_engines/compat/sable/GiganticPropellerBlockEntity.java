@@ -1,5 +1,10 @@
 package net.alexthecreator.immersive_engines.compat.sable;
 
+import net.alexthecreator.immersive_engines.api.drivetrain.AnalyzerInfoProvider;
+import net.alexthecreator.immersive_engines.api.drivetrain.DrivetrainMemberHost;
+import net.alexthecreator.immersive_engines.api.drivetrain.DrivetrainNode;
+import net.alexthecreator.immersive_engines.api.drivetrain.RotatingMember;
+import net.alexthecreator.immersive_engines.api.engine.EngineUnits;
 import net.alexthecreator.immersive_engines.simulation.drivetrain.DisplayedSpeed;
 import dev.ryanhcode.sable.Sable;
 import dev.ryanhcode.sable.api.block.propeller.BlockEntityPropeller;
@@ -16,12 +21,7 @@ import net.alexthecreator.immersive_engines.multiblock.FormFeedback;
 import net.alexthecreator.immersive_engines.multiblock.MultiblockFormation;
 import net.alexthecreator.immersive_engines.multiblock.StructureCheckSchedule;
 import net.alexthecreator.immersive_engines.multiblock.StructureValidator;
-import net.alexthecreator.immersive_engines.simulation.drivetrain.AnalyzerInfoProvider;
-import net.alexthecreator.immersive_engines.simulation.drivetrain.DrivetrainMemberHost;
 import net.alexthecreator.immersive_engines.simulation.drivetrain.HighSpeedNetworkManager;
-import net.alexthecreator.immersive_engines.simulation.drivetrain.NetworkTopology;
-import net.alexthecreator.immersive_engines.simulation.drivetrain.RotatingMember;
-import net.alexthecreator.immersive_engines.simulation.engine.EngineUnits;
 import net.alexthecreator.immersive_engines.simulation.propeller.GiganticRotor;
 import net.alexthecreator.immersive_engines.simulation.propeller.PropellerMath;
 import net.alexthecreator.immersive_engines.simulation.propeller.PropellerRotor;
@@ -208,7 +208,7 @@ public class GiganticPropellerBlockEntity extends BlockEntity implements Multibl
         } else {
             structureAvailable = false;
         }
-        HighSpeedNetworkManager.get(serverLevel).touch(worldPosition, new NetworkTopology.NodeKey(worldPosition, 0));
+        HighSpeedNetworkManager.get(serverLevel).touch(worldPosition, new DrivetrainNode(worldPosition, 0));
         if (mountedRotor() != null && rotor.spec() != PropellerSpec.HUB_ONLY) {
             if (rotor.isBroken()) {
                 shatterRotor(serverLevel);

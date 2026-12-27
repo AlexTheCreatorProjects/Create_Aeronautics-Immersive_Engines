@@ -1,7 +1,7 @@
 package net.alexthecreator.immersive_engines.client.render.animation;
 
+import net.alexthecreator.immersive_engines.api.engine.EngineState;
 import com.mojang.logging.LogUtils;
-import net.alexthecreator.immersive_engines.simulation.engine.EngineState;
 import net.minecraft.client.resources.model.ModelResourceLocation;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Vec3i;

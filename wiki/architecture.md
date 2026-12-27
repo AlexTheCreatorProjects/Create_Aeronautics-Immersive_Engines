@@ -15,14 +15,17 @@
 
 ```
 immersive_engines
-├─ api.engine          public engine-type API (EngineType, EngineTypes) for the mod and addons
+├─ api                 the official addon API (see api.md): ImmersiveEnginesApi facade
+│  ├─ engine           engine types and registry, EngineDefinition, runtimes, voices, upgrades, states, EngineInfo
+│  ├─ drivetrain       drivetrain block contract: DrivetrainBlock, RotatingMember, DrivetrainComponent/Port/Node
+│  └─ multiblock       PortSlot, RelativeFacing
 ├─ simulation          pure Java (no Minecraft types where possible), unit-tested
 │  ├─ engine           engine runtime: state machine, crank dynamics, fuel, heat, wear, upgrades, redstone
 │  ├─ drivetrain       high-speed network: topology discovery, rigid-group solver, per-level manager
 │  ├─ gearbox          gear ratios, clutch model, CVT and compound gear selection
 │  ├─ propeller        propeller and gigantic rotor maths
 │  ├─ electric         starter circuit, alternator model
-│  └─ audio            engine sound synthesis parameters (InlineFourSynth)
+│  └─ audio            engine sound synthesis (InlineFourSynth)
 ├─ multiblock          structure files, forming, validation, orientation, hitboxes
 ├─ block               block registrations; custom/ = block classes; entity/ = block entities, capabilities
 ├─ item                item registrations, creative tab; custom/ = item classes

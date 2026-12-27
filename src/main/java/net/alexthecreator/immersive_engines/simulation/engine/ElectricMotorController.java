@@ -1,5 +1,7 @@
 package net.alexthecreator.immersive_engines.simulation.engine;
 
+import net.alexthecreator.immersive_engines.api.engine.EngineDefinition;
+
 /**
  * Electric motor. Uses the shared engine model with a definition shaped like a motor: full torque from
  * standstill falling with speed (peak torque at 0 RPM), no idle governor (lever 0 = no torque), never stalls (stall speed

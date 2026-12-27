@@ -1,5 +1,7 @@
 package net.alexthecreator.immersive_engines.gametest;
 
+import net.alexthecreator.immersive_engines.api.engine.EngineNotice;
+import net.alexthecreator.immersive_engines.api.engine.EngineState;
 import net.alexthecreator.immersive_engines.ImmersiveEngines;
 import net.alexthecreator.immersive_engines.block.IEBlocks;
 import net.alexthecreator.immersive_engines.block.custom.ClutchControlMode;
@@ -8,9 +10,6 @@ import net.alexthecreator.immersive_engines.block.custom.EnginePortMode;
 import net.alexthecreator.immersive_engines.block.custom.HighSpeedClutchBlock;
 import net.alexthecreator.immersive_engines.block.entity.AutomaticClutchBlockEntity;
 import net.alexthecreator.immersive_engines.block.entity.EngineControllerBlockEntity;
-import net.alexthecreator.immersive_engines.simulation.engine.EngineNotice;
-import net.alexthecreator.immersive_engines.simulation.engine.EngineState;
-import net.alexthecreator.immersive_engines.fluid.IEFluids;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTest;

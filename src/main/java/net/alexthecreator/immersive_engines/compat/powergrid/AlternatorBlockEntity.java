@@ -1,15 +1,15 @@
 package net.alexthecreator.immersive_engines.compat.powergrid;
 
+import net.alexthecreator.immersive_engines.api.drivetrain.AnalyzerInfoProvider;
+import net.alexthecreator.immersive_engines.api.drivetrain.DrivetrainMemberHost;
+import net.alexthecreator.immersive_engines.api.drivetrain.DrivetrainNode;
+import net.alexthecreator.immersive_engines.api.drivetrain.RotatingMember;
 import com.simibubi.create.foundation.blockEntity.SmartBlockEntity;
 import com.simibubi.create.foundation.blockEntity.behaviour.BlockEntityBehaviour;
 import net.alexthecreator.immersive_engines.ImmersiveEngines;
 import net.alexthecreator.immersive_engines.block.custom.AlternatorBlock;
 import net.alexthecreator.immersive_engines.block.entity.IEBlockEntities;
-import net.alexthecreator.immersive_engines.simulation.drivetrain.AnalyzerInfoProvider;
-import net.alexthecreator.immersive_engines.simulation.drivetrain.DrivetrainMemberHost;
 import net.alexthecreator.immersive_engines.simulation.drivetrain.HighSpeedNetworkManager;
-import net.alexthecreator.immersive_engines.simulation.drivetrain.NetworkTopology;
-import net.alexthecreator.immersive_engines.simulation.drivetrain.RotatingMember;
 import net.alexthecreator.immersive_engines.simulation.electric.AlternatorModel;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
@@ -103,7 +103,7 @@ public class AlternatorBlockEntity extends SmartBlockEntity implements Drivetrai
     @Override
     public void tick() {
         if (level instanceof ServerLevel serverLevel) {
-            HighSpeedNetworkManager.get(serverLevel).touch(worldPosition, new NetworkTopology.NodeKey(worldPosition, 0));
+            HighSpeedNetworkManager.get(serverLevel).touch(worldPosition, new DrivetrainNode(worldPosition, 0));
             electricalTick();
         }
         super.tick();

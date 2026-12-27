@@ -1,7 +1,7 @@
 package net.alexthecreator.immersive_engines.block.entity;
 
+import net.alexthecreator.immersive_engines.api.engine.EngineUpgrade;
 import net.alexthecreator.immersive_engines.item.custom.EngineUpgradeItem;
-import net.alexthecreator.immersive_engines.simulation.engine.EngineUpgrade;
 import net.alexthecreator.immersive_engines.simulation.engine.EngineUpgrades;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.items.ItemStackHandler;

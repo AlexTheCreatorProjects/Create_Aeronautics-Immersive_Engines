@@ -1,6 +1,7 @@
 package net.alexthecreator.immersive_engines.simulation.propeller;
 
-import net.alexthecreator.immersive_engines.simulation.drivetrain.RotatingMember;
+import net.alexthecreator.immersive_engines.api.drivetrain.RotatingMember;
+
 
 /**
  * Runtime state of a propeller as a drivetrain member (pure Java, no Minecraft/Sable classes). Load torque, thrust

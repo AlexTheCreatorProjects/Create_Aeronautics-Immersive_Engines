@@ -1,5 +1,6 @@
 package net.alexthecreator.immersive_engines.block.entity;
 
+import net.alexthecreator.immersive_engines.api.drivetrain.AnalyzerInfoProvider;
 import com.simibubi.create.api.equipment.goggles.IHaveGoggleInformation;
 import net.alexthecreator.immersive_engines.ImmersiveEngines;
 import net.alexthecreator.immersive_engines.block.custom.EnginePortBlock;
@@ -13,7 +14,6 @@ import net.alexthecreator.immersive_engines.multiblock.MultiblockFormation;
 import net.alexthecreator.immersive_engines.multiblock.StructureCheckSchedule;
 import net.alexthecreator.immersive_engines.multiblock.StructureOrientation;
 import net.alexthecreator.immersive_engines.multiblock.StructureValidator;
-import net.alexthecreator.immersive_engines.simulation.drivetrain.AnalyzerInfoProvider;
 import net.alexthecreator.immersive_engines.simulation.engine.ExternalCooling;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;

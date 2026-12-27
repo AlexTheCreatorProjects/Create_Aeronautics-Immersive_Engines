@@ -1,5 +1,7 @@
 package net.alexthecreator.immersive_engines.simulation.engine;
 
+import net.alexthecreator.immersive_engines.api.engine.EngineDefinition;
+
 /**
  * Engine condition (wear) and oil life: pure Java, owned by {@link EngineController}, persisted with its snapshot.
  * A gameplay model with plausible trends, not a tribology simulation.

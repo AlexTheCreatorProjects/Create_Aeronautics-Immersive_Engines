@@ -7,7 +7,10 @@ class comment and public members. For how the parts work together, start with th
 |---|---|
 | [(root)](root.md) | ImmersiveEngines |
 | [advancement](advancement.md) | EngineServicedTrigger, IECriteriaTriggers, MultiblockFormedTrigger |
-| [api.engine](api.engine.md) | EngineType, EngineTypes |
+| [api](api.md) | ImmersiveEnginesApi |
+| [api.drivetrain](api.drivetrain.md) | AnalyzerInfoProvider, DrivetrainBlock, DrivetrainComponent, DrivetrainMemberHost, DrivetrainNode, DrivetrainPort, NetworkStatus, PortLayouts, RotatingMember |
+| [api.engine](api.engine.md) | EngineDefinition, EngineInfo, EngineNotice, EngineRuntimes, EngineState, EngineType, EngineTypes, EngineUnits, EngineUpgrade, EngineVoice, ThrustModel |
+| [api.multiblock](api.multiblock.md) | PortSlot, RelativeFacing |
 | [block](block.md) | IEBlocks |
 | [block.custom](block.custom.md) | AlternatorBlock, ClutchControlMode, EngineControllerBlock, EnginePortBlock, EnginePortKind, EnginePortMode, FacingBlock, FormedMemberBlock, FuelTankBlock, GearboxControllerBlock, HighSpeedAutomaticClutchBlock, HighSpeedAxisBlock, HighSpeedClutchBlock, HighSpeedGearboxBlock, HighSpeedShaftBlock, HorizontalFacingBlock, LargePropellerMountBlock, MaintenanceHatchBlock, MultiblockPartBlock, RadiatorControllerBlock |
 | [block.entity](block.entity.md) | AirExhaust, AutomaticClutchBlockEntity, CoolantLoop, EngineControllerBlockEntity, EngineEnergyStorage, EnginePortBlockEntity, EngineUpgradeInventory, FuelTankBlockEntity, GearboxControllerBlockEntity, GoggleLines, IEBlockEntities, IECapabilities, MultiblockPartBlockEntity, RadiatorControllerBlockEntity |
@@ -38,9 +41,9 @@ class comment and public members. For how the parts work together, start with th
 | [multiblock](multiblock.md) | FormFeedback, FormedShapeData, FormedShapes, FormedState, HeatEmitter, IEMultiblocks, MultiblockController, MultiblockDefinition, MultiblockFormation, MultiblockMember, MultiblockParts, MultiblockTemplate, PartShapes, SplitCells, StructureCheckSchedule, StructureOrientation, StructureValidator |
 | [network](network.md) | IENetwork, MultiblockProblemsPayload |
 | [simulation.audio](simulation.audio.md) | InlineFourSynth |
-| [simulation.drivetrain](simulation.drivetrain.md) | AnalyzerInfoProvider, AutomaticClutchLogic, DisplayedSpeed, DrivetrainBlock, DrivetrainMemberHost, DrivetrainSolver, HighSpeedNetwork, HighSpeedNetworkManager, LevelTopologyView, NetworkDiagnostics, NetworkEvents, NetworkTopology, PortLayouts, RotatingMember |
+| [simulation.drivetrain](simulation.drivetrain.md) | AutomaticClutchLogic, DisplayedSpeed, DrivetrainSolver, HighSpeedNetwork, HighSpeedNetworkManager, LevelTopologyView, NetworkDiagnostics, NetworkEvents, NetworkTopology |
 | [simulation.electric](simulation.electric.md) | AlternatorModel, StarterCircuit |
-| [simulation.engine](simulation.engine.md) | CompressionIgnitionEngineController, ElectricMotorController, EngineController, EngineDefinition, EngineDefinitions, EngineEnvironment, EngineMaintenance, EngineNotice, EnginePart, EngineRedstone, EngineState, EngineUnits, EngineUpgrade, EngineUpgrades, ExternalCooling, IEEngineTypes, SparkIgnitionEngineController, ThrustModel |
+| [simulation.engine](simulation.engine.md) | CompressionIgnitionEngineController, ElectricMotorController, EngineController, EngineDefinitions, EngineEnvironment, EngineMaintenance, EnginePart, EngineRedstone, EngineUpgrades, ExternalCooling, IEEngineTypes, SparkIgnitionEngineController |
 | [simulation.gearbox](simulation.gearbox.md) | ClutchCoupling, ClutchMode, CompoundGearSelector, CvtRatioControl, GearboxKind, GearboxMath, RatioControl |
 | [simulation.propeller](simulation.propeller.md) | GiganticRotor, PropellerMath, PropellerRotor, PropellerSpec |
 | [sound](sound.md) | IESounds |

@@ -26,10 +26,10 @@ built). Builder options:
 | Option | Meaning |
 |---|---|
 | `structure(def, portSlots)` | The multiblock and where Engine Ports may replace casings |
-| `engine(definition, runtime)` | Tuning (`EngineDefinition`, see `EngineDefinitions`) and the controller class |
+| `engine(definition, runtime)` | Tuning (`EngineDefinition`, see `EngineDefinitions`) and the runtime (`EngineRuntimes`) |
 | `fuel(tag)` / `fuel(preferred, fallback)` | Fuel tag; the preferred one is used once any mod fills it (`activeFuel`) |
 | `output(SHAFT / NONE)` | Shaft power into the drivetrain, or none (the Turbofan steps itself) |
-| `sound(voice)` | `InlineFourSynth.Voice` used by the client synth |
+| `sound(voice)` | `EngineVoice` (api.engine) used by the client synth |
 | `electric(fePerUnit)`, `energyBuffer(capacity, maxInput)` | Runs on FE instead of fluid fuel |
 | `thrust(ThrustModel)` | A fan that makes thrust on a Sable ship |
 | `airBoost(fraction)` | Torque gain with a full supply of intake air |

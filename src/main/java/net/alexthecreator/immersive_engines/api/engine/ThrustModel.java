@@ -1,4 +1,4 @@
-package net.alexthecreator.immersive_engines.simulation.engine;
+package net.alexthecreator.immersive_engines.api.engine;
 
 /**
  * Fan of an engine without shaft output (the Turbofan): it loads the engine and makes thrust, both

@@ -1,11 +1,11 @@
 package net.alexthecreator.immersive_engines.client.render;
 
+import net.alexthecreator.immersive_engines.api.engine.EngineState;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.alexthecreator.immersive_engines.client.render.animation.EngineAnimationContext;
 import net.alexthecreator.immersive_engines.client.render.animation.EngineFlywheelApi;
 import net.alexthecreator.immersive_engines.client.render.animation.PartAnimation;
 import net.alexthecreator.immersive_engines.multiblock.StructureOrientation;
-import net.alexthecreator.immersive_engines.simulation.engine.EngineState;
 import net.minecraft.client.resources.model.ModelResourceLocation;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;

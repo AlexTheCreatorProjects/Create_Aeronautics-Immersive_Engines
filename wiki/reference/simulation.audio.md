@@ -4,7 +4,7 @@
 
 *class* · [source](../../src/main/java/net/alexthecreator/immersive_engines/simulation/audio/InlineFourSynth.java)
 
-Real-time engine sound for a 4-stroke inline-four (petrol or diesel: `Voice`), synthesized sample by sample from the crank motion. Pure Java (no
+Real-time engine sound for a 4-stroke inline-four (petrol or diesel: `EngineVoice`), synthesized sample by sample from the crank motion. Pure Java (no
 Minecraft classes): the client feeds it the synced engine state (`setTarget`) and an audio stream pulls samples
 (`render`). Nothing is a recording.
 
@@ -28,7 +28,7 @@ Minecraft classes): the client feeds it the synced engine state (`setTarget`) an
 - **Extras:** intake hiss on the intake strokes, quiet valve-train ticks, and the starter motor (armature hum,
       pinion mesh whine and brush noise) whose speed follows the crank through the ring gear.
   
-- Diesel clatter: a short band-limited knock after each firing (`Voice#knock`).
+- Diesel clatter: a short band-limited knock after each firing (`EngineVoice#knock`).
   
 - Soft saturation and an overall gain.
 

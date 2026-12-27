@@ -1,10 +1,9 @@
 package net.alexthecreator.immersive_engines.api.engine;
 
-import net.alexthecreator.immersive_engines.simulation.audio.InlineFourSynth;
+import net.alexthecreator.immersive_engines.api.multiblock.PortSlot;
 import net.alexthecreator.immersive_engines.multiblock.IEMultiblocks;
 import net.alexthecreator.immersive_engines.multiblock.MultiblockDefinition;
 import net.alexthecreator.immersive_engines.simulation.engine.EngineController;
-import net.alexthecreator.immersive_engines.simulation.engine.EngineDefinition;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.level.block.Block;
@@ -16,8 +15,6 @@ import java.util.List;
 import java.util.Objects;
 import java.util.function.Function;
 import java.util.function.Supplier;
-import net.alexthecreator.immersive_engines.simulation.engine.EngineUpgrade;
-import net.alexthecreator.immersive_engines.simulation.engine.ThrustModel;
 import net.minecraft.core.registries.BuiltInRegistries;
 
 /**
@@ -34,17 +31,17 @@ import net.minecraft.core.registries.BuiltInRegistries;
  * @param definition the engine's limits and tuning (pure Java, see {@link EngineDefinition}); e.g.
  *                   {@code starterStallTorqueNm = 0} for an engine without a starter, {@code throttleFlowRpm = 0} for one
  *                   without a throttle plate
- * @param runtime    creates the engine runtime for a controller, e.g. {@code SparkIgnitionEngineController::new}
+ * @param runtime    creates the engine runtime for a controller, e.g. {@link EngineRuntimes#SPARK_IGNITION}
  * @param fuel       the fluids it burns (an Engine Fuel Tank holds anything in {@code #immersive_engines:engine_fuel}, so
  *                   add the tag there too), or {@code null} for an engine that burns no fluid
  * @param output     what the engine produces, see {@link Output}
  * @param sound      the character of its live synthesized sound (pure numbers, used on the client)
  */
 public record EngineType(ResourceLocation id, Supplier<? extends Block> controller, MultiblockDefinition structure,
-                         List<IEMultiblocks.PortSlot> portSlots, EngineDefinition definition,
+                         List<PortSlot> portSlots, EngineDefinition definition,
                          Function<EngineDefinition, ? extends EngineController> runtime, @Nullable TagKey<Fluid> fuel,
                          @Nullable TagKey<Fluid> preferredFuel,
-                         Output output, InlineFourSynth.Voice sound, int fePerFuelUnit, int energyCapacityFe,
+                         Output output, EngineVoice sound, int fePerFuelUnit, int energyCapacityFe,
                          int energyMaxInputFe, @Nullable ThrustModel thrust,
                          double airBoost) {
 
@@ -125,13 +122,13 @@ public record EngineType(ResourceLocation id, Supplier<? extends Block> controll
         private final ResourceLocation id;
         private final Supplier<? extends Block> controller;
         private MultiblockDefinition structure;
-        private List<IEMultiblocks.PortSlot> portSlots = List.of();
+        private List<PortSlot> portSlots = List.of();
         private EngineDefinition definition;
         private Function<EngineDefinition, ? extends EngineController> runtime;
         private @Nullable TagKey<Fluid> fuel;
         private @Nullable TagKey<Fluid> preferredFuel;
         private Output output = Output.SHAFT;
-        private InlineFourSynth.Voice sound = InlineFourSynth.Voice.GASOLINE;
+        private EngineVoice sound = EngineVoice.GASOLINE;
         private int fePerFuelUnit;
         private int energyCapacityFe = 20_000;
         private int energyMaxInputFe = 1_000;
@@ -143,7 +140,7 @@ public record EngineType(ResourceLocation id, Supplier<? extends Block> controll
             this.controller = controller;
         }
 
-        public Builder structure(MultiblockDefinition structure, List<IEMultiblocks.PortSlot> portSlots) {
+        public Builder structure(MultiblockDefinition structure, List<PortSlot> portSlots) {
             this.structure = structure;
             this.portSlots = portSlots;
             return this;
@@ -173,7 +170,7 @@ public record EngineType(ResourceLocation id, Supplier<? extends Block> controll
         }
 
         /** Sound character (default: petrol inline-four). */
-        public Builder sound(InlineFourSynth.Voice sound) {
+        public Builder sound(EngineVoice sound) {
             this.sound = sound;
             return this;
         }

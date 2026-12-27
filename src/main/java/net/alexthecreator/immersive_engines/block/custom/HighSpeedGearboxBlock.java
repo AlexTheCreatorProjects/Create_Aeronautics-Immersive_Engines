@@ -1,10 +1,11 @@
 package net.alexthecreator.immersive_engines.block.custom;
 
+import net.alexthecreator.immersive_engines.api.drivetrain.DrivetrainBlock;
+import net.alexthecreator.immersive_engines.api.drivetrain.DrivetrainComponent;
+import net.alexthecreator.immersive_engines.api.drivetrain.PortLayouts;
 import com.mojang.serialization.MapCodec;
-import net.alexthecreator.immersive_engines.simulation.drivetrain.DrivetrainBlock;
 import net.alexthecreator.immersive_engines.simulation.drivetrain.HighSpeedNetworkManager;
 import net.alexthecreator.immersive_engines.simulation.drivetrain.NetworkTopology;
-import net.alexthecreator.immersive_engines.simulation.drivetrain.PortLayouts;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
@@ -27,8 +28,8 @@ public class HighSpeedGearboxBlock extends Block implements DrivetrainBlock {
     }
 
     @Override
-    public NetworkTopology.Component drivetrainComponent(BlockState state, BlockPos pos) {
-        return new NetworkTopology.Component(PortLayouts.allSides(), NetworkTopology.NO_LIMIT, null);
+    public DrivetrainComponent drivetrainComponent(BlockState state, BlockPos pos) {
+        return new DrivetrainComponent(PortLayouts.allSides(), NetworkTopology.NO_LIMIT, null);
     }
 
     @Override

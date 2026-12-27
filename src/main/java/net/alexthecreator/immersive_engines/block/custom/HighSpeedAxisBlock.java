@@ -1,6 +1,6 @@
 package net.alexthecreator.immersive_engines.block.custom;
 
-import net.alexthecreator.immersive_engines.simulation.drivetrain.DrivetrainBlock;
+import net.alexthecreator.immersive_engines.api.drivetrain.DrivetrainBlock;
 import net.alexthecreator.immersive_engines.simulation.drivetrain.HighSpeedNetworkManager;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.Level;

@@ -1,8 +1,9 @@
 package net.alexthecreator.immersive_engines.menu;
 
+import net.alexthecreator.immersive_engines.api.engine.EngineNotice;
+import net.alexthecreator.immersive_engines.api.engine.EngineState;
+import net.alexthecreator.immersive_engines.api.engine.EngineType;
 import net.alexthecreator.immersive_engines.block.entity.EngineControllerBlockEntity;
-import net.alexthecreator.immersive_engines.simulation.engine.EngineNotice;
-import net.alexthecreator.immersive_engines.simulation.engine.EngineState;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.world.entity.player.Inventory;
@@ -55,7 +56,7 @@ public class EngineControllerMenu extends AbstractContainerMenu {
     public static final int DATA_STARTS = 15;
     /** Lifetime fuel burnt, whole litres (1 L = 1000 mB) */
     public static final int DATA_FUEL_USED_L = 16;
-    /** 0 = no drivetrain network cached, else HighSpeedNetwork.Status ordinal + 1 */
+    /** 0 = no drivetrain network cached, else NetworkStatus ordinal + 1 */
     public static final int DATA_NET_STATUS = 17;
     public static final int DATA_NET_NODES = 18;
     public static final int DATA_NET_MEMBERS = 19;

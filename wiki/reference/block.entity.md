@@ -68,7 +68,7 @@ Coolant. The handlers are one-way on purpose: nothing can be pushed into an outp
 
 ## EngineControllerBlockEntity
 
-*class* `extends BlockEntity implements HeatEmitter, MultiblockController, MenuProvider, DrivetrainMemberHost, DisplayedSpeed, BlockEntityPropeller, BlockEntitySubLev...` · [source](../../src/main/java/net/alexthecreator/immersive_engines/block/entity/EngineControllerBlockEntity.java)
+*class* `extends BlockEntity implements HeatEmitter, MultiblockController, MenuProvider, DrivetrainMemberHost, DisplayedSpeed, EngineInfo, BlockEntityPropeller, Block...` · [source](../../src/main/java/net/alexthecreator/immersive_engines/block/entity/EngineControllerBlockEntity.java)
 
 Block entity of an engine controller. Hosts, as separate concerns:
 
@@ -83,7 +83,7 @@ Block entity of an engine controller. Hosts, as separate concerns:
 All simulation runs server-side. Clients receive only the state and RPM (for animations); the open GUI receives its
 values through menu data slots.
 
-<details><summary>Public members (78)</summary>
+<details><summary>Public members (86)</summary>
 
 - `MSG_FORMED` *(static)* — String
 - `MSG_ALREADY_FORMED` *(static)* — String
@@ -94,7 +94,7 @@ values through menu data slots.
 - `MSG_BROKEN` *(static)* — String
 - `MSG_WRONG_ORIENTATION` *(static)* — String
 - `MSG_DIRECTION` *(static)* — String: Prefix for "north", "east", ...
-- `MSG_RELATIVE` *(static)* — String: Prefix for MultiblockMember.RelativeFacing names in lower case ("front", "back", "left", "right").
+- `MSG_RELATIVE` *(static)* — String: Prefix for RelativeFacing names in lower case ("front", "back", "left", "right").
 - `GUI_TITLE` *(static)* — String
 - `ENERGY_CAPACITY_FE` *(static)* — int: Starter energy buffer.
 - `COOLANT_CAPACITY_MB` *(static)* — int
@@ -143,6 +143,14 @@ values through menu data slots.
 - `BUTTON_THROTTLE_DOWN` *(static)* — int
 - `BUTTON_THROTTLE_UP` *(static)* — int
 - `handleButton(buttonId)` — Handles a GUI button.
+- `engineState()`
+- `engineNotice()`
+- `engineRpm()`
+- `engineThrottle()`
+- `engineShaftTorqueNm()`
+- `engineShaftPowerW()`
+- `energyStoredFe()`
+- `requestStop()`
 - `start()` — Server-side start request; only possible on a formed, fully loaded structure.
 - `service(player, hand, stack)` — Uses a service item from the Maintenance Hatch.
 - `serviceFromScreen(player, part)` — From the maintenance screen: repairs `part` with one Engine Repair Kit, or changes the oil (`part` null) with one Engine Oil, taken from anywhere in the player's inventory (free in creative).

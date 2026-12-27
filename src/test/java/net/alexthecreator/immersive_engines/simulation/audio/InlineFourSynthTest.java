@@ -1,5 +1,6 @@
 package net.alexthecreator.immersive_engines.simulation.audio;
 
+import net.alexthecreator.immersive_engines.api.engine.EngineVoice;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -78,7 +79,7 @@ class InlineFourSynthTest {
     /** The diesel voice stays in range and clatters (more energy at high frequencies) at idle. */
     @Test
     void dieselClattersAtIdle() {
-        double petrol = harshness(new InlineFourSynth(5)), diesel = harshness(new InlineFourSynth(5, InlineFourSynth.Voice.DIESEL));
+        double petrol = harshness(new InlineFourSynth(5)), diesel = harshness(new InlineFourSynth(5, EngineVoice.DIESEL));
         assertTrue(diesel > petrol * 1.3, "diesel " + diesel + " vs petrol " + petrol);
     }
 

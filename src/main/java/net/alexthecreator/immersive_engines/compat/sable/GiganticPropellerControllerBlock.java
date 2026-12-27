@@ -1,14 +1,15 @@
 package net.alexthecreator.immersive_engines.compat.sable;
 
+import net.alexthecreator.immersive_engines.api.drivetrain.DrivetrainBlock;
+import net.alexthecreator.immersive_engines.api.drivetrain.DrivetrainComponent;
+import net.alexthecreator.immersive_engines.api.drivetrain.DrivetrainPort;
 import com.mojang.serialization.MapCodec;
 import net.alexthecreator.immersive_engines.block.custom.FacingBlock;
 import net.alexthecreator.immersive_engines.block.entity.IEBlockEntities;
 import net.alexthecreator.immersive_engines.multiblock.FormedState;
 import net.alexthecreator.immersive_engines.multiblock.IEMultiblocks;
 import net.alexthecreator.immersive_engines.multiblock.MultiblockFormation;
-import net.alexthecreator.immersive_engines.simulation.drivetrain.DrivetrainBlock;
 import net.alexthecreator.immersive_engines.simulation.drivetrain.HighSpeedNetworkManager;
-import net.alexthecreator.immersive_engines.simulation.drivetrain.NetworkTopology;
 import net.alexthecreator.immersive_engines.simulation.propeller.PropellerMath;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -106,9 +107,9 @@ public class GiganticPropellerControllerBlock extends FacingBlock implements Ent
     }
 
     @Override
-    public NetworkTopology.Component drivetrainComponent(BlockState state, BlockPos pos) {
+    public DrivetrainComponent drivetrainComponent(BlockState state, BlockPos pos) {
         Direction port = state.getValue(FACING).getOpposite();
-        return new NetworkTopology.Component(List.of(new NetworkTopology.Port(port, 0, 1.0)), PropellerMath.SAFE_RPM, pos);
+        return new DrivetrainComponent(List.of(new DrivetrainPort(port, 0, 1.0)), PropellerMath.SAFE_RPM, pos);
     }
 
     @Override

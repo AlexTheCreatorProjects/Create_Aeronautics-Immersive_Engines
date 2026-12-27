@@ -1,15 +1,19 @@
 package net.alexthecreator.immersive_engines.simulation.drivetrain;
 
+import net.alexthecreator.immersive_engines.api.drivetrain.DrivetrainComponent;
+import net.alexthecreator.immersive_engines.api.drivetrain.DrivetrainMemberHost;
+import net.alexthecreator.immersive_engines.api.drivetrain.DrivetrainNode;
+import net.alexthecreator.immersive_engines.api.drivetrain.NetworkStatus;
+import net.alexthecreator.immersive_engines.api.drivetrain.RotatingMember;
+import net.alexthecreator.immersive_engines.api.engine.EngineUnits;
 import net.alexthecreator.immersive_engines.config.IEConfig;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.ChunkPos;
-import net.minecraft.world.level.block.entity.BlockEntity;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.*;
-import net.alexthecreator.immersive_engines.simulation.engine.EngineUnits;
 import net.minecraft.world.level.Level;
 
 /**
@@ -46,7 +50,7 @@ public final class HighSpeedNetworkManager {
     private final Map<BlockPos, HighSpeedNetwork> networksByMember = new HashMap<>();
     private final Map<Long, Set<HighSpeedNetwork>> networksByChunk = new HashMap<>();
     /** Members touched this tick → the node their port sits on (discovery start). Insertion-ordered = deterministic. */
-    private final Map<BlockPos, NetworkTopology.NodeKey> touched = new LinkedHashMap<>();
+    private final Map<BlockPos, DrivetrainNode> touched = new LinkedHashMap<>();
 
     private HighSpeedNetworkManager(ServerLevel level) {
         this.level = level;
@@ -73,7 +77,7 @@ public final class HighSpeedNetworkManager {
      * @param memberPos position of the {@link DrivetrainMemberHost} block entity
      * @param portNode  the node its port is on (where discovery starts)
      */
-    public void touch(BlockPos memberPos, NetworkTopology.NodeKey portNode) {
+    public void touch(BlockPos memberPos, DrivetrainNode portNode) {
         touched.put(memberPos.immutable(), portNode);
     }
 
@@ -97,7 +101,7 @@ public final class HighSpeedNetworkManager {
     }
 
     /** The drivetrain component at a loaded position (for the analyzer), or null. */
-    public @Nullable NetworkTopology.Component componentAt(BlockPos pos) {
+    public @Nullable DrivetrainComponent componentAt(BlockPos pos) {
         return level.isLoaded(pos) ? view.componentAt(pos) : null;
     }
 
@@ -114,7 +118,7 @@ public final class HighSpeedNetworkManager {
      * invalidated earlier in the same tick (e.g. an automatic clutch next to a clutch that was just toggled).
      * Returns null if the node is unloaded or not a drivetrain part.
      */
-    public @Nullable HighSpeedNetwork networkFor(NetworkTopology.NodeKey node) {
+    public @Nullable HighSpeedNetwork networkFor(DrivetrainNode node) {
         long now = level.getGameTime();
         for (HighSpeedNetwork network : networksAt(node.pos())) {
             if (network.speedFactors().containsKey(node)) {
@@ -133,7 +137,7 @@ public final class HighSpeedNetworkManager {
     }
 
     /** Current speed of a node, RPM (0 if it is not part of any drivetrain or not driven). */
-    public double speedAt(NetworkTopology.NodeKey node) {
+    public double speedAt(DrivetrainNode node) {
         HighSpeedNetwork network = networkFor(node);
         return network == null ? 0 : network.speedAt(node);
     }
@@ -195,7 +199,7 @@ public final class HighSpeedNetworkManager {
         }
         long now = level.getGameTime();
         Set<HighSpeedNetwork> toStep = new LinkedHashSet<>();
-        for (Map.Entry<BlockPos, NetworkTopology.NodeKey> e : touched.entrySet()) {
+        for (Map.Entry<BlockPos, DrivetrainNode> e : touched.entrySet()) {
             HighSpeedNetwork network = networksByMember.get(e.getKey());
             if (network != null && isDue(network, now)) {
                 drop(network);
@@ -222,7 +226,7 @@ public final class HighSpeedNetworkManager {
      * not fire a block change), not validation.
      */
     private static boolean isDue(HighSpeedNetwork network, long now) {
-        boolean healthy = network.status() == HighSpeedNetwork.Status.OK && !network.wasFrozen();
+        boolean healthy = network.status() == NetworkStatus.OK && !network.wasFrozen();
         int interval = healthy ? IEConfig.networkValidationInterval() : RETRY_INTERVAL_TICKS;
         return interval > 0 && now - network.builtAtTick() >= interval;
     }
@@ -230,11 +234,11 @@ public final class HighSpeedNetworkManager {
     /**
      * @param memberPos the member that requested the build (it is always included), or null for an on-demand build
      */
-    private HighSpeedNetwork build(NetworkTopology.NodeKey start, @Nullable BlockPos memberPos, long now) {
+    private HighSpeedNetwork build(DrivetrainNode start, @Nullable BlockPos memberPos, long now) {
         NetworkTopology.Result result = NetworkTopology.discover(view, start);
         if (memberPos != null && !result.members().containsKey(memberPos)) {
             // The member's port could not be resolved (e.g. structure just changed): simulate it alone.
-            result = new NetworkTopology.Result(HighSpeedNetwork.Status.OK, Map.of(start, 1.0), Map.of(), Map.of(memberPos, 1.0));
+            result = new NetworkTopology.Result(NetworkStatus.OK, Map.of(start, 1.0), Map.of(), Map.of(memberPos, 1.0));
         }
         HighSpeedNetwork network = new HighSpeedNetwork(result, now);
         network.setReferenceRpm(initialReferenceRpm(network));
@@ -255,7 +259,7 @@ public final class HighSpeedNetworkManager {
     }
 
     private void register(HighSpeedNetwork network) {
-        for (NetworkTopology.NodeKey node : network.speedFactors().keySet()) {
+        for (DrivetrainNode node : network.speedFactors().keySet()) {
             for (HighSpeedNetwork other : networksAt(node.pos())) {
                 if (other != network && other.speedFactors().containsKey(node)) {
                     drop(other); // stale overlap (should not happen with symmetric connections)
@@ -268,7 +272,7 @@ public final class HighSpeedNetworkManager {
                 drop(other);
             }
         }
-        for (NetworkTopology.NodeKey node : network.speedFactors().keySet()) {
+        for (DrivetrainNode node : network.speedFactors().keySet()) {
             networksByPos.computeIfAbsent(node.pos(), p -> new HashSet<>(2)).add(network);
             networksByChunk.computeIfAbsent(ChunkPos.asLong(node.pos()), c -> new HashSet<>()).add(network);
         }
@@ -291,7 +295,7 @@ public final class HighSpeedNetworkManager {
             return;
         }
         network.invalidate();
-        for (NetworkTopology.NodeKey node : network.speedFactors().keySet()) {
+        for (DrivetrainNode node : network.speedFactors().keySet()) {
             removeFrom(networksByPos, node.pos(), network);
             removeFrom(networksByChunk, ChunkPos.asLong(node.pos()), network);
         }
@@ -310,14 +314,14 @@ public final class HighSpeedNetworkManager {
     private void step(HighSpeedNetwork network) {
         List<DrivetrainSolver.Entry> entries = new ArrayList<>(network.members().size());
         List<DrivetrainMemberHost> hosts = new ArrayList<>(network.members().size());
-        HighSpeedNetwork.Status frozen = switch (network.status()) {
+        NetworkStatus frozen = switch (network.status()) {
             case INCOMPLETE, TOO_LARGE -> network.status();
             default -> null;
         };
         for (Map.Entry<BlockPos, Double> e : network.members().entrySet()) {
             DrivetrainMemberHost host = touched.containsKey(e.getKey()) ? view.memberHost(e.getKey()) : null;
             if (host == null) {
-                frozen = frozen == null ? HighSpeedNetwork.Status.MEMBER_UNAVAILABLE : frozen;
+                frozen = frozen == null ? NetworkStatus.MEMBER_UNAVAILABLE : frozen;
                 continue;
             }
             hosts.add(host);
@@ -338,7 +342,7 @@ public final class HighSpeedNetworkManager {
             network.setReferenceRpm(0);
             return;
         }
-        boolean jammed = network.status() == HighSpeedNetwork.Status.JAMMED;
+        boolean jammed = network.status() == NetworkStatus.JAMMED;
         network.setReferenceRpm(DrivetrainSolver.step(entries, jammed));
         for (DrivetrainMemberHost host : hosts) {
             host.afterDrivetrainStep();

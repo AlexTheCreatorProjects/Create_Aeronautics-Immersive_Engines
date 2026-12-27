@@ -1,10 +1,12 @@
 package net.alexthecreator.immersive_engines.compat.create;
 
+import net.alexthecreator.immersive_engines.api.drivetrain.DrivetrainBlock;
+import net.alexthecreator.immersive_engines.api.drivetrain.DrivetrainComponent;
+import net.alexthecreator.immersive_engines.api.drivetrain.DrivetrainPort;
 import com.simibubi.create.AllShapes;
 import com.simibubi.create.content.kinetics.base.DirectionalKineticBlock;
 import com.simibubi.create.foundation.block.IBE;
 import net.alexthecreator.immersive_engines.block.entity.IEBlockEntities;
-import net.alexthecreator.immersive_engines.simulation.drivetrain.DrivetrainBlock;
 import net.alexthecreator.immersive_engines.simulation.drivetrain.HighSpeedNetworkManager;
 import net.alexthecreator.immersive_engines.simulation.drivetrain.NetworkTopology;
 import net.minecraft.core.BlockPos;
@@ -62,9 +64,9 @@ public class HighSpeedConverterBlock extends DirectionalKineticBlock implements 
     // ---------------------------------------------------------------- high-speed side
 
     @Override
-    public NetworkTopology.Component drivetrainComponent(BlockState state, BlockPos pos) {
+    public DrivetrainComponent drivetrainComponent(BlockState state, BlockPos pos) {
         Direction port = state.getValue(FACING).getOpposite();
-        return new NetworkTopology.Component(List.of(new NetworkTopology.Port(port, 0, 1.0)), NetworkTopology.NO_LIMIT, pos);
+        return new DrivetrainComponent(List.of(new DrivetrainPort(port, 0, 1.0)), NetworkTopology.NO_LIMIT, pos);
     }
 
     @Override

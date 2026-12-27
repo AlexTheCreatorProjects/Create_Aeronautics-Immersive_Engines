@@ -1,5 +1,6 @@
 package net.alexthecreator.immersive_engines.block.custom;
 
+import net.alexthecreator.immersive_engines.api.multiblock.PortSlot;
 import net.alexthecreator.immersive_engines.block.entity.GearboxControllerBlockEntity;
 import com.mojang.serialization.MapCodec;
 import net.alexthecreator.immersive_engines.ImmersiveEngines;
@@ -151,7 +152,7 @@ public class EnginePortBlock extends FormedMemberBlock implements EntityBlock {
         if (engine == null) {
             return null;
         }
-        for (IEMultiblocks.PortSlot slot
+        for (PortSlot slot
                 : IEMultiblocks.portSlots(engine.definition())) {
             if (StructureOrientation.toWorld(engine.getBlockPos(), engine.facing(), slot.offset()).equals(pos)) {
                 return slot.outward().resolve(engine.facing());

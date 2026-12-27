@@ -1,12 +1,12 @@
 package net.alexthecreator.immersive_engines.gametest;
 
+import net.alexthecreator.immersive_engines.api.multiblock.RelativeFacing;
 import net.alexthecreator.immersive_engines.ImmersiveEngines;
 import net.alexthecreator.immersive_engines.block.IEBlocks;
 import net.alexthecreator.immersive_engines.block.custom.MultiblockPartBlock;
 import net.alexthecreator.immersive_engines.block.entity.EngineControllerBlockEntity;
 import net.alexthecreator.immersive_engines.block.entity.FuelTankBlockEntity;
 import net.alexthecreator.immersive_engines.block.entity.MultiblockPartBlockEntity;
-import net.alexthecreator.immersive_engines.fluid.IEFluids;
 import net.alexthecreator.immersive_engines.multiblock.*;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -145,7 +145,7 @@ public class MultiblockGameTests {
         }
         helper.assertTrue(wrong.required() == FACING.getOpposite() && wrong.actual() == FACING,
                 "wrong directions reported: required " + wrong.required() + ", actual " + wrong.actual());
-        helper.assertTrue(wrong.relative() == MultiblockMember.RelativeFacing.BACK, "relative hint " + wrong.relative());
+        helper.assertTrue(wrong.relative() == RelativeFacing.BACK, "relative hint " + wrong.relative());
         assertDisassembled(helper, hatch);
         helper.succeed();
     }

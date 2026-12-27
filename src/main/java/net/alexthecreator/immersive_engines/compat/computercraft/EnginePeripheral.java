@@ -1,10 +1,10 @@
 package net.alexthecreator.immersive_engines.compat.computercraft;
 
+import net.alexthecreator.immersive_engines.api.engine.EngineNotice;
 import dan200.computercraft.api.lua.LuaException;
 import dan200.computercraft.api.lua.LuaFunction;
 import dan200.computercraft.api.peripheral.IPeripheral;
 import net.alexthecreator.immersive_engines.block.entity.EngineControllerBlockEntity;
-import net.alexthecreator.immersive_engines.simulation.engine.EngineNotice;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.Locale;

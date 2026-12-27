@@ -1,6 +1,10 @@
 package net.alexthecreator.immersive_engines.compat.sable;
 
-import net.alexthecreator.immersive_engines.simulation.drivetrain.DisplayedSpeed;
+import net.alexthecreator.immersive_engines.api.drivetrain.AnalyzerInfoProvider;
+import net.alexthecreator.immersive_engines.api.drivetrain.DrivetrainMemberHost;
+import net.alexthecreator.immersive_engines.api.drivetrain.DrivetrainNode;
+import net.alexthecreator.immersive_engines.api.drivetrain.RotatingMember;
+import net.alexthecreator.immersive_engines.api.engine.EngineUnits;
 import com.simibubi.create.api.equipment.goggles.IHaveGoggleInformation;
 import com.simibubi.create.content.contraptions.DirectionalExtenderScrollOptionSlot;
 import com.simibubi.create.foundation.blockEntity.SmartBlockEntity;
@@ -17,7 +21,6 @@ import net.alexthecreator.immersive_engines.block.entity.GoggleLines;
 import net.alexthecreator.immersive_engines.block.custom.FacingBlock;
 import net.alexthecreator.immersive_engines.component.IEDataComponents;
 import net.alexthecreator.immersive_engines.sound.IESounds;
-import net.alexthecreator.immersive_engines.simulation.engine.EngineUnits;
 import net.alexthecreator.immersive_engines.simulation.drivetrain.*;
 import net.alexthecreator.immersive_engines.simulation.propeller.PropellerMath;
 import net.alexthecreator.immersive_engines.simulation.propeller.PropellerRotor;
@@ -161,7 +164,7 @@ public class HighSpeedLargePropellerBlockEntity extends SmartBlockEntity
             return;
         }
         wash(rotor.airflowMs());
-        HighSpeedNetworkManager.get((ServerLevel) level).touch(worldPosition, new NetworkTopology.NodeKey(worldPosition, 0));
+        HighSpeedNetworkManager.get((ServerLevel) level).touch(worldPosition, new DrivetrainNode(worldPosition, 0));
         syncIfNeeded();
     }
 

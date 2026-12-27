@@ -1,5 +1,7 @@
 package net.alexthecreator.immersive_engines.gametest;
 
+import net.alexthecreator.immersive_engines.api.engine.EngineNotice;
+import net.alexthecreator.immersive_engines.api.engine.EngineState;
 import net.alexthecreator.immersive_engines.ImmersiveEngines;
 import net.alexthecreator.immersive_engines.block.IEBlocks;
 import net.alexthecreator.immersive_engines.block.entity.EngineControllerBlockEntity;
@@ -7,7 +9,6 @@ import net.alexthecreator.immersive_engines.multiblock.IEMultiblocks;
 import net.alexthecreator.immersive_engines.multiblock.MultiblockFormation;
 import net.alexthecreator.immersive_engines.multiblock.StructureOrientation;
 import net.alexthecreator.immersive_engines.simulation.engine.EngineDefinitions;
-import net.alexthecreator.immersive_engines.simulation.engine.EngineNotice;
 import net.alexthecreator.immersive_engines.simulation.engine.IEEngineTypes;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -26,7 +27,6 @@ import net.alexthecreator.immersive_engines.block.custom.EnginePortMode;
 import net.alexthecreator.immersive_engines.block.custom.HighSpeedClutchBlock;
 import net.alexthecreator.immersive_engines.block.entity.EnginePortBlockEntity;
 import net.alexthecreator.immersive_engines.block.entity.GearboxControllerBlockEntity;
-import net.alexthecreator.immersive_engines.simulation.engine.EngineState;
 import net.minecraft.world.level.block.RotatedPillarBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.neoforge.capabilities.Capabilities;

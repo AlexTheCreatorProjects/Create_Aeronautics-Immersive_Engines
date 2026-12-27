@@ -1,9 +1,8 @@
 package net.alexthecreator.immersive_engines.simulation.gearbox;
 
-import net.alexthecreator.immersive_engines.simulation.engine.EngineUnits;
+import net.alexthecreator.immersive_engines.api.drivetrain.NetworkStatus;
+import net.alexthecreator.immersive_engines.api.drivetrain.RotatingMember;
 import net.alexthecreator.immersive_engines.simulation.drivetrain.DrivetrainSolver;
-import net.alexthecreator.immersive_engines.simulation.drivetrain.HighSpeedNetwork;
-import net.alexthecreator.immersive_engines.simulation.drivetrain.RotatingMember;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
@@ -173,7 +172,7 @@ class GearboxMathTest {
         @Override public double resistTorqueNm(double r) { return viscousNmPerRpm * r; }
         @Override public void afterSubstep(double r, double dt, double shaft) { }
         @Override public void endStep(double r) { rpm = r; }
-        @Override public void onFrozen(HighSpeedNetwork.Status reason) { }
+        @Override public void onFrozen(NetworkStatus reason) { }
     }
 
     /** Two separate groups (input: motor + gearbox hub, output: clutch drum + load) joined by the clutch, as in game. */

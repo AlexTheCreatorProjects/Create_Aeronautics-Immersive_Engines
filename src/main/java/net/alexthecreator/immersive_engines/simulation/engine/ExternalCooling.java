@@ -1,5 +1,8 @@
 package net.alexthecreator.immersive_engines.simulation.engine;
 
+import net.alexthecreator.immersive_engines.api.engine.EngineDefinition;
+import net.alexthecreator.immersive_engines.api.engine.EngineUnits;
+
 /**
  * External cooling loop, pure and unit-tested. An engine with ports in the External
  * Cooling group takes <b>Coolant</b> in, heats it and gives it back as <b>Hot Coolant</b>; a Radiator multiblock turns

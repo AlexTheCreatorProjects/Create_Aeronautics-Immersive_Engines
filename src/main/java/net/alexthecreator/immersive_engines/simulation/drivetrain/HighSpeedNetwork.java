@@ -1,5 +1,7 @@
 package net.alexthecreator.immersive_engines.simulation.drivetrain;
 
+import net.alexthecreator.immersive_engines.api.drivetrain.DrivetrainNode;
+import net.alexthecreator.immersive_engines.api.drivetrain.NetworkStatus;
 import net.minecraft.core.BlockPos;
 
 import java.util.Map;
@@ -9,20 +11,6 @@ import java.util.Map;
  * Created and dropped by {@link HighSpeedNetworkManager}; never saved (rebuilt from blocks on demand).
  */
 public final class HighSpeedNetwork {
-    /** Ordered from best to worst; discovery keeps the worst it saw. */
-    public enum Status {
-        /** Complete and consistent: simulated normally. */
-        OK,
-        /** A loop with inconsistent gear ratios: the gear train is locked; members cannot turn. */
-        JAMMED,
-        /** Reaches an unloaded position: frozen (not simulated) until it can be fully read again. */
-        INCOMPLETE,
-        /** More than {@link NetworkTopology#MAX_NODES} nodes: frozen. */
-        TOO_LARGE,
-        /** Complete, but a member's block entity is not ticking (e.g. lazy border chunk, unformed): frozen. */
-        MEMBER_UNAVAILABLE
-    }
-
     private final NetworkTopology.Result topology;
     private final long builtAtTick;
     private double referenceRpm;
@@ -34,11 +22,11 @@ public final class HighSpeedNetwork {
         this.builtAtTick = builtAtTick;
     }
 
-    public Status status() {
+    public NetworkStatus status() {
         return topology.status();
     }
 
-    public Map<NetworkTopology.NodeKey, Double> speedFactors() {
+    public Map<DrivetrainNode, Double> speedFactors() {
         return topology.speedFactors();
     }
 
@@ -76,20 +64,20 @@ public final class HighSpeedNetwork {
     }
 
     /** Last simulated speed at a node, IE-RPM (0 if the node is not part of this network). */
-    public double speedAt(NetworkTopology.NodeKey node) {
+    public double speedAt(DrivetrainNode node) {
         Double k = topology.speedFactors().get(node);
         return k == null ? 0 : k * referenceRpm;
     }
 
     /** Safe speed limit at a node, IE-RPM (infinite if unknown). */
-    public double safeRpmAt(NetworkTopology.NodeKey node) {
+    public double safeRpmAt(DrivetrainNode node) {
         return topology.safeRpm().getOrDefault(node, Double.POSITIVE_INFINITY);
     }
 
     /** Number of nodes currently above their safe speed limit (diagnostics only). */
     public int overspeedNodeCount() {
         int count = 0;
-        for (Map.Entry<NetworkTopology.NodeKey, Double> e : topology.speedFactors().entrySet()) {
+        for (Map.Entry<DrivetrainNode, Double> e : topology.speedFactors().entrySet()) {
             if (e.getValue() * referenceRpm > safeRpmAt(e.getKey())) {
                 count++;
             }

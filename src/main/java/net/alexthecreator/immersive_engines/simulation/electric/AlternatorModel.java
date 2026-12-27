@@ -1,6 +1,7 @@
 package net.alexthecreator.immersive_engines.simulation.electric;
 
-import net.alexthecreator.immersive_engines.simulation.engine.EngineUnits;
+import net.alexthecreator.immersive_engines.api.engine.EngineUnits;
+
 
 /**
  * Pure model of the engine-driven alternator: a regulated, rectified DC source driven by the high-speed drivetrain.

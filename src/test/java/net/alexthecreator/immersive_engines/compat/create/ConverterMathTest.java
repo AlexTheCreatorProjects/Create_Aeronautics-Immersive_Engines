@@ -1,6 +1,6 @@
 package net.alexthecreator.immersive_engines.compat.create;
 
-import net.alexthecreator.immersive_engines.simulation.engine.EngineUnits;
+import net.alexthecreator.immersive_engines.api.engine.EngineUnits;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;

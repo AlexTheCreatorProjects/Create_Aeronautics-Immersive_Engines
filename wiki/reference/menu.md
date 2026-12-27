@@ -57,7 +57,7 @@ calling `clickMenuButton`, which then re-validates the controller block entity i
 - `DATA_RUN_MINUTES` *(static)* — int: Lifetime running time, whole minutes
 - `DATA_STARTS` *(static)* — int: Lifetime successful starts (state reached RUNNING)
 - `DATA_FUEL_USED_L` *(static)* — int: Lifetime fuel burnt, whole litres (1 L = 1000 mB)
-- `DATA_NET_STATUS` *(static)* — int: 0 = no drivetrain network cached, else HighSpeedNetwork.Status ordinal + 1
+- `DATA_NET_STATUS` *(static)* — int: 0 = no drivetrain network cached, else NetworkStatus ordinal + 1
 - `DATA_NET_NODES` *(static)* — int
 - `DATA_NET_MEMBERS` *(static)* — int
 - `DATA_POWER_PORTS` *(static)* — int: Formed Engine Ports in power-output mode

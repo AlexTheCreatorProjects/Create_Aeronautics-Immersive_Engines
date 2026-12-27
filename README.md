@@ -33,6 +33,12 @@ Status: Release Candidate 1.
 | CC: Tweaked 1.122.0+ | Optional | Peripherals for engines, gearboxes, clutches and propellers. |
 | Fuel mods (e.g. Create: Diesel Generators, Create: The Factory Must Grow) | Optional | The mod has no fuels of its own. Engines burn anything in the common tags `#c:gasoline`, `#c:diesel` / `#c:biodiesel`, `#c:kerosene` (turbofan) and `#c:heavy_oil` (marine diesel). The last two fall back to diesel when no mod adds them. Air and exhaust ports use `#c:air` and `#c:exhaust` / `#c:carbon_dioxide`, and are only offered when such a fluid exists. Modpacks can extend all tags with data packs. |
 
+## API for addons
+
+Addons can register their own engines, add blocks to the high-speed drivetrain and read or control engines through
+the `net.alexthecreator.immersive_engines.api` package (entry point: `ImmersiveEnginesApi`). Everything outside
+`api` is internal. See [wiki/api.md](wiki/api.md).
+
 ## Building
 
 ```

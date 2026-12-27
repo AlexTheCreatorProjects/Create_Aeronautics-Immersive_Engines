@@ -1,5 +1,10 @@
 package net.alexthecreator.immersive_engines.simulation.drivetrain;
 
+import net.alexthecreator.immersive_engines.api.drivetrain.AnalyzerInfoProvider;
+import net.alexthecreator.immersive_engines.api.drivetrain.DrivetrainComponent;
+import net.alexthecreator.immersive_engines.api.drivetrain.DrivetrainNode;
+import net.alexthecreator.immersive_engines.api.drivetrain.DrivetrainPort;
+import net.alexthecreator.immersive_engines.api.drivetrain.NetworkStatus;
 import net.alexthecreator.immersive_engines.ImmersiveEngines;
 import net.alexthecreator.immersive_engines.block.custom.EnginePortBlock;
 import net.alexthecreator.immersive_engines.multiblock.MultiblockFormation;
@@ -58,14 +63,14 @@ public final class NetworkDiagnostics {
                 player.displayClientMessage(line, false);
             }
         }
-        NetworkTopology.Component component = manager.componentAt(pos);
+        DrivetrainComponent component = manager.componentAt(pos);
         if (component == null) {
             player.displayClientMessage(Component.translatable(NONE).withStyle(ChatFormatting.GRAY), false);
             return;
         }
         int groups = 1;
         Direction.Axis axis = null;
-        for (NetworkTopology.Port port : component.ports()) {
+        for (DrivetrainPort port : component.ports()) {
             if (port.group() > 0) {
                 groups = Math.max(groups, port.group() + 1);
                 axis = port.side().getAxis();
@@ -77,7 +82,7 @@ public final class NetworkDiagnostics {
                 player.displayClientMessage(Component.translatable(SIDE, capitalize(side.getSerializedName()))
                         .withStyle(ChatFormatting.WHITE, ChatFormatting.UNDERLINE), false);
             }
-            describe(manager, new NetworkTopology.NodeKey(pos, group), faceFactor(component, group), player);
+            describe(manager, new DrivetrainNode(pos, group), faceFactor(component, group), player);
         }
     }
 
@@ -85,9 +90,9 @@ public final class NetworkDiagnostics {
      * Face speed / node speed of a group when all its ports share one factor (a gearbox output face turns at
      * ratio × input speed), else 1. The readout then shows the speed at the shaft face.
      */
-    private static double faceFactor(NetworkTopology.Component component, int group) {
+    private static double faceFactor(DrivetrainComponent component, int group) {
         double factor = Double.NaN;
-        for (NetworkTopology.Port port : component.ports()) {
+        for (DrivetrainPort port : component.ports()) {
             if (port.group() == group) {
                 if (!Double.isNaN(factor) && factor != port.speedFactor()) {
                     return 1.0;
@@ -98,7 +103,7 @@ public final class NetworkDiagnostics {
         return Double.isNaN(factor) ? 1.0 : factor;
     }
 
-    private static void describe(HighSpeedNetworkManager manager, NetworkTopology.NodeKey node, double faceFactor, Player player) {
+    private static void describe(HighSpeedNetworkManager manager, DrivetrainNode node, double faceFactor, Player player) {
         HighSpeedNetwork network = manager.networkFor(node);
         if (network != null) {
             double speed = network.speedAt(node) * faceFactor;
@@ -131,8 +136,8 @@ public final class NetworkDiagnostics {
         return text.copy().withStyle(color);
     }
 
-    private static Component status(HighSpeedNetwork.Status status, boolean frozen) {
-        HighSpeedNetwork.Status shown = frozen && status == HighSpeedNetwork.Status.OK ? HighSpeedNetwork.Status.MEMBER_UNAVAILABLE : status;
+    private static Component status(NetworkStatus status, boolean frozen) {
+        NetworkStatus shown = frozen && status == NetworkStatus.OK ? NetworkStatus.MEMBER_UNAVAILABLE : status;
         ChatFormatting color = switch (shown) {
             case OK -> ChatFormatting.GREEN;
             case JAMMED -> ChatFormatting.RED;

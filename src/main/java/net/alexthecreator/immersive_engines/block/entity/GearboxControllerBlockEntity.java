@@ -1,5 +1,11 @@
 package net.alexthecreator.immersive_engines.block.entity;
 
+import net.alexthecreator.immersive_engines.api.drivetrain.AnalyzerInfoProvider;
+import net.alexthecreator.immersive_engines.api.drivetrain.DrivetrainMemberHost;
+import net.alexthecreator.immersive_engines.api.drivetrain.DrivetrainNode;
+import net.alexthecreator.immersive_engines.api.drivetrain.NetworkStatus;
+import net.alexthecreator.immersive_engines.api.drivetrain.RotatingMember;
+import net.alexthecreator.immersive_engines.api.multiblock.RelativeFacing;
 import net.alexthecreator.immersive_engines.ImmersiveEngines;
 import net.alexthecreator.immersive_engines.block.custom.GearboxControllerBlock;
 import net.alexthecreator.immersive_engines.simulation.gearbox.*;
@@ -26,7 +32,6 @@ import org.jetbrains.annotations.Nullable;
 import java.util.List;
 import java.util.Locale;
 import net.alexthecreator.immersive_engines.advancement.IECriteriaTriggers;
-import net.alexthecreator.immersive_engines.simulation.gearbox.ClutchMode;
 
 /**
  * Block entity of both gearbox controllers. Separate concerns:
@@ -115,11 +120,11 @@ public class GearboxControllerBlockEntity extends BlockEntity implements Multibl
     }
 
     public Direction inputSide() {
-        return MultiblockMember.RelativeFacing.LEFT.resolve(facing());
+        return RelativeFacing.LEFT.resolve(facing());
     }
 
     public Direction outputSide() {
-        return MultiblockMember.RelativeFacing.RIGHT.resolve(facing());
+        return RelativeFacing.RIGHT.resolve(facing());
     }
 
     /** Output speed / input speed. */
@@ -212,8 +217,8 @@ public class GearboxControllerBlockEntity extends BlockEntity implements Multibl
         }
         updateClutch(manager);
         BlockPos output = outputPos();
-        manager.touch(worldPosition, new NetworkTopology.NodeKey(worldPosition, 0));
-        manager.touch(output, new NetworkTopology.NodeKey(output, 0));
+        manager.touch(worldPosition, new DrivetrainNode(worldPosition, 0));
+        manager.touch(output, new DrivetrainNode(output, 0));
     }
 
     /** Clutch torque for this tick (see {@link ClutchCoupling}). */
@@ -267,7 +272,7 @@ public class GearboxControllerBlockEntity extends BlockEntity implements Multibl
         }
 
         @Override
-        public void onFrozen(HighSpeedNetwork.Status reason) {
+        public void onFrozen(NetworkStatus reason) {
         }
     };
 

@@ -1,7 +1,7 @@
 package net.alexthecreator.immersive_engines.item.custom;
 
+import net.alexthecreator.immersive_engines.api.engine.EngineUpgrade;
 import net.alexthecreator.immersive_engines.ImmersiveEngines;
-import net.alexthecreator.immersive_engines.simulation.engine.EngineUpgrade;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.Item;

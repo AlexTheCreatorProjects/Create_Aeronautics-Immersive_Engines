@@ -58,7 +58,7 @@ restored on disassembly.
 
 ## Port slots
 
-`IEMultiblocks.PortSlot(offset, outward)` lists where an Engine Port may replace a casing and which way it faces.
+`PortSlot(offset, outward)` (api.multiblock) lists where an Engine Port may replace a casing and which way it faces.
 `withPortSlots` (full-block ports in solid walls) and `i4` (skirt ports) add the alternatives and pieces. The engine
 type gets the same list (`EngineType.Builder.structure`), so the controller knows its ports.
 

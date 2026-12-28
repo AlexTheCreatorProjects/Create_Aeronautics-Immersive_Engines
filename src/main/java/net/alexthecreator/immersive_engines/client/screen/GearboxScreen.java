@@ -22,11 +22,9 @@ import net.minecraft.client.gui.components.Tooltip;
  */
 public class GearboxScreen extends AbstractContainerScreen<GearboxMenu> {
     private static final String KEY = "gui." + ImmersiveEngines.MOD_ID + ".gearbox.";
-    private static final int PANEL = 0xF0202428;
-    private static final int BORDER = 0xFF5A6068;
-    private static final int TEXT = 0xFFE0E0E0;
-    private static final int DIM = 0xFF9AA0A8;
-    private static final int WARN = 0xFFE0B040;
+    private static final int TEXT = VanillaGui.TEXT;
+    private static final int DIM = VanillaGui.DIM;
+    private static final int WARN = VanillaGui.WARN;
     private static final int VALUE_X = 120;
 
     private EditBox targetBox;
@@ -105,8 +103,7 @@ public class GearboxScreen extends AbstractContainerScreen<GearboxMenu> {
 
     @Override
     protected void renderBg(GuiGraphics graphics, float partialTick, int mouseX, int mouseY) {
-        graphics.fill(leftPos - 1, topPos - 1, leftPos + imageWidth + 1, topPos + imageHeight + 1, BORDER);
-        graphics.fill(leftPos, topPos, leftPos + imageWidth, topPos + imageHeight, PANEL);
+        VanillaGui.panel(graphics, leftPos, topPos, imageWidth, imageHeight);
     }
 
     @Override

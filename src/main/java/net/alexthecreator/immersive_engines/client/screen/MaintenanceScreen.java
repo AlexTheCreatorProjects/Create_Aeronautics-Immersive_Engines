@@ -22,13 +22,11 @@ import net.minecraft.world.item.Item;
  */
 public class MaintenanceScreen extends AbstractContainerScreen<MaintenanceMenu> {
     private static final String KEY = "gui." + ImmersiveEngines.MOD_ID + ".maintenance.";
-    private static final int PANEL = 0xF0202428;
-    private static final int BORDER = 0xFF5A6068;
-    private static final int TEXT = 0xFFE0E0E0;
-    private static final int DIM = 0xFF9AA0A8;
-    private static final int GOOD = 0xFF60C060;
-    private static final int WARN = 0xFFE0B040;
-    private static final int BAD = 0xFFE05050;
+    private static final int TEXT = VanillaGui.TEXT;
+    private static final int DIM = VanillaGui.DIM;
+    private static final int GOOD = VanillaGui.GOOD;
+    private static final int WARN = VanillaGui.WARN;
+    private static final int BAD = VanillaGui.BAD;
     private static final int ROW_Y = 26;
     private static final int ROW_H = 24;
     private static final int BAR_W = 70;
@@ -135,8 +133,7 @@ public class MaintenanceScreen extends AbstractContainerScreen<MaintenanceMenu> 
 
     @Override
     protected void renderBg(GuiGraphics graphics, float partialTick, int mouseX, int mouseY) {
-        graphics.fill(leftPos - 1, topPos - 1, leftPos + imageWidth + 1, topPos + imageHeight + 1, BORDER);
-        graphics.fill(leftPos, topPos, leftPos + imageWidth, topPos + imageHeight, PANEL);
+        VanillaGui.panel(graphics, leftPos, topPos, imageWidth, imageHeight);
         for (int i = 0; i < rows.size(); i++) {
             int row = rows.get(i);
             int y = topPos + ROW_Y + i * ROW_H + 2;
@@ -151,9 +148,7 @@ public class MaintenanceScreen extends AbstractContainerScreen<MaintenanceMenu> 
                 color = fraction <= 0 ? BAD : fraction < low ? WARN : GOOD;
             }
             int x = leftPos + barX;
-            graphics.fill(x - 1, y - 1, x + BAR_W + 1, y + 7, BORDER);
-            graphics.fill(x, y, x + BAR_W, y + 6, 0xFF101214);
-            graphics.fill(x, y, x + (int) Math.round(BAR_W * Math.max(0, Math.min(1, fraction))), y + 6, color);
+            VanillaGui.bar(graphics, x, x + BAR_W, y, fraction, color);
         }
     }
 

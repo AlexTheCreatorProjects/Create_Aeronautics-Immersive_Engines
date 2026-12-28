@@ -27,13 +27,11 @@ import net.minecraft.world.inventory.Slot;
  */
 public class EngineControllerScreen extends AbstractContainerScreen<EngineControllerMenu> {
     private static final String KEY = "gui." + ImmersiveEngines.MOD_ID + ".engine.";
-    private static final int PANEL = 0xF0202428;
-    private static final int BORDER = 0xFF5A6068;
-    private static final int TEXT = 0xFFE0E0E0;
-    private static final int DIM = 0xFF9AA0A8;
-    private static final int GOOD = 0xFF6FD06F;
-    private static final int WARN = 0xFFE0B040;
-    private static final int BAD = 0xFFE05050;
+    private static final int TEXT = VanillaGui.TEXT;
+    private static final int DIM = VanillaGui.DIM;
+    private static final int GOOD = VanillaGui.GOOD;
+    private static final int WARN = VanillaGui.WARN;
+    private static final int BAD = VanillaGui.BAD;
     /** Left edge of the value column; leaves room for the longest label ("Combustion torque"). */
     private static final int VALUE_X = 124;
 
@@ -138,14 +136,10 @@ public class EngineControllerScreen extends AbstractContainerScreen<EngineContro
 
     @Override
     protected void renderBg(GuiGraphics graphics, float partialTick, int mouseX, int mouseY) {
-        graphics.fill(leftPos - 1, topPos - 1, leftPos + imageWidth + 1, topPos + imageHeight + 1, BORDER);
-        graphics.fill(leftPos, topPos, leftPos + imageWidth, topPos + imageHeight, PANEL);
+        VanillaGui.panel(graphics, leftPos, topPos, imageWidth, imageHeight);
         if (page == 2) {
             for (Slot slot : menu.slots) {
-                int x = leftPos + slot.x - 1;
-                int y = topPos + slot.y - 1;
-                graphics.fill(x, y, x + 18, y + 18, BORDER);
-                graphics.fill(x + 1, y + 1, x + 17, y + 17, 0xFF101214);
+                VanillaGui.slot(graphics, leftPos + slot.x, topPos + slot.y);
             }
             return;
         }
@@ -160,11 +154,7 @@ public class EngineControllerScreen extends AbstractContainerScreen<EngineContro
     private void bar(GuiGraphics graphics, int y, int value, int max, int color) {
         int x0 = leftPos + 8;
         int x1 = leftPos + imageWidth - 8;
-        graphics.fill(x0, y, x1, y + 6, 0xFF101214);
-        if (max > 0) {
-            int filled = (int) ((x1 - x0) * Math.min(1.0, (double) value / max));
-            graphics.fill(x0, y, x0 + filled, y + 6, color);
-        }
+        VanillaGui.bar(graphics, x0, x1, y, max > 0 ? (double) value / max : 0, color);
     }
 
     @Override

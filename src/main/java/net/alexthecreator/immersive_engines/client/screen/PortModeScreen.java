@@ -24,11 +24,9 @@ import java.util.Locale;
  */
 public class PortModeScreen extends AbstractContainerScreen<PortModeMenu> {
     private static final String KEY = "gui." + ImmersiveEngines.MOD_ID + ".port_mode.";
-    private static final int PANEL = 0xF0202428;
-    private static final int BORDER = 0xFF5A6068;
-    private static final int TEXT = 0xFFE0E0E0;
-    private static final int DIM = 0xFF9AA0A8;
-    private static final int CURRENT = 0xFF60E070;
+    private static final int TEXT = VanillaGui.TEXT;
+    private static final int DIM = VanillaGui.DIM;
+    private static final int CURRENT = VanillaGui.GOOD;
     private static final int MARGIN = 8;
     private static final int GAP = 4;
     private static final int BUTTON_H = 18;
@@ -39,7 +37,7 @@ public class PortModeScreen extends AbstractContainerScreen<PortModeMenu> {
     private static final Map<Group, Integer> COLORS = new EnumMap<>(Map.of(
             Group.POWER, 0xFFC28A3A, Group.FUEL, 0xFFE0B828, Group.ENERGY, 0xFFC84A3A,
             Group.REDSTONE_CONTROL, 0xFFD02828, Group.REDSTONE_OUTPUT, 0xFF8A1818,
-            Group.COOLANT, 0xFF3A78C8, Group.AIR, 0xFFB8D8E8));
+            Group.COOLANT, 0xFF3A78C8, Group.AIR, 0xFF7FA8C0));
 
     private final List<EnginePortMode> row1 = new ArrayList<>();
     private final List<EnginePortMode> row2 = new ArrayList<>();
@@ -97,9 +95,8 @@ public class PortModeScreen extends AbstractContainerScreen<PortModeMenu> {
 
     @Override
     protected void renderBg(GuiGraphics graphics, float partialTick, int mouseX, int mouseY) {
-        graphics.fill(leftPos - 1, topPos - 1, leftPos + imageWidth + 1, topPos + imageHeight + 1, BORDER);
-        graphics.fill(leftPos, topPos, leftPos + imageWidth, topPos + imageHeight, PANEL);
-        graphics.fill(leftPos + MARGIN, topPos + DESC_Y - 3, leftPos + imageWidth - MARGIN, topPos + DESC_Y - 2, BORDER);
+        VanillaGui.panel(graphics, leftPos, topPos, imageWidth, imageHeight);
+        VanillaGui.separator(graphics, leftPos + MARGIN, leftPos + imageWidth - MARGIN, topPos + DESC_Y - 4);
         stripes(graphics, row1, ROW1_Y);
         stripes(graphics, row2, ROW2_Y);
     }

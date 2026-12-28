@@ -16,12 +16,9 @@ import net.alexthecreator.immersive_engines.simulation.propeller.PropellerMath;
  */
 public class GiganticPropellerScreen extends AbstractContainerScreen<GiganticPropellerMenu> {
     private static final String KEY = "gui." + ImmersiveEngines.MOD_ID + ".gigantic_propeller.";
-    private static final int PANEL = 0xF0202428;
-    private static final int BORDER = 0xFF5A6068;
-    private static final int SLOT_BG = 0xFF101214;
-    private static final int TEXT = 0xFFE0E0E0;
-    private static final int DIM = 0xFF9AA0A8;
-    private static final int WARN = 0xFFE0B040;
+    private static final int TEXT = VanillaGui.TEXT;
+    private static final int DIM = VanillaGui.DIM;
+    private static final int WARN = VanillaGui.WARN;
 
     private Button directionButton;
     private static final int DIRECTION_Y = 88;
@@ -62,13 +59,14 @@ public class GiganticPropellerScreen extends AbstractContainerScreen<GiganticPro
 
     @Override
     protected void renderBg(GuiGraphics graphics, float partialTick, int mouseX, int mouseY) {
-        graphics.fill(leftPos - 1, topPos - 1, leftPos + imageWidth + 1, topPos + imageHeight + 1, BORDER);
-        graphics.fill(leftPos, topPos, leftPos + imageWidth, topPos + imageHeight, PANEL);
+        VanillaGui.panel(graphics, leftPos, topPos, imageWidth, imageHeight);
         for (Slot slot : menu.slots) {
             int x = leftPos + slot.x;
             int y = topPos + slot.y;
-            graphics.fill(x - 1, y - 1, x + 17, y + 17, slot.index == 0 && menu.isLocked() ? WARN : BORDER);
-            graphics.fill(x, y, x + 16, y + 16, SLOT_BG);
+            VanillaGui.slot(graphics, x, y);
+            if (slot.index == 0 && menu.isLocked()) { // locked rotor slot: amber frame
+                graphics.renderOutline(x - 1, y - 1, 18, 18, WARN);
+            }
         }
     }
 

@@ -17,12 +17,10 @@ import org.lwjgl.glfw.GLFW;
  */
 public class AutomaticClutchScreen extends AbstractContainerScreen<AutomaticClutchMenu> {
     private static final String KEY = "gui." + ImmersiveEngines.MOD_ID + ".automatic_clutch.";
-    private static final int PANEL = 0xF0202428;
-    private static final int BORDER = 0xFF5A6068;
-    private static final int TEXT = 0xFFE0E0E0;
-    private static final int DIM = 0xFF9AA0A8;
-    private static final int GOOD = 0xFF6FD06F;
-    private static final int WARN = 0xFFE0B040;
+    private static final int TEXT = VanillaGui.TEXT;
+    private static final int DIM = VanillaGui.DIM;
+    private static final int GOOD = VanillaGui.GOOD;
+    private static final int WARN = VanillaGui.WARN;
     /** Left edge of the number fields; leaves room for the longest label. */
     private static final int FIELD_X = 156;
 
@@ -101,8 +99,7 @@ public class AutomaticClutchScreen extends AbstractContainerScreen<AutomaticClut
 
     @Override
     protected void renderBg(GuiGraphics graphics, float partialTick, int mouseX, int mouseY) {
-        graphics.fill(leftPos - 1, topPos - 1, leftPos + imageWidth + 1, topPos + imageHeight + 1, BORDER);
-        graphics.fill(leftPos, topPos, leftPos + imageWidth, topPos + imageHeight, PANEL);
+        VanillaGui.panel(graphics, leftPos, topPos, imageWidth, imageHeight);
     }
 
     @Override

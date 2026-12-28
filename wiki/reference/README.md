@@ -19,7 +19,7 @@ class comment and public members. For how the parts work together, start with th
 | [client.render.animation](client.render.animation.md) | EngineAnimationContext, EngineFlywheelApi, IEEngineAnimations, PartAnimation |
 | [client.render.model](client.render.model.md) | EnginePortBakedModel, EnginePortGeometry, MultiblockPartBakedModel, MultiblockPartGeometry, SplitCellBakedModel, SplitCellGeometry |
 | [client.render.rotor](client.render.rotor.md) | RotorModels, RotorRenderer, RotorTransform, RotorVisual |
-| [client.screen](client.screen.md) | AutomaticClutchScreen, EngineControllerScreen, GearboxScreen, GiganticPropellerScreen, MaintenanceScreen, PortModeScreen, VanillaGui |
+| [client.screen](client.screen.md) | AutomaticClutchScreen, EngineControllerScreen, GearboxScreen, GiganticPropellerScreen, GuiSkin, MaintenanceScreen, PortModeScreen |
 | [client.sound](client.sound.md) | EngineLoopSound, EngineSounds, EngineSynthSound, EngineSynthStream |
 | [compat.climate](compat.climate.md) | AmbientTemperature |
 | [compat.coldsweat](compat.coldsweat.md) | ColdSweatCompat, ColdSweatHooks, ColdSweatTestSupport, MultiblockHeatBlockTemp |

@@ -27,11 +27,6 @@ import net.minecraft.world.inventory.Slot;
  */
 public class EngineControllerScreen extends AbstractContainerScreen<EngineControllerMenu> {
     private static final String KEY = "gui." + ImmersiveEngines.MOD_ID + ".engine.";
-    private static final int TEXT = VanillaGui.TEXT;
-    private static final int DIM = VanillaGui.DIM;
-    private static final int GOOD = VanillaGui.GOOD;
-    private static final int WARN = VanillaGui.WARN;
-    private static final int BAD = VanillaGui.BAD;
     /** Left edge of the value column; leaves room for the longest label ("Combustion torque"). */
     private static final int VALUE_X = 124;
 
@@ -136,10 +131,10 @@ public class EngineControllerScreen extends AbstractContainerScreen<EngineContro
 
     @Override
     protected void renderBg(GuiGraphics graphics, float partialTick, int mouseX, int mouseY) {
-        VanillaGui.panel(graphics, leftPos, topPos, imageWidth, imageHeight);
+        GuiSkin.panel(graphics, leftPos, topPos, imageWidth, imageHeight);
         if (page == 2) {
             for (Slot slot : menu.slots) {
-                VanillaGui.slot(graphics, leftPos + slot.x, topPos + slot.y);
+                GuiSkin.slot(graphics, leftPos + slot.x, topPos + slot.y);
             }
             return;
         }
@@ -154,12 +149,12 @@ public class EngineControllerScreen extends AbstractContainerScreen<EngineContro
     private void bar(GuiGraphics graphics, int y, int value, int max, int color) {
         int x0 = leftPos + 8;
         int x1 = leftPos + imageWidth - 8;
-        VanillaGui.bar(graphics, x0, x1, y, max > 0 ? (double) value / max : 0, color);
+        GuiSkin.bar(graphics, x0, x1, y, max > 0 ? (double) value / max : 0, color);
     }
 
     @Override
     protected void renderLabels(GuiGraphics graphics, int mouseX, int mouseY) {
-        graphics.drawString(font, title, 8, 6, TEXT, false);
+        graphics.drawString(font, title, 8, 6, GuiSkin.text(), false);
         if (page == 2) {
             renderUpgrades(graphics);
             return;
@@ -171,52 +166,52 @@ public class EngineControllerScreen extends AbstractContainerScreen<EngineContro
 
         EngineState state = menu.state();
         int stateColor = switch (state) {
-            case RUNNING -> GOOD;
-            case CRANKING, STOPPING -> WARN;
-            case STALLED, FAULTED -> BAD;
-            case STOPPED -> DIM;
+            case RUNNING -> GuiSkin.good();
+            case CRANKING, STOPPING -> GuiSkin.warn();
+            case STALLED, FAULTED -> GuiSkin.bad();
+            case STOPPED -> GuiSkin.label();
         };
         line(graphics, 0, Component.translatable(KEY + "state"), Component.translatable(KEY + "state." + lower(state)), stateColor);
         EngineNotice notice = menu.notice();
         if (notice != EngineNotice.NONE) {
-            graphics.drawString(font, Component.translatable(KEY + "notice." + lower(notice)), 8, 30, WARN, false);
+            graphics.drawString(font, Component.translatable(KEY + "notice." + lower(notice)), 8, 30, GuiSkin.warn(), false);
         } else if (menu.value(EngineControllerMenu.DATA_CONDITION_PERMILLE) < EngineMaintenance.WORN * 1000) {
-            graphics.drawString(font, Component.translatable(KEY + "warning.worn"), 8, 30, WARN, false);
+            graphics.drawString(font, Component.translatable(KEY + "warning.worn"), 8, 30, GuiSkin.warn(), false);
         } else if (menu.value(EngineControllerMenu.DATA_OIL_PERMILLE) < EngineMaintenance.OIL_LOW * 1000) {
-            graphics.drawString(font, Component.translatable(KEY + "warning.oil"), 8, 30, WARN, false);
+            graphics.drawString(font, Component.translatable(KEY + "warning.oil"), 8, 30, GuiSkin.warn(), false);
         }
 
-        line(graphics, 2, Component.translatable(KEY + "rpm"), Component.literal(Integer.toString(menu.rpm())), TEXT);
-        line(graphics, 3, Component.translatable(KEY + "throttle"), Component.literal(menu.throttlePercent() + " %"), TEXT);
-        line(graphics, 4, Component.translatable(KEY + "torque"), Component.literal(fmt(menu.torqueNm()) + " N·m"), TEXT);
-        line(graphics, 5, Component.translatable(KEY + "power"), Component.literal(fmt(menu.powerKw()) + " kW"), TEXT);
+        line(graphics, 2, Component.translatable(KEY + "rpm"), Component.literal(Integer.toString(menu.rpm())), GuiSkin.text());
+        line(graphics, 3, Component.translatable(KEY + "throttle"), Component.literal(menu.throttlePercent() + " %"), GuiSkin.text());
+        line(graphics, 4, Component.translatable(KEY + "torque"), Component.literal(fmt(menu.torqueNm()) + " N·m"), GuiSkin.text());
+        line(graphics, 5, Component.translatable(KEY + "power"), Component.literal(fmt(menu.powerKw()) + " kW"), GuiSkin.text());
         double shaftKw = menu.loadNm() * menu.rpm() * 2 * Math.PI / 60 / 1000;
-        line(graphics, 6, Component.translatable(KEY + "load"), Component.literal(fmt(menu.loadNm()) + " N·m / " + fmt(shaftKw) + " kW"), DIM);
+        line(graphics, 6, Component.translatable(KEY + "load"), Component.literal(fmt(menu.loadNm()) + " N·m / " + fmt(shaftKw) + " kW"), GuiSkin.label());
         double temp = menu.temperatureC();
         line(graphics, 7, Component.translatable(KEY + "temperature"), Component.literal(fmt(temp) + " °C"),
-                temp >= 110 ? BAD : temp >= 95 ? WARN : TEXT);
+                temp >= 110 ? GuiSkin.bad() : temp >= 95 ? GuiSkin.warn() : GuiSkin.text());
 
         // amount includes fuel this engine cannot burn (the notice then says "Wrong fuel")
         var engineType = menu.engineType();
         if (engineType != null && engineType.isElectric()) {
             // an electric engine burns no fuel; its "fuel units" are FE from the energy buffer
             graphics.drawString(font, Component.translatable(KEY + "energy_use", fmt(menu.fuelRateMbPerSec() * engineType.fePerFuelUnit() / 20.0)),
-                    8, 102, DIM, false);
+                    8, 102, GuiSkin.label(), false);
         } else {
             graphics.drawString(font, Component.translatable(KEY + "fuel", menu.fuelMb(), menu.fuelCapacityMb(), fmt(menu.fuelRateMbPerSec())),
-                    8, 102, DIM, false);
+                    8, 102, GuiSkin.label(), false);
         }
         graphics.drawString(font, Component.translatable(KEY + "energy", menu.energyFe(), menu.energyCapacityFe()),
-                8, 126, DIM, false);
+                8, 126, GuiSkin.label(), false);
         graphics.drawString(font, Component.translatable(KEY + (menu.isThrottleRedstoneControlled() ? "throttle_redstone" : "throttle_label")),
-                imageWidth - 80, imageHeight - 36, menu.isThrottleRedstoneControlled() ? WARN : DIM, false);
+                imageWidth - 80, imageHeight - 36, menu.isThrottleRedstoneControlled() ? GuiSkin.warn() : GuiSkin.label(), false);
     }
 
     /** Upgrades page: three slots (one type each), what the installed set does, and the player inventory. */
     private void renderUpgrades(GuiGraphics graphics) {
         String u = KEY + "upgrades.";
         graphics.drawString(font, Component.translatable(u + "slots"), EngineControllerMenu.UPGRADE_SLOT_X - 1,
-                EngineControllerMenu.UPGRADE_SLOT_Y - 11, DIM, false);
+                EngineControllerMenu.UPGRADE_SLOT_Y - 11, GuiSkin.label(), false);
         var up = menu.installedUpgrades();
         List<Component> effects = new ArrayList<>();
         if (up.insulation() > 0) {
@@ -238,14 +233,14 @@ public class EngineControllerScreen extends AbstractContainerScreen<EngineContro
         // Effects wrap at the panel width (long lines like the turbocharger's ran past the GUI); 9 px rows
         // keep up to five rows above the inventory label.
         int y = EngineControllerMenu.UPGRADE_SLOT_Y + 20;
-        int color = up.equals(EngineUpgrades.NONE) ? DIM : TEXT;
+        int color = up.equals(EngineUpgrades.NONE) ? GuiSkin.label() : GuiSkin.text();
         for (Component effect : effects) {
             for (FormattedCharSequence row : font.split(effect, imageWidth - 16)) {
                 graphics.drawString(font, row, 8, y, color, false);
                 y += 9;
             }
         }
-        graphics.drawString(font, playerInventoryTitle, EngineControllerMenu.INVENTORY_X - 1, EngineControllerMenu.INVENTORY_Y - 11, DIM, false);
+        graphics.drawString(font, playerInventoryTitle, EngineControllerMenu.INVENTORY_X - 1, EngineControllerMenu.INVENTORY_Y - 11, GuiSkin.label(), false);
     }
 
     private static String pct(double factor) {
@@ -257,18 +252,18 @@ public class EngineControllerScreen extends AbstractContainerScreen<EngineContro
         String t = KEY + "telemetry.";
         int minutes = menu.value(EngineControllerMenu.DATA_RUN_MINUTES);
         telemetryLine(graphics, 0, Component.translatable(t + "run_time"),
-                Component.translatable(t + "run_time.value", minutes / 60, String.format(Locale.ROOT, "%02d", minutes % 60)), TEXT);
+                Component.translatable(t + "run_time.value", minutes / 60, String.format(Locale.ROOT, "%02d", minutes % 60)), GuiSkin.text());
         telemetryLine(graphics, 1, Component.translatable(t + "starts"),
-                Component.literal(Integer.toString(menu.value(EngineControllerMenu.DATA_STARTS))), TEXT);
+                Component.literal(Integer.toString(menu.value(EngineControllerMenu.DATA_STARTS))), GuiSkin.text());
         telemetryLine(graphics, 2, Component.translatable(t + "fuel_used"),
-                Component.literal(menu.value(EngineControllerMenu.DATA_FUEL_USED_L) + " L"), TEXT);
+                Component.literal(menu.value(EngineControllerMenu.DATA_FUEL_USED_L) + " L"), GuiSkin.text());
 
         double condition = menu.value(EngineControllerMenu.DATA_CONDITION_PERMILLE) / 10.0;
         double oil = menu.value(EngineControllerMenu.DATA_OIL_PERMILLE) / 10.0;
         telemetryLine(graphics, 4, Component.translatable(t + "condition"), Component.literal(fmt(condition) + " %"),
-                condition <= 0 ? BAD : condition < EngineMaintenance.WORN * 100 ? WARN : TEXT);
+                condition <= 0 ? GuiSkin.bad() : condition < EngineMaintenance.WORN * 100 ? GuiSkin.warn() : GuiSkin.text());
         telemetryLine(graphics, 5, Component.translatable(t + "oil"), Component.literal(fmt(oil) + " %"),
-                oil <= 0 ? BAD : oil < EngineMaintenance.OIL_LOW * 100 ? WARN : TEXT);
+                oil <= 0 ? GuiSkin.bad() : oil < EngineMaintenance.OIL_LOW * 100 ? GuiSkin.warn() : GuiSkin.text());
 
         int status = menu.value(EngineControllerMenu.DATA_NET_STATUS);
         NetworkStatus[] statuses = NetworkStatus.values();
@@ -278,26 +273,26 @@ public class EngineControllerScreen extends AbstractContainerScreen<EngineContro
                 Component.translatable(NetworkDiagnostics.STATUS + lower(statuses[status - 1])),
                 menu.value(EngineControllerMenu.DATA_NET_NODES), menu.value(EngineControllerMenu.DATA_NET_MEMBERS));
         telemetryLine(graphics, 7, Component.translatable(t + "network"), network,
-                status == NetworkStatus.OK.ordinal() + 1 ? GOOD : status == 0 ? DIM : WARN);
+                status == NetworkStatus.OK.ordinal() + 1 ? GuiSkin.good() : status == 0 ? GuiSkin.label() : GuiSkin.warn());
         telemetryLine(graphics, 8, Component.translatable(t + "power_ports"),
-                Component.literal(Integer.toString(menu.value(EngineControllerMenu.DATA_POWER_PORTS))), TEXT);
+                Component.literal(Integer.toString(menu.value(EngineControllerMenu.DATA_POWER_PORTS))), GuiSkin.text());
 
-        telemetryLine(graphics, 10, Component.translatable(t + "rs_start"), signal(menu.value(EngineControllerMenu.DATA_RS_START_SIGNAL)), TEXT);
-        telemetryLine(graphics, 11, Component.translatable(t + "rs_throttle"), signal(menu.value(EngineControllerMenu.DATA_RS_THROTTLE_SIGNAL)), TEXT);
+        telemetryLine(graphics, 10, Component.translatable(t + "rs_start"), signal(menu.value(EngineControllerMenu.DATA_RS_START_SIGNAL)), GuiSkin.text());
+        telemetryLine(graphics, 11, Component.translatable(t + "rs_throttle"), signal(menu.value(EngineControllerMenu.DATA_RS_THROTTLE_SIGNAL)), GuiSkin.text());
         telemetryLine(graphics, 12, Component.translatable(t + "rs_outputs"),
-                Component.literal(Integer.toString(menu.value(EngineControllerMenu.DATA_RS_OUTPUT_PORTS))), TEXT);
+                Component.literal(Integer.toString(menu.value(EngineControllerMenu.DATA_RS_OUTPUT_PORTS))), GuiSkin.text());
 
         boolean formed = menu.isFormed();
         boolean available = menu.isStructureAvailable();
         telemetryLine(graphics, 13, Component.translatable(t + "structure"),
                 Component.translatable(t + (!formed ? "structure.not_formed" : available ? "structure.ok" : "structure.unavailable")),
-                !formed ? BAD : available ? GOOD : WARN);
+                !formed ? GuiSkin.bad() : available ? GuiSkin.good() : GuiSkin.warn());
         // External cooling (two rows): heat the loop carries off, and both tanks.
         int coolingDecaW = menu.value(EngineControllerMenu.DATA_EXT_COOLING_DECA_W);
         telemetryLine(graphics, 14, Component.translatable(t + "cooling"),
-                Component.literal(fmt(coolingDecaW / 100.0) + " kW"), coolingDecaW > 0 ? GOOD : DIM);
+                Component.literal(fmt(coolingDecaW / 100.0) + " kW"), coolingDecaW > 0 ? GuiSkin.good() : GuiSkin.label());
         telemetryLine(graphics, 15, Component.translatable(t + "coolant"),
-                Component.translatable(t + "coolant.value", shownColdMb, shownHotMb), TEXT);
+                Component.translatable(t + "coolant.value", shownColdMb, shownHotMb), GuiSkin.text());
     }
 
     private static Component signal(int value) {
@@ -306,13 +301,13 @@ public class EngineControllerScreen extends AbstractContainerScreen<EngineContro
 
     private void telemetryLine(GuiGraphics graphics, int row, Component label, Component value, int valueColor) {
         int y = 22 + row * 10;
-        graphics.drawString(font, label, 8, y, DIM, false);
+        graphics.drawString(font, label, 8, y, GuiSkin.label(), false);
         graphics.drawString(font, value, VALUE_X, y, valueColor, false);
     }
 
     private void line(GuiGraphics graphics, int row, Component label, Component value, int valueColor) {
         int y = 18 + row * 10 + (row >= 2 ? 4 : 0);
-        graphics.drawString(font, label, 8, y, DIM, false);
+        graphics.drawString(font, label, 8, y, GuiSkin.label(), false);
         graphics.drawString(font, value, VALUE_X, y, valueColor, false);
     }
 

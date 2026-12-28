@@ -6,8 +6,10 @@
 
 CLIENT ONLY mod-bus registrations (screens, renderers, extra models, fluid rendering). Never loaded on a server.
 
-<details><summary>Public members (7)</summary>
+<details><summary>Public members (9)</summary>
 
+- `addPacks(event)` *(static)* — The built-in "Dark GUI" resource pack (off by default; see `GuiSkin`).
+- `registerReloadListeners(event)` *(static)*
 - `registerScreens(event)` *(static)*
 - `registerRenderers(event)` *(static)*
 - `clientSetup(event)` *(static)* — Flywheel visual for engine moving parts; the BER above stays as the fallback.

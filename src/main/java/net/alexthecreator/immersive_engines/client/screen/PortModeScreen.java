@@ -24,9 +24,6 @@ import java.util.Locale;
  */
 public class PortModeScreen extends AbstractContainerScreen<PortModeMenu> {
     private static final String KEY = "gui." + ImmersiveEngines.MOD_ID + ".port_mode.";
-    private static final int TEXT = VanillaGui.TEXT;
-    private static final int DIM = VanillaGui.DIM;
-    private static final int CURRENT = VanillaGui.GOOD;
     private static final int MARGIN = 8;
     private static final int GAP = 4;
     private static final int BUTTON_H = 18;
@@ -86,17 +83,17 @@ public class PortModeScreen extends AbstractContainerScreen<PortModeMenu> {
         if (selected != null) { // frame around the current mode
             int x0 = selected.getX() - 1, y0 = selected.getY() - 1, x1 = selected.getX() + selected.getWidth() + 1,
                     y1 = selected.getY() + selected.getHeight() + 1;
-            graphics.fill(x0, y0, x1, y0 + 1, CURRENT);
-            graphics.fill(x0, y1 - 1, x1, y1, CURRENT);
-            graphics.fill(x0, y0, x0 + 1, y1, CURRENT);
-            graphics.fill(x1 - 1, y0, x1, y1, CURRENT);
+            graphics.fill(x0, y0, x1, y0 + 1, GuiSkin.good());
+            graphics.fill(x0, y1 - 1, x1, y1, GuiSkin.good());
+            graphics.fill(x0, y0, x0 + 1, y1, GuiSkin.good());
+            graphics.fill(x1 - 1, y0, x1, y1, GuiSkin.good());
         }
     }
 
     @Override
     protected void renderBg(GuiGraphics graphics, float partialTick, int mouseX, int mouseY) {
-        VanillaGui.panel(graphics, leftPos, topPos, imageWidth, imageHeight);
-        VanillaGui.separator(graphics, leftPos + MARGIN, leftPos + imageWidth - MARGIN, topPos + DESC_Y - 4);
+        GuiSkin.panel(graphics, leftPos, topPos, imageWidth, imageHeight);
+        GuiSkin.separator(graphics, leftPos + MARGIN, leftPos + imageWidth - MARGIN, topPos + DESC_Y - 4);
         stripes(graphics, row1, ROW1_Y);
         stripes(graphics, row2, ROW2_Y);
     }
@@ -125,7 +122,7 @@ public class PortModeScreen extends AbstractContainerScreen<PortModeMenu> {
 
     @Override
     protected void renderLabels(GuiGraphics graphics, int mouseX, int mouseY) {
-        graphics.drawString(font, title, MARGIN, 7, TEXT, false);
+        graphics.drawString(font, title, MARGIN, 7, GuiSkin.text(), false);
         captions(graphics, row1, ROW1_Y);
         captions(graphics, row2, ROW2_Y);
         // description: hovered mode, else the current one
@@ -141,11 +138,11 @@ public class PortModeScreen extends AbstractContainerScreen<PortModeMenu> {
         boolean isCurrent = shown == menu.currentMode();
         Component head = Component.translatable(KEY + shown.getSerializedName())
                 .append(isCurrent ? Component.translatable(KEY + "current") : Component.empty());
-        graphics.drawString(font, head, MARGIN, DESC_Y, isCurrent ? CURRENT : TEXT, false);
+        graphics.drawString(font, head, MARGIN, DESC_Y, isCurrent ? GuiSkin.good() : GuiSkin.text(), false);
         List<FormattedCharSequence> lines = font.split(Component.translatable(KEY + shown.getSerializedName() + ".description"),
                 imageWidth - 2 * MARGIN);
         for (int i = 0; i < Math.min(DESC_LINES - 1, lines.size()); i++) {
-            graphics.drawString(font, lines.get(i), MARGIN, DESC_Y + 10 + i * 10, DIM, false);
+            graphics.drawString(font, lines.get(i), MARGIN, DESC_Y + 10 + i * 10, GuiSkin.label(), false);
         }
     }
 
@@ -154,7 +151,7 @@ public class PortModeScreen extends AbstractContainerScreen<PortModeMenu> {
             int x = MARGIN + run[0] * (buttonW + GAP);
             int span = (run[1] - run[0]) * (buttonW + GAP) + buttonW;
             Component name = Component.translatable(KEY + "group." + row.get(run[0]).group().name().toLowerCase(Locale.ROOT));
-            graphics.drawString(font, font.plainSubstrByWidth(name.getString(), span), x, y - 12, DIM, false);
+            graphics.drawString(font, font.plainSubstrByWidth(name.getString(), span), x, y - 12, GuiSkin.label(), false);
         }
     }
 }

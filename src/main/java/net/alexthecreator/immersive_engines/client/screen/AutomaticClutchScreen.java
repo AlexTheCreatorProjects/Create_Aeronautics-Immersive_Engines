@@ -17,10 +17,6 @@ import org.lwjgl.glfw.GLFW;
  */
 public class AutomaticClutchScreen extends AbstractContainerScreen<AutomaticClutchMenu> {
     private static final String KEY = "gui." + ImmersiveEngines.MOD_ID + ".automatic_clutch.";
-    private static final int TEXT = VanillaGui.TEXT;
-    private static final int DIM = VanillaGui.DIM;
-    private static final int GOOD = VanillaGui.GOOD;
-    private static final int WARN = VanillaGui.WARN;
     /** Left edge of the number fields; leaves room for the longest label. */
     private static final int FIELD_X = 156;
 
@@ -99,16 +95,16 @@ public class AutomaticClutchScreen extends AbstractContainerScreen<AutomaticClut
 
     @Override
     protected void renderBg(GuiGraphics graphics, float partialTick, int mouseX, int mouseY) {
-        VanillaGui.panel(graphics, leftPos, topPos, imageWidth, imageHeight);
+        GuiSkin.panel(graphics, leftPos, topPos, imageWidth, imageHeight);
     }
 
     @Override
     protected void renderLabels(GuiGraphics graphics, int mouseX, int mouseY) {
-        graphics.drawString(font, title, 8, 6, TEXT, false);
-        graphics.drawString(font, Component.translatable(KEY + "threshold"), 8, 26, DIM, false);
-        graphics.drawString(font, Component.translatable(KEY + "reconnect"), 8, 48, DIM, false);
+        graphics.drawString(font, title, 8, 6, GuiSkin.text(), false);
+        graphics.drawString(font, Component.translatable(KEY + "threshold"), 8, 26, GuiSkin.label(), false);
+        graphics.drawString(font, Component.translatable(KEY + "reconnect"), 8, 48, GuiSkin.label(), false);
         boolean engaged = menu.engaged();
-        graphics.drawString(font, Component.translatable(KEY + (engaged ? "engaged" : "disengaged")), 8, 70, engaged ? GOOD : WARN, false);
-        graphics.drawString(font, Component.translatable(KEY + "speed", menu.speedRpm()), 8, 82, DIM, false);
+        graphics.drawString(font, Component.translatable(KEY + (engaged ? "engaged" : "disengaged")), 8, 70, engaged ? GuiSkin.good() : GuiSkin.warn(), false);
+        graphics.drawString(font, Component.translatable(KEY + "speed", menu.speedRpm()), 8, 82, GuiSkin.label(), false);
     }
 }

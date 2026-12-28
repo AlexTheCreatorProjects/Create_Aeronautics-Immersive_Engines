@@ -30,12 +30,32 @@ import net.alexthecreator.immersive_engines.client.screen.MaintenanceScreen;
 import net.alexthecreator.immersive_engines.client.screen.PortModeScreen;
 import net.alexthecreator.immersive_engines.item.IEItems;
 import net.neoforged.neoforge.client.event.RegisterColorHandlersEvent;
+import net.neoforged.neoforge.client.event.RegisterClientReloadListenersEvent;
+import net.neoforged.neoforge.event.AddPackFindersEvent;
+import net.alexthecreator.immersive_engines.client.screen.GuiSkin;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.packs.PackType;
+import net.minecraft.server.packs.repository.Pack;
+import net.minecraft.server.packs.repository.PackSource;
 import net.neoforged.neoforge.client.model.DynamicFluidContainerModel;
 
 /** CLIENT ONLY mod-bus registrations (screens, renderers, extra models, fluid rendering). Never loaded on a server. */
 @EventBusSubscriber(modid = ImmersiveEngines.MOD_ID, value = Dist.CLIENT)
 public final class IEClientEvents {
     private IEClientEvents() {
+    }
+
+    /** The built-in "Dark GUI" resource pack (off by default; see {@link GuiSkin}). */
+    @SubscribeEvent
+    public static void addPacks(AddPackFindersEvent event) {
+        event.addPackFinders(ResourceLocation.fromNamespaceAndPath(ImmersiveEngines.MOD_ID, "resourcepacks/dark_mode"),
+                PackType.CLIENT_RESOURCES, Component.translatable("pack." + ImmersiveEngines.MOD_ID + ".dark_mode"),
+                PackSource.BUILT_IN, false, Pack.Position.TOP);
+    }
+
+    @SubscribeEvent
+    public static void registerReloadListeners(RegisterClientReloadListenersEvent event) {
+        event.registerReloadListener(GuiSkin.RELOAD_LISTENER);
     }
 
     @SubscribeEvent

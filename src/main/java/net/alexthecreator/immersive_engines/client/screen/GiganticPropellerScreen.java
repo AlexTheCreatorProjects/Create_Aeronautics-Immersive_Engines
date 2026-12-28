@@ -16,9 +16,6 @@ import net.alexthecreator.immersive_engines.simulation.propeller.PropellerMath;
  */
 public class GiganticPropellerScreen extends AbstractContainerScreen<GiganticPropellerMenu> {
     private static final String KEY = "gui." + ImmersiveEngines.MOD_ID + ".gigantic_propeller.";
-    private static final int TEXT = VanillaGui.TEXT;
-    private static final int DIM = VanillaGui.DIM;
-    private static final int WARN = VanillaGui.WARN;
 
     private Button directionButton;
     private static final int DIRECTION_Y = 88;
@@ -59,22 +56,22 @@ public class GiganticPropellerScreen extends AbstractContainerScreen<GiganticPro
 
     @Override
     protected void renderBg(GuiGraphics graphics, float partialTick, int mouseX, int mouseY) {
-        VanillaGui.panel(graphics, leftPos, topPos, imageWidth, imageHeight);
+        GuiSkin.panel(graphics, leftPos, topPos, imageWidth, imageHeight);
         for (Slot slot : menu.slots) {
             int x = leftPos + slot.x;
             int y = topPos + slot.y;
-            VanillaGui.slot(graphics, x, y);
+            GuiSkin.slot(graphics, x, y);
             if (slot.index == 0 && menu.isLocked()) { // locked rotor slot: amber frame
-                graphics.renderOutline(x - 1, y - 1, 18, 18, WARN);
+                graphics.renderOutline(x - 1, y - 1, 18, 18, GuiSkin.warn());
             }
         }
     }
 
     @Override
     protected void renderLabels(GuiGraphics graphics, int mouseX, int mouseY) {
-        graphics.drawString(font, title, 8, 6, TEXT, false);
-        graphics.drawString(font, Component.translatable(KEY + "direction"), 8, DIRECTION_Y + 5, DIM, false);
-        graphics.drawString(font, Component.translatable(KEY + "rotor"), 8, GiganticPropellerMenu.ROTOR_SLOT_Y + 4, DIM, false);
+        graphics.drawString(font, title, 8, 6, GuiSkin.text(), false);
+        graphics.drawString(font, Component.translatable(KEY + "direction"), 8, DIRECTION_Y + 5, GuiSkin.label(), false);
+        graphics.drawString(font, Component.translatable(KEY + "rotor"), 8, GiganticPropellerMenu.ROTOR_SLOT_Y + 4, GuiSkin.label(), false);
         int y = 54;
         row(graphics, y, Component.translatable(KEY + "input"), Component.literal(menu.value(GiganticPropellerMenu.DATA_INPUT_RPM) + " RPM"));
         row(graphics, y + 10, Component.translatable(KEY + "rotor_speed"), Component.literal(menu.value(GiganticPropellerMenu.DATA_ROTOR_RPM) + " RPM"));
@@ -88,13 +85,13 @@ public class GiganticPropellerScreen extends AbstractContainerScreen<GiganticPro
             status = Component.translatable(KEY + "not_on_ship");
         }
         if (status != null) {
-            graphics.drawString(font, status, 8, 18, WARN, false); // under the title, away from the inventory label
+            graphics.drawString(font, status, 8, 18, GuiSkin.warn(), false); // under the title, away from the inventory label
         }
-        graphics.drawString(font, playerInventoryTitle, inventoryLabelX, inventoryLabelY, DIM, false);
+        graphics.drawString(font, playerInventoryTitle, inventoryLabelX, inventoryLabelY, GuiSkin.label(), false);
     }
 
     private void row(GuiGraphics graphics, int y, Component label, Component value) {
-        graphics.drawString(font, label, 8, y, DIM, false);
-        graphics.drawString(font, value, 100, y, TEXT, false);
+        graphics.drawString(font, label, 8, y, GuiSkin.label(), false);
+        graphics.drawString(font, value, 100, y, GuiSkin.text(), false);
     }
 }

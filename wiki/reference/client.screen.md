@@ -55,6 +55,22 @@ panels (same style as the gearbox GUI).
 
 </details>
 
+## GuiSkin
+
+*class* · [source](../../src/main/java/net/alexthecreator/immersive_engines/client/screen/GuiSkin.java)
+
+The look of the mod's screens: panel and slot textures (nine-sliced, so any size keeps their borders) and the text
+colours, read from `assets/immersive_engines/gui_skin.json` on every resource reload. The mod's own file uses
+Minecraft's grey container textures; the built-in "Dark GUI" resource pack (`resourcepacks/dark_mode`)
+replaces it with dark textures and light text. Other resource packs can do the same.
+
+<details><summary>Public members (2)</summary>
+
+- `FILE` *(static)* — ResourceLocation
+- `RELOAD_LISTENER` *(static)* — ResourceManagerReloadListener: Re-reads `FILE` after every resource reload (registered in `IEClientEvents`).
+
+</details>
+
 ## MaintenanceScreen
 
 *class* `extends AbstractContainerScreen<MaintenanceMenu>` · [source](../../src/main/java/net/alexthecreator/immersive_engines/client/screen/MaintenanceScreen.java)
@@ -81,12 +97,4 @@ name and colour, and a description of the hovered (else the current) mode undern
 - `render(graphics, mouseX, mouseY, partialTick)`
 
 </details>
-
-## VanillaGui
-
-*class* · [source](../../src/main/java/net/alexthecreator/immersive_engines/client/screen/VanillaGui.java)
-
-Draws the mod's screens with Minecraft's own GUI textures: the grey container panel
-(`textures/gui/demo_background.png`) and the item slot (`textures/gui/sprites/container/slot.png`),
-both nine-sliced so any size keeps vanilla's borders. Also the text colours used on that panel.
 

@@ -113,6 +113,7 @@
   "immersive_engines.propeller.thrust_direction.push_when_clockwise": "Push (thrust towards the back)",
 
   "creativetab.immersive_engines": "Create Aero.: Immersive Engines",
+  "pack.immersive_engines.dark_mode": "Immersive Engines: Dark GUI",
 
   "fluid_type.immersive_engines.coolant": "Coolant",
   "fluid_type.immersive_engines.hot_coolant": "Hot Coolant",

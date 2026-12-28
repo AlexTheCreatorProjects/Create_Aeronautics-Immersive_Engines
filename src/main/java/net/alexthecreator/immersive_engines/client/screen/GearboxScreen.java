@@ -22,9 +22,6 @@ import net.minecraft.client.gui.components.Tooltip;
  */
 public class GearboxScreen extends AbstractContainerScreen<GearboxMenu> {
     private static final String KEY = "gui." + ImmersiveEngines.MOD_ID + ".gearbox.";
-    private static final int TEXT = VanillaGui.TEXT;
-    private static final int DIM = VanillaGui.DIM;
-    private static final int WARN = VanillaGui.WARN;
     private static final int VALUE_X = 120;
 
     private EditBox targetBox;
@@ -103,13 +100,13 @@ public class GearboxScreen extends AbstractContainerScreen<GearboxMenu> {
 
     @Override
     protected void renderBg(GuiGraphics graphics, float partialTick, int mouseX, int mouseY) {
-        VanillaGui.panel(graphics, leftPos, topPos, imageWidth, imageHeight);
+        GuiSkin.panel(graphics, leftPos, topPos, imageWidth, imageHeight);
     }
 
     @Override
     protected void renderLabels(GuiGraphics graphics, int mouseX, int mouseY) {
-        graphics.drawString(font, title, 8, 6, TEXT, false);
-        graphics.drawString(font, Component.translatable(KEY + "target"), 8, 24, DIM, false);
+        graphics.drawString(font, title, 8, 6, GuiSkin.text(), false);
+        graphics.drawString(font, Component.translatable(KEY + "target"), 8, 24, GuiSkin.label(), false);
         double ratio = menu.value(GearboxMenu.DATA_RATIO_MILLI) / 1000.0;
         row(graphics, 0, Component.translatable(KEY + "ratio"), Component.literal(GearboxControllerBlockEntity.fmtRatio(ratio)));
         row(graphics, 1, Component.translatable(KEY + "input"), Component.literal(menu.value(GearboxMenu.DATA_INPUT_RPM) + " RPM"));
@@ -121,15 +118,15 @@ public class GearboxScreen extends AbstractContainerScreen<GearboxMenu> {
         row(graphics, 3, Component.translatable(KEY + "loss"),
                 Component.literal(String.format(Locale.ROOT, "%.2f kW", menu.value(GearboxMenu.DATA_LOSS_W) / 1000.0)));
         if (!menu.hasFlag(2)) {
-            graphics.drawString(font, Component.translatable(KEY + "unavailable"), 8, 112, WARN, false);
+            graphics.drawString(font, Component.translatable(KEY + "unavailable"), 8, 112, GuiSkin.warn(), false);
         } else if (menu.hasFlag(8)) {
-            graphics.drawString(font, Component.translatable(KEY + "out_of_range"), 8, 112, WARN, false);
+            graphics.drawString(font, Component.translatable(KEY + "out_of_range"), 8, 112, GuiSkin.warn(), false);
         }
     }
 
     private void row(GuiGraphics graphics, int row, Component label, Component value) {
         int y = 44 + row * 11;
-        graphics.drawString(font, label, 8, y, DIM, false);
-        graphics.drawString(font, value, VALUE_X, y, TEXT, false);
+        graphics.drawString(font, label, 8, y, GuiSkin.label(), false);
+        graphics.drawString(font, value, VALUE_X, y, GuiSkin.text(), false);
     }
 }

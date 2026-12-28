@@ -27,8 +27,10 @@ run the `WikiGen` tool (see [Testing → Regenerating the reference](testing.md#
 
 ## Conventions
 
-- Screens use Minecraft's own GUI textures (`textures/gui/demo_background.png` panel, `container/slot` slot,
-  nine-sliced): draw backgrounds, slots, bars and separators with `client/screen/VanillaGui` and use its text colours.
+- Screens draw backgrounds, slots, bars and separators with `client/screen/GuiSkin` and use its text colours. The
+  look comes from `assets/immersive_engines/gui_skin.json` (default: Minecraft's grey container textures); the
+  built-in resource pack "Immersive Engines: Dark GUI" (`resourcepacks/dark_mode`, registered in `IEClientEvents`)
+  replaces that file with dark textures and light text. See [Client](client.md#gui-skin).
 - Players see **RPM**; "IE-RPM" is only used inside the code and these docs to tell the mod's own speed apart
   from Create's rotation speed.
 - Hitboxes are hand-written boxes, never derived from models.

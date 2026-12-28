@@ -22,11 +22,6 @@ import net.minecraft.world.item.Item;
  */
 public class MaintenanceScreen extends AbstractContainerScreen<MaintenanceMenu> {
     private static final String KEY = "gui." + ImmersiveEngines.MOD_ID + ".maintenance.";
-    private static final int TEXT = VanillaGui.TEXT;
-    private static final int DIM = VanillaGui.DIM;
-    private static final int GOOD = VanillaGui.GOOD;
-    private static final int WARN = VanillaGui.WARN;
-    private static final int BAD = VanillaGui.BAD;
     private static final int ROW_Y = 26;
     private static final int ROW_H = 24;
     private static final int BAR_W = 70;
@@ -133,7 +128,7 @@ public class MaintenanceScreen extends AbstractContainerScreen<MaintenanceMenu> 
 
     @Override
     protected void renderBg(GuiGraphics graphics, float partialTick, int mouseX, int mouseY) {
-        VanillaGui.panel(graphics, leftPos, topPos, imageWidth, imageHeight);
+        GuiSkin.panel(graphics, leftPos, topPos, imageWidth, imageHeight);
         for (int i = 0; i < rows.size(); i++) {
             int row = rows.get(i);
             int y = topPos + ROW_Y + i * ROW_H + 2;
@@ -141,44 +136,44 @@ public class MaintenanceScreen extends AbstractContainerScreen<MaintenanceMenu> 
             int color;
             if (row == ROW_DEPOSITS) {
                 fraction = menu.value(MaintenanceMenu.DATA_DEPOSITS) / 1000.0;
-                color = BAD; // deposits are always bad: red
+                color = GuiSkin.bad(); // deposits are always bad: red
             } else {
                 fraction = (row == ROW_OIL ? menu.value(MaintenanceMenu.DATA_OIL) : menu.value(MaintenanceMenu.DATA_PARTS + row)) / 1000.0;
                 double low = row == ROW_OIL ? EngineMaintenance.OIL_LOW : EngineMaintenance.WORN;
-                color = fraction <= 0 ? BAD : fraction < low ? WARN : GOOD;
+                color = fraction <= 0 ? GuiSkin.bad() : fraction < low ? GuiSkin.warn() : GuiSkin.good();
             }
             int x = leftPos + barX;
-            VanillaGui.bar(graphics, x, x + BAR_W, y, fraction, color);
+            GuiSkin.bar(graphics, x, x + BAR_W, y, fraction, color);
         }
     }
 
     @Override
     protected void renderLabels(GuiGraphics graphics, int mouseX, int mouseY) {
-        graphics.drawString(font, title, 8, 7, TEXT, false);
+        graphics.drawString(font, title, 8, 7, GuiSkin.text(), false);
         for (int i = 0; i < rows.size(); i++) {
             int row = rows.get(i);
             int y = ROW_Y + i * ROW_H + 1;
             String name = row == ROW_OIL ? "oil" : row == ROW_DEPOSITS ? "deposits" : EnginePart.values()[row].id();
-            graphics.drawString(font, Component.translatable(KEY + "part." + name), 8, y, TEXT, false);
+            graphics.drawString(font, Component.translatable(KEY + "part." + name), 8, y, GuiSkin.text(), false);
             int value = row == ROW_OIL ? menu.value(MaintenanceMenu.DATA_OIL)
                     : row == ROW_DEPOSITS ? menu.value(MaintenanceMenu.DATA_DEPOSITS) : menu.value(MaintenanceMenu.DATA_PARTS + row);
-            graphics.drawString(font, Math.round(value / 10.0) + " %", barX + BAR_W + 4, y, DIM, false);
+            graphics.drawString(font, Math.round(value / 10.0) + " %", barX + BAR_W + 4, y, GuiSkin.label(), false);
             if (row == ROW_DEPOSITS) {
-                graphics.drawString(font, Component.translatable(KEY + "deposits.hint"), 8, y + 10, DIM, false);
+                graphics.drawString(font, Component.translatable(KEY + "deposits.hint"), 8, y + 10, GuiSkin.label(), false);
             }
         }
         Component status;
         int color;
         if (menu.isActive()) {
             status = Component.translatable(KEY + "status.running");
-            color = WARN;
+            color = GuiSkin.warn();
         } else if (menu.value(MaintenanceMenu.DATA_TEMPERATURE) > EngineMaintenance.SERVICE_MAX_C) {
             status = Component.translatable(KEY + "status.hot", menu.value(MaintenanceMenu.DATA_TEMPERATURE),
                     Math.round(EngineMaintenance.SERVICE_MAX_C));
-            color = WARN;
+            color = GuiSkin.warn();
         } else {
             status = Component.translatable(KEY + "status.ready");
-            color = DIM;
+            color = GuiSkin.label();
         }
         graphics.drawString(font, status, 8, imageHeight - 18, color, false);
     }

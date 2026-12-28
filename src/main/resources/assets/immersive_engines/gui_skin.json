@@ -1,0 +1,5 @@
+{
+  "panel": {"texture": "minecraft:textures/gui/demo_background.png", "texture_width": 256, "texture_height": 256, "width": 248, "height": 166, "border": 4},
+  "slot": {"texture": "minecraft:textures/gui/sprites/container/slot.png", "width": 18, "height": 18, "border": 1},
+  "colors": {"text": "#202020", "label": "#404040", "good": "#005C00", "warn": "#844400", "bad": "#990000"}
+}

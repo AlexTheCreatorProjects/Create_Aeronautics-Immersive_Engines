@@ -85,3 +85,26 @@ The Insulation upgrade lowers the volume.
 - `MultiblockProblemHighlights`: particle outlines of wrong or missing blocks after a failed form attempt.
 - Coolant fluid looks and the dynamic bucket tint (`DynamicFluidContainerModel.Colors`) are registered in
   `IEClientEvents`.
+
+## GUI skin
+
+All screens draw through `GuiSkin` (`client/screen`): `panel`, `slot`, `sunken`, `bar`, `separator`, and the text
+colours `text`, `label`, `good`, `warn`, `bad`. On every resource reload it reads
+`assets/immersive_engines/gui_skin.json`:
+
+```json
+{
+  "panel": {"texture": "minecraft:textures/gui/demo_background.png", "texture_width": 256, "texture_height": 256, "width": 248, "height": 166, "border": 4},
+  "slot": {"texture": "minecraft:textures/gui/sprites/container/slot.png", "width": 18, "height": 18, "border": 1},
+  "colors": {"text": "#202020", "label": "#404040", "good": "#005C00", "warn": "#844400", "bad": "#990000"}
+}
+```
+
+`panel` and `slot` are the `width × height` region at the texture's top left, drawn nine-sliced (corners kept,
+`border` pixels wide; edges and centre stretched, blended so translucency works). Colours are `#RRGGBB` or
+`#AARRGGBB`. An invalid file logs a warning and falls back to the vanilla look.
+
+The built-in resource pack **Immersive Engines: Dark GUI** (`src/main/resources/resourcepacks/dark_mode`, off by
+default, enabled in Options → Resource Packs) overrides the file with `textures/gui/dark/panel.png` (translucent
+dark panel, grey 1 px border) and `slot.png`, and light text: the mod's earlier dark look. Any other resource pack
+can override `gui_skin.json` the same way. Vanilla screens are not affected.

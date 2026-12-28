@@ -27,8 +27,8 @@ run the `WikiGen` tool (see [Testing → Regenerating the reference](testing.md#
 
 ## Conventions
 
-- Screens use Minecraft's standard grey container look: draw backgrounds, slots, bars and separators with
-  `client/screen/VanillaGui` and use its text colours (dark text on grey).
+- Screens use Minecraft's own GUI textures (`textures/gui/demo_background.png` panel, `container/slot` slot,
+  nine-sliced): draw backgrounds, slots, bars and separators with `client/screen/VanillaGui` and use its text colours.
 - Players see **RPM**; "IE-RPM" is only used inside the code and these docs to tell the mod's own speed apart
   from Create's rotation speed.
 - Hitboxes are hand-written boxes, never derived from models.

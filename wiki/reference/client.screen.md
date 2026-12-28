@@ -86,6 +86,7 @@ name and colour, and a description of the hovered (else the current) mode undern
 
 *class* · [source](../../src/main/java/net/alexthecreator/immersive_engines/client/screen/VanillaGui.java)
 
-Drawing helpers for the mod's screens in Minecraft's standard grey container look (light grey panel with a
-bevelled border, sunken slots and bars), plus text colours that stay readable on it.
+Draws the mod's screens with Minecraft's own GUI textures: the grey container panel
+(`textures/gui/demo_background.png`) and the item slot (`textures/gui/sprites/container/slot.png`),
+both nine-sliced so any size keeps vanilla's borders. Also the text colours used on that panel.
 

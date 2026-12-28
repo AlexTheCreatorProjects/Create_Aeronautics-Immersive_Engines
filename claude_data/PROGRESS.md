@@ -92,7 +92,7 @@ All paths in this file use the current layout (old names were rewritten in Prere
 | ReleaseCandidate1 (developer wiki, imports instead of qualified names, stage notes removed from comments, debug logging removed, README compat, marine Ponder lang) | **Implemented; build OK, gameTestAll 107/107 ×4, runData OK** | Client never launched. |
 | ReleaseCandidate2 (recipes for every block/item with one config switch each; Creative Energy Source + Creative Dynamometer removed, GameTests use a propeller load) | **Implemented; build OK, runData OK (32 recipes), gameTestAll 106/106 ×4** | Client never launched; recipes not checked in game. |
 | ReleaseCandidate3 (official API in `api`: facade, engine, drivetrain, multiblock packages) | **Implemented; build OK (unit tests), runData OK, gameTestAll 106/106 ×4** | Pure refactor plus new API classes; no gameplay change. Client never launched. |
-| ReleaseCandidate4 (all screens in vanilla grey container style via `VanillaGui`) | **Implemented; build OK** | Client never launched: look not verified. |
+| ReleaseCandidate4 (all screens drawn with vanilla GUI textures via `VanillaGui`: demo_background panel + container/slot, nine-sliced; darker text) | **Implemented; build OK** | Client never launched: look not verified. |
 | 12 (`prompts/new/12`) | Not started | Old `prompts/old/06–08` are superseded; do not use. |
 
 ## Prerelease12 summary (Gigantic Marine Diesel, 2026-12-18)
